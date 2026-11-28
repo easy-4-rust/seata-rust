@@ -457,3 +457,6 @@ GO-V1-FAIL-001/002 now have an explicit, separately hashed Go patch candidate: u
 真实SDK17请求/17实际TC响应、两连接注册/心跳、11次重复并合并发送、5次晚到原响应和6种注入得到5次类型化未知结果；两个原XID回滚后Finished，零事务重发，受检future清理。原Getty EOF不自动重连已有独立失败与带owner/registry校验的候选修复，默认路径未自动启用。[证据](evidence/local-go-java-sdk-profile/README.md)。
 
 新发现[JAVA-V1-PREFACE-001](java-v1-preface-fragmentation.md)保持OPEN：固定TC拒绝首个magic字节单独到达，实际负向连接/源码已归档。SDK场景只强制TC→SDK分片，不能据此声称任意双向分片兼容。原版本默认缺口、完整客户端初始化/自动聚合、在途故障恢复、RM/真实Undo、生产Rust及WP-00仍未完成；待确认的冻结提案不自动生效。
+
+
+Authenticated HTTP readiness follow-up: optional health routes reuse loopback/Bearer limits; actual registration ACK, resource revision, irreversible drain and owner closure govern HTTP readiness. Both toolchains pass 891 workspace tests (422 ignored), default regression and strict observability Clippy; isolated registration bypass fails the real HTTP test in both versions. [Evidence](../phase-2/evidence/client-health/README.md). RM host process recovery and full WP07 remain open; network readiness does not establish DB health or transaction completion.

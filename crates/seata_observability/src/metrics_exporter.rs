@@ -110,6 +110,10 @@ async fn serve(
 
 async fn handle_client(mut socket: TcpStream, token: &str, sources: &MetricsSources) {
     let request = tokio::time::timeout(HEADER_TIMEOUT, read_header(&mut socket)).await;
+    #[cfg(feature = "client_readiness")]
+    let mut content_type = "text/plain; version=0.0.4; charset=utf-8";
+    #[cfg(not(feature = "client_readiness"))]
+    let content_type = "text/plain; version=0.0.4; charset=utf-8";
     let (status, body) = match request {
         Ok(Ok(Some(header))) => {
             let Some((method, authorized)) = parse_request(&header, token) else {
@@ -117,10 +121,25 @@ async fn handle_client(mut socket: TcpStream, token: &str, sources: &MetricsSour
             };
             if !authorized {
                 ("401 Unauthorized", String::new())
-            } else if method != "GET /metrics HTTP/1.1" {
-                ("404 Not Found", String::new())
             } else {
-                ("200 OK", sources.render())
+                match method {
+                    "GET /metrics HTTP/1.1" => ("200 OK", sources.render()),
+                    #[cfg(feature = "client_readiness")]
+                    "GET /livez HTTP/1.1" => {
+                        content_type = "text/plain; charset=utf-8";
+                        ("200 OK", "live\n".into())
+                    }
+                    #[cfg(feature = "client_readiness")]
+                    "GET /readyz HTTP/1.1" => {
+                        content_type = "text/plain; charset=utf-8";
+                        if sources.is_ready() {
+                            ("200 OK", "ready\n".into())
+                        } else {
+                            ("503 Service Unavailable", "not ready\n".into())
+                        }
+                    }
+                    _ => ("404 Not Found", String::new()),
+                }
             }
         }
         Ok(Ok(None)) => ("431 Request Header Fields Too Large", String::new()),
@@ -132,7 +151,7 @@ async fn handle_client(mut socket: TcpStream, token: &str, sources: &MetricsSour
         ""
     };
     let response = format!(
-        "HTTP/1.1 {status}\r\nContent-Type: text/plain; version=0.0.4; charset=utf-8\r\nCache-Control: no-store\r\nConnection: close\r\n{authenticate}Content-Length: {}\r\n\r\n{body}",
+        "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nCache-Control: no-store\r\nConnection: close\r\n{authenticate}Content-Length: {}\r\n\r\n{body}",
         body.len()
     );
     let _ = socket.write_all(response.as_bytes()).await;

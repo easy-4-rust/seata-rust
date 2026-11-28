@@ -79,3 +79,10 @@ Seata 分支使用独立 per-layer filter，应用自己的事件、span 字段�
 `shutdown(budget)` 请求关闭接纳、排空队列并最终同步；返回 `Pending` 后继续调用同一对象的 `wait` 或 `shutdown`。超时保留原 JoinHandle 和正在执行的 I/O，不中断、不重启。重复完成观察返回缓存结果。Drop 只请求停止，不等待完成；runtime 取消/任务异常返回 Unknown，不是关闭确认。周期与批量同步期间也响应停止请求，然后等待原 I/O 结束。调用方负责应用入口、TM/RM 的停止顺序及显式等待；进度快照不证明无在途写入。
 
 只读采样不保留文件、队列或控制权限；错误只包含固定阶段、标准错误类别、OS 数字码和确认前缀，不含路径、原错误文本或日志正文。生产轮转、保留策略、文件/目录权限部署及跨进程运维仍未验收。
+
+
+## 可选的客户端健康探针
+
+显式启用 `client_readiness` 后，`MetricsSources::with_readiness(ReadinessMonitor::new(client.readiness_sampler()))` 接入 `/livez` 和 `/readyz`。二者使用原有回环限制和同一 Bearer 认证；存活返回 200，就绪必须等待全部启用角色原生登记，否则返回 503。资源修订和拥有者关闭会撤销就绪。开始排空时先调用共享监视器的 `close()`，所有克隆均不可重新开放；此调用不会关闭业务客户端或处理 Pending。
+
+固定无标签指标 `seata_client_ready`、`seata_client_accepting` 区分登记诊断与宿主排空标志。就绪不证明数据库健康或事务已完成。默认不启用该功能，未注入就绪来源时 `/readyz` 返回 503。见[正式契约](../../docs/phase-1/client-health-contract.md)；完整 RM host 与原 TC 进程恢复验收继续实施。

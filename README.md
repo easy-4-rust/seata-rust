@@ -24,7 +24,7 @@ MySQL AT 已实现真实 SQL 执行、元数据与前后镜像、Java Undo 格�
 
 [写入 LIKE 与完整当前 SQL 矩阵](docs/phase-2/evidence/write-like-full-matrix/README.md)已通过双版本 192 笔原 Java TC 提交/补偿；48 项接受、36 项拒绝及零匹配检查通过。新增 LIKE 的同支持模式的原 Java Druid/JDBC 对照、原 Undo/SHA/锁/回调和各 873 passed / 421 ignored、五包严格 Clippy 通过。完整 SQL/全部写入器及生产门禁继续开放。
 
-[配置与登记就绪入口](docs/phase-2/evidence/client-configuration/README.md)已新增严格 JSON 配置、显式运行时资产注入及等待全部启用角色 ready 的启动路径。双版本十二笔原 TC 事务、实际 TCP/mTLS、资源修订、失败清理/Pending 保留、默认/仅 JSON 功能及未知字段隔离反例通过；当前工作区各 887 passed / 422 ignored。部署运维和完整生产门禁继续开放。
+[配置与登记就绪入口](docs/phase-2/evidence/client-configuration/README.md)已新增严格 JSON 配置、显式运行时资产注入及等待全部启用角色 ready 的启动路径。双版本十二笔原 TC 事务、实际 TCP/mTLS、资源修订、失败清理/Pending 保留、默认/仅 JSON 功能及未知字段隔离反例通过；当次工作区各 887 passed / 422 ignored。部署运维和完整生产门禁继续开放。
 
 [统一客户端入口](crates/seata_client/README.md)现已统一 TM/RM 的角色、身份、显式传输策略和生命周期。双 Rust 原 Java TC 十二笔事务、实际 TCP/mTLS、启动失败清理、取消及 Pending 日志保留验证通过；当次全工作区各 870 passed / 421 ignored。[验收证据](docs/phase-2/evidence/client-mysql/README.md)。WP05/WP07 和完整生产门禁继续开放。
 
@@ -89,4 +89,7 @@ WP05推进[SQL parser core原对象迁移](docs/phase-2/evidence/sqlparser-index
 
 [TableMeta首期差分](docs/phase-2/evidence/sqlparser-table-gate/README.md)：原76案例双工具链MATCH，TableMeta仍PARTIAL，源对象13完整/1部分/17缺失；完整交付继续OPEN。
 
-可选原生 ORM 连接现支持受控单表 COUNT(*)、原生分页/分页流和只读 LIKE；双版本实际统计 3006 行并验证十二笔原 TC 实体提交/补偿，全工作区各 853 passed / 419 ignored。[分页验收与范围](docs/phase-2/evidence/seaorm-pagination/README.md)。完整 ORM 与其余计划继续实施，rbatis 尚未接入且未被排除。
+可选原生 ORM 连接现支持受控单表 COUNT(*)、原生分页/分页流和只读 LIKE；双版本实际统计 3006 行并验证十二笔原 TC 实体提交/补偿，全工作区各 853 passed / 419 ignored。[分页验收与范围](docs/phase-2/evidence/seaorm-pagination/README.md)。完整 ORM 与其余计划继续实施；rbatis 后续已接入，见上方正式适配验收。
+
+
+[认证 HTTP 存活/就绪探针](docs/phase-2/evidence/client-health/README.md)新增可选原生登记就绪与单向排空控制。双 Rust 全工作区各 891 passed / 422 ignored，严格 Clippy、默认回归及登记绕过反例通过验证。RM host 进程实现与原 TC 重启恢复、完整部署和生产门禁继续实施。

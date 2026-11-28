@@ -3,6 +3,10 @@ mod metrics_error;
 mod metrics_exporter;
 mod metrics_server_config;
 mod metrics_sources;
+#[cfg(feature = "client_readiness")]
+mod readiness_monitor;
+#[cfg(feature = "client_readiness")]
+pub use readiness_monitor::ReadinessMonitor;
 
 pub use metrics_error::MetricsError;
 pub use metrics_exporter::MetricsExporter;

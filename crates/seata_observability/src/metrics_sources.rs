@@ -11,6 +11,8 @@ use seata_transport::{PoolSampler, PoolSlotState};
 /// 对应 Java: TM/RM 客户端连接监控视图的组合职责。
 #[derive(Default)]
 pub struct MetricsSources {
+    #[cfg(feature = "client_readiness")]
+    readiness: Option<crate::ReadinessMonitor>,
     tm: Option<PoolSampler>,
     rm: Option<PoolSampler>,
     tm_calls: Option<TmMetricsSampler>,
@@ -30,6 +32,8 @@ impl MetricsSources {
     /// 参数分别为 TM 和 RM 的只读采样能力；缺失角色不输出指标。
     pub fn new(tm: Option<PoolSampler>, rm: Option<PoolSampler>) -> Self {
         Self {
+            #[cfg(feature = "client_readiness")]
+            readiness: None,
             tm,
             rm,
             tm_calls: None,
@@ -122,7 +126,25 @@ impl MetricsSources {
         self
     }
 
+    /// 参数为共享单向排空的只读登记来源；返回启用探针及固定健康指标的新来源。
+    #[cfg(feature = "client_readiness")]
+    pub fn with_readiness(mut self, source: crate::ReadinessMonitor) -> Self {
+        self.readiness = Some(source);
+        self
+    }
+
+    #[cfg(feature = "client_readiness")]
+    pub(crate) fn is_ready(&self) -> bool {
+        self.readiness
+            .as_ref()
+            .is_some_and(crate::ReadinessMonitor::is_ready)
+    }
+
     pub(crate) fn is_empty(&self) -> bool {
+        #[cfg(feature = "client_readiness")]
+        if self.readiness.is_some() {
+            return false;
+        }
         #[cfg(feature = "structured_logs")]
         if self.structured_logs.is_some() {
             return false;
@@ -143,6 +165,14 @@ impl MetricsSources {
 
     pub(crate) fn render(&self) -> String {
         let mut output = String::new();
+        #[cfg(feature = "client_readiness")]
+        if let Some(source) = &self.readiness {
+            output.push_str(&format!(
+                "seata_client_ready {}\nseata_client_accepting {}\n",
+                u8::from(source.is_ready()),
+                u8::from(source.is_accepting())
+            ));
+        }
         for (role, source) in [("tm", &self.tm), ("rm", &self.rm)] {
             let Some(source) = source else {
                 continue;

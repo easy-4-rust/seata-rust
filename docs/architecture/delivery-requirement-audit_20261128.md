@@ -52,3 +52,6 @@
 [写入 LIKE 与当前完整 SQL 矩阵](../phase-2/evidence/write-like-full-matrix/README.md)现已在共用有界谓词中实现 UPDATE/DELETE 的 LIKE/NOT LIKE。保留 28 项原用例并新增 20 项，双版本双方向共 192 笔原 Java TC 事务，原 Java Druid/JDBC/Undo parser、影响行数、锁、原子 SHA 及补偿全部通过，另验证每组 7 项零匹配不形成内存 Undo。双版本各 873 passed / 421 ignored、五包严格 Clippy 通过；实施前的实际双版本 RED 保留。Java 默认转义与当前 NO_BACKSLASH_ESCAPES 模式的差异已记录，完整多模式支持、完整 SQL、所有写入器与生产门禁、后续 Phase 5–7 仍未完成，不据此关闭 WP05 总 Gate。
 
 [配置与登记就绪](../phase-2/evidence/client-configuration/README.md)已在正式 client 中实现可选严格 JSON schema、非秘密配置与运行时资产分离、三角色匹配、TM/RM 原生登记等待及只读采样。真实资源修订/期限/关闭/取消、Pending 日志重开、TCP/mTLS 通过；两个版本十二笔原 TC 事务及各 887 passed / 422 ignored、严格功能矩阵与隔离未知字段反例通过。默认库图不含 JSON，配置库图不含数据库/ORM。仅完成配置/就绪增量，配置热加载、发现/集群、HTTP 业务健康路由、实际部署/证书运维与长时负载、全部 SQL/写入器和生产总门禁及 Phase 5–7 继续开放。
+
+
+[认证 HTTP 探针](../phase-2/evidence/client-health/README.md)已实现可选 `/livez`、`/readyz` 和共享单向排空标志，复用回环认证及请求预算；真实登记、资源修订和拥有者关闭均驱动实际 HTTP 状态。两版本各 891 passed / 422 ignored、默认及严格 Clippy 通过，移除登记检查的隔离反例两版均实际失败。此项只证明进程端点存活/网络登记就绪；数据库健康、RM host 进程接管与 Undo 改写/恢复联试按新增宿主契约继续实施，全部生产门禁和后续阶段仍开放。
