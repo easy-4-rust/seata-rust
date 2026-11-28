@@ -32,6 +32,24 @@ pub struct SeataClientBuilder {
 }
 
 impl SeataClient {
+    /// 无参数；返回不持有任务/日志拥有权的 TM/RM 原生登记只读采样器。
+    pub fn readiness_sampler(&self) -> crate::ClientReadinessSampler {
+        crate::ClientReadinessSampler {
+            tm: self.tm.as_ref().map(TransactionManager::connection_sampler),
+            rm: self.rm.as_ref().map(ResourceManager::connection_sampler),
+        }
+    }
+    /// 无参数；返回此刻各启用角色的原生登记采样，不表示数据库/业务健康。
+    pub fn readiness(&self) -> crate::ClientReadiness {
+        self.readiness_sampler().snapshot()
+    }
+    /// 参数为启用时间的 Tokio 运行时内的总等待预算；返回只读采样或期限/关闭错误。
+    pub async fn wait_ready(
+        &self,
+        timeout: Duration,
+    ) -> Result<crate::ClientReadiness, crate::ClientReadinessError> {
+        self.readiness_sampler().wait_ready(timeout).await
+    }
     /// 参数为共用连接配置与登记身份；返回尚未选择角色或传输策略的构建器。
     pub fn builder(
         connection: ConnectionPoolConfig,

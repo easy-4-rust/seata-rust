@@ -376,6 +376,8 @@ All ten phase-two checks now have evidence for the tested configuration. Product
 
 Unified client follow-up: the formal `seata-client` now owns explicit TM/RM roles with one endpoint, identity, budgets and transport policy. Actual TCP/mTLS, partial-start cleanup, both shutdown errors and cancellation/Drop preserving Pending journals pass. Both Rust versions pass 870 workspace tests (421 ignored), strict client Clippy, two failing isolated lifecycle counterexamples and twelve original Java TC/MySQL rbatis global transactions. [Contract](../phase-1/client-facade-contract.md), [evidence](../phase-2/evidence/client-mysql/README.md). Production deployment, operations, complete admission and the overall WP07 gate remain open.
 
+Configured-start follow-up: the formal optional JSON entry rejects unknown/duplicate fields and invalid budgets without echoing credentials, requires explicit role/transport assets, and waits for native registration readiness. Real TCP/mTLS, resource-revision invalidation, timeout/cancellation cleanup and Pending reopening pass. Both Rust versions complete twelve original TC/MySQL globals, 887 workspace tests (422 ignored), strict client Clippy, default/config-only matrices and an executable unknown-field counterexample. [Contract](../phase-1/client-configuration-contract.md), [evidence](../phase-2/evidence/client-configuration/README.md). This is network registration readiness, not business/DB health or complete production deployment; overall WP07 remains open.
+
 **Gate:** all required integration tests, coverage gates, security checks and failure-injection suites pass; limitations are documented.
 
 ## 5. V1 supported feature matrix

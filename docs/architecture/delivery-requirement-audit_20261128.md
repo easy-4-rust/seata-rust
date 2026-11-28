@@ -50,3 +50,5 @@
 [统一客户端入口](../phase-2/evidence/client-mysql/README.md)已落实原架构 §5.3：相同配置/身份/传输策略驱动显式 TM/RM 角色，部分启动失败清理和两方独立关闭错误；实际 TCP/mTLS、持有日志租约、取消/Drop 后 Pending 保留通过。双版本原 Java TC/MySQL 十二笔 rbatis 提交/补偿、原 Java parser/SHA/锁/回调以及各 870 passed / 421 ignored、严格 Clippy 和独立源码反例验证通过。统一入口不再完全缺失，但恢复控制权限仍须按原持久来源契约显式配置，WP05 全部 SQL/写入器、WP07 生产部署/运维/长时负载和后续 Phase 5–7 未关闭。
 
 [写入 LIKE 与当前完整 SQL 矩阵](../phase-2/evidence/write-like-full-matrix/README.md)现已在共用有界谓词中实现 UPDATE/DELETE 的 LIKE/NOT LIKE。保留 28 项原用例并新增 20 项，双版本双方向共 192 笔原 Java TC 事务，原 Java Druid/JDBC/Undo parser、影响行数、锁、原子 SHA 及补偿全部通过，另验证每组 7 项零匹配不形成内存 Undo。双版本各 873 passed / 421 ignored、五包严格 Clippy 通过；实施前的实际双版本 RED 保留。Java 默认转义与当前 NO_BACKSLASH_ESCAPES 模式的差异已记录，完整多模式支持、完整 SQL、所有写入器与生产门禁、后续 Phase 5–7 仍未完成，不据此关闭 WP05 总 Gate。
+
+[配置与登记就绪](../phase-2/evidence/client-configuration/README.md)已在正式 client 中实现可选严格 JSON schema、非秘密配置与运行时资产分离、三角色匹配、TM/RM 原生登记等待及只读采样。真实资源修订/期限/关闭/取消、Pending 日志重开、TCP/mTLS 通过；两个版本十二笔原 TC 事务及各 887 passed / 422 ignored、严格功能矩阵与隔离未知字段反例通过。默认库图不含 JSON，配置库图不含数据库/ORM。仅完成配置/就绪增量，配置热加载、发现/集群、HTTP 业务健康路由、实际部署/证书运维与长时负载、全部 SQL/写入器和生产总门禁及 Phase 5–7 继续开放。

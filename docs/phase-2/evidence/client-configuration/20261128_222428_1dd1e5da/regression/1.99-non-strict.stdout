@@ -1,0 +1,18 @@
+
+running 1 test
+test unknown_duplicate_trailing_and_inline_secrets_are_rejected_without_echoing_values ... FAILED
+
+failures:
+
+---- unknown_duplicate_trailing_and_inline_secrets_are_rejected_without_echoing_values stdout ----
+
+thread 'unknown_duplicate_trailing_and_inline_secrets_are_rejected_without_echoing_values' (25584) panicked at crates\seata_client\tests\configuration.rs:48:51:
+called `Result::unwrap_err()` on an `Ok` value: ClientConfig { connection: ConnectionPoolConfig { endpoint: 127.0.0.1:8091, connection: ConnectionConfig { frames: FrameLimits { maximum_frame_length: 65536, maximum_head_length: 32767, maximum_header_entries: 128, payload_limits: PayloadLimits { maximum_payload_length: 65536, maximum_batch_children: 512, maximum_total_nodes: 1024, maximum_nesting_depth: 16 } }, maximum_pending: 64, connect_timeout: 2s, write_timeout: 2s, first_id: 1, id_quota: 4294967296, idle: None }, slots: 1, inbound: 8, reconnect: ReconnectPolicy { initial: 20ms, maximum: 80ms, stable_after: 1s } }, identity: ClientIdentityConfig { version_bytes: 5, application_id_bytes: 17, service_group_bytes: 19 }, roles: TmAndRm, transport: Plaintext, startup_timeout: 2s, .. }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    unknown_duplicate_trailing_and_inline_secrets_are_rejected_without_echoing_values
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+

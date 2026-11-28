@@ -135,3 +135,9 @@ Tokio 的底层信号处理器是进程级的，监听器 Drop 不保证恢复 O
 ## 写入 LIKE 的会话模式
 
 UPDATE/DELETE 的有界 WHERE LIKE/NOT LIKE 已通过[完整当前 SQL 现场](evidence/write-like-full-matrix/README.md)。基础连接按既有契约固定 NO_BACKSLASH_ESCAPES；绑定模式中的反斜线与未经配置的 Java 默认模式含义不同，不能仅凭模式字符串相同宣称跨模式等价。需要字面量下划线时可用 `WHERE note LIKE ? ESCAPE '!'`，绑定 `a!_b`，避免依赖默认转义。原 Java 参考执行显式对齐支持模式，另独立保留默认模式/支持模式/显式 ESCAPE 的实际对照。SDK 没有替换用户模式文本；完整多会话模式支持仍待实施。
+
+## 配置启动与就绪
+
+启用 client 的 `config` 功能可从受限 JSON 构造已校验配置；mTLS 另需 `tls`。凭据与证书不放入文档，RM 目录/专属日志及停止证明信任域由应用注入。应用可先用 `tm_enabled()`、`rm_enabled()`、`requires_tls()` 选择资产，再 `builder().start().await` 等待原生登记；原 `SeataClient::builder(...).build()` 继续只建立本地拥有者。
+
+`readiness_sampler` 不保留文件锁或任务拥有权，可在原拥有者关闭后继续观察；资源目录修订未被原 TC 确认时不会算 ready。就绪只表示启用角色各至少一个当前登记连接，不代表数据库/业务健康，也不替代实际请求的当代校验。启动失败保留就绪与关闭两侧原因，取消/关闭不删除 Pending 或自动提交/回滚。完整用法见 [client README](../../crates/seata_client/README.md) 与[验收证据](evidence/client-configuration/README.md)。配置热加载、服务健康 HTTP 路由与完整部署运维仍开放。

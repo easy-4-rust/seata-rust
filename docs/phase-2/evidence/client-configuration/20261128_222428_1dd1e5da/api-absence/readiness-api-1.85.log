@@ -1,0 +1,54 @@
+   Compiling seata-db-mysql v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_db_mysql)
+   Compiling seata-orm-rbatis v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_orm_rbatis)
+   Compiling seata-client v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_client)
+error[E0432]: unresolved import `seata_client::ClientReadinessError`
+ --> crates\seata_client\tests\readiness.rs:4:20
+  |
+4 | use seata_client::{ClientReadinessError, SeataClient};
+  |                    ^^^^^^^^^^^^^^^^^^^^ no `ClientReadinessError` in the root
+
+error[E0599]: no method named `readiness_sampler` found for struct `SeataClient` in the current scope
+  --> crates\seata_client\tests\readiness.rs:15:26
+   |
+15 |     let sampler = client.readiness_sampler();
+   |                          ^^^^^^^^^^^^^^^^^ method not found in `SeataClient`
+
+error[E0599]: no method named `readiness` found for struct `SeataClient` in the current scope
+  --> crates\seata_client\tests\readiness.rs:18:21
+   |
+18 |     assert!(!client.readiness().is_ready());
+   |                     ^^^^^^^^^ method not found in `SeataClient`
+
+error[E0599]: no method named `wait_ready` found for struct `SeataClient` in the current scope
+  --> crates\seata_client\tests\readiness.rs:20:24
+   |
+20 |     let error = client.wait_ready(Duration::from_millis(20)).await.unwrap_err();
+   |                        ^^^^^^^^^^ method not found in `SeataClient`
+
+error[E0599]: no method named `wait_ready` found for struct `SeataClient` in the current scope
+  --> crates\seata_client\tests\readiness.rs:23:20
+   |
+23 |     assert!(client.wait_ready(Duration::from_secs(2)).await.unwrap().is_ready());
+   |                    ^^^^^^^^^^ method not found in `SeataClient`
+
+error[E0599]: no method named `wait_ready` found for struct `SeataClient` in the current scope
+  --> crates\seata_client\tests\readiness.rs:35:33
+   |
+35 |         assert!(matches!(client.wait_ready(timeout).await, Err(ClientReadinessError::InvalidTimeout)));
+   |                                 ^^^^^^^^^^ method not found in `SeataClient`
+
+error[E0599]: no method named `wait_ready` found for struct `SeataClient` in the current scope
+  --> crates\seata_client\tests\readiness.rs:37:68
+   |
+37 |     assert!(tokio::time::timeout(Duration::from_millis(10), client.wait_ready(Duration::from_secs(1))).await.is_err());
+   |                                                                    ^^^^^^^^^^ method not found in `SeataClient`
+
+error[E0599]: no method named `readiness` found for struct `SeataClient` in the current scope
+  --> crates\seata_client\tests\readiness.rs:38:21
+   |
+38 |     assert!(!client.readiness().is_closed());
+   |                     ^^^^^^^^^ method not found in `SeataClient`
+
+Some errors have detailed explanations: E0432, E0599.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `seata-client` (test "readiness") due to 8 previous errors

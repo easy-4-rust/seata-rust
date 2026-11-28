@@ -9,10 +9,15 @@ repository.workspace = true
 publish = false
 
 [features]
+config = ["dep:serde", "dep:serde_json", "dep:seata-protocol"]
 tls = ["seata-tm/tls", "seata-rm/tls", "seata-transport/tls"]
 experimental_changed_commit = ["seata-db-mysql/experimental_changed_commit"]
 
 [dependencies]
+tokio.workspace = true
+serde = { version = "=1.0.229", features = ["derive"], optional = true }
+serde_json = { version = "=1.0.140", optional = true }
+seata-protocol = { path = "../seata_protocol", optional = true }
 seata-tm = { path = "../seata_tm" }
 seata-rm = { path = "../seata_rm" }
 seata-transport = { path = "../seata_transport" }
