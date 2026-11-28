@@ -55,3 +55,6 @@
 
 
 [认证 HTTP 探针](../phase-2/evidence/client-health/README.md)已实现可选 `/livez`、`/readyz` 和共享单向排空标志，复用回环认证及请求预算；真实登记、资源修订和拥有者关闭均驱动实际 HTTP 状态。两版本各 891 passed / 422 ignored、默认及严格 Clippy 通过，移除登记检查的隔离反例两版均实际失败。此项只证明进程端点存活/网络登记就绪；数据库健康、RM host 进程接管与 Undo 改写/恢复联试按新增宿主契约继续实施，全部生产门禁和后续阶段仍开放。
+
+
+[MySQL RM host 首期运行入口](../phase-2/evidence/mysql-rm-host/README.md)已成为可执行工作区示例，正常构建不启用 changed-COMMIT。静态双文档/环境引用/TLS 校验、有界部署绑定检查、原 TC RM 登记、认证探针、独立清理及日志重开在两个版本十八个真实进程场景通过；各 895 passed / 422 ignored、严格 Clippy 与 Windows release 检查通过。当前运行包没有 Pending 分支，不能据此关闭宿主恢复契约；接下来完成原 TC 下持久 Pending 接管、杀死后恢复、Undo 改写拒绝和恢复原字节继续完成，完整生产门禁及后续阶段仍开放。

@@ -460,3 +460,6 @@ GO-V1-FAIL-001/002 now have an explicit, separately hashed Go patch candidate: u
 
 
 Authenticated HTTP readiness follow-up: optional health routes reuse loopback/Bearer limits; actual registration ACK, resource revision, irreversible drain and owner closure govern HTTP readiness. Both toolchains pass 891 workspace tests (422 ignored), default regression and strict observability Clippy; isolated registration bypass fails the real HTTP test in both versions. [Evidence](../phase-2/evidence/client-health/README.md). RM host process recovery and full WP07 remain open; network readiness does not establish DB health or transaction completion.
+
+
+MySQL RM host startup follow-up: a runnable workspace example owns strict deployment configuration, bounded resource/JDBC binding admission, original TC registration, authenticated probes and independent shutdown. Both toolchains pass eighteen real process scenarios in total, 895 workspace tests (422 ignored), strict host/MySQL Clippy and Windows release checks. [Evidence](../phase-2/evidence/mysql-rm-host/README.md). Empty journal reopening is not Pending recovery; the original TC crash/tamper/restore same-branch acceptance and overall production gates remain open.

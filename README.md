@@ -93,3 +93,6 @@ WP05推进[SQL parser core原对象迁移](docs/phase-2/evidence/sqlparser-index
 
 
 [认证 HTTP 存活/就绪探针](docs/phase-2/evidence/client-health/README.md)新增可选原生登记就绪与单向排空控制。双 Rust 全工作区各 891 passed / 422 ignored，严格 Clippy、默认回归及登记绕过反例通过验证。RM host 进程实现与原 TC 重启恢复、完整部署和生产门禁继续实施。
+
+
+[MySQL RM host 运行入口](docs/phase-2/evidence/mysql-rm-host/README.md)新增真实进程配置、严格绑定准入、原 TC 登记、认证探针和独立清理。双版本十八个进程场景、各 895 passed / 422 ignored、严格 Clippy 与 Windows release 检查通过。空日志重开不等同于 Pending 恢复；同一分支的进程接管与 Undo 改写/恢复联试继续实施。

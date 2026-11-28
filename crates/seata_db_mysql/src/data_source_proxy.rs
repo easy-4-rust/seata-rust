@@ -23,6 +23,38 @@ pub struct MySqlDataSource {
     phase_one_metrics: crate::MySqlPhaseOneMetricsSampler,
 }
 impl MySqlDataSource {
+    /// 参数为显式 JDBC 配置；在有界只读事务中核验原资源、TINYINT 及完整配置绑定并回滚。
+    /// 不登记分支或证明全部业务表准入。对应 Java: 无直接对象，Rust 宿主启动的部署门禁。
+    pub async fn verify_at_binding(
+        &self,
+        profile: seata_at::MySqlJdbcProfile,
+    ) -> Result<(), DbError> {
+        let deadline = Instant::now() + self.operation_timeout;
+        timeout_at(deadline, async {
+            let resource_id = self.resource_id()?;
+            let mut transaction = self.begin().await?;
+            let checks = MySqlAtRegistrationChecks {
+                require_resource_binding: true,
+                require_tinyint_profile_binding: true,
+                require_jdbc_profile_binding: true,
+                ..MySqlAtRegistrationChecks::default()
+            };
+            let result = transaction
+                .verify_registration_checks(&resource_id, None, profile, checks)
+                .await;
+            let rollback = transaction.rollback().await;
+            match result {
+                Ok(()) => rollback,
+                Err(crate::MySqlPrepareError::Local { source }) => Err(source),
+                Err(_) => Err(DbError::RecoveryConflict),
+            }
+        })
+        .await
+        .map_err(|_| DbError::Deadline {
+            operation: "AT deployment binding",
+        })?
+    }
+
     /// 无参数；返回同数据源克隆共享的一阶段编排计数，不授予事务或报告权限。
     pub fn phase_one_metrics_sampler(&self) -> crate::MySqlPhaseOneMetricsSampler {
         self.phase_one_metrics.clone()

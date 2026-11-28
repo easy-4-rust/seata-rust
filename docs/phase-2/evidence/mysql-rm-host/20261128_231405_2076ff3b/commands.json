@@ -1,0 +1,253 @@
+[
+  {
+    "label": "java-pin",
+    "argv": [
+      "git",
+      "-C",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-java-phase09-oracle",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.99",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "build",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\Cargo.toml",
+      "-p",
+      "seata-mysql-rm-host"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.85",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "build",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\Cargo.toml",
+      "-p",
+      "seata-mysql-rm-host"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "rm-host-20261128-231405-2076ff3b",
+      "--label",
+      "seata.fixture.owner=20261128_231405_2076ff3b",
+      "--mount",
+      "type=bind,source=D:/codex-builds/mysql-rm-host-20261128_231405_2076ff3b/data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:51890:3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=admission",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "image",
+    "argv": [
+      "docker",
+      "inspect",
+      "--format={{.Image}}",
+      "3d59710bc3d65fce5fae8bd71b0a34d846aaa17eb043debc5a2a7c8e15e24ddd"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start",
+    "argv": [
+      "docker",
+      "start",
+      "3d59710bc3d65fce5fae8bd71b0a34d846aaa17eb043debc5a2a7c8e15e24ddd"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "ready",
+    "argv": [
+      "docker",
+      "exec",
+      "3d59710bc3d65fce5fae8bd71b0a34d846aaa17eb043debc5a2a7c8e15e24ddd",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-pseata-mysql-fixture-only",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "server-schema",
+    "argv": [
+      "git",
+      "-C",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-java-phase09-oracle",
+      "show",
+      "cba73e180fd8896a99df6415b859d275122feaa7:script/server/db/mysql.sql"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "undo-schema",
+    "argv": [
+      "git",
+      "-C",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-java-phase09-oracle",
+      "show",
+      "cba73e180fd8896a99df6415b859d275122feaa7:script/client/at/db/mysql.sql"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "3d59710bc3d65fce5fae8bd71b0a34d846aaa17eb043debc5a2a7c8e15e24ddd",
+      "mysql",
+      "-uroot",
+      "admission"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-wrong-binding",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "3d59710bc3d65fce5fae8bd71b0a34d846aaa17eb043debc5a2a7c8e15e24ddd",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "UPDATE seata_rs_at_resource_binding SET jdbc_profile=2 WHERE slot=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-restore-binding",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "3d59710bc3d65fce5fae8bd71b0a34d846aaa17eb043debc5a2a7c8e15e24ddd",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "UPDATE seata_rs_at_resource_binding SET jdbc_profile=1 WHERE slot=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-wrong-binding",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "3d59710bc3d65fce5fae8bd71b0a34d846aaa17eb043debc5a2a7c8e15e24ddd",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "UPDATE seata_rs_at_resource_binding SET jdbc_profile=2 WHERE slot=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-restore-binding",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "3d59710bc3d65fce5fae8bd71b0a34d846aaa17eb043debc5a2a7c8e15e24ddd",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "UPDATE seata_rs_at_resource_binding SET jdbc_profile=1 WHERE slot=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "final-counts",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "3d59710bc3d65fce5fae8bd71b0a34d846aaa17eb043debc5a2a7c8e15e24ddd",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table),(SELECT COUNT(*) FROM undo_log)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "stop-mysql",
+    "argv": [
+      "docker",
+      "stop",
+      "--time=15",
+      "3d59710bc3d65fce5fae8bd71b0a34d846aaa17eb043debc5a2a7c8e15e24ddd"
+    ],
+    "exit_code": 0
+  }
+]
