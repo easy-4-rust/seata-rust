@@ -48,3 +48,5 @@
 [正式 rbatis 原事务适配](../phase-2/evidence/rbatis-mysql/README.md)现已新增独立工作区 crate，真实 Executor 持有并交还原事务，原生 CRUD、COUNT、精确原值与回执通过双 Rust 十二笔原 TC 提交/补偿及原 Java parser/锁/SHA/回调核验。负 TIME/UTC、快照、配置/预算拒绝、取消毒化和 Drop 回滚/MDL 释放实际通过；各 861 passed / 420 ignored，四包严格 Clippy 及九项独立兼容/缓存检查通过。lru 0.18.2 已移除两项旧 unsound 警告，SQLite 原发现和维护补丁发布仍开放。rbatis 不再是完全未接入项；完整插件/分页/类型生态及全部 SQL、写入器、生产范围与后续阶段继续交付，不据此关闭完整 Phase 0–7。
 
 [统一客户端入口](../phase-2/evidence/client-mysql/README.md)已落实原架构 §5.3：相同配置/身份/传输策略驱动显式 TM/RM 角色，部分启动失败清理和两方独立关闭错误；实际 TCP/mTLS、持有日志租约、取消/Drop 后 Pending 保留通过。双版本原 Java TC/MySQL 十二笔 rbatis 提交/补偿、原 Java parser/SHA/锁/回调以及各 870 passed / 421 ignored、严格 Clippy 和独立源码反例验证通过。统一入口不再完全缺失，但恢复控制权限仍须按原持久来源契约显式配置，WP05 全部 SQL/写入器、WP07 生产部署/运维/长时负载和后续 Phase 5–7 未关闭。
+
+[写入 LIKE 与当前完整 SQL 矩阵](../phase-2/evidence/write-like-full-matrix/README.md)现已在共用有界谓词中实现 UPDATE/DELETE 的 LIKE/NOT LIKE。保留 28 项原用例并新增 20 项，双版本双方向共 192 笔原 Java TC 事务，原 Java Druid/JDBC/Undo parser、影响行数、锁、原子 SHA 及补偿全部通过，另验证每组 7 项零匹配不形成内存 Undo。双版本各 873 passed / 421 ignored、五包严格 Clippy 通过；实施前的实际双版本 RED 保留。Java 默认转义与当前 NO_BACKSLASH_ESCAPES 模式的差异已记录，完整多模式支持、完整 SQL、所有写入器与生产门禁、后续 Phase 5–7 仍未完成，不据此关闭 WP05 总 Gate。

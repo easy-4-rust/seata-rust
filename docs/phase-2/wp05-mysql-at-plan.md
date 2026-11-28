@@ -43,7 +43,7 @@ sequenceDiagram
 | 单表INSERT，显式列，单行/多行VALUES | 接受；每行列数一致，记录原列与占位符数 | PK/默认值/生成值完整恢复，镜像与Undo同事务 |
 | 单表UPDATE，普通列赋值 | 接受；有界确定性标量表达式及WHERE | 禁止更新PK；完整行镜像、类型与行数预算 |
 | 单表DELETE | 接受；有界WHERE | 完整before image与补偿约束 |
-| WHERE | 比较、AND/OR、IN常量列表、BETWEEN、IS NULL；仅本表标识符、绑定值或明确标量 | 排序/锁定完整PK集合，真实MySQL语义核对 |
+| WHERE | 比较、AND/OR、IN常量列表、BETWEEN、IS NULL、LIKE/NOT LIKE；仅本表标识符、绑定值或明确标量 | 排序/锁定完整PK集合，真实MySQL语义核对；LIKE 模式/ESCAPE 沿用[写入增量契约](mysql-write-like-contract.md) |
 | 算术赋值 | 本行列、绑定值、数值、NULL、单引号文本；明确算术运算 | 精确类型范围、计算结果与after image核对 |
 | 单表 UPDATE/DELETE 别名及本表限定列 | 按[别名增量契约](mysql-sql-alias-contract.md)接受显式/省略 AS；拒绝无绑定前缀 | 前镜像 FROM 使用同一别名；真实表名保持元数据/锁/Undo 身份 |
 | DDL、事务控制、CALL、SELECT、REPLACE、UPSERT、IGNORE、INSERT SELECT、RETURNING、CTE、子查询、JOIN/多表、跨schema、ORDER/LIMIT、函数/变量、注释及反斜线文本 | 明确拒绝，整句拒绝发生在数据库副作用之前 | 未通过新规格/测试前保持拒绝，不猜测执行 |
@@ -215,4 +215,8 @@ MySQL TLS 和提交回调权限故障已在固定原 Java TC、MySQL 8.4.13 与 
 
 ### 单表计数、原生分页与只读 LIKE
 
-独立密封 COUNT(*) 与原查询共用参数/元数据/RR/取消边界，统计不受数据读取探测行数截断。双 Rust 3006 行原生分页/分页流、LIKE/ESCAPE/NULL、RR/未提交变化以及十二笔原 TC 实体提交/补偿通过；全工作区各 853 passed / 419 ignored、严格 Clippy 通过。[证据及剩余范围](evidence/seaorm-pagination/README.md)。核心不绑定 ORM；rbatis 和更多适配器仍待实际实施/验证，完整 SQL、写入器和生产门禁继续。
+独立密封 COUNT(*) 与原查询共用参数/元数据/RR/取消边界，统计不受数据读取探测行数截断。双 Rust 3006 行原生分页/分页流、LIKE/ESCAPE/NULL、RR/未提交变化以及十二笔原 TC 实体提交/补偿通过；全工作区各 853 passed / 419 ignored、严格 Clippy 通过。[证据及剩余范围](evidence/seaorm-pagination/README.md)。核心不绑定 ORM；该统计/分页现场之后，[正式 rbatis 适配](evidence/rbatis-mysql/README.md)已完成首期原事务接入，完整插件/类型生态、更多适配器、完整 SQL、写入器和生产门禁继续。
+
+## 写入 LIKE 当前验证
+
+[写入 LIKE 增量](mysql-write-like-contract.md)现已完成实现、双版本实际 RED/GREEN、同支持模式的原 Java Druid/JDBC 对照及完整当前 48 项 SQL 的 192 笔原 TC 提交/补偿。每组 7 项零匹配、原 Java Undo parser、SHA/锁/回调和双版本各 873 passed / 421 ignored、五包严格 Clippy 通过，见[封存现场](evidence/write-like-full-matrix/README.md)。其他 SQL/全部写入器及 WP05/WP07 总门禁继续实施。

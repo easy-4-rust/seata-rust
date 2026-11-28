@@ -131,3 +131,7 @@ Tokio 的底层信号处理器是进程级的，监听器 Drop 不保证恢复 O
 ### DATE / TIME / TIMESTAMP：实施前原实现参考
 
 已取得[四种时区组合的真实 JDBC / Undo / 重绑定证据](evidence/mysql-temporal-reference/README.md)及[实施契约](mysql-temporal-compatibility-contract.md)，116 次观测。TIME 的原精度丢失、DATE 的历法缺口如实计为差异；TIMESTAMP 的原保真结果不能替代 Rust 正式回调与恢复验收。TIMESTAMP 已新增[选定 UTC 正式实现及回调](evidence/mysql-timestamp/README.md)，专门跨进程重启恢复已通过[独立进程补验](evidence/mysql-timestamp-restart/README.md)；DATE/TIME 继续实施，完整时间类型要求没有缩减。
+
+## 写入 LIKE 的会话模式
+
+UPDATE/DELETE 的有界 WHERE LIKE/NOT LIKE 已通过[完整当前 SQL 现场](evidence/write-like-full-matrix/README.md)。基础连接按既有契约固定 NO_BACKSLASH_ESCAPES；绑定模式中的反斜线与未经配置的 Java 默认模式含义不同，不能仅凭模式字符串相同宣称跨模式等价。需要字面量下划线时可用 `WHERE note LIKE ? ESCAPE '!'`，绑定 `a!_b`，避免依赖默认转义。原 Java 参考执行显式对齐支持模式，另独立保留默认模式/支持模式/显式 ESCAPE 的实际对照。SDK 没有替换用户模式文本；完整多会话模式支持仍待实施。

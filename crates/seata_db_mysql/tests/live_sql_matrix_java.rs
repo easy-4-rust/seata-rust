@@ -12,7 +12,7 @@ fn matrix() -> serde_json::Value {
 #[test]
 fn initial_sql_matrix_is_classified_without_broadening_unsupported_syntax() {
     let data = matrix();
-    assert_eq!(data["accepted"].as_array().unwrap().len(), 28);
+    assert_eq!(data["accepted"].as_array().unwrap().len(), 48);
     for case in data["accepted"].as_array().unwrap() {
         assert!(
             SqlRecognizerFactory::recognize(case["sql"].as_str().unwrap()).is_ok(),
@@ -21,7 +21,7 @@ fn initial_sql_matrix_is_classified_without_broadening_unsupported_syntax() {
         );
         assert_ne!(case["expected"], data["seed"]);
     }
-    assert_eq!(data["rejected"].as_array().unwrap().len(), 22);
+    assert_eq!(data["rejected"].as_array().unwrap().len(), 36);
     for sql in data["rejected"].as_array().unwrap() {
         assert!(
             SqlRecognizerFactory::recognize(sql.as_str().unwrap()).is_err(),
@@ -111,6 +111,22 @@ mod native {
             .collect::<Vec<_>>())
     }
 
+    fn parameters(case: &serde_json::Value) -> Vec<FieldValue> {
+        case["params"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| {
+                if p.is_null() {
+                    FieldValue::Null
+                } else if let Some(n) = p.as_i64() {
+                    FieldValue::Signed(n)
+                } else {
+                    FieldValue::Text(p.as_str().unwrap().into())
+                }
+            })
+            .collect()
+    }
     #[tokio::test]
     #[ignore = "requires owned original Java TC and MySQL; run native_sql_matrix.py"]
     async fn original_java_tc_executes_initial_sql_matrix() {
@@ -174,7 +190,7 @@ mod native {
         let data = matrix();
         for case in data["accepted"].as_array().unwrap() {
             let id = case["id"].as_str().unwrap();
-            sqlx::raw_sql("DROP TABLE IF EXISTS sql_matrix_records; CREATE TABLE sql_matrix_records(id INT PRIMARY KEY,v INT NULL,note VARCHAR(64) NULL) ENGINE=InnoDB; INSERT INTO sql_matrix_records VALUES(1,12,'one'),(2,20,'two'),(3,NULL,NULL),(4,40,'four')")
+            sqlx::raw_sql("DROP TABLE IF EXISTS sql_matrix_records; CREATE TABLE sql_matrix_records(id INT PRIMARY KEY,v INT NULL,note VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL) ENGINE=InnoDB; INSERT INTO sql_matrix_records VALUES(1,12,'one'),(2,20,'two'),(3,NULL,NULL),(4,40,'four')")
                 .execute(&mut admin).await.unwrap();
             assert_eq!(rows(&mut admin).await, data["seed"]);
             if id == "insert_single" {
@@ -195,6 +211,28 @@ mod native {
                     ));
                     forbidden.rollback().await.unwrap();
                 }
+                for case in data["no_match"].as_array().unwrap() {
+                    let mut local = source.begin().await.unwrap();
+                    assert_eq!(
+                        local
+                            .execute(
+                                &SqlRecognizerFactory::recognize(case["sql"].as_str().unwrap())
+                                    .unwrap(),
+                                &parameters(case)
+                            )
+                            .await
+                            .unwrap(),
+                        0
+                    );
+                    assert!(local.undo_logs().is_empty());
+                    local.rollback().await.unwrap();
+                    assert_eq!(rows(&mut admin).await, data["seed"]);
+                }
+                save(
+                    &out,
+                    "no-match.json",
+                    serde_json::json!({"cases":7,"affected_rows":0,"undo_logs":0,"rows":rows(&mut admin).await}),
+                );
                 assert_eq!(rows(&mut admin).await, data["seed"]);
                 save(
                     &out,
@@ -204,20 +242,7 @@ mod native {
             }
             let mut global = tm.begin(&cfg).await.unwrap();
             let xid = global.xid().clone();
-            let params: Vec<FieldValue> = case["params"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|p| {
-                    if p.is_null() {
-                        FieldValue::Null
-                    } else if let Some(n) = p.as_i64() {
-                        FieldValue::Signed(n)
-                    } else {
-                        FieldValue::Text(p.as_str().unwrap().into())
-                    }
-                })
-                .collect();
+            let params = parameters(case);
             let mut local = source.begin().await.unwrap();
             let affected = local
                 .execute(

@@ -115,7 +115,7 @@ impl BaseMySqlRecognizer {
         parameters: &mut usize,
         depth: usize,
         qualifier: Option<&str>,
-        read_like: bool,
+        predicate_like: bool,
     ) -> Result<(), SqlError> {
         if depth > 32 {
             return Err(SqlError::Budget {
@@ -123,7 +123,7 @@ impl BaseMySqlRecognizer {
             });
         }
         let mut child = |value: &Expr| {
-            Self::check_expression(value, parameters, depth + 1, qualifier, read_like)
+            Self::check_expression(value, parameters, depth + 1, qualifier, predicate_like)
         };
         match value {
             Expr::Identifier(name) if qualifier.is_some() => {
@@ -200,7 +200,7 @@ impl BaseMySqlRecognizer {
                 pattern,
                 escape_char,
                 ..
-            } if read_like => {
+            } if predicate_like => {
                 if escape_char
                     .as_ref()
                     .is_some_and(|value| value.chars().count() != 1)
@@ -234,8 +234,9 @@ impl BaseMySqlRecognizer {
         }
         Ok(())
     }
-    /// 参数为只读 WHERE、累计绑定数及合法限定名；返回有界纯谓词，LIKE 不扩大写入准入。
-    pub(crate) fn read_predicate(
+    /// 参数为原 WHERE、累计绑定数及合法限定名；返回供读取或写入镜像共用的有界纯谓词。
+    /// LIKE 模式只接受既有标量/绑定；SET/VALUES 仍走禁止 LIKE 的 expression 检查。
+    pub(crate) fn predicate(
         value: &Option<Expr>,
         parameters: &mut usize,
         qualifier: &str,
@@ -247,18 +248,5 @@ impl BaseMySqlRecognizer {
                 Ok(value.to_string())
             })
             .transpose()
-    }
-    /// 参数为原可选WHERE及累计占位符数；返回重建的条件或None，成功时保留绑定顺序。
-    pub(crate) fn predicate(
-        value: &Option<Expr>,
-        parameters: &mut usize,
-        qualifier: &str,
-    ) -> Result<Option<String>, SqlError> {
-        if let Some(value) = value {
-            Self::expression(value, parameters, 0, Some(qualifier))?;
-            Ok(Some(value.to_string()))
-        } else {
-            Ok(None)
-        }
     }
 }

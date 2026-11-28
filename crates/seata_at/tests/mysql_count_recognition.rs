@@ -50,5 +50,6 @@ fn unsafe_count_shapes_and_like_side_effects_are_rejected() {
         MySqlSelectRecognizer::recognize("SELECT id FROM items WHERE name LIKE ? ESCAPE '!'")
             .is_ok()
     );
-    assert!(SqlRecognizerFactory::recognize("DELETE FROM items WHERE name LIKE ?").is_err());
+    assert!(SqlRecognizerFactory::recognize("DELETE FROM items WHERE name LIKE ?").is_ok());
+    assert!(SqlRecognizerFactory::recognize("UPDATE items SET name=name LIKE ?").is_err());
 }
