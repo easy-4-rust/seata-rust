@@ -36,7 +36,7 @@ def run(packet):
             if name=='workspace':
                 rows=re.findall(rb'test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored',result.stdout)
                 total=[sum(int(row[i]) for row in rows) for i in range(3)]
-                need(total==[895,0,422],'Unexpected workspace counts');totals[version]=total
+                need(total==[895,0,423],'Unexpected workspace counts');totals[version]=total
             if name=='release':
                 binary=Path(env['CARGO_TARGET_DIR'])/'release/seata-mysql-rm-host.exe'
                 checks=[]

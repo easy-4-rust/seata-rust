@@ -61,3 +61,6 @@
 
 
 [宿主 Pending 恢复现场](../phase-2/evidence/mysql-rm-host-recovery/README.md)补齐双版本双方向四笔真实原 TC 事务：rbatis 原事务提交业务/Undo/摘要，第一宿主持久 Pending 后死亡，第二宿主 recover 拒绝仅空格改写的 Undo；恢复原字节且 PID 不变后原分支完成。独立数据库、日志重开、原 Java parser、固定 Java 状态枚举和透明逐连接帧核验通过；各 895 passed / 423 ignored、client/host 严格 Clippy 通过。首期宿主恢复项不再列为缺失，宿主 mTLS、证书运维、权限/负载/Linux、完整 SQL/写入器、生产门禁及 Phase 5–7 仍开放。
+
+
+[宿主 mTLS 材料与握手](../phase-2/evidence/mysql-rm-host-tls/README.md)取得双版本三十六个真实进程场景证据。正确身份先完成 TLS 1.3 双向握手再转发原 TC 登记，错误 SAN/根/客户端在实际握手阶段拒绝且无原生字节/TC 连接，六类材料错误静态拒绝；私钥仅在 D 盘。各 895 passed / 423 ignored、严格宿主/MySQL Clippy 与 Windows release 检查通过。采用显式回环终结器部署模型；数据库 TLS、TLS 下恢复组合、证书更新/吊销、生产代理、权限/负载/Linux 以及完整阶段仍开放。

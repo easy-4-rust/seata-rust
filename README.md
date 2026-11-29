@@ -99,3 +99,6 @@ WP05推进[SQL parser core原对象迁移](docs/phase-2/evidence/sqlparser-index
 
 
 [RM host 的 Pending 接管与 Undo 摘要恢复](docs/phase-2/evidence/mysql-rm-host-recovery/README.md)已通过双 Rust、提交/回滚四笔原 TC 事务：真实 Pending 后杀死首个宿主，第二宿主拒绝改写 Undo，恢复原字节后同一分支完成，日志重开为 Completed。rbatis 业务写入和原 Undo/SHA 共用原事务，原 Java parser 与原帧核验通过；各 895 passed / 423 ignored。完整生产与其余计划继续实施。
+
+
+[RM host mTLS 接入](docs/phase-2/evidence/mysql-rm-host-tls/README.md)已通过双 Rust 三十六个实际进程场景：真实双向握手/原 TC 登记、错误 SAN/根/客户端拒绝及六类材料预算/格式拒绝。明确采用认证回环 TLS 终结器，不冒充原 TC 原生 TLS。各 895 passed / 423 ignored、严格 Clippy 与 Windows 发布检查通过；证书运维及完整生产门禁继续。
