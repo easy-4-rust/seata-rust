@@ -40,9 +40,13 @@ def main():
     parser.add_argument("--database-tls", action="store_true")
     parser.add_argument("--tc-mtls", action="store_true")
     parser.add_argument("--version", choices=["1.99", "1.85"], default="1.99")
+    parser.add_argument("--isolated-host", action="store_true")
     args = parser.parse_args()
+    assert not args.isolated_host or (args.tc_mtls and args.database_tls), "isolation requires both TLS profiles"
     token = time.strftime("%Y%m%d_%H%M%S_") + uuid.uuid4().hex[:8]
     group = "linux-tc-mtls" if args.tc_mtls else ("linux-rm-host-database-tls" if args.database_tls else "linux-rm-host-recovery")
+    if args.isolated_host:
+        group = "linux-rm-host-isolation"
     out = ROOT / "docs/phase-2/evidence" / group / token
     work = Path("D:/codex-builds") / ("linux-rm-host-" + token)
     out.mkdir(parents=True)
@@ -133,6 +137,8 @@ def main():
     if args.tc_mtls:
         files += ["tools/formal-source-junit/linux_tc_mtls.py", "docs/phase-2/linux-tc-mtls-contract.md",
                   "crates/seata_transport/tests/live_tc_tls_sidecar.rs", "crates/seata_transport/tests/support/tc_tls_sidecar.rs"]
+    if args.isolated_host:
+        files += ["tools/formal-source-junit/linux_rm_host_isolation.py", "docs/phase-2/linux-rm-host-isolation-contract.md"]
     frozen = {name: sha(ROOT / name) for name in files}
     save(out / "source-inputs.json", frozen)
     save(out / "environment.json", dict(compiler=command("compiler", ["rustc", "+" + args.version + ".0", "-Vv"]).decode(),
@@ -208,6 +214,8 @@ def main():
         for direction in ["commit", "rollback"]:
             case = work / "runtime" / direction
             case.mkdir()
+            if args.isolated_host:
+                (case / "journal").mkdir()
             evidence = out / direction
             evidence.mkdir()
             relay = None
@@ -230,6 +238,8 @@ def main():
                 max_record_bytes=65536, max_leases=16), metrics=dict(address="127.0.0.1:0", token_env="SEATA_HOST_TOKEN"))
             if tls:
                 settings["database"].update(user="host_tls_one", tls=tls.settings())
+            if args.isolated_host:
+                settings["journal"]["path"] = "/journal/branches.log"
             if mtls:
                 client["transport"] = "mutual_tls"
                 settings["tc_tls"] = mtls.settings("one")
@@ -243,6 +253,7 @@ def main():
                        "-e", "SEATA_HOST_RECOVERY_OUT=/runtime/" + direction, "-e", "SEATA_HOST_RECOVERY_DIRECTION=" + direction,
                        "-e", "SEATA_MYSQL_PORT=3306", "-e", "SEATA_MYSQL_DATABASE=admission", "-e", "SEATA_MYSQL_PASSWORD=" + prior.PASSWORD,
                        "-e", "SEATA_RM_ENDPOINT=" + endpoint,
+                       *(["-e", "SEATA_HOST_RECOVERY_JOURNAL=/runtime/" + direction + "/journal/branches.log"] if args.isolated_host else []),
                        *(["-e", "SEATA_HOST_RECOVERY_TLS=/runtime/tc-tls"] if mtls else []),
                        *(["-e", "SEATA_HOST_RECOVERY_MYSQL_TLS=/runtime/mysql-tls", "-e", "SEATA_JAVA_MYSQL_TLS=/runtime/mysql-tls"] if tls else []),
                        "--entrypoint", "/b/" + binary.name],
@@ -255,6 +266,9 @@ def main():
                 held = sql(direction + "-held-control", control_query).split("\t")
                 assert held == ["0", "0", "0", "1", hashlib.sha256(original).hexdigest().upper()]
                 assert sql(direction + "-held-business", "SELECT v FROM rm_host_records WHERE id=1") == "11"
+                if args.isolated_host:
+                    command(direction + "-provision-journal-owner", ["docker", "exec", producer, "chown", "65532:65532",
+                        f"/runtime/{direction}/journal", f"/runtime/{direction}/journal/branches.log"])
                 sql(direction + "-held-tc", "SELECT xid,branch_id,resource_id,status FROM branch_table WHERE " + where + "; SELECT xid,branch_id,table_name,pk FROM lock_table WHERE " + where)
                 def fetch(address, path="/metrics", expected=200):
                     port = int(address.rsplit(":", 1)[1])
@@ -275,7 +289,11 @@ def main():
                     if mtls:
                         settings["tc_tls"] = mtls.settings(generation)
                     save(case / (generation + "-host.json"), settings)
-                    create(name, UBUNTU, [*common, "--mount", f"type=bind,source={binary.parent},target=/b,readonly",
+                    host_options = common
+                    if args.isolated_host:
+                        from linux_rm_host_isolation import options
+                        host_options = ["--network", "container:" + db, *options(work / "runtime", case / "journal")]
+                    create(name, UBUNTU, [*host_options, "--mount", f"type=bind,source={binary.parent},target=/b,readonly",
                            "-e", "SEATA_HOST_PASSWORD=" + prior.PASSWORD, "-e", "SEATA_HOST_TOKEN=" + TOKEN, "--entrypoint", "/b/" + binary.name],
                            ["--client-config", f"/runtime/{direction}/client.json", "--host-config", f"/runtime/{direction}/{generation}-host.json"])
                     def started():
@@ -287,6 +305,9 @@ def main():
                     assert fetch(event["address"], "/readyz") == "ready\n"
                     snapshot = live(name)
                     save(evidence / (generation + "-running.json"), snapshot)
+                    if args.isolated_host:
+                        from linux_rm_host_isolation import observe
+                        observe(command, save, evidence, direction + "-" + generation, name, direction, settings)
                     command(direction + "-" + generation + "-linux-sockets", ["docker", "exec", name, "sh", "-c", "cat /proc/1/stat; ls -l /proc/1/fd; cat /proc/net/tcp"])
                     if tls:
                         tls.sessions(sql, direction + "-" + generation + "-mysql-sessions", "host_tls_one" if generation == "one" else "host_tls_two")
@@ -343,6 +364,8 @@ def main():
                 assert counts == "0\t0\t0\t0"
                 if mtls:
                     mtls.stop(sidecar_name, case, evidence)
+                if args.isolated_host:
+                    shutil.copyfile(case / "journal/branches.log", case / "branches.log")
                 for path in case.iterdir():
                     if path.is_file():
                         shutil.copyfile(path, evidence / path.name)
@@ -364,6 +387,7 @@ def main():
         assert frozen == {name: sha(ROOT / name) for name in frozen}
         save(out / "result.json", dict(status="passed", versions=[args.version], directions=["commit", "rollback"], globals=2,
              database_tls=args.database_tls,
+             isolated_host=args.isolated_host,
              tc_mtls=args.tc_mtls, frame_recorder_platform="Linux" if mtls else "Windows",
              native_linux_components=["normal-feature RM host", "rbatis producer", "original Java TC", "MySQL"],
              controller_platform="Windows", original_java_parser_platform="Windows", original_tc_sha256=sha(jar)))

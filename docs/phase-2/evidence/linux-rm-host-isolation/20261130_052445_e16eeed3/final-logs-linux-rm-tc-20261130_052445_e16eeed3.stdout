@@ -1,0 +1,37 @@
+███████╗███████╗ █████╗ ████████╗ █████╗
+██╔════╝██╔════╝██╔══██╗╚══██╔══╝██╔══██╗
+███████╗█████╗  ███████║   ██║   ███████║
+╚════██║██╔══╝  ██╔══██║   ██║   ██╔══██║
+███████║███████╗██║  ██║   ██║   ██║  ██║
+╚══════╝╚══════╝╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝
+
+
+21:25:11.433  INFO --- [                     main] [der$InnerEnhancedServiceLoader] [lExtensionDefinition]  [] : Ignore load compatible class io.seata.config.ExtConfigurationProvider, because is not assignable from origin type org.apache.seata.config.ExtConfigurationProvider
+21:25:11.506  INFO --- [                     main] [ta.config.ConfigurationFactory] [                load]  [] : load Configuration from :FileConfiguration$$EnhancerByCGLIB$$9e6bf6fd
+21:25:11.539  INFO --- [                     main] [seata.server.ServerApplication] [         logStarting]  [] : Starting ServerApplication v2.8.0-SNAPSHOT using Java 17.0.21.1 with PID 1 (/runtime/seata-server.jar started by root in /)
+21:25:11.539  INFO --- [                     main] [seata.server.ServerApplication] [ogStartupProfileInfo]  [] : No active profile set, falling back to 1 default profile: "default"
+21:25:12.699  WARN --- [                     main] [read.ThreadPoolExecutorFactory] [        loadOptional]  [] : Virtual thread pool SPI provider 'virtual' is not available on the classpath. Virtual threads cannot be used.
+21:25:12.726  INFO --- [                     main] [rver.lock.LockerManagerFactory] [                init]  [] : use lock store mode: db
+21:25:12.874  INFO --- [                     main] [seata.server.ServerApplication] [          logStarted]  [] : Started ServerApplication in 2.489 seconds (process running for 3.846)
+21:25:13.128  INFO --- [                     main] [a.server.session.SessionHolder] [                init]  [] : use session store mode: db
+21:25:13.549  INFO --- [                     main] [aba.druid.pool.DruidDataSource] [                init]  [] : {dataSource-1} inited
+21:25:13.710  INFO --- [                     main] [rpc.netty.NettyServerBootstrap] [               start]  [] : Server started, service listen port: 8091
+21:25:13.724  INFO --- [                     main] [ache.seata.server.ServerRunner] [                 run]  [] : 
+ you can visit seata console UI on namingserver. 
+ log path: /runtime/logs.
+21:25:13.724  INFO --- [                     main] [ache.seata.server.ServerRunner] [                 run]  [] : seata server started in 847 millSeconds
+21:25:24.122  INFO --- [rverHandlerThread_1_1_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:3306/admission', version='1.1.0', applicationId='rm-host-rust', transactionServiceGroup='cross_lock', extraData='null'},channel:[id: 0x739acea9, L:/127.0.0.1:8091 - R:/127.0.0.1:39144],client version:1.1.0
+21:25:24.128  INFO --- [tyServerEPollWorker_1_1_4] [rocessor.server.RegTmProcessor] [      onRegTmMessage]  [] : TM register success,message:RegisterTMRequest{version='1.1.0', applicationId='rm-host-rust', transactionServiceGroup='cross_lock', extraData=''},channel:[id: 0x90f8178a, L:/127.0.0.1:8091 - R:/127.0.0.1:39140],client version:1.1.0,client protocol-version:null
+21:25:24.132  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='rm-host-recovery', timeout=180000}, clientIp: 127.0.0.1, vgroup: cross_lock
+21:25:24.149  INFO --- [rverHandlerThread_1_2_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [172.17.0.2:8091:829512465710649345] : Begin new global transaction applicationId: rm-host-rust,transactionServiceGroup: cross_lock, transactionName: rm-host-recovery,timeout:180000,xid:172.17.0.2:8091:829512465710649345
+21:25:24.149  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='172.17.0.2:8091:829512465710649345', extraData='null', resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: cross_lock
+21:25:24.206  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='172.17.0.2:8091:829512465710649345', branchType=AT, resourceId='jdbc:mysql://127.0.0.1:3306/admission', lockKey='rm_host_records:1', applicationData='null'}, clientIp: 127.0.0.1, vgroup: cross_lock
+21:25:24.230  INFO --- [rverHandlerThread_1_3_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [172.17.0.2:8091:829512465710649345] : Register branch successfully, xid = 172.17.0.2:8091:829512465710649345, branchId = 829512465710649347, resourceId = jdbc:mysql://127.0.0.1:3306/admission ,lockKeys = rm_host_records:1
+21:25:24.231  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=829512465710649347, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: cross_lock
+21:25:24.347  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchReportRequest{xid='172.17.0.2:8091:829512465710649345', branchId=829512465710649347, resourceId='jdbc:mysql://127.0.0.1:3306/admission', status=PhaseOne_Done, applicationData='null', branchType=AT}, clientIp: 127.0.0.1, vgroup: cross_lock
+21:25:24.353  INFO --- [rverHandlerThread_1_4_500] [erver.coordinator.AbstractCore] [        branchReport]  [172.17.0.2:8091:829512465710649345] : Report branch status successfully, xid = 172.17.0.2:8091:829512465710649345, branchId = 829512465710649347
+21:25:24.353  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchReportResponse{resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: cross_lock
+21:25:24.359  INFO --- [tyServerEPollWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 127.0.0.1:39144 to server channel inactive.
+21:25:24.360  INFO --- [tyServerEPollWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x739acea9, L:/127.0.0.1:8091 ! R:/127.0.0.1:39144]context:RpcContext{applicationId='rm-host-rust', transactionServiceGroup='cross_lock', clientId='rm-host-rust:127.0.0.1:39144', channel=[id: 0x739acea9, L:/127.0.0.1:8091 ! R:/127.0.0.1:39144], resourceSets=[]}
+21:25:36.386  INFO --- [tyServerEPollWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 127.0.0.1:39140 to server channel inactive.
+21:25:36.386  INFO --- [tyServerEPollWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x90f8178a, L:/127.0.0.1:8091 ! R:/127.0.0.1:39140]context:RpcContext{applicationId='rm-host-rust', transactionServiceGroup='cross_lock', clientId='rm-host-rust:127.0.0.1:39140', channel=[id: 0x90f8178a, L:/127.0.0.1:8091 ! R:/127.0.0.1:39140], resourceSets=null}

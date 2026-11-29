@@ -53,6 +53,9 @@ async fn original_tc_retries_same_branch_after_host_crash_and_undo_restore() {
 
 async fn run() {
     let out = PathBuf::from(std::env::var("SEATA_HOST_RECOVERY_OUT").unwrap());
+    let journal_path = std::env::var_os("SEATA_HOST_RECOVERY_JOURNAL")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| out.join("branches.log"));
     assert!(out.is_absolute());
     let commit = std::env::var("SEATA_HOST_RECOVERY_DIRECTION").unwrap() == "commit";
     let phase = if commit {
@@ -137,7 +140,7 @@ async fn run() {
     let tm = tm_builder.build().unwrap();
     let catalog = ResourceCatalog::new(1, 32767).unwrap();
     catalog.register(manager.clone()).unwrap();
-    let store = FileBranchStore::open(out.join("branches.log"), options())
+    let store = FileBranchStore::open(journal_path.clone(), options())
         .await
         .unwrap();
     let rm_builder =
@@ -263,7 +266,7 @@ async fn run() {
     };
     let coordinate = async {
         signal(&out, "host-one-stopped").await;
-        let store = FileBranchStore::open(out.join("branches.log"), options())
+        let store = FileBranchStore::open(journal_path.clone(), options())
             .await
             .unwrap();
         let lease = store.lease(branch_identity.clone(), phase).await.unwrap();
@@ -276,7 +279,7 @@ async fn run() {
             serde_json::json!({"xid":xid.as_str(),"branch_id":branch,"state":"Pending","pending":1}),
         );
         drop(store);
-        std::fs::copy(out.join("branches.log"), out.join("pending-journal.bin")).unwrap();
+        std::fs::copy(&journal_path, out.join("pending-journal.bin")).unwrap();
         barrier.rollback().await.unwrap();
         let mut altered = witness.0.clone();
         altered.push(b' ');
@@ -333,7 +336,7 @@ async fn run() {
         serde_json::json!({"xid":xid.as_str(),"branch_id":branch,"value":value,"tc_status":"Finished"}),
     );
     signal(&out, "host-two-stopped").await;
-    let store = FileBranchStore::open(out.join("branches.log"), options())
+    let store = FileBranchStore::open(journal_path.clone(), options())
         .await
         .unwrap();
     let lease = store.lease(branch_identity, phase).await.unwrap();

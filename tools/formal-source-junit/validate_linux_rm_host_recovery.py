@@ -116,7 +116,7 @@ def verify(out):
             assert not any("stdin-shutdown" in arg for arg in state["Config"]["Cmd"])
             mounts = {m["Destination"]: m for m in state["Mounts"]}
             assert mounts["/runtime"]["Source"].replace("\\", "/").upper().startswith("D:/")
-            assert mounts["/runtime"]["RW"] and not mounts["/b"]["RW"]
+            assert mounts["/runtime"]["RW"] == (not result.get("isolated_host", False)) and not mounts["/b"]["RW"]
             started = load(folder / (generation + "-started.json"))
             assert started["pid"] == 1 and started["event"] == "started"
             sockets = (out / (direction + "-" + generation + "-linux-sockets.stdout")).read_text()
