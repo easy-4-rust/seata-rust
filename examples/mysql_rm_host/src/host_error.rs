@@ -9,6 +9,7 @@ pub struct HostError {
     pub(crate) client_cleanup_failed: bool,
     pub(crate) database_cleanup_failed: bool,
     pub(crate) metrics_cleanup_failed: bool,
+    pub(crate) structured_logs_cleanup_failed: bool,
 }
 impl HostError {
     fn new(code: u8, stage: &'static str) -> Self {
@@ -18,6 +19,7 @@ impl HostError {
             client_cleanup_failed: false,
             database_cleanup_failed: false,
             metrics_cleanup_failed: false,
+            structured_logs_cleanup_failed: false,
         }
     }
     pub(crate) fn usage() -> Self {
@@ -39,9 +41,13 @@ impl HostError {
     }
     /// 无参数；返回固定 schema 1 脱敏诊断值，不含路径、身份或凭据。
     pub fn diagnostic(&self) -> serde_json::Value {
-        serde_json::json!({"schema_version":1,"event":"error","stage":self.stage,"exit_code":self.code,
+        let mut value = serde_json::json!({"schema_version":1,"event":"error","stage":self.stage,"exit_code":self.code,
             "client_cleanup_failed":self.client_cleanup_failed,"database_cleanup_failed":self.database_cleanup_failed,
-            "metrics_cleanup_failed":self.metrics_cleanup_failed})
+            "metrics_cleanup_failed":self.metrics_cleanup_failed});
+        if self.structured_logs_cleanup_failed {
+            value["structured_logs_cleanup_failed"] = serde_json::Value::Bool(true);
+        }
+        value
     }
 }
 impl fmt::Display for HostError {

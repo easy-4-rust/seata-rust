@@ -12,6 +12,7 @@ pub(crate) struct HostSettings {
     pub(crate) database: HostDatabaseSettings,
     pub(crate) journal: HostJournalSettings,
     pub(crate) metrics: HostMetricsSettings,
+    pub(crate) structured_logs: Option<crate::host_logging_settings::HostLoggingSettings>,
     pub(crate) tc_tls: Option<HostTlsSettings>,
     pub(crate) registration_extra_data_env: Option<String>,
     pub(crate) owner_stop_scope_env: Option<String>,

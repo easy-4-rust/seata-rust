@@ -134,7 +134,11 @@ def verify(out):
         assert commands[direction + "-sigterm"]["argv"] == ["docker", "kill", "--signal", "SIGTERM", second["Name"].lstrip("/")]
         assert commands[direction + "-sigterm"]["exit_code"] == 0
         assert (out / (direction + "-listener-closed.stdout")).read_text().strip() == "closed"
-        assert json.loads((out / (direction + "-second-logs.stdout")).read_bytes().splitlines()[-1]) == dict(schema_version=1, event="stopped", clean=True)
+        stopped_event = json.loads((out / (direction + "-second-logs.stdout")).read_bytes().splitlines()[-1])
+        if result.get("structured_logs"):
+            report = stopped_event.pop("structured_logs")
+            assert report["written_records"] == report["synchronized_records"] and report["sync_operations"] > 0
+        assert stopped_event == dict(schema_version=1, event="stopped", clean=True)
         assert "1 passed; 0 failed" in (out / (direction + "-producer-logs.stdout")).read_text()
         for name in ["end-started.json", "end-result.json"]:
             end = load(folder / name)

@@ -33,7 +33,9 @@ fn main() -> ExitCode {
             };
             match runtime.block_on(async {
                 let mut control=ProcessControl::new(args.stdin_shutdown())?;
-                let config=HostConfig::load(&args)?;
+                let mut config=HostConfig::load(&args)?;
+                let logging=config.start_process_logging().await?;
+                let result=async {
                 let host=tokio::select! {biased;
                     stop=control.wait()=>{stop?;return Err(runtime_error("startup_cancelled"));},
                     host=MySqlRmHost::start(config)=>host?,
@@ -47,7 +49,16 @@ fn main() -> ExitCode {
                 let shutdown=host.shutdown().await;
                 // 无论停止源是否有效，都先尝试完整资源清理；清理失败优先返回其独立标志。
                 shutdown?;stop?;
-                match emit("{\"schema_version\":1,\"event\":\"stopped\",\"clean\":true}\n") {
+                Ok(())
+                }.await;
+                let report=if let Some(logging)=logging {Some(logging.finish(result).await?)} else {result?;None};
+                let mut stopped=serde_json::json!({"schema_version":1,"event":"stopped","clean":true});
+                if let Some(report)=report {
+                    stopped["structured_logs"]=serde_json::json!({"written_records":report.written_records,
+                        "synchronized_records":report.synchronized_records,"written_bytes":report.written_bytes,
+                        "sync_operations":report.sync_operations});
+                }
+                match emit(&(stopped.to_string()+"\n")) {
                     Ok(())=>Ok(()),Err(error) if error.kind()==io::ErrorKind::BrokenPipe=>Ok(()),Err(_)=>Err(runtime_error("stdout_write")),
                 }
             }) {Ok(())=>ExitCode::SUCCESS,Err(error)=>fail(error)}

@@ -91,6 +91,9 @@ impl MySqlRmHost {
         .with_mysql_recovery(source.recovery_metrics_sampler())
         .with_mysql_undo(source.undo_metrics_sampler())
         .with_mysql_phase_one(source.phase_one_metrics_sampler());
+        if let Some(logs) = config.log_sampler {
+            sources = sources.with_structured_logs(logs);
+        }
         if let Some(tm) = client.transaction_manager() {
             sources = sources.with_tm_calls(tm.metrics_sampler());
         }

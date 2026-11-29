@@ -18,6 +18,8 @@ use std::{
 /// 所有静态配置与受限材料均已校验的宿主资产，不建立数据库或登记连接。
 /// 对应 Java: 客户端及数据源初始化配置职责；Rust 显式运行资产扩展。
 pub struct HostConfig {
+    structured_logs: Option<crate::host_logging_settings::HostLoggingSettings>,
+    pub(crate) log_sampler: Option<seata_observability::StructuredLogSampler>,
     pub(crate) client: ClientConfig,
     pub(crate) database: MySqlOptions,
     pub(crate) profile: MySqlJdbcProfile,
@@ -41,6 +43,9 @@ impl HostConfig {
             .map_err(|_| HostError::config("host_document"))?;
         if settings.schema_version != 1 {
             return Err(HostError::config("host_schema"));
+        }
+        if let Some(logging) = &settings.structured_logs {
+            logging.validate()?;
         }
         let at_permissions = settings
             .at_permissions
@@ -179,6 +184,8 @@ impl HostConfig {
             })
             .transpose()?;
         Ok(Self {
+            structured_logs: settings.structured_logs,
+            log_sampler: None,
             client,
             database,
             profile,
@@ -190,6 +197,17 @@ impl HostConfig {
             owner_stop_scope,
             at_permissions,
         })
+    }
+    /// 无参数；显式创建新日志文件并安装本进程订阅器，返回必须在业务关闭后 finish 的控制器。
+    /// 缺省配置返回 None，不创建文件或安装全局值；MySqlRmHost::start 不隐式调用本方法。
+    pub async fn start_process_logging(&mut self) -> Result<Option<crate::HostLog>, HostError> {
+        if let Some(settings) = self.structured_logs.take() {
+            let (logs, sampler) = crate::HostLog::start(settings).await?;
+            self.log_sampler = Some(sampler);
+            Ok(Some(logs))
+        } else {
+            Ok(None)
+        }
     }
 }
 

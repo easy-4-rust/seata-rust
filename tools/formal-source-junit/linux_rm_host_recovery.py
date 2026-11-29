@@ -42,15 +42,19 @@ def main():
     parser.add_argument("--version", choices=["1.99", "1.85"], default="1.99")
     parser.add_argument("--isolated-host", action="store_true")
     parser.add_argument("--least-privilege", action="store_true")
+    parser.add_argument("--structured-logs", action="store_true")
     args = parser.parse_args()
     assert not args.isolated_host or (args.tc_mtls and args.database_tls), "isolation requires both TLS profiles"
     assert not args.least_privilege or args.isolated_host, "separated grants require the isolated TLS profile"
+    assert not args.structured_logs or args.least_privilege, "logging profile requires separated privileges"
     token = time.strftime("%Y%m%d_%H%M%S_") + uuid.uuid4().hex[:8]
     group = "linux-tc-mtls" if args.tc_mtls else ("linux-rm-host-database-tls" if args.database_tls else "linux-rm-host-recovery")
     if args.isolated_host:
         group = "linux-rm-host-isolation"
     if args.least_privilege:
         group = "linux-rm-host-privileges"
+    if args.structured_logs:
+        group = "linux-rm-host-logging"
     out = ROOT / "docs/phase-2/evidence" / group / token
     work = Path("D:/codex-builds") / ("linux-rm-host-" + token)
     out.mkdir(parents=True)
@@ -147,6 +151,8 @@ def main():
         files += ["tools/formal-source-junit/linux_rm_host_privileges.py", "tools/formal-source-junit/rm_host_least_privilege.py",
                   "docs/phase-2/linux-rm-host-privileges-contract.md", "docs/phase-1/mysql-rm-host-privileges-contract.md",
                   *["deploy/mysql/" + name for name in ["at_rm_grants.sql.in", "at_writer_grants.sql.in", "at_metadata_grants.sql.in"]]]
+    if args.structured_logs:
+        files += ["docs/phase-1/mysql-rm-host-logging-contract.md"]
     frozen = {name: sha(ROOT / name) for name in files}
     save(out / "source-inputs.json", frozen)
     save(out / "environment.json", dict(compiler=command("compiler", ["rustc", "+" + args.version + ".0", "-Vv"]).decode(),
@@ -304,6 +310,10 @@ def main():
                         settings["database"].update(user="host_tls_one" if generation == "one" else "host_tls_two", tls=tls.settings())
                     if mtls:
                         settings["tc_tls"] = mtls.settings(generation)
+                    if args.structured_logs:
+                        settings["structured_logs"] = dict(path=f"/journal/{generation}-events.jsonl",capacity=256,
+                            maximum_record_bytes=8192,maximum_file_bytes=8388608,records_per_sync=16,
+                            sync_interval_ms=100,shutdown_timeout_ms=5000)
                     save(case / (generation + "-host.json"), settings)
                     host_options = common
                     if args.isolated_host:
@@ -376,7 +386,11 @@ def main():
                 stopped = inspect(two)
                 save(evidence / "stopped.json", stopped)
                 logs = command(direction + "-second-logs", ["docker", "logs", two])
-                assert json.loads(logs.splitlines()[-1]) == dict(schema_version=1, event="stopped", clean=True)
+                stopped_event = json.loads(logs.splitlines()[-1])
+                if args.structured_logs:
+                    report = stopped_event.pop("structured_logs")
+                    assert report["written_records"] == report["synchronized_records"] and report["sync_operations"] > 0
+                assert stopped_event == dict(schema_version=1, event="stopped", clean=True)
                 probe_port = int(second["address"].rsplit(":", 1)[1])
                 command(direction + "-listener-closed", ["docker", "exec", tc, "bash", "-c",
                     f"if (echo >/dev/tcp/127.0.0.1/{probe_port}) 2>/dev/null; then exit 1; fi; echo closed"])
@@ -391,6 +405,11 @@ def main():
                     mtls.stop(sidecar_name, case, evidence)
                 if args.isolated_host:
                     shutil.copyfile(case / "journal/branches.log", case / "branches.log")
+                if args.structured_logs:
+                    for generation in ["one", "two"]:
+                        shutil.copyfile(case / "journal" / (generation + "-events.jsonl"), evidence / (generation + "-events.jsonl"))
+                        command(direction + "-" + generation + "-log-permissions", ["docker", "exec", tc,
+                            "stat", "-c", "%a %u %g", f"/runtime/{direction}/journal/{generation}-events.jsonl"])
                 for path in case.iterdir():
                     if path.is_file():
                         shutil.copyfile(path, evidence / path.name)
@@ -414,6 +433,7 @@ def main():
              database_tls=args.database_tls,
              isolated_host=args.isolated_host,
              least_privilege=args.least_privilege,
+             structured_logs=args.structured_logs,
              tc_mtls=args.tc_mtls, frame_recorder_platform="Linux" if mtls else "Windows",
              native_linux_components=["normal-feature RM host", "rbatis producer", "original Java TC", "MySQL"],
              controller_platform="Windows", original_java_parser_platform="Windows", original_tc_sha256=sha(jar)))

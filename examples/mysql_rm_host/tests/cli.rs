@@ -70,6 +70,72 @@ fn config_error(client: &std::path::Path, host: &std::path::Path) -> serde_json:
 }
 
 #[test]
+fn explicit_logging_refuses_overwrite_and_closes_after_startup_failure() {
+    let (client, host) = documents();
+    let path = host.parent().unwrap().join("events.jsonl");
+    let mut settings: serde_json::Value =
+        serde_json::from_slice(&fs::read(&host).unwrap()).unwrap();
+    settings["structured_logs"] = serde_json::json!({"path":path,"capacity":16,"maximum_record_bytes":8192,
+        "maximum_file_bytes":1048576,"records_per_sync":1,"sync_interval_ms":10,"shutdown_timeout_ms":1000});
+    let execute = |settings: &serde_json::Value| {
+        fs::write(&host, serde_json::to_vec(settings).unwrap()).unwrap();
+        let mut child = Command::new(env!("CARGO_BIN_EXE_seata-mysql-rm-host"))
+            .args([
+                "--client-config".as_ref(),
+                client.as_os_str(),
+                "--host-config".as_ref(),
+                host.as_os_str(),
+            ])
+            .env("SEATA_HOST_TEST_PASSWORD", "log-secret-password")
+            .env(
+                "SEATA_HOST_TEST_TOKEN",
+                "log-secret-token-12345678901234567890",
+            )
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let end = Instant::now() + Duration::from_secs(10);
+        while child.try_wait().unwrap().is_none() {
+            if Instant::now() >= end {
+                child.kill().unwrap();
+                panic!("logging child exceeded deadline");
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        child.wait_with_output().unwrap()
+    };
+    let mut invalid = settings.clone();
+    invalid["structured_logs"]["capacity"] = serde_json::json!(0);
+    let result = execute(&invalid);
+    assert_eq!(result.status.code(), Some(78));
+    assert_eq!(
+        serde_json::from_slice::<serde_json::Value>(&result.stderr).unwrap()["stage"],
+        "structured_logging"
+    );
+    assert!(!path.exists());
+    fs::write(&path, b"existing-log-must-survive\n").unwrap();
+    let result = execute(&settings);
+    assert_eq!(result.status.code(), Some(1));
+    assert_eq!(
+        serde_json::from_slice::<serde_json::Value>(&result.stderr).unwrap()["stage"],
+        "structured_log_open"
+    );
+    assert_eq!(fs::read(&path).unwrap(), b"existing-log-must-survive\n");
+    fs::remove_file(&path).unwrap();
+    let result = execute(&settings);
+    assert_eq!(result.status.code(), Some(1));
+    let error: serde_json::Value = serde_json::from_slice(&result.stderr).unwrap();
+    assert_eq!(error["stage"], "database_connect");
+    assert!(error.get("structured_logs_cleanup_failed").is_none());
+    assert!(path.is_file());
+    assert!(!String::from_utf8_lossy(&fs::read(&path).unwrap()).contains("log-secret"));
+    // 文件任务完成后可重新独占打开，不把 Drop 请求当作同步完成证明。
+    fs::OpenOptions::new().write(true).open(&path).unwrap();
+}
+
+#[test]
 fn help_version_and_usage_are_real_process_protocols() {
     for flag in ["--help", "--version"] {
         let out = run(&[flag.as_ref()]);
