@@ -1,5 +1,7 @@
 # Linux 正常 RM 宿主强杀、重启与原 TC 重试
 
+当前工具在增加数据库 TLS 选项及固定 D 盘临时目录后，已[重新完成普通路径两笔回归](20261130_042218_d5334265/result.json)并通过[独立核验](20261130_042218_d5334265/audit/independent-validation.json)，catalog 为 `8a43700c6c8b965516862d167ba03bc3fb9946dac236a4a3f580a6cf6c13fb07`。以下记录保留原提交阶段的现场与统计；匹配当前工具源码的复核使用本次回归包。[数据库 TLS 组合](../linux-rm-host-database-tls/README.md)另有独立证据。
+
 对应 [WP07 增量契约](../../linux-rm-host-recovery-contract.md)。本轮仅新增运行器、核验器和证据，未修改生产 Rust、配置接口、依赖锁或默认实验提交门槛。
 
 最终现场：[20261130_040227_2c163021](20261130_040227_2c163021/result.json)。Rust **1.99.0 b940084d7** GNU ELF 的正常功能 RM 宿主、原有 rbatis 生产者、固定原 Java TC 和 MySQL 均实际运行于 Linux 容器。Windows 运行控制器、透明帧记录器及原 Java Undo parser。原 TC JAR SHA-256 为 `aef2e8386c97deb78b45c6ad662ad601447def6f5c23537b7d5b1a314654c5d5`；Linux JVM 实际版本为 Temurin 17.0.21.1。

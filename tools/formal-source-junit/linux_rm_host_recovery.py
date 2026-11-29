@@ -37,9 +37,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-json", type=Path, required=True)
     parser.add_argument("--build-log", type=Path, required=True)
+    parser.add_argument("--database-tls", action="store_true")
     args = parser.parse_args()
     token = time.strftime("%Y%m%d_%H%M%S_") + uuid.uuid4().hex[:8]
-    out = ROOT / "docs/phase-2/evidence/linux-rm-host-recovery" / token
+    out = ROOT / ("docs/phase-2/evidence/linux-rm-host-database-tls" if args.database_tls else "docs/phase-2/evidence/linux-rm-host-recovery") / token
     work = Path("D:/codex-builds") / ("linux-rm-host-" + token)
     out.mkdir(parents=True)
     for name in ["data", "runtime", "runtime/tmp", "runtime/logs"]:
@@ -47,9 +48,11 @@ def main():
     print(out, flush=True)
     commands = []
     owned = []
-    def command(label, argv, data=None, timeout=180, check=True):
+    def command(label, argv, data=None, timeout=180, check=True, extra_env=None):
         value = subprocess.run(list(map(str, argv)), cwd=ROOT, input=data,
-                               capture_output=True, timeout=timeout)
+                               capture_output=True, timeout=timeout, env=os.environ | dict(
+                                   TEMP="D:/Temp", TMP="D:/Temp", PYTHONDONTWRITEBYTECODE="1",
+                                   DOCKER_CONFIG="D:/Temp/seata-docker-config") | (extra_env or {}))
         (out / (label + ".stdout")).write_bytes(value.stdout)
         (out / (label + ".stderr")).write_bytes(value.stderr)
         commands.append(dict(label=label, argv=list(map(str, argv)), exit_code=value.returncode))
@@ -119,6 +122,8 @@ def main():
     files += [str(Path(__file__).relative_to(ROOT)).replace("\\", "/"),
               "tools/formal-source-junit/rm_host_recovery_proxy.py", "tools/java-go-at-shared-lock/proxy.py",
               "tools/java-go-at-shared-lock/wire.py", "tools/formal-source-junit/SqlMatrixUndoOracle.java"]
+    if args.database_tls:
+        files += ["tools/formal-source-junit/linux_rm_host_mysql_tls.py", "docs/phase-2/linux-rm-host-database-tls-contract.md"]
     frozen = {name: sha(ROOT / name) for name in files}
     save(out / "source-inputs.json", frozen)
     save(out / "environment.json", dict(compiler=command("compiler", ["rustc", "+stable", "-Vv"]).decode(),
@@ -128,10 +133,15 @@ def main():
     db = "linux-rm-db-" + token.lower()
     tc = "linux-rm-tc-" + token.lower()
     observations = []
+    tls = None
+    if args.database_tls:
+        from linux_rm_host_mysql_tls import LinuxMySqlTls
+        tls = LinuxMySqlTls(ROOT, work, out, command, prior, token, UBUNTU)
+        tls.prepare()
     try:
         create(db, MYSQL, ["--mount", f"type=bind,source={work / 'data'},target=/var/lib/mysql",
                "-p", f"127.0.0.1:{tc_port}:8091", "-e", "MYSQL_ROOT_PASSWORD=" + prior.PASSWORD,
-               "-e", "MYSQL_ROOT_HOST=%", "-e", "MYSQL_DATABASE=admission"], [])
+               "-e", "MYSQL_ROOT_HOST=%", "-e", "MYSQL_DATABASE=admission", *(tls.mount() if tls else [])], tls.server_options() if tls else [])
         sql_base = ["docker", "exec", "-e", "MYSQL_PWD=" + prior.PASSWORD, db,
                     "mysql", "--default-character-set=utf8mb4", "-h127.0.0.1", "-uroot", "-r", "-N", "-B", "admission", "-e"]
         def sql(label, query):
@@ -147,10 +157,16 @@ def main():
         resource = "jdbc:mysql://127.0.0.1:3306/admission"
         ddl += f"INSERT INTO seata_rs_at_resource_binding(slot,resource_id,tinyint1_is_bit,jdbc_profile) VALUES(1,X'{resource.encode().hex()}',1,1);".encode()
         command("apply-schema", ["docker", "exec", "-i", "-e", "MYSQL_PWD=" + prior.PASSWORD, db, "mysql", "-uroot", "admission"], ddl)
+        host_ip = command("docker-host-address", ["docker", "run", "--rm", "--pull=never", UBUNTU, "getent", "ahostsv4", "host.docker.internal"]).decode().split()[0]
+        if tls:
+            tls.configure(sql)
+            tls.refusals(db, sql, Path(artifacts["seata-mysql-rm-host"]["path"]), host_ip)
         template = ROOT / "docs/phase-2/evidence/exact-temporal-rust-owner-java/20261128_133635_d5470cdb/application.yml"
         config = re.sub(r"service-port: \d+", "service-port: 8091", template.read_text())
         config = re.sub(r"path: .*?/logs", "path: /runtime/logs", config)
         config = re.sub(r"jdbc:mysql://127\.0\.0\.1:\d+/admission", resource, config)
+        if tls:
+            config = config.replace("useSSL=false", "useSSL=true&sslMode=VERIFY_IDENTITY&trustCertificateKeyStoreType=PKCS12&trustCertificateKeyStoreUrl=file:/runtime/mysql-tls/trust.p12&trustCertificateKeyStorePassword=" + prior.PASSWORD)
         (work / "runtime/application.yml").write_text(config, encoding="utf-8")
         (out / "application.yml").write_text(config, encoding="utf-8")
         create(tc, JRE, ["--network", "container:" + db, "--mount", f"type=bind,source={work / 'runtime'},target=/runtime", "--entrypoint", "java"],
@@ -168,7 +184,6 @@ def main():
         wait(tc_ready, tc, 90)
         command("linux-java-runtime", ["docker", "exec", tc, "java", "-XshowSettings:properties", "-version"])
         command("linux-kernel", ["docker", "exec", tc, "uname", "-a"])
-        host_ip = command("docker-host-address", ["docker", "run", "--rm", "--pull=never", UBUNTU, "getent", "ahostsv4", "host.docker.internal"]).decode().split()[0]
         save(out / "tc-runtime.json", live(tc))
         for direction in ["commit", "rollback"]:
             case = work / "runtime" / direction
@@ -185,7 +200,9 @@ def main():
                 create(producer, UBUNTU, [*common, "--mount", f"type=bind,source={binary.parent},target=/b,readonly",
                        "-e", "SEATA_HOST_RECOVERY_OUT=/runtime/" + direction, "-e", "SEATA_HOST_RECOVERY_DIRECTION=" + direction,
                        "-e", "SEATA_MYSQL_PORT=3306", "-e", "SEATA_MYSQL_DATABASE=admission", "-e", "SEATA_MYSQL_PASSWORD=" + prior.PASSWORD,
-                       "-e", f"SEATA_RM_ENDPOINT={host_ip}:{proxy_port}", "--entrypoint", "/b/" + binary.name],
+                       "-e", f"SEATA_RM_ENDPOINT={host_ip}:{proxy_port}",
+                       *(["-e", "SEATA_HOST_RECOVERY_MYSQL_TLS=/runtime/mysql-tls", "-e", "SEATA_JAVA_MYSQL_TLS=/runtime/mysql-tls"] if tls else []),
+                       "--entrypoint", "/b/" + binary.name],
                        [prior.TEST, "--ignored", "--exact", "--nocapture"])
                 phase = wait_json(case, "phase-held.json", producer)
                 assert phase["resource"] == resource and phase["lock"] == "rm_host_records:1"
@@ -220,9 +237,12 @@ def main():
                 def start_host(generation):
                     name = "linux-rm-host-" + direction + "-" + generation + "-" + token.lower()
                     binary = Path(artifacts["seata-mysql-rm-host"]["path"])
+                    if tls:
+                        settings["database"].update(user="host_tls_one" if generation == "one" else "host_tls_two", tls=tls.settings())
+                    save(case / (generation + "-host.json"), settings)
                     create(name, UBUNTU, [*common, "--mount", f"type=bind,source={binary.parent},target=/b,readonly",
                            "-e", "SEATA_HOST_PASSWORD=" + prior.PASSWORD, "-e", "SEATA_HOST_TOKEN=" + TOKEN, "--entrypoint", "/b/" + binary.name],
-                           ["--client-config", f"/runtime/{direction}/client.json", "--host-config", f"/runtime/{direction}/host.json"])
+                           ["--client-config", f"/runtime/{direction}/client.json", "--host-config", f"/runtime/{direction}/{generation}-host.json"])
                     def started():
                         lines = command(direction + "-" + generation + "-startup-" + str(len(commands)), ["docker", "logs", name]).splitlines()
                         return json.loads(lines[0]) if lines else None
@@ -233,6 +253,8 @@ def main():
                     snapshot = live(name)
                     save(evidence / (generation + "-running.json"), snapshot)
                     command(direction + "-" + generation + "-linux-sockets", ["docker", "exec", name, "sh", "-c", "cat /proc/1/stat; ls -l /proc/1/fd; cat /proc/net/tcp"])
+                    if tls:
+                        tls.sessions(sql, direction + "-" + generation + "-mysql-sessions", "host_tls_one" if generation == "one" else "host_tls_two")
                     return name, event, snapshot
                 one, first, first_state = start_host("one")
                 (case / "end.request").write_text("one original global end\n")
@@ -247,6 +269,9 @@ def main():
                 save(evidence / "killed.json", dict(state=killed, kernel_pid=first_state["State"]["Pid"], proxy_sequence=len(relay.events)))
                 (case / "host-one-stopped").write_text("observed SIGKILL exit 137\n")
                 wait_json(case, "tampered.json", producer)
+                if tls:
+                    # The killed client's server query can still be waiting on the producer's barrier.
+                    tls.sessions(sql, direction + "-one-mysql-closed", "host_tls_one", False)
                 two, second, second_state = start_host("two")
                 assert first_state["State"]["Pid"] != second_state["State"]["Pid"]
                 failure = f'seata_mysql_control_total{{operation="{direction}",outcome="before_commit_error"}} '
@@ -273,6 +298,8 @@ def main():
                 probe_port = int(second["address"].rsplit(":", 1)[1])
                 command(direction + "-listener-closed", ["docker", "exec", tc, "bash", "-c",
                     f"if (echo >/dev/tcp/127.0.0.1/{probe_port}) 2>/dev/null; then exit 1; fi; echo closed"])
+                if tls:
+                    tls.sessions(sql, direction + "-two-mysql-closed", "host_tls_two", False)
                 (case / "host-two-stopped").write_text("observed clean SIGTERM exit\n")
                 assert command(direction + "-producer-exit", ["docker", "wait", producer], timeout=40).strip() == b"0"
                 command(direction + "-producer-logs", ["docker", "logs", producer])
@@ -297,6 +324,7 @@ def main():
         assert len(json.loads((out / "java-oracle.json").read_bytes())["cases"]) == 2
         assert frozen == {name: sha(ROOT / name) for name in frozen}
         save(out / "result.json", dict(status="passed", versions=["1.99"], directions=["commit", "rollback"], globals=2,
+             database_tls=args.database_tls,
              native_linux_components=["normal-feature RM host", "rbatis producer", "original Java TC", "MySQL"],
              controller_platform="Windows", original_java_parser_platform="Windows", original_tc_sha256=sha(jar)))
     finally:

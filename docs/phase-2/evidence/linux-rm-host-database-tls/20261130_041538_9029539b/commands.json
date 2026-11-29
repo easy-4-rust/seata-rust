@@ -1,0 +1,2671 @@
+[
+  {
+    "label": "java-pin",
+    "argv": [
+      "git",
+      "-C",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-java-phase09-oracle",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "source-inventory",
+    "argv": [
+      "git",
+      "ls-files",
+      "--",
+      "Cargo.toml",
+      "Cargo.lock",
+      "crates",
+      "third_party",
+      "examples/mysql_rm_host"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "compiler",
+    "argv": [
+      "rustc",
+      "+stable",
+      "-Vv"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit",
+    "argv": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "generate-mysql-pki",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-transport",
+      "--features",
+      "tls",
+      "--test",
+      "tls_transport",
+      "export_mysql_host_tls_material",
+      "--",
+      "--ignored",
+      "--exact"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-java-truststore",
+    "argv": [
+      "D:\\Java\\jdk-17.0.12\\bin\\keytool.exe",
+      "-importcert",
+      "-noprompt",
+      "-alias",
+      "mysql-linux-fixture",
+      "-file",
+      "D:\\codex-builds\\linux-rm-host-20261130_041538_9029539b\\runtime\\mysql-tls\\ca.pem",
+      "-keystore",
+      "D:\\codex-builds\\linux-rm-host-20261130_041538_9029539b\\runtime\\mysql-tls\\trust.p12",
+      "-storetype",
+      "PKCS12",
+      "-storepass",
+      "seata-mysql-fixture-only"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-linux-rm-db-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "linux-rm-db-20261130_041538_9029539b",
+      "--label",
+      "seata.linux-host=20261130_041538_9029539b",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\linux-rm-host-20261130_041538_9029539b\\data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:60453:8091",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=admission",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\linux-rm-host-20261130_041538_9029539b\\runtime\\mysql-tls,target=/seata-tls,readonly",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902",
+      "--ssl-ca=/seata-tls/ca.pem",
+      "--ssl-cert=/seata-tls/server.pem",
+      "--ssl-key=/seata-tls/server.key.pem",
+      "--require-secure-transport=ON",
+      "--tls-version=TLSv1.3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-7",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-linux-rm-db-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "start",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-9",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-10",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-11",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-12",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-13",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-14",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-15",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-16",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-17",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-18",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-19",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-20",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-21",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-22",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-23",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-24",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-25",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-26",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-27",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-28",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-29",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-30",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-31",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-32",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-33",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-34",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-35",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-36",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-37",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-38",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-39",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-40",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-41",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-42",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-43",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-44",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-45",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-46",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-47",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-48",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-49",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-50",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-51",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-52",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-53",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-54",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-55",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-56",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-57",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-58",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-59",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-60",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-61",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-62",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-63",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-64",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-65",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-66",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-67",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-68",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-69",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-70",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-71",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-72",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-73",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-74",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-probe-75",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT 1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "schema-0",
+    "argv": [
+      "git",
+      "-C",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-java-phase09-oracle",
+      "show",
+      "cba73e180fd8896a99df6415b859d275122feaa7:script/server/db/mysql.sql"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "schema-1",
+    "argv": [
+      "git",
+      "-C",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-java-phase09-oracle",
+      "show",
+      "cba73e180fd8896a99df6415b859d275122feaa7:script/client/at/db/mysql.sql"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "apply-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "-uroot",
+      "admission"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "docker-host-address",
+    "argv": [
+      "docker",
+      "run",
+      "--rm",
+      "--pull=never",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "getent",
+      "ahostsv4",
+      "host.docker.internal"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-host-accounts",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "CREATE TABLE admission.host_tls_sessions(id BIGINT UNSIGNED PRIMARY KEY,account VARCHAR(64),tls VARCHAR(32),cipher VARCHAR(128)) ENGINE=InnoDB;CREATE PROCEDURE admission.host_tls_observe() SQL SECURITY DEFINER INSERT INTO admission.host_tls_sessions SELECT CONNECTION_ID(),SUBSTRING_INDEX(USER(),'@',1),(SELECT VARIABLE_VALUE FROM performance_schema.session_status WHERE VARIABLE_NAME='Ssl_version'),(SELECT VARIABLE_VALUE FROM performance_schema.session_status WHERE VARIABLE_NAME='Ssl_cipher');SET GLOBAL init_connect='CALL admission.host_tls_observe()';CREATE USER 'host_tls_one'@'%' IDENTIFIED BY 'seata-mysql-fixture-only' REQUIRE X509;GRANT ALL PRIVILEGES ON admission.* TO 'host_tls_one'@'%';GRANT PROCESS ON *.* TO 'host_tls_one'@'%';CREATE USER 'host_tls_two'@'%' IDENTIFIED BY 'seata-mysql-fixture-only' REQUIRE X509;GRANT ALL PRIVILEGES ON admission.* TO 'host_tls_two'@'%';GRANT PROCESS ON *.* TO 'host_tls_two'@'%'"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-tls-policy",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT @@require_secure_transport,@@tls_version; SELECT user,ssl_type FROM mysql.user WHERE user IN ('host_tls_one','host_tls_two') ORDER BY user"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-tls-observer",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT @@init_connect; SHOW CREATE PROCEDURE admission.host_tls_observe"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_root-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "linux-mysql-refusal-wrong-root-20261130_041538_9029539b",
+      "--label",
+      "seata.linux-host=20261130_041538_9029539b",
+      "--network",
+      "container:linux-rm-db-20261130_041538_9029539b",
+      "--mount",
+      "type=bind,source=E:\\workspaces\\workspace-github-easy-4-rust\\.seata-linux-runtime-target\\x86_64-unknown-linux-gnu\\debug,target=/b,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\linux-rm-host-20261130_041538_9029539b\\runtime,target=/runtime",
+      "-e",
+      "SEATA_HOST_TOKEN=rm-host-recovery-test-token-1234567890",
+      "-e",
+      "SEATA_HOST_PASSWORD=seata-mysql-fixture-only",
+      "--entrypoint",
+      "/b/seata-mysql-rm-host",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "--client-config",
+      "/runtime/refusals/wrong_root/client.json",
+      "--host-config",
+      "/runtime/refusals/wrong_root/host.json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_root-start",
+    "argv": [
+      "docker",
+      "start",
+      "linux-mysql-refusal-wrong-root-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_root-wait",
+    "argv": [
+      "docker",
+      "wait",
+      "linux-mysql-refusal-wrong-root-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_root-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-mysql-refusal-wrong-root-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_root-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-mysql-refusal-wrong-root-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_root-cleanup-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-mysql-refusal-wrong-root-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_root-remove",
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "linux-mysql-refusal-wrong-root-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong-san-install",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL ssl_cert='/seata-tls/wrong-san.pem'; SET GLOBAL ssl_key='/seata-tls/wrong-san.key.pem'; ALTER INSTANCE RELOAD TLS"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_san-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "linux-mysql-refusal-wrong-san-20261130_041538_9029539b",
+      "--label",
+      "seata.linux-host=20261130_041538_9029539b",
+      "--network",
+      "container:linux-rm-db-20261130_041538_9029539b",
+      "--mount",
+      "type=bind,source=E:\\workspaces\\workspace-github-easy-4-rust\\.seata-linux-runtime-target\\x86_64-unknown-linux-gnu\\debug,target=/b,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\linux-rm-host-20261130_041538_9029539b\\runtime,target=/runtime",
+      "-e",
+      "SEATA_HOST_TOKEN=rm-host-recovery-test-token-1234567890",
+      "-e",
+      "SEATA_HOST_PASSWORD=seata-mysql-fixture-only",
+      "--entrypoint",
+      "/b/seata-mysql-rm-host",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "--client-config",
+      "/runtime/refusals/wrong_san/client.json",
+      "--host-config",
+      "/runtime/refusals/wrong_san/host.json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_san-start",
+    "argv": [
+      "docker",
+      "start",
+      "linux-mysql-refusal-wrong-san-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_san-wait",
+    "argv": [
+      "docker",
+      "wait",
+      "linux-mysql-refusal-wrong-san-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_san-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-mysql-refusal-wrong-san-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_san-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-mysql-refusal-wrong-san-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_san-cleanup-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-mysql-refusal-wrong-san-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_san-remove",
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "linux-mysql-refusal-wrong-san-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "correct-san-restore",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL ssl_cert='/seata-tls/server.pem'; SET GLOBAL ssl_key='/seata-tls/server.key.pem'; ALTER INSTANCE RELOAD TLS"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "missing_client-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "linux-mysql-refusal-missing-client-20261130_041538_9029539b",
+      "--label",
+      "seata.linux-host=20261130_041538_9029539b",
+      "--network",
+      "container:linux-rm-db-20261130_041538_9029539b",
+      "--mount",
+      "type=bind,source=E:\\workspaces\\workspace-github-easy-4-rust\\.seata-linux-runtime-target\\x86_64-unknown-linux-gnu\\debug,target=/b,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\linux-rm-host-20261130_041538_9029539b\\runtime,target=/runtime",
+      "-e",
+      "SEATA_HOST_TOKEN=rm-host-recovery-test-token-1234567890",
+      "-e",
+      "SEATA_HOST_PASSWORD=seata-mysql-fixture-only",
+      "--entrypoint",
+      "/b/seata-mysql-rm-host",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "--client-config",
+      "/runtime/refusals/missing_client/client.json",
+      "--host-config",
+      "/runtime/refusals/missing_client/host.json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "missing_client-start",
+    "argv": [
+      "docker",
+      "start",
+      "linux-mysql-refusal-missing-client-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "missing_client-wait",
+    "argv": [
+      "docker",
+      "wait",
+      "linux-mysql-refusal-missing-client-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "missing_client-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-mysql-refusal-missing-client-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "missing_client-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-mysql-refusal-missing-client-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "missing_client-cleanup-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-mysql-refusal-missing-client-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "missing_client-remove",
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "linux-mysql-refusal-missing-client-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_client-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "linux-mysql-refusal-wrong-client-20261130_041538_9029539b",
+      "--label",
+      "seata.linux-host=20261130_041538_9029539b",
+      "--network",
+      "container:linux-rm-db-20261130_041538_9029539b",
+      "--mount",
+      "type=bind,source=E:\\workspaces\\workspace-github-easy-4-rust\\.seata-linux-runtime-target\\x86_64-unknown-linux-gnu\\debug,target=/b,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\linux-rm-host-20261130_041538_9029539b\\runtime,target=/runtime",
+      "-e",
+      "SEATA_HOST_TOKEN=rm-host-recovery-test-token-1234567890",
+      "-e",
+      "SEATA_HOST_PASSWORD=seata-mysql-fixture-only",
+      "--entrypoint",
+      "/b/seata-mysql-rm-host",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "--client-config",
+      "/runtime/refusals/wrong_client/client.json",
+      "--host-config",
+      "/runtime/refusals/wrong_client/host.json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_client-start",
+    "argv": [
+      "docker",
+      "start",
+      "linux-mysql-refusal-wrong-client-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_client-wait",
+    "argv": [
+      "docker",
+      "wait",
+      "linux-mysql-refusal-wrong-client-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_client-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-mysql-refusal-wrong-client-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_client-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-mysql-refusal-wrong-client-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_client-cleanup-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-mysql-refusal-wrong-client-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_client-remove",
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "linux-mysql-refusal-wrong-client-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_password-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "linux-mysql-refusal-wrong-password-20261130_041538_9029539b",
+      "--label",
+      "seata.linux-host=20261130_041538_9029539b",
+      "--network",
+      "container:linux-rm-db-20261130_041538_9029539b",
+      "--mount",
+      "type=bind,source=E:\\workspaces\\workspace-github-easy-4-rust\\.seata-linux-runtime-target\\x86_64-unknown-linux-gnu\\debug,target=/b,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\linux-rm-host-20261130_041538_9029539b\\runtime,target=/runtime",
+      "-e",
+      "SEATA_HOST_TOKEN=rm-host-recovery-test-token-1234567890",
+      "-e",
+      "SEATA_HOST_PASSWORD=wrong-host-fixture-password",
+      "--entrypoint",
+      "/b/seata-mysql-rm-host",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "--client-config",
+      "/runtime/refusals/wrong_password/client.json",
+      "--host-config",
+      "/runtime/refusals/wrong_password/host.json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_password-start",
+    "argv": [
+      "docker",
+      "start",
+      "linux-mysql-refusal-wrong-password-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_password-wait",
+    "argv": [
+      "docker",
+      "wait",
+      "linux-mysql-refusal-wrong-password-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_password-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-mysql-refusal-wrong-password-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_password-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-mysql-refusal-wrong-password-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_password-cleanup-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-mysql-refusal-wrong-password-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wrong_password-remove",
+    "argv": [
+      "docker",
+      "rm",
+      "-f",
+      "linux-mysql-refusal-wrong-password-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-linux-rm-tc-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "linux-rm-tc-20261130_041538_9029539b",
+      "--label",
+      "seata.linux-host=20261130_041538_9029539b",
+      "--network",
+      "container:linux-rm-db-20261130_041538_9029539b",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\linux-rm-host-20261130_041538_9029539b\\runtime,target=/runtime",
+      "--entrypoint",
+      "java",
+      "sha256:541b08fc7f494edf14e436ff6bfb55767e4a115c87bfc547b8c5de957b58737f",
+      "-XX:ActiveProcessorCount=2",
+      "-Xmx512m",
+      "-Duser.timezone=UTC",
+      "-Djava.io.tmpdir=/runtime/tmp",
+      "-Duser.home=/runtime",
+      "-Dspring.config.location=file:/runtime/application.yml",
+      "-Dloader.path=/runtime/mysql-driver.jar",
+      "-cp",
+      "/runtime/seata-server.jar",
+      "org.springframework.boot.loader.launch.PropertiesLauncher",
+      "-h",
+      "127.0.0.1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-121",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-linux-rm-tc-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "start",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-123",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-124",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-125",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-126",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-127",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-128",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-129",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-130",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-131",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-132",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-133",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-134",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-135",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-136",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-137",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-138",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-139",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-140",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-141",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-142",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-143",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-144",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-145",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-146",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-147",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-148",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-149",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-150",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-151",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-152",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-153",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-154",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-155",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "linux-java-runtime",
+    "argv": [
+      "docker",
+      "exec",
+      "linux-rm-tc-20261130_041538_9029539b",
+      "java",
+      "-XshowSettings:properties",
+      "-version"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "linux-kernel",
+    "argv": [
+      "docker",
+      "exec",
+      "linux-rm-tc-20261130_041538_9029539b",
+      "uname",
+      "-a"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-158",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-linux-rm-producer-commit-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "linux-rm-producer-commit-20261130_041538_9029539b",
+      "--label",
+      "seata.linux-host=20261130_041538_9029539b",
+      "--network",
+      "container:linux-rm-db-20261130_041538_9029539b",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\linux-rm-host-20261130_041538_9029539b\\runtime,target=/runtime",
+      "--mount",
+      "type=bind,source=E:\\workspaces\\workspace-github-easy-4-rust\\.seata-linux-runtime-target\\x86_64-unknown-linux-gnu\\debug\\deps,target=/b,readonly",
+      "-e",
+      "SEATA_HOST_RECOVERY_OUT=/runtime/commit",
+      "-e",
+      "SEATA_HOST_RECOVERY_DIRECTION=commit",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_RM_ENDPOINT=192.168.65.254:55850",
+      "-e",
+      "SEATA_HOST_RECOVERY_MYSQL_TLS=/runtime/mysql-tls",
+      "-e",
+      "SEATA_JAVA_MYSQL_TLS=/runtime/mysql-tls",
+      "--entrypoint",
+      "/b/live_rm_host_recovery-7795488f4dbeb2c0",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "original_tc_retries_same_branch_after_host_crash_and_undo_restore",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-160",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-producer-commit-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-linux-rm-producer-commit-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "start",
+      "linux-rm-producer-commit-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-162",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-producer-commit-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-163",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-producer-commit-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-164",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-producer-commit-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit-held-control",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a37313730353830373234303639373037373737' AND branch_id=7170580724069707779"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit-held-business",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT v FROM rm_host_records WHERE id=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit-held-tc",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT xid,branch_id,resource_id,status FROM branch_table WHERE xid=X'3137322e31372e302e323a383039313a37313730353830373234303639373037373737' AND branch_id=7170580724069707779; SELECT xid,branch_id,table_name,pk FROM lock_table WHERE xid=X'3137322e31372e302e323a383039313a37313730353830373234303639373037373737' AND branch_id=7170580724069707779"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-linux-rm-host-commit-one-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "linux-rm-host-commit-one-20261130_041538_9029539b",
+      "--label",
+      "seata.linux-host=20261130_041538_9029539b",
+      "--network",
+      "container:linux-rm-db-20261130_041538_9029539b",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\linux-rm-host-20261130_041538_9029539b\\runtime,target=/runtime",
+      "--mount",
+      "type=bind,source=E:\\workspaces\\workspace-github-easy-4-rust\\.seata-linux-runtime-target\\x86_64-unknown-linux-gnu\\debug,target=/b,readonly",
+      "-e",
+      "SEATA_HOST_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_HOST_TOKEN=rm-host-recovery-test-token-1234567890",
+      "--entrypoint",
+      "/b/seata-mysql-rm-host",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "--client-config",
+      "/runtime/commit/client.json",
+      "--host-config",
+      "/runtime/commit/one-host.json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-169",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-host-commit-one-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-linux-rm-host-commit-one-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "start",
+      "linux-rm-host-commit-one-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit-one-startup-171",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-host-commit-one-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-172",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-host-commit-one-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit-one-startup-173",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-host-commit-one-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit-http-174",
+    "argv": [
+      "docker",
+      "exec",
+      "linux-rm-tc-20261130_041538_9029539b",
+      "bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/35143; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer rm-host-recovery-test-token-1234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-175",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-host-commit-one-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit-one-linux-sockets",
+    "argv": [
+      "docker",
+      "exec",
+      "linux-rm-host-commit-one-20261130_041538_9029539b",
+      "sh",
+      "-c",
+      "cat /proc/1/stat; ls -l /proc/1/fd; cat /proc/net/tcp"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit-one-mysql-sessions",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,account,tls,cipher FROM admission.host_tls_sessions WHERE account='host_tls_one' ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit-http-178",
+    "argv": [
+      "docker",
+      "exec",
+      "linux-rm-tc-20261130_041538_9029539b",
+      "bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/35143; printf 'GET /metrics HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer rm-host-recovery-test-token-1234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-179",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-host-commit-one-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit-http-180",
+    "argv": [
+      "docker",
+      "exec",
+      "linux-rm-tc-20261130_041538_9029539b",
+      "bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/35143; printf 'GET /metrics HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer rm-host-recovery-test-token-1234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-181",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-host-commit-one-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit-http-182",
+    "argv": [
+      "docker",
+      "exec",
+      "linux-rm-tc-20261130_041538_9029539b",
+      "bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/35143; printf 'GET /metrics HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer rm-host-recovery-test-token-1234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-183",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-host-commit-one-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit-http-184",
+    "argv": [
+      "docker",
+      "exec",
+      "linux-rm-tc-20261130_041538_9029539b",
+      "bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/35143; printf 'GET /metrics HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer rm-host-recovery-test-token-1234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit-http-185",
+    "argv": [
+      "docker",
+      "exec",
+      "linux-rm-tc-20261130_041538_9029539b",
+      "bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/35143; printf 'GET /metrics HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer rm-host-recovery-test-token-1234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-186",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-host-commit-one-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit-sigkill",
+    "argv": [
+      "docker",
+      "kill",
+      "--signal",
+      "SIGKILL",
+      "linux-rm-host-commit-one-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit-first-exit",
+    "argv": [
+      "docker",
+      "wait",
+      "linux-rm-host-commit-one-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-189",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-host-commit-one-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "commit-one-mysql-closed",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "linux-rm-db-20261130_041538_9029539b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT PROCESSLIST_ID,PROCESSLIST_USER FROM performance_schema.threads WHERE PROCESSLIST_USER='host_tls_one' ORDER BY PROCESSLIST_ID"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-191",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-host-commit-one-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "final-logs-linux-rm-host-commit-one-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-host-commit-one-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "remove-linux-rm-host-commit-one-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "rm",
+      "linux-rm-host-commit-one-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-194",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-producer-commit-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "final-logs-linux-rm-producer-commit-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-producer-commit-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "stop-linux-rm-producer-commit-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "linux-rm-producer-commit-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "remove-linux-rm-producer-commit-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "rm",
+      "linux-rm-producer-commit-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-198",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "final-logs-linux-rm-tc-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "stop-linux-rm-tc-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "remove-linux-rm-tc-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "rm",
+      "linux-rm-tc-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-202",
+    "argv": [
+      "docker",
+      "inspect",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "final-logs-linux-rm-db-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "logs",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "stop-linux-rm-db-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "remove-linux-rm-db-20261130_041538_9029539b",
+    "argv": [
+      "docker",
+      "rm",
+      "linux-rm-db-20261130_041538_9029539b"
+    ],
+    "exit_code": 0
+  }
+]
