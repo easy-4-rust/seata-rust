@@ -1,5 +1,7 @@
 # Seata-Rust V1 — Implementation Acceptance Checklist and Dependency Plan
 
+Linux 组件增量（2026-11-30）：[实际 GNU ELF 运行证据](../phase-2/evidence/linux-runtime/README.md)通过 Rust 1.99 的协议/传输/TM 29 个测试程序（232 passed / 12 ignored），另有真实 SIGINT/SIGTERM 各两次送达与原 Commit 排空。编译宿主仍为 Windows；Rust 1.85 Linux、MySQL/RM 恢复和完整 WP07/后续 Phase 5–7 继续开放。
+
 2026-11-30 维护驱动构建门禁：SDK 现在无条件要求兼容标识 1，漏 SQLx patch 和不兼容版本在双 Rust 默认/扩展配置被编译拒绝；其他五项补丁保持正确。十二项矩阵四通过八拒绝、完整工作区各 927 passed / 433 ignored 与 MySQL strict/default 通过。[源码与基线比较](../phase-2/evidence/mysql-driver-profile/README.md)证明认证/Options 运行逻辑未改；新提交已[重新导出消费者](../phase-2/evidence/sdk-consumer/README.md)完成四配置和实际冷认证。未放开实验 COMMIT 或完整生产/写入器/发布/后续门禁。
 
 2026-11-30 SDK 独立消费者：[导出器、模板和可复现源码包](../phase-2/evidence/sdk-consumer/README.md)已在 Windows Rust 1.99/1.85 的默认/扩展配置实际构建运行。应用根六项 patch 的实例与 SDK 一致，真实图无 rsa，锁的既有版本组合保持；四次冷认证、四次 1045 以及默认 COMMIT 编译拒绝/显式启用通过。九项封装测试及独立 Git/ZIP/来源/运行核验通过。生产事务源码未改、全工作区未重复；公开发布、Linux、完整安全/生产/写入器及全计划继续开放。

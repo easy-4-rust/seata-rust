@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[Linux 原生执行与真实信号](phase-2/evidence/linux-runtime/README.md)补齐 Rust 1.99 GNU ELF 在既有 Ubuntu 容器中的组件运行：29 个协议/传输/TM 测试程序共 232 passed / 12 ignored，另执行 SIGINT/SIGTERM 两项独立 PID 1 生命周期，各两次真实信号。原 Commit 保持、排空和 EOF 通过，五项重算目录摘要的证据反例均拒绝。使用既有工具/目标/镜像，无生产源码或锁修改；Rust 1.85 Linux、MySQL/RM Linux 恢复、systemd 和生产长负载仍开放，未关闭完整 WP07 或 Phase 5–7。
+
 [维护驱动构建门禁](phase-2/evidence/mysql-driver-profile/README.md)已阻止漏配 SQLx 补丁后静默使用 registry 驱动：双版本十二项外部编译矩阵、各 927 passed / 433 ignored 和严格/default 检查通过。新 SDK 提交后重新导出并完成消费者四配置及四次冷认证/错误密码验证；认证算法、原协议和 Undo 未改。完整生产和后续阶段继续开放。
 
 [独立消费者 SDK 交付](phase-2/evidence/sdk-consumer/README.md)已提供只读导出 CLI、源码/许可证闭包、可复现 ZIP 和独立应用根六项补丁。Windows 双 Rust 的默认/扩展配置真实构建运行、图无 rsa、锁版本不漂移、四次冷认证及四次错误密码拒绝通过；默认有变化 COMMIT 继续关闭。普通子依赖不会自动继承，公开 fork/registry 发布、Linux 和完整生产门禁仍开放。
