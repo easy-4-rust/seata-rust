@@ -1,6 +1,18 @@
 //! 自有容器测试的连接配置；缺少运行器环境必须失败。
 use seata_db_mysql::MySqlOptions;
 use sqlx::Connection;
+
+/// 参数为夹具路径；仅接受 Windows D 盘或运行器绑定 D 盘的 Linux 专用绝对目录。
+#[allow(dead_code)] // 多个独立测试目标共用配置，只有文件夹具使用路径检查。
+pub fn is_owned_runtime_path(path: &std::path::Path) -> bool {
+    path.is_absolute()
+        && if cfg!(windows) {
+            path.to_string_lossy().starts_with("D:")
+        } else {
+            path.starts_with("/seata-owned-runtime")
+        }
+}
+
 pub fn options(port: Option<u16>) -> MySqlOptions {
     options_for_user(
         port,

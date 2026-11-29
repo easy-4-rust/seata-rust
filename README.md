@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[Linux/MySQL 摘要恢复](docs/phase-2/evidence/linux-mysql-recovery/README.md)：Rust 1.99 实际 Linux/MySQL 96 passed / 7 ignored；独立恢复进程拒绝合法等长 Undo 改写，恢复原字节后另一进程观察 Applied，原 RM 同分支回调完成并保留原 Guard。双 Windows 目标回归及严格检查通过，生产实现未改；Rust 1.85 Linux 与完整生产验收仍开放。
+
 [Linux 组件与真实信号验收](docs/phase-2/evidence/linux-runtime/README.md)：Rust 1.99 GNU ELF 在既有 Ubuntu 容器中实际运行，29 个协议/传输/TM 测试程序 232 passed / 12 ignored，另有 SIGINT、SIGTERM 重复信号与原事务排空两项通过。没有修改生产实现；Rust 1.85 Linux 和完整生产门禁继续开放。
 
 [分离部署授权与回调撤权恢复](docs/phase-2/evidence/mysql-rm-host-privileges/README.md)已交付写入器、独立 RM 宿主及锁定元数据定义者的显式 SQL 模板。运行账号无需 ALL/PROCESS/TRIGGER/REFERENCES 或永久 DDL，绑定只读、Undo 不可改写、宿主摘要/见证和提交尝试表受限。固定原 TC/MySQL、实际 X509/TLS 1.3 的双 Rust 四笔事务、50 项真实权限拒绝及隐藏约束/原生 CRUD 通过；撤销次宿主 Undo DELETE 后实际 1142 且业务/Undo/终态不推进，恢复权限后同 PID 同分支完成。原 Java Undo、SHA、锁、逐连接内核 PID 与原回调核验通过；各 912 passed / 428 ignored、严格检查及十二项重算摘要后的证据反例通过。业务 DML 凭据仍属于信任域，全部写入器封闭、权限健康探针、证书生命周期/Linux/长负载、完整 WP05/WP07 与 Phase 5–7 保持开放。

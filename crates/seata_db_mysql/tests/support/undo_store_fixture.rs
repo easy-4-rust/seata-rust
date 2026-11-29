@@ -22,7 +22,7 @@ pub async fn reset() -> MySqlConnection {
         sqlx::query(sql).execute(&mut admin).await.unwrap();
     }
     let path = PathBuf::from(std::env::var("SEATA_UNDO_SCHEMA_PATH").unwrap());
-    assert!(path.is_absolute() && path.to_string_lossy().starts_with("D:"));
+    assert!(owned_mysql::is_owned_runtime_path(&path));
     sqlx::raw_sql(&std::fs::read_to_string(path).unwrap())
         .execute(&mut admin)
         .await
@@ -80,7 +80,7 @@ pub fn context(value: &str) -> BTreeMap<&str, &str> {
 /// 参数为证据文件名与采样值；仅写入运行器生成的D盘目录。
 pub fn save(name: &str, value: &serde_json::Value) {
     let folder = PathBuf::from(std::env::var("SEATA_UNDO_STORE_OUT").unwrap());
-    assert!(folder.is_absolute() && folder.to_string_lossy().starts_with("D:"));
+    assert!(owned_mysql::is_owned_runtime_path(&folder));
     std::fs::write(folder.join(name), serde_json::to_vec_pretty(value).unwrap()).unwrap();
 }
 /// 参数为观察者、文件名与预期状态；核对每行原身份/状态/时间并保存全部七列。
