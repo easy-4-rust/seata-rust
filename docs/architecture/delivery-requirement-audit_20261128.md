@@ -1,5 +1,7 @@
 # 全计划当前状态核对（2026-11-28）
 
+2026-11-30 驱动配置门禁：[正式 MySQL SDK](../phase-2/evidence/mysql-driver-profile/README.md)现在编译期要求维护认证配置 1，缺失标识和错误版本分别因 E0425/E0080 拒绝。双 Rust 默认/扩展十二项外部矩阵四通过八拒绝，其他五项补丁保持不变；完整工作区各 927 passed / 433 ignored、MySQL 严格/default 检查通过。原认证函数/Cargo 声明及去掉新增 const 后的 Options/驱动库文件与基线一致。源码提交后重新完成[四配置 SDK 导出/搬迁、冷认证与错误密码](../phase-2/evidence/sdk-consumer/README.md)。标识不是来源签名，根 patch 不自动继承；完整发布/生产/写入器、Linux 和后续阶段仍开放。
+
 2026-11-30 独立消费者交付：[SDK 导出与应用根模板](../phase-2/sdk-consumer-guide.md)已提供原源码/迁移/许可证、可复现 ZIP、完整摘要及明确的六项根 patch。真实无 patch 的外部应用重新解析出 registry sqlx-mysql/rsa 0.9.10；正式导出搬迁后的四个 Windows 消费者配置在 Rust 1.99/1.85 默认/扩展构建运行通过，实际图均来自包内补丁且无 rsa，既有锁版本组合保留。四次新账号冷认证、四次 1045、两次默认 COMMIT 编译拒绝及显式开启通过，九项封装测试与独立 Git blob/ZIP/运行核验通过。[现场](../phase-2/evidence/sdk-consumer/README.md)。未改 SDK 事务实现、未重复全工作区；普通子依赖自动继承、公开发布、Linux、完整生产/写入器及后续阶段继续原门禁。
 
 2026-11-30 HTTP 数据库串联：[正式 API 与原 Java HTTP/RM 现场](../phase-2/evidence/java-rust-http-global/README.md)已通过双 Rust 的 16 笔事务、28 个分支。Java 不从文件或启动配置取得身份；实际 HTTP 请求的 TX_XID 绑定原 RootContext，原 DataSourceProxy/RM 参与同一原 TC XID。四次两个本地分支均已提交而原 200 被截留后，Rust 收到零字节、不重发业务，原 TC 补偿双方。HTTP/TC 内核 PID、原字节/Undo/Java parser、SHA/终态/独立 SQL 及八项离线证据反例通过；目标 strict/default 通过。生产代码未变，全工作区未重复，继承 45feb1c6c 的 927/432 基线。完整生产 RPC/部署、全部写入器、公开 COMMIT 与后续阶段保持开放。

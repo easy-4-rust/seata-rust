@@ -20,6 +20,8 @@ Seata-Rust follows a staged strategy:
 
 ## Architecture & Roadmap
 
+正式 MySQL SDK 已增加[维护驱动构建门禁](docs/phase-2/mysql-driver-profile-guide.md)：外部应用漏配根 SQLx patch 或维护配置版本不匹配时拒绝构建，保持默认和扩展配置一致。双版本十二项外部编译矩阵及各 927 passed / 433 ignored 回归通过；认证字节和事务实现未改，见[证据](docs/phase-2/evidence/mysql-driver-profile/README.md)。
+
 [HTTP 与真实 Java/Rust 数据库事务串联](docs/phase-2/evidence/java-rust-http-global/README.md)已通过双版本 16 笔原全局事务、28 个分支。Java 身份仅来自实际 HTTP TX_XID；四次完整原 200 响应丢失后，Rust 不重发业务并由原 TC 补偿双方。生产 API 未变，完整生产 RPC/部署门禁继续开放。
 
 正式 TM 提供[HTTP XID 传播](docs/phase-2/http-xid-propagation-guide.md)：使用原 Java `TX_XID`，拒绝重复身份，清理无事务请求的旧头，并通过异步作用域隔离 Participant。双 Rust 工具链的原 Java 拦截器双向回环 HTTP 及真实代码反例见[证据](docs/phase-2/evidence/http-xid-propagation/README.md)；框架自动配置与业务数据库全链路仍待集成验收。

@@ -20,6 +20,7 @@
 | Rust TM Begin/Commit/Rollback、传播、同进程未知结果恢复 | 初期 TM profile 已验证 | [WP03](../phase-1/evidence/tm-gate/README.md)通过原 Java TC；`recover_unknown` 只接受原管理器的内存凭证，不能作 TM 跨进程 Launcher 接管。 |
 | HTTP 业务 XID 传播 | 显式 AT 文本适配及所测数据库链路已验证 | 正式 TM 的[框架无关 API](http-xid-propagation-guide.md)使用原 TX_XID，重复/合并字段拒绝、无事务清理、Participant 权限与异步作用域通过。在[原 Java HTTP/RM 与真实数据库串联](evidence/java-rust-http-global/README.md)中，双版本 16 笔事务、28 个分支及四次已提交后的原 HTTP 成功响应丢失补偿通过；框架自动配置、认证/TLS 和完整生产部署仍开放。 |
 | 独立 SDK 消费者 | Windows 显式应用根配置已验证 | [导出器与模板](sdk-consumer-guide.md)交付原源码/许可证、可复现 ZIP 和独立 workspace 六项根 patch。双版本默认/扩展构建运行、无 rsa 的真实来源图、四次冷认证与四次错误密码拒绝、默认 COMMIT 编译拒绝均通过。[证据](evidence/sdk-consumer/README.md)。普通子依赖不自动继承，registry/fork 发布、Linux 与完整生产门禁开放。 |
+| 维护 MySQL 驱动配置要求 | 正式编译期门禁已验证 | [配置说明](mysql-driver-profile-guide.md)要求维护版本 1，缺失或错误版本在 SDK 构建期拒绝，不能静默换回 registry 驱动。双版本十二项外部配置矩阵、各 927 passed / 433 ignored 回归及新提交的消费者冷认证通过。[证据](evidence/mysql-driver-profile/README.md)。标识不代替源码来源与密码学审查。 |
 | Rust RM 登记、分支报告、回调与持久状态 | 初期 RM profile 已验证 | [WP04](../phase-1/evidence/rm-gate/README.md)验证重复与重连；其资源动作夹具不证明 MySQL Undo 原子性。 |
 | MySQL AT SQL/Undo 准备及真实数据库局部行为 | 实施与验证中 | [WP05 各增量](../phase-0/v1-implementation-acceptance-checklist.md#wp-05--mysql-at-phase-1)包含真实 MySQL 与固定 TC 选定场景；完整 SQL 支持矩阵、外部写入器锁覆盖和一阶段故障门禁未结。 |
 | MySQL 原生 JSON 非主键列 | 选定 JDBC / MySQL 配置已验证 | 元数据、精确服务器文本镜像、原 Java Undo 及原 TC 补偿已通过双 Rust 现场；SQL NULL 与 JSON null 分离，原生类型和字段预算严格核对。[JSON 证据](evidence/mysql-json/README.md)。SQL 语法和生产提交准入不因类型扩展而放开。 |

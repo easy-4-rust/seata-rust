@@ -10,6 +10,8 @@ def read(path):return json.loads(path.read_bytes())
 def verify(out,regression=True):
     rows=read(out/'catalog.json')['members'];need(len(rows)==len({r['path'] for r in rows}) and {r['path'] for r in rows}=={p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file() and p.name!='catalog.json'},'Driver guard catalog scope differs')
     for row in rows:need(sha(out/row['path'])==row['sha256'],'Driver guard catalog SHA differs')
+    audit=read(out/'audit/inputs.json');need(sha(Path(__file__))==sha(out/'audit/validate_mysql_driver_profile.py')==audit['verifier_sha256'],'Driver audit source differs')
+    red=read(out/'audit/red-commands.json');need(any(c['label']=='1.99-missing-default' and c['exit_code']==0 for c in red) and b'Finished' in (out/'audit/red-compiler.stderr').read_bytes(),'Old unsafe configuration did not actually compile')
     for name,digest in read(out/'source-inputs.json').items():need(sha(ROOT/name)==sha(out/'source'/name)==digest,'Driver guard source differs')
     need(read(out/'result.json')==dict(status='passed',target='x86_64-pc-windows-msvc',cases=12,accepted=4,rejected=8,authentication_bytes_changed=False),'Driver guard runtime scope differs')
     for relative in ['third_party/sqlx_mysql/src/connection/auth.rs','third_party/sqlx_mysql/Cargo.toml']:

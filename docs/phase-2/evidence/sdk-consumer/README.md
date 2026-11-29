@@ -1,6 +1,8 @@
 # SDK 独立消费者交付验收
 
-[契约](../../sdk-consumer-export-contract.md)、[使用说明](../../sdk-consumer-guide.md)、[最终现场](20261130_025514_fbc558bf/result.json)、[可下载源码包](20261130_025514_fbc558bf/sdk-bundle.zip)。SDK 源码基线为 `78ed4ff1d09131388ff07528d92cc45308ecfe21`；导出器和示例版本另按实际源文件 SHA 固定。
+[契约](../../sdk-consumer-export-contract.md)、[使用说明](../../sdk-consumer-guide.md)、[最终现场](20261130_031627_13fb5aed/result.json)、[可下载源码包](20261130_031627_13fb5aed/sdk-bundle.zip)。SDK 源码基线为 `910c76c53d64d478ec12fabcae12e27a0812eb94`；导出器和示例版本另按实际源文件 SHA 固定。
+
+当前包包含[维护驱动构建门禁](../mysql-driver-profile/README.md)，缺失或错误版本会拒绝编译；普通根 patch 仍需显式配置。025514 是增加该 SDK 门禁前的完整交付，031627 是新源码提交后的重新导出验收。
 
 这是正式导出 CLI 与独立消费者模板，不是继续依赖仓库根 patch 的构建探针。它只读取已提交 SDK 源码并生成全新输出，不覆盖已有目录；完整源字节、迁移和六个维护副本的许可证/来源文件均保留。Git 历史、历史证据目录、target 和部署素材不进入交付包。
 
@@ -29,4 +31,4 @@
 
 应用根集成路径已交付；普通子 crate 自动继承、crates.io 发布、全 registry 离线 vendor、安全审计、长期容量/证书运维、全部写入器、完整 V1/WP05/WP07 和后续阶段仍开放。
 
-复核：`python -B tools/formal-source-junit/validate_sdk_consumer.py docs/phase-2/evidence/sdk-consumer/20261130_025514_fbc558bf`。
+复核：`python -B tools/formal-source-junit/validate_sdk_consumer.py docs/phase-2/evidence/sdk-consumer/20261130_031627_13fb5aed`。

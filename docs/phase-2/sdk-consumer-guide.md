@@ -2,6 +2,8 @@
 
 当前 SDK 需要应用根显式选择六项维护补丁。Cargo 的根 patch 规则见[官方参考](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#the-patch-section)：依赖库自身的根配置不会替应用配置这些补丁。直接引用子 crate 的消费者已实际解析出 registry 版 sqlx-mysql 和 rsa 0.9.10；因此不能把仓库内构建成功等同于外部应用已经取得认证修复。
 
+SDK 现有[维护驱动构建门禁](mysql-driver-profile-guide.md)：漏配 MySQL patch 或版本标识不兼容会在构建期拒绝，不能静默继续。应整体更新配套 SDK/驱动，而不是只在旧 fork 增加一个常量；源码、依赖与认证行为仍需实际核验。
+
 `tools/export_sdk.py` 提供当前受测的显式集成路径。它不安装工具、不联网、不执行构建或发布，不改变 SDK 源码。要求 Python 3.12+；构建端需要已有 Rust 工具链、原生编译器及普通 Cargo 依赖缓存。本期实际验证平台为 Windows x86_64，Rust 1.99.0/1.85.0；其他平台仍单独验收。
 
 ```powershell

@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[维护驱动构建门禁](phase-2/evidence/mysql-driver-profile/README.md)已阻止漏配 SQLx 补丁后静默使用 registry 驱动：双版本十二项外部编译矩阵、各 927 passed / 433 ignored 和严格/default 检查通过。新 SDK 提交后重新导出并完成消费者四配置及四次冷认证/错误密码验证；认证算法、原协议和 Undo 未改。完整生产和后续阶段继续开放。
+
 [独立消费者 SDK 交付](phase-2/evidence/sdk-consumer/README.md)已提供只读导出 CLI、源码/许可证闭包、可复现 ZIP 和独立应用根六项补丁。Windows 双 Rust 的默认/扩展配置真实构建运行、图无 rsa、锁版本不漂移、四次冷认证及四次错误密码拒绝通过；默认有变化 COMMIT 继续关闭。普通子依赖不会自动继承，公开 fork/registry 发布、Linux 和完整生产门禁仍开放。
 
 [分离部署授权与回调撤权恢复](phase-2/evidence/mysql-rm-host-privileges/README.md)已交付写入器、独立 RM 宿主及锁定元数据定义者的显式 SQL 模板。运行账号无需 ALL/PROCESS/TRIGGER/REFERENCES 或永久 DDL，绑定只读、Undo 不可改写、宿主摘要/见证和提交尝试表受限。固定原 TC/MySQL、实际 X509/TLS 1.3 的双 Rust 四笔事务、50 项真实权限拒绝及隐藏约束/原生 CRUD 通过；撤销次宿主 Undo DELETE 后实际 1142 且业务/Undo/终态不推进，恢复权限后同 PID 同分支完成。原 Java Undo、SHA、锁、逐连接内核 PID 与原回调核验通过；各 912 passed / 428 ignored、严格检查及十二项重算摘要后的证据反例通过。业务 DML 凭据仍属于信任域，全部写入器封闭、权限健康探针、证书生命周期/Linux/长负载、完整 WP05/WP07 与 Phase 5–7 保持开放。
