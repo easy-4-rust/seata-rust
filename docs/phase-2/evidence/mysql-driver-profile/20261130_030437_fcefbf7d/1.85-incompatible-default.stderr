@@ -1,0 +1,26 @@
+warning: Patch `rbatis v4.9.11 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\third_party\rbatis)` was not used in the crate graph.
+Patch `rbatis-macro-driver v4.9.8 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\third_party\rbatis_macro_driver)` was not used in the crate graph.
+Patch `rbdc v4.9.11 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\third_party\rbdc)` was not used in the crate graph.
+Patch `scraper v0.27.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\third_party\scraper)` was not used in the crate graph.
+Patch `time v0.3.45+seata.1 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\third_party\time)` was not used in the crate graph.
+Check that the patched package version and available features are compatible
+with the dependency requirements. If the patch has a different version from
+what is locked in the Cargo.lock file, run `cargo update` to use the new
+version. This may also occur with an optional dependency that is not enabled.
+    Checking sqlx-mysql v0.8.6 (D:\codex-builds\mysql-driver-profile-20261130_030437_fcefbf7d\1.85-wrong-driver)
+    Checking sqlx v0.8.6
+    Checking seata-db-mysql v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_db_mysql)
+error[E0080]: evaluation of constant value failed
+  --> E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_db_mysql\src\mysql_options.rs:10:15
+   |
+10 |   const _: () = assert!(
+   |  _______________^
+11 | |     sqlx::mysql::SEATA_AUTH_PROFILE_VERSION == 1,
+12 | |     "Seata MySQL requires maintained auth profile 1; keep the consumer root SQLx patch"
+13 | | );
+   | |_^ the evaluated program panicked at 'Seata MySQL requires maintained auth profile 1; keep the consumer root SQLx patch', E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_db_mysql\src\mysql_options.rs:10:15
+   |
+   = note: this error originates in the macro `$crate::panic::panic_2021` which comes from the expansion of the macro `assert` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0080`.
+error: could not compile `seata-db-mysql` (lib) due to 1 previous error

@@ -5,6 +5,13 @@ use sqlx::mysql::{MySqlConnectOptions, MySqlSslMode};
 use sqlx::ConnectOptions;
 use std::{fmt, net::IpAddr, time::Duration};
 
+// 构建时固定已审阅的维护认证配置，避免外部应用漏配根 patch 后静默换回 registry 驱动。
+// 此检查不受事务模式或实验 feature 控制，也不替代维护源码及依赖来源核验。
+const _: () = assert!(
+    sqlx::mysql::SEATA_AUTH_PROFILE_VERSION == 1,
+    "Seata MySQL requires maintained auth profile 1; keep the consumer root SQLx patch"
+);
+
 /// 有限连接预算与显式TLS配置；Debug不显示认证字符串。
 /// 对应 Java: DataSourceProxy的原始数据源配置；Rust独立配置对象。
 #[derive(Clone)]
