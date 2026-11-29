@@ -67,10 +67,22 @@ def verify(out, full=True):
             sessions=(out/(label+'-writer-mysql-sessions.stdout')).read_text().splitlines()
             need(sessions and all(line.split('\t')[1:3]==['host_tls_writer','TLSv1.3'] for line in sessions), 'Actual producer account/TLS sessions missing')
             denied=json.loads((folder/'permission-denied.json').read_bytes());host=json.loads((folder/'host-two-command.json').read_bytes())
-            need(denied['pid']==host['pid'] and denied['ready']=='ready\n' and denied['live']=='live\n' and denied['business_value']==11 and denied['original_undo_preserved'] is True
+            need(denied['pid']==host['pid'] and denied['ready']==('not ready\n' if result.get('access_health') else 'ready\n') and denied['live']=='live\n' and denied['business_value']==11 and denied['original_undo_preserved'] is True
                 and denied['control'][1:4]==['0','0','1'] and denied['control'][4].lower()==phase['checksum'] and denied['errors']
                 and all(e[:4]==[1142,'42000',0,'host_tls_two'] and isinstance(e[4],int) for e in denied['errors']), 'Real revoked callback atomicity/Pending differs')
             normal=grants((out/'least-grants-host_tls_two.stdout').read_text().splitlines())
+            if result.get('access_health'):
+                normal['`admission`.`access_health_records`']={'SELECT','INSERT','DELETE','UPDATE:v'}
+                settings=json.loads((folder/'host-one-host.json').read_bytes())
+                need(settings['at_permissions']==dict(business_tables=['rm_host_records','access_health_records'],check_timeout_ms=2000),'Permission manifest differs')
+                checks=json.loads((folder/'access-health.json').read_bytes());first=json.loads((folder/'host-one-command.json').read_bytes())
+                need([c['name'] for c in checks]==['undo_delete','second_table_update','terminal_update','metadata_execute','second_table_select','current_trigger','current_inbound_fk'],'HTTP access matrix incomplete')
+                need(all(c['denied']==dict(pid=first['pid'],status=503,body='not ready\n') and c['restored']==dict(pid=first['pid'],status=200,body='ready\n') for c in checks),'Same-PID actual readiness matrix differs')
+                need((out/(label+'-access-before.stdout')).read_bytes()==(out/(label+'-access-after.stdout')).read_bytes(),'Access probes changed data/sequence/controls')
+                progress=json.loads((folder/'permission-callback-progress.json').read_bytes())
+                need(progress['after']>progress['before'] and progress['original_bytes_restored'] and progress['missing_permission']=='undo_log DELETE','Actual restored-byte callback failure progress missing')
+                restored_health=json.loads((folder/'permission-readiness-restored.json').read_bytes())
+                need(restored_health==dict(pid=host['pid'],status=200,body='ready\n'),'Original host did not regain readiness')
             revoked=grants((out/(label+'-permission-revoked-grants.stdout')).read_text().splitlines())
             restored=grants((out/(label+'-permission-restored-grants.stdout')).read_text().splitlines())
             expected_revoked={scope:set(values) for scope,values in normal.items()};expected_revoked['`admission`.`undo_log`'].remove('DELETE')

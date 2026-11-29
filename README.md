@@ -16,6 +16,8 @@ Seata-Rust follows a staged strategy:
 2. **V2 — Native Rust TC:** progressively implement transaction coordination, persistence, recovery, locking and cluster capabilities in Rust.
 3. **Long term — Seata ecosystem coverage:** expand transaction modes, database/ORM adapters, discovery, observability and multi-language interoperability.
 
+正常 MySQL RM 宿主支持[显式业务表权限健康](docs/phase-2/mysql-rm-host-access-health-guide.md)：真实 MySQL 仅准备固定 DML，撤权或当前约束不满足时就绪返回 503，恢复后同进程回到 200。[双版本现场](docs/phase-2/evidence/mysql-rm-host-access-health/README.md)包含原 TC 四笔恢复、28 项 HTTP 故障和两个真实代码反例；完整生产门禁继续开放。
+
 ## Architecture & Roadmap
 
 正式 Rust workspace 现包含 Protocol、Transport、TM、RM、AT、MySQL、XA、TCC 和可观测性等十五个 crate。WP01–WP04 已通过批准的初期组件与固定 Java TC 验收；完整 V1 和生产发布门禁仍开放。

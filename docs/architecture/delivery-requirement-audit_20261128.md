@@ -1,5 +1,7 @@
 # 全计划当前状态核对（2026-11-28）
 
+2026-11-30 增量：[显式权限健康](../phase-2/evidence/mysql-rm-host-access-health/README.md)已补齐声明业务清单的宿主权限采样。原 MySQL 只 Prepare 固定 DML；双版本 64 表、撤权和真实 MDL 取消/超时无副作用通过。正常 X509 分离账号宿主的 28 项 HTTP 503/200、四笔原 TC 改写 Undo 拒绝/原字节及授权恢复、同 PID/原分支完成通过；内核 TCP PID 严格核验首/次宿主的重连代际。各 916 passed / 429 ignored，严格检查、两个真实源码门禁反例和十二项离线证据反例通过。原默认绑定健康兼容；业务清单完整性、全部写入器、Linux/长期负载、完整 SQL/ORM、证书运维及完整 V1/Phase 5–7 仍开放。
+
 [分离部署授权与回调撤权恢复](../phase-2/evidence/mysql-rm-host-privileges/README.md)已交付写入器、独立 RM 宿主及锁定元数据定义者的显式 SQL 模板。运行账号无需 ALL/PROCESS/TRIGGER/REFERENCES 或永久 DDL，绑定只读、Undo 不可改写、宿主摘要/见证和提交尝试表受限。固定原 TC/MySQL、实际 X509/TLS 1.3 的双 Rust 四笔事务、50 项真实权限拒绝及隐藏约束/原生 CRUD 通过；撤销次宿主 Undo DELETE 后实际 1142 且业务/Undo/终态不推进，恢复权限后同 PID 同分支完成。原 Java Undo、SHA、锁、逐连接内核 PID 与原回调核验通过；各 912 passed / 428 ignored、严格检查及十二项重算摘要后的证据反例通过。业务 DML 凭据仍属于信任域，全部写入器封闭、权限健康探针、证书生命周期/Linux/长负载、完整 WP05/WP07 与 Phase 5–7 保持开放。
 
 [原生 ORM 批量与分块回执验收](../phase-2/evidence/rbatis-batches/README.md)已完成 rbatis `insert_batch` 和 SeaORM `insert_many.exec`/`exec_without_returning` 的双 Rust 1.99/1.85 原 TC 提交及补偿，共 56 笔。全部生成、混合显式键、首行缺省列、六行分三块、完整精确值、同分支三个 Undo/SHA/精确锁及原 Java parser 通过；真实第二块 1062 后原事务毒化并回滚、历史数量不变。分块原回执 101/115/129 与最后一行 136 分别核验，rbatis 聚合返回 129；原生零 Decimal 显示 `0` 单独记录，数据库和 Java Undo 的 scale 4 继续严格检查。各 912 passed / 428 ignored，四包严格 Clippy、默认功能及四次隔离原 ID 映射反例通过。完整 ORM/SQL/写入器、WP05/WP07 与 Phase 5–7 仍开放。

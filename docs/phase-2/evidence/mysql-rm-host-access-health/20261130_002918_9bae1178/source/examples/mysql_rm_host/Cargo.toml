@@ -1,0 +1,23 @@
+[package]
+name = "seata-mysql-rm-host"
+description = "Explicit MySQL RM process with authenticated local probes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+seata-client = { path = "../../crates/seata_client", features = ["config", "tls"] }
+seata-at = { path = "../../crates/seata_at" }
+seata-db-mysql = { path = "../../crates/seata_db_mysql" }
+seata-rm = { path = "../../crates/seata_rm" }
+seata-observability = { path = "../../crates/seata_observability", features = ["mysql", "client_readiness"] }
+seata-transport = { path = "../../crates/seata_transport", features = ["tls"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.140"
+tokio = { workspace = true, features = ["signal"] }
+
+[lints]
+workspace = true

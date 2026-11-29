@@ -1,5 +1,5 @@
 use seata_at::MySqlJdbcProfile;
-use seata_db_mysql::MySqlDataSource;
+use seata_db_mysql::{MySqlAtAccessPlan, MySqlDataSource};
 use seata_observability::ReadinessDependency;
 use std::time::Duration;
 use tokio::{
@@ -15,14 +15,18 @@ pub(crate) struct HostDatabaseHealth {
 }
 impl HostDatabaseHealth {
     /// 参数为原数据源与 JDBC 配置；完成首个有界采样并返回观察任务拥有者。
-    pub(crate) async fn start(source: MySqlDataSource, profile: MySqlJdbcProfile) -> Self {
+    pub(crate) async fn start(
+        source: MySqlDataSource,
+        profile: MySqlJdbcProfile,
+        access: Option<(MySqlAtAccessPlan, Duration)>,
+    ) -> Self {
         let dependency = ReadinessDependency::new();
-        Self::check(&source, profile, &dependency).await;
+        Self::check(&source, profile, &access, &dependency).await;
         let state = dependency.clone();
         let worker = tokio::spawn(async move {
             loop {
                 sleep(Duration::from_secs(1)).await;
-                Self::check(&source, profile, &state).await;
+                Self::check(&source, profile, &access, &state).await;
             }
         });
         Self {
@@ -34,13 +38,23 @@ impl HostDatabaseHealth {
     async fn check(
         source: &MySqlDataSource,
         profile: MySqlJdbcProfile,
+        access: &Option<(MySqlAtAccessPlan, Duration)>,
         state: &ReadinessDependency,
     ) {
-        if matches!(
-            timeout(Duration::from_secs(2), source.verify_at_binding(profile)).await,
-            Ok(Ok(()))
-        ) {
-            state.mark_healthy_for(Duration::from_secs(3));
+        let duration = access
+            .as_ref()
+            .map(|(_, duration)| *duration)
+            .unwrap_or(Duration::from_secs(2));
+        let check = async {
+            if let Some((plan, _)) = access {
+                source.verify_at_rm_access(profile, plan).await
+            } else {
+                source.verify_at_binding(profile).await
+            }
+        };
+        let started = tokio::time::Instant::now();
+        if matches!(timeout(duration, check).await, Ok(Ok(()))) && started.elapsed() < duration {
+            state.mark_healthy_for(duration + Duration::from_secs(1));
         } else {
             state.mark_unhealthy();
         }

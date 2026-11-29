@@ -1,0 +1,267 @@
+[
+  {
+    "label": "create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "access-prepare-20261129-235843-e947e98f",
+      "--label",
+      "seata.fixture.owner=20261129_235843_e947e98f",
+      "--mount",
+      "type=bind,source=D:/codex-builds/access-prepare-20261129_235843_e947e98f/data,target=/var/lib/mysql",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=admission",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start",
+    "argv": [
+      "docker",
+      "start",
+      "4d570682dd9be0a3ec2107b7e932638dc8849c1a499307a076175d1f73f46ade"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "ready",
+    "argv": [
+      "docker",
+      "exec",
+      "4d570682dd9be0a3ec2107b7e932638dc8849c1a499307a076175d1f73f46ade",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-pseata-mysql-fixture-only",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "4d570682dd9be0a3ec2107b7e932638dc8849c1a499307a076175d1f73f46ade",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "CREATE TABLE t(id BIGINT AUTO_INCREMENT PRIMARY KEY,v INT NOT NULL) ENGINE=InnoDB AUTO_INCREMENT=100;INSERT INTO t VALUES(1,10);CREATE USER 'probe'@'%' IDENTIFIED BY 'seata-mysql-fixture-only'; GRANT SELECT ON admission.t TO 'probe'@'%';"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "missing-select",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "4d570682dd9be0a3ec2107b7e932638dc8849c1a499307a076175d1f73f46ade",
+      "mysql",
+      "-h127.0.0.1",
+      "-uprobe",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "PREPARE x FROM 'SELECT * FROM t LIMIT 0'; DEALLOCATE PREPARE x"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "missing-insert",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "4d570682dd9be0a3ec2107b7e932638dc8849c1a499307a076175d1f73f46ade",
+      "mysql",
+      "-h127.0.0.1",
+      "-uprobe",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "PREPARE x FROM 'INSERT INTO t SELECT * FROM t WHERE 0'; DEALLOCATE PREPARE x"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "missing-update",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "4d570682dd9be0a3ec2107b7e932638dc8849c1a499307a076175d1f73f46ade",
+      "mysql",
+      "-h127.0.0.1",
+      "-uprobe",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "PREPARE x FROM 'UPDATE t SET v=v WHERE 0'; DEALLOCATE PREPARE x"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "missing-delete",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "4d570682dd9be0a3ec2107b7e932638dc8849c1a499307a076175d1f73f46ade",
+      "mysql",
+      "-h127.0.0.1",
+      "-uprobe",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "PREPARE x FROM 'DELETE FROM t WHERE 0'; DEALLOCATE PREPARE x"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "grant",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "4d570682dd9be0a3ec2107b7e932638dc8849c1a499307a076175d1f73f46ade",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "GRANT INSERT,UPDATE,DELETE ON admission.t TO 'probe'@'%';"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "allowed-select",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "4d570682dd9be0a3ec2107b7e932638dc8849c1a499307a076175d1f73f46ade",
+      "mysql",
+      "-h127.0.0.1",
+      "-uprobe",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "PREPARE x FROM 'SELECT * FROM t LIMIT 0'; DEALLOCATE PREPARE x"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "allowed-insert",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "4d570682dd9be0a3ec2107b7e932638dc8849c1a499307a076175d1f73f46ade",
+      "mysql",
+      "-h127.0.0.1",
+      "-uprobe",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "PREPARE x FROM 'INSERT INTO t SELECT * FROM t WHERE 0'; DEALLOCATE PREPARE x"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "allowed-update",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "4d570682dd9be0a3ec2107b7e932638dc8849c1a499307a076175d1f73f46ade",
+      "mysql",
+      "-h127.0.0.1",
+      "-uprobe",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "PREPARE x FROM 'UPDATE t SET v=v WHERE 0'; DEALLOCATE PREPARE x"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "allowed-delete",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "4d570682dd9be0a3ec2107b7e932638dc8849c1a499307a076175d1f73f46ade",
+      "mysql",
+      "-h127.0.0.1",
+      "-uprobe",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "PREPARE x FROM 'DELETE FROM t WHERE 0'; DEALLOCATE PREPARE x"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "unchanged",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "4d570682dd9be0a3ec2107b7e932638dc8849c1a499307a076175d1f73f46ade",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM t; SELECT AUTO_INCREMENT FROM information_schema.TABLES WHERE TABLE_SCHEMA='admission' AND TABLE_NAME='t'"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "stop",
+    "argv": [
+      "docker",
+      "stop",
+      "--time=15",
+      "4d570682dd9be0a3ec2107b7e932638dc8849c1a499307a076175d1f73f46ade"
+    ],
+    "exit_code": 0
+  }
+]

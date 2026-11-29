@@ -27,6 +27,7 @@ pub struct HostConfig {
     pub(crate) tls: Option<TlsClientConfig>,
     pub(crate) extra_data: Option<String>,
     pub(crate) owner_stop_scope: Option<[u8; 32]>,
+    pub(crate) at_permissions: Option<(seata_db_mysql::MySqlAtAccessPlan, Duration)>,
 }
 impl HostConfig {
     /// 参数为已解析绝对文档路径；返回完全静态校验资产，错误仅带固定阶段。
@@ -41,6 +42,17 @@ impl HostConfig {
         if settings.schema_version != 1 {
             return Err(HostError::config("host_schema"));
         }
+        let at_permissions = settings
+            .at_permissions
+            .map(|settings| {
+                if !(100..=30_000).contains(&settings.check_timeout_ms) {
+                    return Err(HostError::config("at_permissions"));
+                }
+                let plan = seata_db_mysql::MySqlAtAccessPlan::new(settings.business_tables)
+                    .map_err(|_| HostError::config("at_permissions"))?;
+                Ok((plan, Duration::from_millis(settings.check_timeout_ms)))
+            })
+            .transpose()?;
         if client.requires_tls() != settings.tc_tls.is_some() {
             return Err(HostError::config("tc_tls_policy"));
         }
@@ -176,6 +188,7 @@ impl HostConfig {
             tls,
             extra_data,
             owner_stop_scope,
+            at_permissions,
         })
     }
 }

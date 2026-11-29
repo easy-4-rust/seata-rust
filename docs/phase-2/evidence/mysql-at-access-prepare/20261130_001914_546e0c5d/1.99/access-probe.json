@@ -1,0 +1,67 @@
+{
+  "bound_tables": 64,
+  "cancelled_wait_drained": true,
+  "control_counts": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "deadline_wait_drained": true,
+  "fresh_probe_succeeded": true,
+  "revoked": [
+    {
+      "error": "MySQL operation Undo metadata lock failed (state=Some(\"42000\"), code=Some(1142))",
+      "events": [
+        "[\"statement/com/Prepare\", 1142, null]"
+      ],
+      "label": "undo_delete"
+    },
+    {
+      "error": "MySQL operation AT access prepare failed (state=Some(\"42000\"), code=Some(1142))",
+      "events": [
+        "[\"statement/com/Prepare\", 1142, null]",
+        "[\"statement/com/Prepare\", 1142, null]"
+      ],
+      "label": "business_insert"
+    },
+    {
+      "error": "MySQL operation AT access prepare failed (state=Some(\"42000\"), code=Some(1142))",
+      "events": [
+        "[\"statement/com/Prepare\", 1142, null]",
+        "[\"statement/com/Prepare\", 1142, null]",
+        "[\"statement/com/Prepare\", 1142, null]"
+      ],
+      "label": "business_update_column"
+    },
+    {
+      "error": "MySQL operation metadata lock failed (state=Some(\"42000\"), code=Some(1142))",
+      "events": [
+        "[\"statement/com/Prepare\", 1142, null]",
+        "[\"statement/com/Prepare\", 1142, null]",
+        "[\"statement/com/Prepare\", 1142, null]",
+        "[\"statement/com/Prepare\", 1142, null]"
+      ],
+      "label": "second_table_select"
+    },
+    {
+      "error": "MySQL operation AT access prepare failed (state=Some(\"42000\"), code=Some(1143))",
+      "events": [
+        "[\"statement/com/Prepare\", 1142, null]",
+        "[\"statement/com/Prepare\", 1142, null]",
+        "[\"statement/com/Prepare\", 1142, null]",
+        "[\"statement/com/Prepare\", 1142, null]",
+        "[\"statement/com/Prepare\", 1143, null]"
+      ],
+      "label": "terminal_update_column"
+    }
+  ],
+  "rows": [
+    [
+      1,
+      10
+    ]
+  ],
+  "sequence": 1000
+}

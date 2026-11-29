@@ -23,6 +23,22 @@ pub struct MySqlDataSource {
     phase_one_metrics: crate::MySqlPhaseOneMetricsSampler,
 }
 impl MySqlDataSource {
+    /// 参数为显式 JDBC 配置及业务清单；只准备固定 DML 检查权限并验证 AT 元数据，整体回滚。
+    /// 不执行准备的业务语句、不登记分支或写入 Undo；失败/取消关闭租约，调用受原操作期限约束。
+    /// 对应 Java: 无直接对象；Rust 独立 RM 宿主的显式部署健康扩展。
+    pub async fn verify_at_rm_access(
+        &self,
+        profile: seata_at::MySqlJdbcProfile,
+        plan: &crate::MySqlAtAccessPlan,
+    ) -> Result<(), DbError> {
+        crate::mysql_at_rm_access_probe::MySqlAtRmAccessProbe::verify(
+            self,
+            profile,
+            plan,
+            self.operation_timeout,
+        )
+        .await
+    }
     /// 参数为显式 JDBC 配置；在有界只读事务中核验原资源、TINYINT 及完整配置绑定并回滚。
     /// 不登记分支或证明全部业务表准入。对应 Java: 无直接对象，Rust 宿主启动的部署门禁。
     pub async fn verify_at_binding(

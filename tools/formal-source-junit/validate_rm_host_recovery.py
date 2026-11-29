@@ -119,27 +119,33 @@ def verify(out,full=True):
             need(connected and all(e.get('client_pid') in owners and e.get('owner_api')=='GetExtendedTcpTable/TCP_TABLE_OWNER_PID_ALL' for e in connected.values()),'Owned TCP origin process differs')
             need(len(rm)>=3 and len({f['connection'] for f in rm})==len(rm),'Expected distinct original RM generations')
             roles=[connected[f['connection']]['client_pid'] for f in rm]
-            need(roles[:2]==[producer['pid'],one['pid']] and all(pid==two['pid'] for pid in roles[2:]) and all(f['resource']==phase['resource'] for f in rm),'Host RM registration process provenance differs')
-            first_connection=rm[1]['connection'];second_connections={f['connection'] for f in rm[2:]};second_connection=rm[2]['connection']
+            ranks={producer['pid']:0,one['pid']:1,two['pid']:2}
+            need(roles[0]==producer['pid'] and roles.count(producer['pid'])==1 and set(roles)==owners and [ranks[p] for p in roles]==sorted(ranks[p] for p in roles) and all(f['resource']==phase['resource'] for f in rm),'Host RM registration process provenance differs')
+            first_requests=[f for f in rm if connected[f['connection']]['client_pid']==one['pid']]
+            second_requests=[f for f in rm if connected[f['connection']]['client_pid']==two['pid']]
+            need(all(f['sequence']<killed['proxy_sequence'] for f in first_requests) and all(f['sequence']>killed['proxy_sequence'] for f in second_requests),'RM generation crossed owned process death')
+            first_connections={f['connection'] for f in first_requests};first_connection=first_requests[-1]['connection']
+            second_connections={f['connection'] for f in second_requests};second_connection=second_requests[0]['connection']
         else:
             need(len(rm)==3,'Expected producer and two host RM registrations')
             first_connection=rm[1]['connection'];second_connection=rm[2]['connection'];second_connections={second_connection}
+            first_connections={first_connection}
         for request in rm:
             replies=[f for f in frames if f['code']==104 and f['id']==request['id'] and f['connection']==request['connection']]
             need(len(replies)==1 and replies[0]['identified'],'Host was not identified by original TC')
         callbacks=[f for f in frames if f['code'] in [3,5]]
         need(callbacks and all(f['xid']==xid and f['branch_id']==branch and f['resource']==phase['resource'] and f['code']==(3 if direction=='commit' else 5) for f in callbacks),'Callback identity/direction changed')
-        need(any(f['connection']==first_connection and f['sequence']<killed['proxy_sequence'] for f in callbacks),'First host had no callback before death')
+        need(any(f['connection'] in first_connections and f['sequence']<killed['proxy_sequence'] for f in callbacks),'First host had no callback before death')
         replies=[f for f in frames if f['code']==(4 if direction=='commit' else 6) and f['connection'] in second_connections]
         failed=status_codes['PhaseTwo_CommitFailed_Retryable' if direction=='commit' else 'PhaseTwo_RollbackFailed_Retryable']
         success=status_codes['PhaseTwo_Committed' if direction=='commit' else 'PhaseTwo_Rollbacked']
         need(any(f['status']==failed for f in replies) and any(f['status']==success for f in replies),'Original TC did not observe rejection then success')
         need(all(f['xid']==xid and f['branch_id']==branch for f in replies),'Response identity changed')
         if privileges:
-            need(all(f['connection'] in ({first_connection}|second_connections) for f in callbacks),'Callback targeted an unowned RM generation')
+            need(all(f['connection'] in (first_connections|second_connections) for f in callbacks),'Callback targeted an unowned RM generation')
             need(all(sum(request['connection']==reply['connection'] and request['id']==reply['id'] for request in callbacks)==1 for reply in replies),'Callback reply lacks original generation/request pairing')
         errors=[e for e in events if e['event']=='stream_error']
-        need(all(e['connection']==first_connection and e['error_type']=='ConnectionResetError' and e['winerror']==10054 and e['pending_bytes']==0 for e in errors),'Unattributed or truncated stream error')
+        need(all(e['connection'] in first_connections and e['error_type']=='ConnectionResetError' and e['winerror']==10054 and e['pending_bytes']==0 for e in errors),'Unattributed or truncated stream error')
         proxy=json.loads((folder/'proxy-result.json').read_bytes())
         need(len(proxy['errors'])==len(errors) and not proxy['field_translation'] and not proxy['fault_injection'],'Proxy source differs')
         if renewal:

@@ -29,6 +29,7 @@ def details(packet):
 def run(packet):
     verify(packet)
     privileges=json.loads((packet/'result.json').read_bytes()).get('least_privilege',False)
+    access_health=json.loads((packet/'result.json').read_bytes()).get('access_health',False)
     if privileges:
         from validate_rm_host_privileges import verify as verify_privileges
         verify_privileges(packet)
@@ -61,7 +62,7 @@ def run(packet):
             if name=='workspace':
                 rows=re.findall(rb'test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored',result.stdout)
                 total=[sum(int(row[i]) for row in rows) for i in range(3)]
-                need(total==([912,0,428] if privileges else [904,0,425] if json.loads((packet/'result.json').read_bytes()).get('database_tls') else [895,0,424]),'Unexpected workspace counts');totals[version]=total
+                need(total==([916,0,429] if access_health else [912,0,428] if privileges else [904,0,425] if json.loads((packet/'result.json').read_bytes()).get('database_tls') else [895,0,424]),'Unexpected workspace counts');totals[version]=total
             if name=='normal-host-tree':need(b'experimental_changed_commit' not in result.stdout,'Normal host enabled business commit')
     if privileges:
         from rm_host_privilege_controls import run as control_run

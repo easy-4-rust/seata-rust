@@ -121,6 +121,37 @@ fn strict_documents_and_missing_secrets_are_rejected_without_echoing() {
 }
 
 #[test]
+fn permission_manifest_is_accepted_before_secret_validation() {
+    let (client, host) = documents();
+    let mut value: serde_json::Value = serde_json::from_slice(&fs::read(&host).unwrap()).unwrap();
+    value["at_permissions"] =
+        serde_json::json!({"business_tables":["orders","order_items"],"check_timeout_ms":2000});
+    fs::write(&host, serde_json::to_vec(&value).unwrap()).unwrap();
+    let error = config_error(&client, &host);
+    assert_eq!(error["stage"], "environment");
+}
+
+#[test]
+fn invalid_permission_manifests_fail_before_secrets_or_network() {
+    let (client, host) = documents();
+    let original: serde_json::Value = serde_json::from_slice(&fs::read(&host).unwrap()).unwrap();
+    for settings in [
+        serde_json::json!({"business_tables":[],"check_timeout_ms":2000}),
+        serde_json::json!({"business_tables":["orders","ORDERS"],"check_timeout_ms":2000}),
+        serde_json::json!({"business_tables":["undo_log"],"check_timeout_ms":2000}),
+        serde_json::json!({"business_tables":["seata_rs_at_branch_v1"],"check_timeout_ms":2000}),
+        serde_json::json!({"business_tables":["other.orders"],"check_timeout_ms":2000}),
+        serde_json::json!({"business_tables":["orders"],"check_timeout_ms":99}),
+        serde_json::json!({"business_tables":["orders"],"check_timeout_ms":30001}),
+    ] {
+        let mut value = original.clone();
+        value["at_permissions"] = settings;
+        fs::write(&host, serde_json::to_vec(&value).unwrap()).unwrap();
+        assert_eq!(config_error(&client, &host)["stage"], "at_permissions");
+    }
+}
+
+#[test]
 fn tm_only_and_conflicting_tls_are_rejected_before_assets() {
     let (client, host) = documents();
     let original = fs::read(&client).unwrap();

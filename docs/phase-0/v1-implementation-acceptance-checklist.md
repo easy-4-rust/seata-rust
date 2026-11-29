@@ -384,6 +384,8 @@ Configured-start follow-up: the formal optional JSON entry rejects unknown/dupli
 
 **Gate:** all required integration tests, coverage gates, security checks and failure-injection suites pass; limitations are documented.
 
+显式权限健康增量（2026-11-30）：正常宿主可声明 1–64 张业务表，由原 MySQL Prepare 权限和当前约束驱动有期限就绪。双版本 28 项 HTTP 503/200、四笔原 TC Undo 改写/原字节及授权恢复、同 PID/分支完成、两个真实门禁移除反例通过；各 916 passed / 429 ignored、严格检查通过。[契约与证据](../phase-2/evidence/mysql-rm-host-access-health/README.md)。默认绑定健康兼容；清单完整性、生产容量/Linux/全部写入器及完整 WP05–WP07/后续阶段仍开放。
+
 ## 5. V1 supported feature matrix
 
 | Capability | V1 decision | Acceptance |

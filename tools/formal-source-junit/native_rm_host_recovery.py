@@ -18,7 +18,7 @@ TOKEN='rm-host-recovery-test-token-1234567890'
 TEST='original_tc_retries_same_branch_after_host_crash_and_undo_restore'
 
 
-def run(versions,directions,tls_renewal=False,database_tls=False,least_privilege=False):
+def run(versions,directions,tls_renewal=False,database_tls=False,least_privilege=False,access_health=False):
     stamp=datetime.datetime.now().strftime('%Y%m%d_%H%M%S')+'_'+uuid.uuid4().hex[:8]
     out=ROOT/('docs/phase-2/evidence/mysql-rm-host-renewal' if tls_renewal else 'docs/phase-2/evidence/mysql-rm-host-recovery')/stamp
     if database_tls:
@@ -27,6 +27,9 @@ def run(versions,directions,tls_renewal=False,database_tls=False,least_privilege
     if least_privilege:
         need(database_tls and not tls_renewal,'Least privilege requires the explicit database TLS profile')
         out=ROOT/'docs/phase-2/evidence/mysql-rm-host-privileges'/stamp
+    if access_health:
+        need(least_privilege,'Access health requires separated database permissions')
+        out=ROOT/'docs/phase-2/evidence/mysql-rm-host-access-health'/stamp
     work=Path('D:/codex-builds')/('mysql-rm-host-recovery-'+stamp)
     out.mkdir(parents=True);work.mkdir(parents=True);print('HOST_RECOVERY '+str(out),flush=True)
     env=os.environ|dict(TEMP='D:/Temp',TMP='D:/Temp',PYTHONDONTWRITEBYTECODE='1',DOCKER_CONFIG='D:/Temp/seata-docker-config',
@@ -58,6 +61,7 @@ def run(versions,directions,tls_renewal=False,database_tls=False,least_privilege
     if tls_renewal:inputs += [ROOT/'docs/phase-1/mysql-rm-host-renewal-contract.md',ROOT/'tools/formal-source-junit/rm_host_tls_frontend.py']
     if database_tls:inputs += [ROOT/'docs/phase-1/mysql-rm-host-database-tls-contract.md',ROOT/'tools/formal-source-junit/rm_host_mysql_tls.py']
     if least_privilege:inputs += [ROOT/'docs/phase-1/mysql-rm-host-privileges-contract.md',ROOT/'tools/formal-source-junit/rm_host_least_privilege.py',ROOT/'tools/formal-source-junit/validate_rm_host_privileges.py',ROOT/'tools/formal-source-junit/rm_host_process_proxy.py',*sorted((ROOT/'deploy/mysql').glob('*'))]
+    if access_health:inputs += [ROOT/'docs/phase-1/mysql-rm-host-access-health-contract.md',ROOT/'tools/formal-source-junit/rm_host_access_health.py']
     for directory in ['crates','third_party','examples/mysql_rm_host']:inputs += [p for p in (ROOT/directory).rglob('*') if p.is_file()]
     frozen={p.relative_to(ROOT).as_posix():sha(p) for p in sorted(set(inputs))};save(out/'source-inputs.json',frozen)
     if least_privilege:
@@ -115,6 +119,9 @@ def run(versions,directions,tls_renewal=False,database_tls=False,least_privilege
         if least_privilege:
             import rm_host_least_privilege as privilege
             privilege.configure(command,sql,out,work,env,container)
+        if access_health:
+            import rm_host_access_health as access
+            command('access-health-schema',sql+["CREATE TABLE access_health_records(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,v INT NOT NULL) ENGINE=InnoDB AUTO_INCREMENT=1000; INSERT INTO access_health_records VALUES(1,10); GRANT SELECT,INSERT,DELETE ON admission.access_health_records TO 'host_tls_one'@'%', 'host_tls_two'@'%'; GRANT UPDATE(v) ON admission.access_health_records TO 'host_tls_one'@'%', 'host_tls_two'@'%'"])
         config=re.sub(r'service-port: \d+','service-port: '+str(tc_port),template.read_text())
         config=re.sub(r'path: .*?/logs','path: '+work.as_posix()+'/logs',config)
         config=re.sub(r'jdbc:mysql://127\.0\.0\.1:\d+/admission',resource,config)
@@ -126,9 +133,11 @@ def run(versions,directions,tls_renewal=False,database_tls=False,least_privilege
         save(out/'tc-command.json',dict(argv=list(map(str,args)),sha256=sha(jar)))
         tc=support.spawn(args,work,env,out,'tc');support.wait_owned(tc,tc_port,env)
 
-        def fetch(address,path='/metrics'):
+        def fetch(address,path='/metrics',expected=200):
             connection=http.client.HTTPConnection(address,timeout=3);connection.request('GET',path,headers={'Authorization':'Bearer '+TOKEN})
-            response=connection.getresponse();body=response.read().decode();need(response.status==200,'Host probe failed');connection.close();return body
+            response=connection.getresponse();body=response.read().decode();status=response.status;connection.close()
+            if expected is None:return status,body
+            need(status==expected,'Host probe failed');return body
 
         for version in versions:
             if database_tls:mysql_tls.rejections(version,binaries[version]['host']['path'],mysql_material,work,out,env,command,sql,db_port)
@@ -172,6 +181,7 @@ def run(versions,directions,tls_renewal=False,database_tls=False,least_privilege
                     client['transport']='mutual_tls'
                     settings['tc_tls']=dict(server_name='seata.example.test',roots_der=[str(material/'root.der')],certificate_chain_der=[str(material/'client.der')],private_key_der=str(material/'client.key.der'))
                 if database_tls:settings['database'].update(user='host_tls_one',tls=mysql_tls.tls_settings(mysql_material))
+                if access_health:settings['at_permissions']=dict(business_tables=['rm_host_records','access_health_records'],check_timeout_ms=2000)
                 save(folder/'client.json',client);save(folder/'host.json',settings)
 
                 def start_host(name):
@@ -189,6 +199,7 @@ def run(versions,directions,tls_renewal=False,database_tls=False,least_privilege
                     need(fetch(event['address'],'/readyz')=='ready\n','Host not ready');return process,event
 
                 host,first=start_host('host-one')
+                if access_health:access.matrix(command,sql,label,host,first,fetch,folder)
                 if database_tls:mysql_tls.sessions(command,sql,label+'-host-one-mysql-sessions','host_tls_one')
                 put(folder/'end.request','end once')
                 pending='seata_rm_journal_branches{phase="'+direction+'",state="pending"} 1\n'
@@ -210,7 +221,7 @@ def run(versions,directions,tls_renewal=False,database_tls=False,least_privilege
                 need(command(label+'-rejected-business',sql+['SELECT v FROM rm_host_records WHERE id=1']).strip()==b'11','Tampered branch changed business data')
                 if least_privilege:privilege.revoke(command,sql,label)
                 put(folder/'restore.request','restore exact original bytes');wait((folder/'restored.json').exists,producer,label+' restored',seconds=20)
-                if least_privilege:privilege.wait_denied(command,sql,label,host,second,fetch,folder,original,undo_query,control_query,phase['checksum'],direction)
+                if least_privilege:privilege.wait_denied(command,sql,label,host,second,fetch,folder,original,undo_query,control_query,phase['checksum'],direction,access_health)
                 wait((folder/'finished.json').exists,producer,label+' original TC finished',seconds=70)
                 final_expected=['1','0','1','1'] if direction=='commit' else ['2','1','0','1']
                 def terminal():return command(label+'-terminal-'+str(len(commands)),sql+[control_query]).decode().strip().split('\t')[:4]==final_expected
@@ -242,7 +253,7 @@ def run(versions,directions,tls_renewal=False,database_tls=False,least_privilege
         need(len(json.loads((out/'java-oracle.json').read_bytes())['cases'])==len(observations),'Original parser count differs')
         need(all(sha(ROOT/name)==digest for name,digest in frozen.items()),'Frozen source drift')
         save(out/'result.json',dict(status='passed',versions=versions,directions=directions,globals=len(observations),tc_sha256=sha(jar),mocks=False,
-            database_tls=database_tls,least_privilege=least_privilege,
+            database_tls=database_tls,least_privilege=least_privilege,access_health=access_health,
             scope=('normal-feature host verifies MySQL TLS identity and recovers original Pending through Undo restore' if database_tls else
                 'normal-feature mTLS host renews client identity under same TC trust and recovers original Pending through Undo restore' if tls_renewal else
                 'normal-feature host recovers durable Pending and rejects modified Undo; exact bytes restore permits same original TC branch completion')))
@@ -260,4 +271,5 @@ def run(versions,directions,tls_renewal=False,database_tls=False,least_privilege
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--versions',default='1.99,1.85');parser.add_argument('--directions',default='commit,rollback');parser.add_argument('--tls-renewal',action='store_true')
     parser.add_argument('--database-tls',action='store_true');parser.add_argument('--least-privilege',action='store_true')
-    args=parser.parse_args();run(args.versions.split(','),args.directions.split(','),args.tls_renewal,args.database_tls,args.least_privilege)
+    parser.add_argument('--access-health',action='store_true')
+    args=parser.parse_args();run(args.versions.split(','),args.directions.split(','),args.tls_renewal,args.database_tls,args.least_privilege,args.access_health)

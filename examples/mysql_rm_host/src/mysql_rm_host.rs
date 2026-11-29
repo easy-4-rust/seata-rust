@@ -77,7 +77,8 @@ impl MySqlRmHost {
                 return Err(error);
             }
         };
-        let database_health = HostDatabaseHealth::start(source.clone(), config.profile).await;
+        let database_health =
+            HostDatabaseHealth::start(source.clone(), config.profile, config.at_permissions).await;
         let readiness = ReadinessMonitor::new(client.readiness_sampler())
             .with_dependency(database_health.dependency());
         let mut sources = MetricsSources::new(

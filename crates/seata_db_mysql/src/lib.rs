@@ -22,7 +22,9 @@ mod my_sql_launcher_snapshot;
 mod my_sql_launcher_store;
 mod my_sql_transferred_launcher;
 mod mysql;
+mod mysql_at_access_plan;
 mod mysql_at_registration_checks;
+mod mysql_at_rm_access_probe;
 #[cfg(feature = "experimental_changed_commit")]
 mod mysql_changed_commit_error;
 #[cfg(feature = "experimental_changed_commit")]
@@ -97,6 +99,7 @@ pub use my_sql_launcher_snapshot::MySqlLauncherSnapshot;
 pub use my_sql_launcher_store::MySqlLauncherStore;
 pub use my_sql_transferred_launcher::MySqlTransferredLauncher;
 pub use mysql::{MySQLEscapeHandler, UndoFenceObservation};
+pub use mysql_at_access_plan::MySqlAtAccessPlan;
 #[cfg(feature = "experimental_changed_commit")]
 pub use mysql_changed_commit_error::MySqlChangedCommitError;
 #[cfg(feature = "experimental_changed_commit")]

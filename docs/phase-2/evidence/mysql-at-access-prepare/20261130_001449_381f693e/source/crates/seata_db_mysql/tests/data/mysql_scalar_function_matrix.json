@@ -1,0 +1,527 @@
+{
+  "seed": [
+    [
+      1,
+      12,
+      "one"
+    ],
+    [
+      2,
+      20,
+      "two"
+    ],
+    [
+      3,
+      null,
+      null
+    ],
+    [
+      4,
+      40,
+      "four"
+    ]
+  ],
+  "accepted": [
+    {
+      "id": "func_abs_set",
+      "sql": "UPDATE sql_matrix_records SET v=ABS(v-30) WHERE id=1",
+      "params": [],
+      "expected": [
+        [
+          1,
+          18,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_abs_bound",
+      "sql": "UPDATE sql_matrix_records SET v=ABS(?) WHERE id=2",
+      "params": [
+        -75
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          75,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_ifnull_set",
+      "sql": "UPDATE sql_matrix_records SET v=IFNULL(v,?) WHERE id=3",
+      "params": [
+        5
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          5,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_coalesce_set",
+      "sql": "UPDATE sql_matrix_records SET v=COALESCE(NULL,v,?) WHERE id=3",
+      "params": [
+        9
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          9,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_ifnull_zero",
+      "sql": "UPDATE sql_matrix_records SET v=IFNULL(0,99) WHERE id=1",
+      "params": [],
+      "expected": [
+        [
+          1,
+          0,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_coalesce_zero",
+      "sql": "UPDATE sql_matrix_records SET v=COALESCE(NULL,0,99) WHERE id=4",
+      "params": [],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          0,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_nested",
+      "sql": "UPDATE sql_matrix_records SET v=ABS(IFNULL(v,?)-COALESCE(NULL,?)) WHERE id=3",
+      "params": [
+        2,
+        9
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          7,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_alias_order",
+      "sql": "UPDATE sql_matrix_records AS r SET r.v=ABS(r.v-?) WHERE IFNULL(r.note,?)=?",
+      "params": [
+        15,
+        "none",
+        "one"
+      ],
+      "expected": [
+        [
+          1,
+          3,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_changed_predicate",
+      "sql": "UPDATE sql_matrix_records SET v=1 WHERE ABS(v)=12",
+      "params": [],
+      "expected": [
+        [
+          1,
+          1,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_where_ifnull",
+      "sql": "UPDATE sql_matrix_records SET note='null'  WHERE IFNULL(v,-1)=-1",
+      "params": [],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          "null"
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_delete_coalesce",
+      "sql": "DELETE FROM sql_matrix_records WHERE COALESCE(v,0)=0",
+      "params": [],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_delete_abs",
+      "sql": "DELETE FROM sql_matrix_records WHERE ABS(id-?)=?",
+      "params": [
+        3,
+        1
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          3,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "func_text",
+      "sql": "UPDATE sql_matrix_records SET note=COALESCE(note,NULL,?) WHERE id=3",
+      "params": [
+        "filled"
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          "filled"
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_where_bindings",
+      "sql": "UPDATE sql_matrix_records SET v=IFNULL(v,?)+? WHERE IFNULL(id,?)=?",
+      "params": [
+        3,
+        2,
+        0,
+        3
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          5,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_coalesce_sixteen",
+      "sql": "UPDATE sql_matrix_records SET v=COALESCE(NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,23) WHERE id=3",
+      "params": [],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          23,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_nested_text",
+      "sql": "UPDATE sql_matrix_records SET note=IFNULL(COALESCE(note,?),?) WHERE id=3",
+      "params": [
+        "fallback",
+        "unused"
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          "fallback"
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    }
+  ],
+  "rejected": [
+    "UPDATE sql_matrix_records SET v=ABS() WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ABS(v,1) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=IFNULL(v) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=IFNULL(v,1,2) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=COALESCE(v) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=COALESCE(NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=other.ABS(v) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=`ABS`(v) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ABS(DISTINCT v) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ABS(ALL v) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ABS(*) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ABS(v) OVER () WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ABS(v) FILTER (WHERE id=1) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ABS(v ORDER BY id) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ABS((SELECT 1)) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ABS(other.v) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ABS(@v) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=RAND() WHERE id=1",
+    "UPDATE sql_matrix_records SET v=NOW() WHERE id=1",
+    "UPDATE sql_matrix_records SET v=SLEEP(1) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=some_udf(v) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=COALESCE(v,SLEEP(1)) WHERE id=1",
+    "INSERT INTO sql_matrix_records(id,v) VALUES(9,ABS(-2))",
+    "UPDATE sql_matrix_records SET v=1 WHERE id IN (ABS(1))",
+    "UPDATE sql_matrix_records SET v=1 WHERE note LIKE IFNULL(?,?)",
+    "UPDATE sql_matrix_records SET v=ABS(note LIKE ?)"
+  ],
+  "execution_rejected": [
+    "UPDATE sql_matrix_records SET id=ABS(9) WHERE id=1"
+  ],
+  "no_match": [
+    {
+      "sql": "UPDATE sql_matrix_records SET v=999 WHERE ABS(v)=-1",
+      "params": []
+    },
+    {
+      "sql": "DELETE FROM sql_matrix_records WHERE IFNULL(note,?)=?",
+      "params": [
+        "fallback",
+        "missing"
+      ]
+    },
+    {
+      "sql": "UPDATE sql_matrix_records SET note=? WHERE COALESCE(v,?)=?",
+      "params": [
+        "never",
+        -1,
+        999
+      ]
+    },
+    {
+      "sql": "DELETE FROM sql_matrix_records WHERE ABS(id-?) IS NULL",
+      "params": [
+        0
+      ]
+    }
+  ]
+}

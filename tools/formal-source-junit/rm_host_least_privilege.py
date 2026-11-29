@@ -86,7 +86,7 @@ def revoke(command, sql, label):
     command(label + '-permission-revoked-grants', sql + ["SHOW GRANTS FOR 'host_tls_two'@'%'"])
 
 
-def wait_denied(command, sql, label, host, second, fetch, folder, original, undo_query, control_query, digest, direction):
+def wait_denied(command, sql, label, host, second, fetch, folder, original, undo_query, control_query, digest, direction, access_health=False):
     import time
     deadline = time.monotonic() + 45; attempts = 0
     query = "SELECT CAST(JSON_ARRAY(e.MYSQL_ERRNO,e.RETURNED_SQLSTATE,e.ROWS_AFFECTED,h.account,e.THREAD_ID) AS CHAR) FROM performance_schema.events_statements_history_long e JOIN host_tls_sessions h ON h.thread_id=e.THREAD_ID WHERE e.MYSQL_ERRNO=1142 AND h.account='host_tls_two'"
@@ -102,9 +102,24 @@ def wait_denied(command, sql, label, host, second, fetch, folder, original, undo
     control = command(label + '-permission-control', sql + [control_query]).decode().strip().split('\t')
     need(control[1:4] == ['0', '0', '1'] and control[4].lower() == digest, 'Permission failure advanced control state')
     need(command(label + '-permission-business', sql + ['SELECT v FROM rm_host_records WHERE id=1']).strip() == b'11', 'Denied control transaction partially committed compensation')
-    ready = fetch(second['address'], '/readyz'); live = fetch(second['address'], '/livez'); metrics = fetch(second['address'])
-    need(ready == 'ready\n' and live == 'live\n' and 'seata_rm_journal_branches{phase="' + direction + '",state="pending"} 1\n' in metrics, 'Permission failure corrupted binding readiness/Pending')
+    readiness = None
+    if access_health:
+        from rm_host_access_health import wait_status
+        readiness = wait_status(host, second, fetch, 503)
+        # 健康 Prepare 同样产生 1142；单凭错误表不能证明回调运行。
+        # 原字节已恢复后再观察正式回调失败计数增长，排除健康采样计数。
+        prefix = 'seata_mysql_control_total{operation="'+direction+'",outcome="before_commit_error"} '
+        def failures():
+            return sum(int(line[len(prefix):]) for line in fetch(second['address']).splitlines() if line.startswith(prefix))
+        baseline = failures(); deadline = time.monotonic()+45
+        while failures() <= baseline:
+            need(host.poll() is None and time.monotonic()<deadline, 'Restored-byte callback did not fail while permission was revoked')
+            time.sleep(.1)
+        save(folder/'permission-callback-progress.json', dict(before=baseline, after=failures(), original_bytes_restored=True, missing_permission='undo_log DELETE'))
+    ready = readiness['body'] if readiness else fetch(second['address'], '/readyz'); live = fetch(second['address'], '/livez'); metrics = fetch(second['address'])
+    need(ready == ('not ready\n' if access_health else 'ready\n') and live == 'live\n' and 'seata_rm_journal_branches{phase="' + direction + '",state="pending"} 1\n' in metrics, 'Permission failure corrupted readiness/Pending')
     save(folder / 'permission-denied.json', dict(pid=host.pid, errors=errors, control=control, ready=ready, live=live, business_value=11, original_undo_preserved=True))
     put(folder / 'permission-denied.metrics', metrics)
     command(label + '-permission-restore', sql + ["GRANT DELETE ON admission.undo_log TO 'host_tls_two'@'%'"])
     command(label + '-permission-restored-grants', sql + ["SHOW GRANTS FOR 'host_tls_two'@'%'"])
+    if access_health:save(folder/'permission-readiness-restored.json', wait_status(host, second, fetch, 200))
