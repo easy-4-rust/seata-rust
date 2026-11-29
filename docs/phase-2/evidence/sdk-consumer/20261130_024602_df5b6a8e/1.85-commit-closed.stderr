@@ -1,0 +1,38 @@
+    Checking seata-protocol v0.1.0 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\crates\seata_protocol)
+    Checking time v0.3.45+seata.1 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\third_party\time)
+    Checking seata-transport v0.1.0 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\crates\seata_transport)
+    Checking sqlx-core v0.8.6
+    Checking seata-sqlparser v0.1.0 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\crates\seata_sqlparser)
+   Compiling scraper v0.27.0 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\third_party\scraper)
+    Checking sqlx-mysql v0.8.6 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\third_party\sqlx_mysql)
+    Checking seata-tm v0.1.0 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\crates\seata_tm)
+    Checking seata-rm v0.1.0 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\crates\seata_rm)
+    Checking fastdate v0.3.36
+    Checking seata-datasource v0.1.0 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\crates\seata_datasource)
+    Checking seata-at v0.1.0 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\crates\seata_at)
+    Checking rbdc v4.9.11 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\third_party\rbdc)
+   Compiling rbatis-codegen v4.9.8
+    Checking sqlx v0.8.6
+    Checking rbdc-pool-fast v4.9.5
+    Checking seata-db-mysql v0.1.0 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\crates\seata_db_mysql)
+   Compiling rbatis-macro-driver v4.9.8 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\third_party\rbatis_macro_driver)
+    Checking sea-orm v1.1.19
+    Checking rbatis v4.9.11 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\third_party\rbatis)
+    Checking seata-orm-rbatis v0.1.0 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\crates\seata_orm_rbatis)
+    Checking seata-client v0.1.0 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\crates\seata_client)
+    Checking seata-orm-seaorm v0.1.0 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\crates\seata_orm_seaorm)
+    Checking seata-sdk-consumer v0.0.0 (D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\app)
+error[E0599]: no method named `commit_changed` found for struct `MySqlCommitCheckedTransaction` in the current scope
+  --> src\bin\commit_gate.rs:3:26
+   |
+3  |     std::mem::drop(value.commit_changed(observer));
+   |                          ^^^^^^^^^^^^^^
+   |
+help: there is a method `commit_no_change` with a similar name, but with different arguments
+  --> D:\codex-builds\sdk-consumer-20261130_024602_df5b6a8e\relocated\sdk\crates\seata_db_mysql\src\mysql_commit_checked_transaction.rs:57:5
+   |
+57 |     pub async fn commit_no_change(self) -> Result<(), MySqlNoChangeCommitError> {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `seata-sdk-consumer` (bin "commit_gate") due to 1 previous error

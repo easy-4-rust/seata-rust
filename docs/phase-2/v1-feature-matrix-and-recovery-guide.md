@@ -19,6 +19,7 @@
 | Seata 传输 TLS 1.3 / mTLS | 显式选择的代理终止 profile 已验证 | 原生连接、登记池及 TM/RM builder 支持双向认证且不回退；[双版本原 TC 证据](evidence/transport-tls/README.md)核对重连、回包丢失及写出 flush。代理后端只限同机回环，生产证书/身份授权与部署门禁开放；不声称 Java TC 原生 TLS。 |
 | Rust TM Begin/Commit/Rollback、传播、同进程未知结果恢复 | 初期 TM profile 已验证 | [WP03](../phase-1/evidence/tm-gate/README.md)通过原 Java TC；`recover_unknown` 只接受原管理器的内存凭证，不能作 TM 跨进程 Launcher 接管。 |
 | HTTP 业务 XID 传播 | 显式 AT 文本适配及所测数据库链路已验证 | 正式 TM 的[框架无关 API](http-xid-propagation-guide.md)使用原 TX_XID，重复/合并字段拒绝、无事务清理、Participant 权限与异步作用域通过。在[原 Java HTTP/RM 与真实数据库串联](evidence/java-rust-http-global/README.md)中，双版本 16 笔事务、28 个分支及四次已提交后的原 HTTP 成功响应丢失补偿通过；框架自动配置、认证/TLS 和完整生产部署仍开放。 |
+| 独立 SDK 消费者 | Windows 显式应用根配置已验证 | [导出器与模板](sdk-consumer-guide.md)交付原源码/许可证、可复现 ZIP 和独立 workspace 六项根 patch。双版本默认/扩展构建运行、无 rsa 的真实来源图、四次冷认证与四次错误密码拒绝、默认 COMMIT 编译拒绝均通过。[证据](evidence/sdk-consumer/README.md)。普通子依赖不自动继承，registry/fork 发布、Linux 与完整生产门禁开放。 |
 | Rust RM 登记、分支报告、回调与持久状态 | 初期 RM profile 已验证 | [WP04](../phase-1/evidence/rm-gate/README.md)验证重复与重连；其资源动作夹具不证明 MySQL Undo 原子性。 |
 | MySQL AT SQL/Undo 准备及真实数据库局部行为 | 实施与验证中 | [WP05 各增量](../phase-0/v1-implementation-acceptance-checklist.md#wp-05--mysql-at-phase-1)包含真实 MySQL 与固定 TC 选定场景；完整 SQL 支持矩阵、外部写入器锁覆盖和一阶段故障门禁未结。 |
 | MySQL 原生 JSON 非主键列 | 选定 JDBC / MySQL 配置已验证 | 元数据、精确服务器文本镜像、原 Java Undo 及原 TC 补偿已通过双 Rust 现场；SQL NULL 与 JSON null 分离，原生类型和字段预算严格核对。[JSON 证据](evidence/mysql-json/README.md)。SQL 语法和生产提交准入不因类型扩展而放开。 |
@@ -92,7 +93,7 @@ WHERE xid = ? AND branch_id = ?;
 
 ## 上线前仍需证明
 
-WP05 的公开有变化 COMMIT、完整写入器准入、来源案例完整迁移，以及 WP06 对生产配置的最终验收。所测配置已验证提交/补偿、重复、响应丢失和持久 TM 接管，完整部署门槛继续开放；WP07 的可观测性、关闭策略、TLS/认证、负载与故障注入、安全审计、下游补丁发布集成和部署配置；完整 WP00-R 与外部 TC 风险处置。完成每一项后，更新此矩阵的状态与证据链接，再评估生产发布。
+WP05 的公开有变化 COMMIT、完整写入器准入、来源案例完整迁移，以及 WP06 对生产配置的最终验收。所测配置已验证提交/补偿、重复、响应丢失和持久 TM 接管，完整部署门槛继续开放；WP07 的可观测性、关闭策略、TLS/认证、负载与故障注入、安全审计、维护 fork/上游/registry 发布及部署配置；完整 WP00-R 与外部 TC 风险处置。显式独立消费者集成已有上述所测路径，不等于普通子依赖或已发布 SDK 自动修复。完成每一项后，更新此矩阵的状态与证据链接，再评估生产发布。
 
 
 ## 当前停机行为与操作顺序

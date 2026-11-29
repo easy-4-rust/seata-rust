@@ -1,0 +1,27 @@
+    Checking seata-transport v0.1.0 (D:\codex-builds\sdk-consumer-20261130_025514_fbc558bf\relocated\sdk\crates\seata_transport)
+    Checking sqlx-mysql v0.8.6 (D:\codex-builds\sdk-consumer-20261130_025514_fbc558bf\relocated\sdk\third_party\sqlx_mysql)
+    Checking seata-tm v0.1.0 (D:\codex-builds\sdk-consumer-20261130_025514_fbc558bf\relocated\sdk\crates\seata_tm)
+    Checking seata-rm v0.1.0 (D:\codex-builds\sdk-consumer-20261130_025514_fbc558bf\relocated\sdk\crates\seata_rm)
+    Checking rbdc v4.9.11 (D:\codex-builds\sdk-consumer-20261130_025514_fbc558bf\relocated\sdk\third_party\rbdc)
+    Checking sqlx v0.8.6
+    Checking rbdc-pool-fast v4.9.5
+    Checking seata-db-mysql v0.1.0 (D:\codex-builds\sdk-consumer-20261130_025514_fbc558bf\relocated\sdk\crates\seata_db_mysql)
+    Checking rbatis v4.9.11 (D:\codex-builds\sdk-consumer-20261130_025514_fbc558bf\relocated\sdk\third_party\rbatis)
+    Checking seata-client v0.1.0 (D:\codex-builds\sdk-consumer-20261130_025514_fbc558bf\relocated\sdk\crates\seata_client)
+    Checking seata-orm-rbatis v0.1.0 (D:\codex-builds\sdk-consumer-20261130_025514_fbc558bf\relocated\sdk\crates\seata_orm_rbatis)
+    Checking seata-orm-seaorm v0.1.0 (D:\codex-builds\sdk-consumer-20261130_025514_fbc558bf\relocated\sdk\crates\seata_orm_seaorm)
+    Checking seata-sdk-consumer v0.0.0 (D:\codex-builds\sdk-consumer-20261130_025514_fbc558bf\relocated\app)
+error[E0599]: no method named `commit_changed` found for struct `MySqlCommitCheckedTransaction` in the current scope
+  --> src\bin\commit_gate.rs:3:26
+   |
+ 3 |     std::mem::drop(value.commit_changed(observer));
+   |                          ^^^^^^^^^^^^^^
+   |
+help: there is a method `commit_no_change` with a similar name, but with different arguments
+  --> D:\codex-builds\sdk-consumer-20261130_025514_fbc558bf\relocated\sdk\crates\seata_db_mysql\src\mysql_commit_checked_transaction.rs:57:5
+   |
+57 |     pub async fn commit_no_change(self) -> Result<(), MySqlNoChangeCommitError> {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `seata-sdk-consumer` (bin "commit_gate") due to 1 previous error

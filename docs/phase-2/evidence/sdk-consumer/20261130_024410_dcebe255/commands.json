@@ -1,0 +1,172 @@
+[
+  {
+    "label": "packaging-tests",
+    "argv": [
+      "python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/tests",
+      "-p",
+      "test_export_sdk.py",
+      "-v"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "initialize-app-lock",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "check",
+      "--offline",
+      "--all-features"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024410_dcebe255\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "unpatched-metadata",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "metadata",
+      "--offline",
+      "--format-version=1"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024410_dcebe255\\unpatched",
+    "exit_code": 0
+  },
+  {
+    "label": "create-mysql",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "sdk-consumer-20261130-024410-dcebe255",
+      "--label",
+      "seata.fixture.owner=20261130_024410_dcebe255",
+      "--mount",
+      "type=bind,source=D:/codex-builds/sdk-consumer-20261130_024410_dcebe255/mysql-data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:50425:3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "MYSQL_DATABASE=consumer_sdk",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "start-mysql",
+    "argv": [
+      "docker",
+      "start",
+      "9d8e3a3d4e665b9afd4828c6d90a7fcbcfe53f567d9444b7573648c472d1cc31"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-ready",
+    "argv": [
+      "docker",
+      "exec",
+      "9d8e3a3d4e665b9afd4828c6d90a7fcbcfe53f567d9444b7573648c472d1cc31",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-pseata-mysql-fixture-only",
+      "--wait=60",
+      "ping"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-rustc",
+    "argv": [
+      "rustc",
+      "+1.99.0",
+      "--version"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-commit-closed",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "check",
+      "--offline",
+      "--locked",
+      "--bin",
+      "commit_gate"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024410_dcebe255\\relocated\\app",
+    "exit_code": 101
+  },
+  {
+    "label": "1.99-commit-explicit",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "check",
+      "--offline",
+      "--locked",
+      "--all-features",
+      "--bin",
+      "commit_gate"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024410_dcebe255\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-strict",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "clippy",
+      "--offline",
+      "--locked",
+      "--all-targets",
+      "--all-features",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024410_dcebe255\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-default-metadata",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "metadata",
+      "--offline",
+      "--locked",
+      "--format-version=1"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024410_dcebe255\\relocated\\app",
+    "exit_code": 101
+  },
+  {
+    "label": "stop-mysql",
+    "argv": [
+      "docker",
+      "stop",
+      "--time=15",
+      "9d8e3a3d4e665b9afd4828c6d90a7fcbcfe53f567d9444b7573648c472d1cc31"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  }
+]

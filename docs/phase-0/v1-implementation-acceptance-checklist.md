@@ -1,5 +1,7 @@
 # Seata-Rust V1 — Implementation Acceptance Checklist and Dependency Plan
 
+2026-11-30 SDK 独立消费者：[导出器、模板和可复现源码包](../phase-2/evidence/sdk-consumer/README.md)已在 Windows Rust 1.99/1.85 的默认/扩展配置实际构建运行。应用根六项 patch 的实例与 SDK 一致，真实图无 rsa，锁的既有版本组合保持；四次冷认证、四次 1045 以及默认 COMMIT 编译拒绝/显式启用通过。九项封装测试及独立 Git/ZIP/来源/运行核验通过。生产事务源码未改、全工作区未重复；公开发布、Linux、完整安全/生产/写入器及全计划继续开放。
+
 2026-11-30 HTTP 业务数据库链路：[双版本 16 笔全局事务、28 个真实分支](../phase-2/evidence/java-rust-http-global/README.md)已把正式 HTTP inject、Rust TM/RM/rbatis/MySQL 与原 Java HTTP 拦截器/DataSourceProxy/RM 真实串联。同库同行及不同 schema 的提交、整体补偿、Java 实际 1062 与四次已提交后原 HTTP 200 丢失均通过；后者 Rust 不重发业务，只回滚原 XID。原字节、HTTP/TC 内核 PID、双方 Undo/原 parser、Rust SHA/终态、独立 SQL 及八项离线证据反例通过；目标严格 Clippy 与默认功能检查通过。未改生产代码、未重复全工作区，沿用 45feb1c6c 的 927/432 基线；框架自动配置、认证/TLS、完整生产/写入器及 V1/WP05/WP07/后续阶段仍开放。
 
 2026-11-30 HTTP: 正式 TM 已增加框架无关的 TX_XID 入站 Participant 作用域与出站替换/清理。原 Java HTTP 拦截器及 RootContext 双向实际 HTTP 已在 Rust 1.99/1.85 各四次通过；六项目标测试及双版本六次真实代码反例核对重复字段、旧身份、作用域泄漏和全局结束权限。完整工作区各 927 passed / 432 ignored，TM 严格 Clippy 和默认功能测试通过。[接入与验收边界](../phase-2/evidence/http-xid-propagation/README.md)。框架自动中间件、业务数据库全链路、完整 V1/WP05/WP07 与后续阶段继续开放。

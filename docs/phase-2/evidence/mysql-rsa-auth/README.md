@@ -12,7 +12,7 @@
 
 使用相同 RustSec DB `c5279d0b0c9e8b70df666eb6d1edbabcfd1176bd` 前后对照：旧 `rsa 0.9.10` 的 [RUSTSEC-2023-0071](https://rustsec.org/advisories/RUSTSEC-2023-0071.html) 已不报告。全 lock 审计仍退出 **1**，保留未激活的 [time](https://rustsec.org/advisories/RUSTSEC-2026-0009.html)、[SQLite](https://rustsec.org/advisories/RUSTSEC-2026-0459.html) 两项，没有 ignore 或删除公告。这不是完整 WP07 安全/生产发布门禁通过。
 
-兼容性边界：回环非 TLS 的认证密钥低于 2048 位现在显式拒绝，保留原 4096 位上限；生产数据源的校验证书 TLS 路径保持原语义，不宣称 FIPS。**修复当前依赖于应用根 Cargo 的 patch**；仅发布/依赖某个子 crate 不会自动继承此 patch。发布前仍需可发布维护 fork 或合入上游及消费者集成方案，不能称 crates.io 用户已自动取得此修复。
+兼容性边界：回环非 TLS 的认证密钥低于 2048 位现在显式拒绝，保留原 4096 位上限；生产数据源的校验证书 TLS 路径保持原语义，不宣称 FIPS。**修复当前依赖于应用根 Cargo 的 patch**；仅发布/依赖某个子 crate 不会自动继承此 patch。现已交付[显式 SDK/独立消费者集成](../sdk-consumer/README.md)：源闭包和相对根 patch 可整体搬迁，双版本有效图无 rsa，四次真实冷认证通过。可发布维护 fork/上游集成及 crates.io 发布仍待交付，不能称普通子依赖用户已自动取得此修复。
 
 首轮 [20261128_155215_74467ddc](20261128_155215_74467ddc/result.json) 的十八笔功能和八项拒绝虽通过，但 TLS 会话采样发生在拥有式连接已关闭之后，独立核验拒绝空证据；测试辅助模块的未用函数也使严格 Clippy 失败。原日志保留，状态为 incomplete_evidence。修订轮把采样移到真实未提交业务连接，移除不需要的共享辅助模块，再完整重跑全部原生场景和双版本工作区/Clippy，通过最终独立核验。
 

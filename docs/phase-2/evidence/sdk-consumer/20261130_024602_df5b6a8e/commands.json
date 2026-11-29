@@ -1,0 +1,501 @@
+[
+  {
+    "label": "packaging-tests",
+    "argv": [
+      "python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/tests",
+      "-p",
+      "test_export_sdk.py",
+      "-v"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "initialize-app-lock",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "check",
+      "--offline",
+      "--all-features"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "unpatched-metadata",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "metadata",
+      "--offline",
+      "--format-version=1",
+      "--filter-platform",
+      "x86_64-pc-windows-msvc"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\unpatched",
+    "exit_code": 0
+  },
+  {
+    "label": "create-mysql",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "sdk-consumer-20261130-024602-df5b6a8e",
+      "--label",
+      "seata.fixture.owner=20261130_024602_df5b6a8e",
+      "--mount",
+      "type=bind,source=D:/codex-builds/sdk-consumer-20261130_024602_df5b6a8e/mysql-data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:55768:3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "MYSQL_DATABASE=consumer_sdk",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "start-mysql",
+    "argv": [
+      "docker",
+      "start",
+      "c968cca22301ebf2a5d5ddbee757fad724bb1c321e1563f46f97cabd65767818"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-ready",
+    "argv": [
+      "docker",
+      "exec",
+      "c968cca22301ebf2a5d5ddbee757fad724bb1c321e1563f46f97cabd65767818",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-pseata-mysql-fixture-only",
+      "--wait=60",
+      "ping"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-rustc",
+    "argv": [
+      "rustc",
+      "+1.99.0",
+      "-vV"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-commit-closed",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "check",
+      "--offline",
+      "--locked",
+      "--bin",
+      "commit_gate"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 101
+  },
+  {
+    "label": "1.99-commit-explicit",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "check",
+      "--offline",
+      "--locked",
+      "--all-features",
+      "--bin",
+      "commit_gate"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-strict",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "clippy",
+      "--offline",
+      "--locked",
+      "--all-targets",
+      "--all-features",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-default-metadata",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "metadata",
+      "--offline",
+      "--locked",
+      "--format-version=1",
+      "--filter-platform",
+      "x86_64-pc-windows-msvc"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-default-build",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "build",
+      "--offline",
+      "--locked",
+      "--bin",
+      "seata-sdk-consumer",
+      "--message-format=json"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-default-run",
+    "argv": [
+      "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\1.99-default.exe"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-default-account",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "c968cca22301ebf2a5d5ddbee757fad724bb1c321e1563f46f97cabd65767818",
+      "mysql",
+      "-uroot",
+      "-e",
+      "CREATE USER 'sdk_199_default'@'%' IDENTIFIED WITH caching_sha2_password BY 'seata-mysql-fixture-only'; GRANT SELECT ON consumer_sdk.* TO 'sdk_199_default'@'%'"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-default-mysql",
+    "argv": [
+      "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\1.99-default.exe"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-default-wrong-password",
+    "argv": [
+      "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\1.99-default.exe"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 1
+  },
+  {
+    "label": "1.99-expanded-metadata",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "metadata",
+      "--offline",
+      "--locked",
+      "--format-version=1",
+      "--filter-platform",
+      "x86_64-pc-windows-msvc",
+      "--all-features"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-expanded-build",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "build",
+      "--offline",
+      "--locked",
+      "--bin",
+      "seata-sdk-consumer",
+      "--message-format=json",
+      "--all-features"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-expanded-run",
+    "argv": [
+      "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\1.99-expanded.exe"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-expanded-account",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "c968cca22301ebf2a5d5ddbee757fad724bb1c321e1563f46f97cabd65767818",
+      "mysql",
+      "-uroot",
+      "-e",
+      "CREATE USER 'sdk_199_expanded'@'%' IDENTIFIED WITH caching_sha2_password BY 'seata-mysql-fixture-only'; GRANT SELECT ON consumer_sdk.* TO 'sdk_199_expanded'@'%'"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-expanded-mysql",
+    "argv": [
+      "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\1.99-expanded.exe"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-expanded-wrong-password",
+    "argv": [
+      "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\1.99-expanded.exe"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 1
+  },
+  {
+    "label": "1.85-rustc",
+    "argv": [
+      "rustc",
+      "+1.85.0",
+      "-vV"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-commit-closed",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "check",
+      "--offline",
+      "--locked",
+      "--bin",
+      "commit_gate"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 101
+  },
+  {
+    "label": "1.85-commit-explicit",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "check",
+      "--offline",
+      "--locked",
+      "--all-features",
+      "--bin",
+      "commit_gate"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-strict",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "clippy",
+      "--offline",
+      "--locked",
+      "--all-targets",
+      "--all-features",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-default-metadata",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "metadata",
+      "--offline",
+      "--locked",
+      "--format-version=1",
+      "--filter-platform",
+      "x86_64-pc-windows-msvc"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-default-build",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "build",
+      "--offline",
+      "--locked",
+      "--bin",
+      "seata-sdk-consumer",
+      "--message-format=json"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-default-run",
+    "argv": [
+      "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\1.85-default.exe"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-default-account",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "c968cca22301ebf2a5d5ddbee757fad724bb1c321e1563f46f97cabd65767818",
+      "mysql",
+      "-uroot",
+      "-e",
+      "CREATE USER 'sdk_185_default'@'%' IDENTIFIED WITH caching_sha2_password BY 'seata-mysql-fixture-only'; GRANT SELECT ON consumer_sdk.* TO 'sdk_185_default'@'%'"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-default-mysql",
+    "argv": [
+      "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\1.85-default.exe"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-default-wrong-password",
+    "argv": [
+      "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\1.85-default.exe"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 1
+  },
+  {
+    "label": "1.85-expanded-metadata",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "metadata",
+      "--offline",
+      "--locked",
+      "--format-version=1",
+      "--filter-platform",
+      "x86_64-pc-windows-msvc",
+      "--all-features"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-expanded-build",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "build",
+      "--offline",
+      "--locked",
+      "--bin",
+      "seata-sdk-consumer",
+      "--message-format=json",
+      "--all-features"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-expanded-run",
+    "argv": [
+      "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\1.85-expanded.exe"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-expanded-account",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "c968cca22301ebf2a5d5ddbee757fad724bb1c321e1563f46f97cabd65767818",
+      "mysql",
+      "-uroot",
+      "-e",
+      "CREATE USER 'sdk_185_expanded'@'%' IDENTIFIED WITH caching_sha2_password BY 'seata-mysql-fixture-only'; GRANT SELECT ON consumer_sdk.* TO 'sdk_185_expanded'@'%'"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-expanded-mysql",
+    "argv": [
+      "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\1.85-expanded.exe"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-expanded-wrong-password",
+    "argv": [
+      "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\1.85-expanded.exe"
+    ],
+    "cwd": "D:\\codex-builds\\sdk-consumer-20261130_024602_df5b6a8e\\relocated\\app",
+    "exit_code": 1
+  },
+  {
+    "label": "stop-mysql",
+    "argv": [
+      "docker",
+      "stop",
+      "--time=15",
+      "c968cca22301ebf2a5d5ddbee757fad724bb1c321e1563f46f97cabd65767818"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  }
+]

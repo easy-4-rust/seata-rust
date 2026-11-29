@@ -1,5 +1,7 @@
 # 全计划当前状态核对（2026-11-28）
 
+2026-11-30 独立消费者交付：[SDK 导出与应用根模板](../phase-2/sdk-consumer-guide.md)已提供原源码/迁移/许可证、可复现 ZIP、完整摘要及明确的六项根 patch。真实无 patch 的外部应用重新解析出 registry sqlx-mysql/rsa 0.9.10；正式导出搬迁后的四个 Windows 消费者配置在 Rust 1.99/1.85 默认/扩展构建运行通过，实际图均来自包内补丁且无 rsa，既有锁版本组合保留。四次新账号冷认证、四次 1045、两次默认 COMMIT 编译拒绝及显式开启通过，九项封装测试与独立 Git blob/ZIP/运行核验通过。[现场](../phase-2/evidence/sdk-consumer/README.md)。未改 SDK 事务实现、未重复全工作区；普通子依赖自动继承、公开发布、Linux、完整生产/写入器及后续阶段继续原门禁。
+
 2026-11-30 HTTP 数据库串联：[正式 API 与原 Java HTTP/RM 现场](../phase-2/evidence/java-rust-http-global/README.md)已通过双 Rust 的 16 笔事务、28 个分支。Java 不从文件或启动配置取得身份；实际 HTTP 请求的 TX_XID 绑定原 RootContext，原 DataSourceProxy/RM 参与同一原 TC XID。四次两个本地分支均已提交而原 200 被截留后，Rust 收到零字节、不重发业务，原 TC 补偿双方。HTTP/TC 内核 PID、原字节/Undo/Java parser、SHA/终态/独立 SQL 及八项离线证据反例通过；目标 strict/default 通过。生产代码未变，全工作区未重复，继承 45feb1c6c 的 927/432 基线。完整生产 RPC/部署、全部写入器、公开 COMMIT 与后续阶段保持开放。
 
 2026-11-30 HTTP: 原架构 P0「跨 Rust/Java RPC 传播」新增正式 TM 的 HTTP AT 文本适配器、独立错误类型和[接入说明](../phase-2/http-xid-propagation-guide.md)。双版本真实 JDK HTTP 往返各四次，固定原 Java 拦截器执行绑定与清理；正式 TM 的 TCP 断言证明跨请求后仅保留 Participant。重复头、旧身份残留、无头继承外层身份三类真实代码反例各在双版本被运行断言拒绝。完整工作区各 927 passed / 432 ignored、TM 严格 Clippy 与默认功能测试通过，见[现场](../phase-2/evidence/http-xid-propagation/README.md)。本项没有执行新 TC/数据库事务，不能将独立 HTTP 与数据库现场拼接宣称业务全链路完成；框架自动配置、完整生产 RPC/写入器、WP05/WP07、公开 COMMIT 与 Phase 5–7 保持开放。

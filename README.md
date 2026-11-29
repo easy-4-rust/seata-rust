@@ -46,7 +46,7 @@ MySQL AT 已实现真实 SQL 执行、元数据与前后镜像、Java Undo 格�
 
 正式 `seata-orm-seaorm` 已接入 SeaORM 1.1 实体 DML 构建器，在原 MySQL AT 事务中保持有序精确绑定。双 Rust 的十二笔真实提交/补偿、原 Java Undo parser 读取及完整字段核验通过；可选借用式原生 ConnectionTrait、基本模型返回与有界快照读取现已通过双版本原 TC 验证，完整 ORM 其余范围继续交付。[原生连接验收](docs/phase-2/evidence/seaorm-borrowed/README.md)。[接入说明](crates/seata_orm_seaorm/README.md)、[验收证据](docs/phase-2/evidence/seaorm-mysql/README.md)。 现新增原语句计数/ID 回执 API，双版本大整数与十二笔事务通过；正式单行自增键镜像定位及零键补偿现已通过双版本 52 笔原 TC 事务，完整 ORM 继续实施。[自增验收](docs/phase-2/evidence/mysql-auto-increment/README.md)。[回执验收](docs/phase-2/evidence/mysql-statement-result/README.md)。
 
-当前根构建通过明确的本地 SQLx 认证补丁移除旧 `rsa`，保留 Rust 1.85；十八笔真实认证/AT 事务与八项拒绝通过。该 root patch 尚需发布消费者集成，time/SQLite 锁项告警及完整生产门禁仍开放。[处置范围和证据](docs/phase-2/evidence/mysql-rsa-auth/README.md)。
+当前根构建通过明确的本地 SQLx 认证补丁移除旧 `rsa`，保留 Rust 1.85；十八笔真实认证/AT 事务与八项拒绝通过。[显式 SDK 导出与消费者模板](docs/phase-2/sdk-consumer-guide.md)现提供完整源码/许可证、可复现 ZIP 和独立应用根六项 patch；双版本默认/扩展消费者构建、运行及四次实际 MySQL 冷认证通过。子 crate 不会自动继承 patch，crates.io/上游集成、time/SQLite 锁项审查及完整生产门禁仍开放。[认证处置范围](docs/phase-2/evidence/mysql-rsa-auth/README.md)、[消费者证据](docs/phase-2/evidence/sdk-consumer/README.md)。
 
 - [全计划交付进度](docs/delivery-progress.md) — Phase 0–7 完整范围、当前证据和未完成门槛。
 - [V1 能力矩阵与恢复指南](docs/phase-2/v1-feature-matrix-and-recovery-guide.md) — 当前可核验配置、实验性 MySQL 恢复边界及操作约束。
