@@ -2,6 +2,8 @@
 #![cfg(feature = "tls")]
 #![allow(clippy::unwrap_used)]
 use seata_transport::TlsClientConfig;
+#[path = "support/mysql_host_pki.rs"]
+mod mysql_host_pki;
 #[path = "support/session_peer.rs"]
 #[allow(dead_code)]
 mod peer;
@@ -379,6 +381,13 @@ fn export_java_tls_material() {
 fn export_renewal_tls_material() {
     let folder = std::path::PathBuf::from(std::env::var("SEATA_TRANSPORT_TLS_MATERIAL").unwrap());
     renewal_pki::RenewalPki::export(&folder);
+}
+
+#[test]
+#[ignore = "owned original TC host MySQL TLS fixture exporter"]
+fn export_mysql_host_tls_material() {
+    let folder = std::path::PathBuf::from(std::env::var("SEATA_TRANSPORT_TLS_MATERIAL").unwrap());
+    mysql_host_pki::MySqlHostPki::export(&folder);
 }
 
 #[test]

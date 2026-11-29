@@ -15,9 +15,11 @@ def verify(out,full=True):
     need(names=={p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file() and p.name!='catalog.json'},'Catalog coverage differs')
     result=json.loads((out/'result.json').read_bytes());versions=result['versions'];directions=result['directions']
     renewal=result['scope']=='normal-feature mTLS host renews client identity under same TC trust and recovers original Pending through Undo restore'
+    database_tls=result.get('database_tls',False)
     if full:need(versions==['1.99','1.85'] and directions==['commit','rollback'],'Full recovery matrix missing')
     need(result['status']=='passed' and result['mocks'] is False and result['tc_sha256']==reg.JAR_SHA
-        and result['globals']==len(versions)*len(directions) and (renewal or result['scope']=='normal-feature host recovers durable Pending and rejects modified Undo; exact bytes restore permits same original TC branch completion'),'Result scope differs')
+        and result['globals']==len(versions)*len(directions) and (renewal or result['scope']=='normal-feature host recovers durable Pending and rejects modified Undo; exact bytes restore permits same original TC branch completion'
+        or database_tls and result['scope']=='normal-feature host verifies MySQL TLS identity and recovers original Pending through Undo restore'),'Result scope differs')
     for name,digest in json.loads((out/'source-inputs.json').read_bytes()).items():need(sha(ROOT/name)==digest,'Executed source differs')
     for row in json.loads((out/'dependencies.json').read_bytes()):need(sha(Path(row['path']))==row['sha256'],'Java dependency differs')
     commands=json.loads((out/'commands.json').read_bytes());need(all(c['exit_code']==0 for c in commands),'Fixture command failed')
@@ -70,6 +72,18 @@ def verify(out,full=True):
         one=json.loads((folder/'host-one-command.json').read_bytes());two=json.loads((folder/'host-two-command.json').read_bytes())
         need(killed['pid']==one['pid']==observation['host_one']['pid'] and killed['pending_observed'] and killed['exit_code']!=0,'First host death not observed')
         need(two['pid']==observation['host_two']['pid'] and two['pid']!=one['pid'],'Host two process identity differs')
+        if database_tls:
+            for host_name,user in [('host-one','host_tls_one'),('host-two','host_tls_two')]:
+                settings=json.loads((folder/(host_name+'-host.json')).read_bytes())
+                need(settings['database']['user']==user and settings['database']['tls']['mode']=='verify_identity','Host database identity policy differs')
+                tls=settings['database']['tls'];material=Path(json.loads((out/'mysql-tls-material.json').read_bytes())['path'])
+                need(tls==dict(mode='verify_identity',ca_pem=str(material/'ca.pem'),client_certificate_pem=str(material/'client.pem'),client_private_key_pem=str(material/'client.key.pem')),'Host TLS material differs')
+                for suffix in ['-mysql-sessions']+(['-final-mysql-sessions'] if host_name=='host-two' else []):
+                    lines=(out/(label+'-'+host_name+suffix+'.stdout')).read_text().splitlines()
+                    need(lines,'No actual owned MySQL session')
+                    for line in lines:
+                        fields=line.split('\t');need(len(fields)==4 and fields[0].isdigit() and fields[1]==user and fields[2]=='TLSv1.3' and fields[3] not in ['', 'NULL'],'Actual MySQL TLS differs')
+                need((out/(label+'-'+host_name+'-mysql-closed.stdout')).read_bytes().strip()==b'','Owned MySQL sessions survived host exit')
         need(json.loads((folder/'host-two-cleaned.json').read_bytes())==dict(pid=two['pid'],exit_code=0,listener_closed=True),'Second-host cleanup differs')
         started=[json.loads(line) for line in (folder/'host-two.stdout').read_bytes().splitlines()]
         need(len(started)==2 and started[0]==observation['host_two'] and started[1]==dict(schema_version=1,event='stopped',clean=True),'Host two restarted or failed cleanup')
@@ -138,6 +152,35 @@ def verify(out,full=True):
         need(material['private_keys_only_in_D'] and Path(material['path']).drive.upper()=='D:','Private material location differs')
         for row in material['certificates']:need(sha(out/row['path'])==row['sha256'],'Renewal public material differs')
         need(not any('key.der' in name or 'key.pem' in name for name in names),'Private material entered evidence')
+    if database_tls:
+        material=json.loads((out/'mysql-tls-material.json').read_bytes());folder=Path(material['path'])
+        need(material['private_keys_only_in_D'] and folder.drive.upper()=='D:','MySQL private material location differs')
+        for row in material['certificates']:need(sha(out/row['path'])==row['sha256']==sha(folder/Path(row['path']).name),'Actual MySQL certificate differs')
+        need(not any('key.der' in name or 'key.pem' in name or name.endswith('.p12') for name in names),'Private MySQL material entered evidence')
+        need((out/'mysql-tls-policy.stdout').read_text().splitlines()==['1\tTLSv1.3','host_tls_one\tX509','host_tls_two\tX509'],'Database enforcement differs')
+        observer=(out/'mysql-tls-observer.stdout').read_text()
+        need(observer.startswith('CALL admission.host_tls_observe()\n') and 'performance_schema.session_status' in observer and 'Ssl_version' in observer and 'Ssl_cipher' in observer and 'CONNECTION_ID()' in observer.upper(),'Connection observer is not actual per-session status')
+        create=next(c['argv'] for c in commands if c['label']=='create')
+        need('--require-secure-transport=ON' in create and '--tls-version=TLSv1.3' in create and 'type=bind,source='+folder.as_posix()+',target=/seata-tls,readonly' in create,'Actual MySQL startup differs')
+        jdbc=(out/'application.yml').read_text()
+        need('useSSL=false' not in jdbc and 'sslMode=VERIFY_IDENTITY' in jdbc and 'trustCertificateKeyStoreType=PKCS12' in jdbc,'Original Java TC JDBC TLS downgraded')
+        for version in versions:
+            for scenario in ['wrong_root','wrong_san','missing_client','wrong_client','wrong_password']:
+                case=out/'mysql-rejections'/version/scenario;refusal=json.loads((case/'result.json').read_bytes())
+                need(refusal['exit_code']==1 and not refusal['tc_connected'] and not refusal['journal_exists'] and not (case/'branches.log').exists()
+                    and (case/'host.stdout').read_bytes()==b'','Invalid database identity reached TC or journal')
+                need(json.loads((case/'host.stderr').read_bytes())==dict(schema_version=1,event='error',stage='database_connect',exit_code=1,
+                    client_cleanup_failed=False,database_cleanup_failed=False,metrics_cleanup_failed=False),'Database refusal leaked diagnostics')
+                doc=json.loads((case/'host.json').read_bytes());tls=doc['database']['tls']
+                expected=dict(mode='verify_identity',ca_pem=str(folder/'ca.pem'),client_certificate_pem=str(folder/'client.pem'),client_private_key_pem=str(folder/'client.key.pem'))
+                if scenario=='wrong_root':expected['ca_pem']=str(folder/'other-ca.pem')
+                if scenario=='missing_client':expected.pop('client_certificate_pem');expected.pop('client_private_key_pem')
+                if scenario=='wrong_client':expected.update(client_certificate_pem=str(folder/'other-client.pem'),client_private_key_pem=str(folder/'other-client.key.pem'))
+                need(tls==expected,'Database negative input differs')
+                need(refusal['argv'][0]==json.loads((out/'rust-binaries.json').read_bytes())[version]['host']['path'],'Negative scenario used different host')
+            for change,cert in [('wrong-san-install','wrong-san'),('correct-san-restore','server')]:
+                argv=next(c['argv'] for c in commands if c['label']==version+'-'+change)
+                need(argv[-1]=="SET GLOBAL ssl_cert='/seata-tls/"+cert+".pem'; SET GLOBAL ssl_key='/seata-tls/"+cert+".key.pem'; ALTER INSTANCE RELOAD TLS",'Server SAN change was not executed')
     print('HOST_RECOVERY_VERIFIED '+str(out),flush=True)
 
 

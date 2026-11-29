@@ -1,0 +1,30 @@
+spring:
+  main:
+    web-application-type: none
+logging:
+  file:
+    path: D:/codex-builds/mysql-rm-host-recovery-20261129_212919_8c876302/logs
+seata:
+  config:
+    type: file
+  registry:
+    type: file
+  server:
+    service-port: 56788
+    enable-check-auth: false
+    retry-dead-threshold: 1000
+  store:
+    mode: db
+    session:
+      mode: db
+    lock:
+      mode: db
+    db:
+      datasource: druid
+      db-type: mysql
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://127.0.0.1:56787/admission?useSSL=true&sslMode=VERIFY_IDENTITY&trustCertificateKeyStoreType=PKCS12&trustCertificateKeyStoreUrl=file:///D:/codex-builds/mysql-rm-host-recovery-20261129_212919_8c876302/mysql-tls/trust.p12&trustCertificateKeyStorePassword=seata-mysql-fixture-only&allowPublicKeyRetrieval=true
+      user: root
+      password: seata-mysql-fixture-only
+      min-conn: 1
+      max-conn: 4

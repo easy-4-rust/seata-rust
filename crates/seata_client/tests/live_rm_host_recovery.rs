@@ -6,7 +6,7 @@ mod owned_mysql;
 mod support;
 use rbatis::executor::Executor;
 use seata_at::MySqlJdbcProfile;
-use seata_db_mysql::{MySqlDataSource, MySqlDataSourceManager};
+use seata_db_mysql::{MySqlDataSource, MySqlDataSourceManager, MySqlOptions};
 use seata_orm_rbatis::RbatisMySqlExecutor;
 use seata_protocol::GlobalStatus;
 use seata_rm::{
@@ -60,8 +60,23 @@ async fn run() {
     };
     let mut admin = owned_mysql::admin().await;
     let mut barrier_admin = owned_mysql::admin().await;
-    let source = MySqlDataSource::connect(
+    let database_options = if let Some(folder) = std::env::var_os("SEATA_HOST_RECOVERY_MYSQL_TLS") {
+        let folder = PathBuf::from(folder);
+        MySqlOptions::new(
+            "127.0.0.1".into(),
+            std::env::var("SEATA_MYSQL_PORT").unwrap().parse().unwrap(),
+            "root".into(),
+            std::env::var("SEATA_MYSQL_PASSWORD").unwrap(),
+            std::env::var("SEATA_MYSQL_DATABASE").unwrap(),
+        )
+        .unwrap()
+        .with_tls_ca_pem(std::fs::read(folder.join("ca.pem")).unwrap())
+        .unwrap()
+    } else {
         owned_mysql::options(None)
+    };
+    let source = MySqlDataSource::connect(
+        database_options
             .with_java_tc_mysql_db_lock_profile()
             .require_at_jdbc_profile_binding()
             .operation_timeout(Duration::from_secs(20))

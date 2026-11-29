@@ -147,3 +147,6 @@ UPDATE/DELETE 的有界 WHERE LIKE/NOT LIKE 已通过[完整当前 SQL 现场](e
 
 
 有界条件表达式：[简单/搜索 CASE](evidence/mysql-case-expressions/README.md)已验证 SET/WHERE、1–16 分支、省略 ELSE、嵌套及函数/LIKE 条件，双版本原 TC 提交/补偿通过。常量上下文和任意投影未放宽，完整 SQL 与生产状态保持开放。
+
+
+[宿主数据库 TLS 恢复](evidence/mysql-rm-host-database-tls/README.md)已完成双版本四笔原 TC 提交/补偿、十项实际身份拒绝与独立 TLS 1.3 会话核验；Undo 原字节恢复后同进程同分支完成。完整权限、证书生命周期、Linux/长期负载及生产总门禁继续。

@@ -111,3 +111,6 @@ WP05推进[SQL parser core原对象迁移](docs/phase-2/evidence/sqlparser-index
 
 
 [有界 CASE 表达式](docs/phase-2/evidence/mysql-case-expressions/README.md)新增简单/搜索 CASE 的 SET/WHERE 支持，保持原绑定、预算、镜像、锁和 Undo/SHA。双 Rust 共 64 笔原 TC 提交/补偿与原 Java Druid/JDBC/Undo 对照通过；各 904 passed / 424 ignored、五包严格 Clippy 及隔离移除 CASE 反例通过。完整 SQL 和生产门禁继续。
+
+
+[RM host 数据库 TLS 恢复](docs/phase-2/evidence/mysql-rm-host-database-tls/README.md)通过双 Rust、提交/补偿四笔原 TC 事务与十项真实身份拒绝。MySQL 强制 TLS 1.3/X509，原 TC JDBC 校验数据库身份；原字节恢复后同 PID/分支完成。各 904 passed / 425 ignored、严格 Clippy 通过；完整生产和后续阶段继续。

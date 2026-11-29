@@ -478,3 +478,6 @@ Bounded scalar function follow-up: formal SET/WHERE column expressions admit ABS
 
 
 Bounded CASE follow-up: SET/WHERE supports simple/searched CASE with 1–16 arms, implicit NULL, ordered binding counts and full branch validation. Both Rust versions execute 64 original TC globals with original Druid/JDBC/Undo comparison, exact locks/checksums and compensation after predicate-changing updates. Each version passes 904 workspace tests (424 ignored), strict affected-package Clippy and isolated CASE-admission removal. [Evidence](../phase-2/evidence/mysql-case-expressions/README.md). Existing matrix classification regresses; prior native records are not relabeled as fresh execution. Full SQL/production gates remain open.
+
+
+Database TLS host follow-up: both Rust versions completed four original TC globals (commit/rollback) and ten real host identity refusals. MySQL enforces TLS 1.3/X509, JDBC verifies its server, independent per-connection status records actual cipher, Pending/Undo rejection/byte restoration finishes on the same host PID and branch. Each workspace passes 904 tests (425 ignored), strict client/host/fixture Clippy and normal host feature isolation. [Evidence](../phase-2/evidence/mysql-rm-host-database-tls/README.md). Full WP05/WP07 and Phase 5–7 remain open.

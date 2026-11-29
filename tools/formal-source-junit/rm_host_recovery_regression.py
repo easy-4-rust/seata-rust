@@ -54,7 +54,7 @@ def run(packet):
             if name=='workspace':
                 rows=re.findall(rb'test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored',result.stdout)
                 total=[sum(int(row[i]) for row in rows) for i in range(3)]
-                need(total==[895,0,424],'Unexpected workspace counts');totals[version]=total
+                need(total==([904,0,425] if json.loads((packet/'result.json').read_bytes()).get('database_tls') else [895,0,424]),'Unexpected workspace counts');totals[version]=total
             if name=='normal-host-tree':need(b'experimental_changed_commit' not in result.stdout,'Normal host enabled business commit')
     need(all(sha(ROOT/name)==digest for name,digest in frozen.items()),'Frozen recovery/runtime source drift')
     save(out/'source-end.json',frozen);save(out/'result.json',dict(status='passed',totals=totals,globals=4))

@@ -18,9 +18,12 @@ TOKEN='rm-host-recovery-test-token-1234567890'
 TEST='original_tc_retries_same_branch_after_host_crash_and_undo_restore'
 
 
-def run(versions,directions,tls_renewal=False):
+def run(versions,directions,tls_renewal=False,database_tls=False):
     stamp=datetime.datetime.now().strftime('%Y%m%d_%H%M%S')+'_'+uuid.uuid4().hex[:8]
     out=ROOT/('docs/phase-2/evidence/mysql-rm-host-renewal' if tls_renewal else 'docs/phase-2/evidence/mysql-rm-host-recovery')/stamp
+    if database_tls:
+        need(not tls_renewal,'Database TLS and TC renewal have separate acceptance matrices')
+        out=ROOT/'docs/phase-2/evidence/mysql-rm-host-database-tls'/stamp
     work=Path('D:/codex-builds')/('mysql-rm-host-recovery-'+stamp)
     out.mkdir(parents=True);work.mkdir(parents=True);print('HOST_RECOVERY '+str(out),flush=True)
     env=os.environ|dict(TEMP='D:/Temp',TMP='D:/Temp',PYTHONDONTWRITEBYTECODE='1',DOCKER_CONFIG='D:/Temp/seata-docker-config',
@@ -28,8 +31,8 @@ def run(versions,directions,tls_renewal=False):
     for key in ['JAVA_TOOL_OPTIONS','JDK_JAVA_OPTIONS','_JAVA_OPTIONS','RUSTC','RUSTDOC','SEATA_CONFIG_NAME','SEATA_ENV']:env.pop(key,None)
     commands=[]
 
-    def command(label,argv,data=None,timeout=240):
-        result=subprocess.run(list(map(str,argv)),cwd=work,env=env,input=data,capture_output=True,timeout=timeout,creationflags=subprocess.CREATE_NO_WINDOW)
+    def command(label,argv,data=None,timeout=240,extra_env=None):
+        result=subprocess.run(list(map(str,argv)),cwd=work,env=env|(extra_env or {}),input=data,capture_output=True,timeout=timeout,creationflags=subprocess.CREATE_NO_WINDOW)
         put(out/(label+'.stdout'),result.stdout);put(out/(label+'.stderr'),result.stderr)
         commands.append(dict(label=label,argv=list(map(str,argv)),exit_code=result.returncode));save(out/'commands.json',commands)
         need(result.returncode==0,label+': '+(result.stdout+result.stderr)[-3000:].decode(errors='replace'));return result.stdout
@@ -50,6 +53,7 @@ def run(versions,directions,tls_renewal=False):
         ROOT/'tools/formal-rm-java/validate.py',ROOT/'tools/java-go-at-shared-lock/proxy.py',ROOT/'tools/java-go-at-shared-lock/wire.py',
         ROOT/'tools/go-java-v1-real-at/verify.py',Path(reg.__file__),Path(support.__file__)]
     if tls_renewal:inputs += [ROOT/'docs/phase-1/mysql-rm-host-renewal-contract.md',ROOT/'tools/formal-source-junit/rm_host_tls_frontend.py']
+    if database_tls:inputs += [ROOT/'docs/phase-1/mysql-rm-host-database-tls-contract.md',ROOT/'tools/formal-source-junit/rm_host_mysql_tls.py']
     for directory in ['crates','third_party','examples/mysql_rm_host']:inputs += [p for p in (ROOT/directory).rglob('*') if p.is_file()]
     frozen={p.relative_to(ROOT).as_posix():sha(p) for p in sorted(set(inputs))};save(out/'source-inputs.json',frozen)
     classes=work/'classes';classes.mkdir();cp=os.pathsep.join(map(str,jars))
@@ -78,11 +82,17 @@ def run(versions,directions,tls_renewal=False):
         save(out/'tls-material.json',dict(path=str(material),private_keys_only_in_D=True,
             certificates=[dict(path=p.relative_to(out).as_posix(),sha256=sha(p)) for p in sorted((out/'certificates').iterdir())]))
         frontend=module('rm_host_renewal_tls_frontend',ROOT/'tools/formal-source-junit/rm_host_tls_frontend.py')
+    mysql_material=None
+    if database_tls:
+        import rm_host_mysql_tls as mysql_tls
+        mysql_material=mysql_tls.prepare(work,out,env,command)
     db_port,tc_port=port(),port();need(db_port!=tc_port,'Port overlap');resource='jdbc:mysql://127.0.0.1:'+str(db_port)+'/admission'
     data=work/'data';data.mkdir()
     container=command('create',['docker','create','--pull=never','--name','host-recovery-'+stamp.replace('_','-'),'--label','seata.fixture.owner='+stamp,
         '--mount','type=bind,source='+data.as_posix()+',target=/var/lib/mysql','-p','127.0.0.1:'+str(db_port)+':3306',
-        '-e','MYSQL_ROOT_PASSWORD='+PASSWORD,'-e','MYSQL_ROOT_HOST=%','-e','MYSQL_DATABASE=admission',IMAGE]).decode().strip()
+        '-e','MYSQL_ROOT_PASSWORD='+PASSWORD,'-e','MYSQL_ROOT_HOST=%','-e','MYSQL_DATABASE=admission',
+        *(mysql_tls.server_args(mysql_material) if database_tls else []),IMAGE,
+        *(mysql_tls.server_options() if database_tls else [])]).decode().strip()
     sql=['docker','exec','-e','MYSQL_PWD='+PASSWORD,container,'mysql','--default-character-set=utf8mb4','-h127.0.0.1','-uroot','-r','-N','-B','admission','-e']
     tc=producer=host=relay=None;handles=[];observations=[]
     try:
@@ -95,9 +105,12 @@ def run(versions,directions,tls_renewal=False):
             ddl+=(MIGRATIONS/name).read_bytes()+b'\n'
         ddl+=("INSERT INTO seata_rs_at_resource_binding(slot,resource_id,tinyint1_is_bit,jdbc_profile) VALUES(1,X'"+resource.encode().hex()+"',1,1)").encode()
         command('schema',['docker','exec','-i','-e','MYSQL_PWD='+PASSWORD,container,'mysql','-uroot','admission'],data=ddl)
+        if database_tls:mysql_tls.configure(command,sql,out)
         config=re.sub(r'service-port: \d+','service-port: '+str(tc_port),template.read_text())
         config=re.sub(r'path: .*?/logs','path: '+work.as_posix()+'/logs',config)
-        config=re.sub(r'jdbc:mysql://127\.0\.0\.1:\d+/admission',resource,config);put(work/'application.yml',config);put(out/'application.yml',config)
+        config=re.sub(r'jdbc:mysql://127\.0\.0\.1:\d+/admission',resource,config)
+        if database_tls:config=mysql_tls.jdbc(config,mysql_material)
+        put(work/'application.yml',config);put(out/'application.yml',config)
         args=[reg.JAVA,'-XX:ActiveProcessorCount=2','-Xmx512m','-Duser.timezone=UTC','-Djava.io.tmpdir=D:/Temp','-Duser.home='+str(work),
             '-Dspring.config.location=file:'+(work/'application.yml').as_posix(),'-Dloader.path='+next(p for p in jars if p.name=='mysql-connector-java-8.0.27.jar').as_posix(),
             '-cp',jar,'org.springframework.boot.loader.launch.PropertiesLauncher','-h','127.0.0.1']
@@ -109,7 +122,9 @@ def run(versions,directions,tls_renewal=False):
             response=connection.getresponse();body=response.read().decode();need(response.status==200,'Host probe failed');connection.close();return body
 
         for version in versions:
+            if database_tls:mysql_tls.rejections(version,binaries[version]['host']['path'],mysql_material,work,out,env,command,sql,db_port)
             for direction in directions:
+                if database_tls:command(version+'-'+direction+'-reset-mysql-observer',sql+['TRUNCATE TABLE admission.host_tls_sessions'])
                 label=version+'-'+direction;folder=out/label;folder.mkdir();listener=port();relay=RecoveryWireProxy(folder,listener,tc_port);relay.start()
                 endpoint='127.0.0.1:'+str(listener)
                 if tls_renewal:
@@ -118,6 +133,7 @@ def run(versions,directions,tls_renewal=False):
                 extra=dict(SEATA_HOST_RECOVERY_OUT=str(folder),SEATA_HOST_RECOVERY_DIRECTION=direction,SEATA_MYSQL_PORT=str(db_port),
                     SEATA_MYSQL_DATABASE='admission',SEATA_MYSQL_PASSWORD=PASSWORD,SEATA_RM_ENDPOINT=endpoint)
                 if tls_renewal:extra['SEATA_HOST_RECOVERY_TLS']=str(material)
+                if database_tls:extra.update(SEATA_HOST_RECOVERY_MYSQL_TLS=str(mysql_material),SEATA_JAVA_MYSQL_TLS=str(mysql_material))
                 producer=support.spawn([binaries[version]['producer']['path'],TEST,'--ignored','--exact','--nocapture'],ROOT,env|extra,folder,'producer')
                 wait((folder/'phase-held.json').exists,producer,label+' held',seconds=45)
                 phase=json.loads((folder/'phase-held.json').read_bytes());need(phase['lock']=='rm_host_records:1','Exact branch lock differs')
@@ -138,9 +154,11 @@ def run(versions,directions,tls_renewal=False):
                 if tls_renewal:
                     client['transport']='mutual_tls'
                     settings['tc_tls']=dict(server_name='seata.example.test',roots_der=[str(material/'root.der')],certificate_chain_der=[str(material/'client.der')],private_key_der=str(material/'client.key.der'))
+                if database_tls:settings['database'].update(user='host_tls_one',tls=mysql_tls.tls_settings(mysql_material))
                 save(folder/'client.json',client);save(folder/'host.json',settings)
 
                 def start_host(name):
+                    if database_tls:settings['database']['user']='host_tls_two' if name=='host-two' else 'host_tls_one'
                     if tls_renewal and name=='host-two':
                         settings['tc_tls'].update(certificate_chain_der=[str(material/'renewed-client.der')],private_key_der=str(material/'renewed-client.key.der'))
                     save(folder/(name+'-host.json'),settings)
@@ -153,14 +171,18 @@ def run(versions,directions,tls_renewal=False):
                     event=json.loads((folder/(name+'.stdout')).read_bytes().splitlines()[0]);need(event['pid']==process.pid and event['event']=='started','Host startup differs')
                     need(fetch(event['address'],'/readyz')=='ready\n','Host not ready');return process,event
 
-                host,first=start_host('host-one');put(folder/'end.request','end once')
+                host,first=start_host('host-one')
+                if database_tls:mysql_tls.sessions(command,sql,label+'-host-one-mysql-sessions','host_tls_one')
+                put(folder/'end.request','end once')
                 pending='seata_rm_journal_branches{phase="'+direction+'",state="pending"} 1\n'
                 wait(lambda:pending in fetch(first['address']),host,label+' durable Pending',seconds=15)
                 put(folder/'pending.metrics',fetch(first['address']));need(host.poll() is None,'Host died before owned kill')
                 host.kill();exit_code=host.wait(timeout=10);save(folder/'host-one-killed.json',dict(pid=host.pid,exit_code=exit_code,pending_observed=True,proxy_sequence=len(relay.events)))
                 host=None;put(folder/'host-one-stopped','owned process is terminal')
+                if database_tls:mysql_tls.sessions(command,sql,label+'-host-one-mysql-closed','host_tls_one',False)
                 wait((folder/'tampered.json').exists,producer,label+' tampered',seconds=20)
                 host,second=start_host('host-two')
+                if database_tls:mysql_tls.sessions(command,sql,label+'-host-two-mysql-sessions','host_tls_two')
                 failure='seata_mysql_control_total{operation="'+direction+'",outcome="before_commit_error"}'
                 def rejected():
                     text=fetch(second['address']);return any(line.startswith(failure+' ') and int(line.rsplit(' ',1)[1])>0 for line in text.splitlines())
@@ -181,8 +203,10 @@ def run(versions,directions,tls_renewal=False):
                 completed='seata_rm_journal_branches{phase="'+direction+'",state="completed"} 1\n'
                 wait(lambda:completed in fetch(second['address']),host,label+' durable Completed',seconds=20);put(folder/'completed.metrics',fetch(second['address']))
                 need(host.poll() is None and host.pid==second['pid'],'Second host was replaced during restoration')
+                if database_tls:mysql_tls.sessions(command,sql,label+'-host-two-final-mysql-sessions','host_tls_two')
                 host.stdin.write(b'shutdown\n');host.stdin.flush();host.stdin.close();need(host.wait(timeout=20)==0,'Second host failed shutdown');host=None
                 stopped=[json.loads(line) for line in (folder/'host-two.stdout').read_bytes().splitlines()][-1]
+                if database_tls:mysql_tls.sessions(command,sql,label+'-host-two-mysql-closed','host_tls_two',False)
                 need(stopped==dict(schema_version=1,event='stopped',clean=True),'Clean second-host stop missing')
                 with socket.socket() as check:
                     check.settimeout(3);address,number=second['address'].rsplit(':',1)
@@ -199,7 +223,9 @@ def run(versions,directions,tls_renewal=False):
         need(len(json.loads((out/'java-oracle.json').read_bytes())['cases'])==len(observations),'Original parser count differs')
         need(all(sha(ROOT/name)==digest for name,digest in frozen.items()),'Frozen source drift')
         save(out/'result.json',dict(status='passed',versions=versions,directions=directions,globals=len(observations),tc_sha256=sha(jar),mocks=False,
-            scope=('normal-feature mTLS host renews client identity under same TC trust and recovers original Pending through Undo restore' if tls_renewal else
+            database_tls=database_tls,
+            scope=('normal-feature host verifies MySQL TLS identity and recovers original Pending through Undo restore' if database_tls else
+                'normal-feature mTLS host renews client identity under same TC trust and recovers original Pending through Undo restore' if tls_renewal else
                 'normal-feature host recovers durable Pending and rejects modified Undo; exact bytes restore permits same original TC branch completion')))
     finally:
         if host and host.poll() is None:host.kill();host.wait(timeout=10)
@@ -214,4 +240,5 @@ def run(versions,directions,tls_renewal=False):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--versions',default='1.99,1.85');parser.add_argument('--directions',default='commit,rollback');parser.add_argument('--tls-renewal',action='store_true')
-    args=parser.parse_args();run(args.versions.split(','),args.directions.split(','),args.tls_renewal)
+    parser.add_argument('--database-tls',action='store_true')
+    args=parser.parse_args();run(args.versions.split(','),args.directions.split(','),args.tls_renewal,args.database_tls)

@@ -73,3 +73,6 @@
 
 
 [有界 CASE](../phase-2/evidence/mysql-case-expressions/README.md)已实现 SET/WHERE 简单与搜索 CASE、1–16 分支、隐式 NULL、嵌套及既有函数/LIKE 条件。双版本 64 笔原 TC 事务证明绑定顺序、原 WHERE 失效后的主键镜像定位、原 Undo/SHA、锁和补偿；原 Java Druid/JDBC/Undo 对照通过。各 904 passed / 424 ignored、五包严格 Clippy 和最终源码的隔离准入移除反例通过；不关闭完整 SQL/全部写入器、生产门禁及后续阶段。
+
+
+[数据库 TLS 组合恢复](../phase-2/evidence/mysql-rm-host-database-tls/README.md)已取得双版本四笔原 TC 事务、十项数据库身份拒绝和实际会话 TLS 1.3 证据。正常宿主以 X509 账号接管 Pending，拒绝 Undo 改写并在原字节恢复后保持同进程/分支完成；原 Java JDBC 验证数据库身份，原 parser/帧/锁/摘要/终态通过。各 904 passed / 425 ignored、严格 Clippy 通过。首轮观测误判保留并修正，不改产品连接池；生产账号最小权限、证书生命周期、Linux/长负载、完整 SQL/写入器与 Phase 5–7 继续。

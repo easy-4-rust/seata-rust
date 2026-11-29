@@ -1,0 +1,10 @@
+{
+  "status": "failed",
+  "reason": "Expected idle host TLS session, but owned pool closes used connections",
+  "failed_snapshot": "1.99-commit-host-one-mysql-sessions.stdout",
+  "host_started": "1.99-commit/host-one.stdout",
+  "completed_globals": 0,
+  "accepted_as_passing": false,
+  "diagnosis": "data_source_proxy.rs marks profile connections close_on_drop; min_connections is zero",
+  "correction": "owned init_connect audit records actual per-connection TLS before close; production pool unchanged"
+}
