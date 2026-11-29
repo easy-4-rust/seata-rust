@@ -41,12 +41,16 @@ def main():
     parser.add_argument("--tc-mtls", action="store_true")
     parser.add_argument("--version", choices=["1.99", "1.85"], default="1.99")
     parser.add_argument("--isolated-host", action="store_true")
+    parser.add_argument("--least-privilege", action="store_true")
     args = parser.parse_args()
     assert not args.isolated_host or (args.tc_mtls and args.database_tls), "isolation requires both TLS profiles"
+    assert not args.least_privilege or args.isolated_host, "separated grants require the isolated TLS profile"
     token = time.strftime("%Y%m%d_%H%M%S_") + uuid.uuid4().hex[:8]
     group = "linux-tc-mtls" if args.tc_mtls else ("linux-rm-host-database-tls" if args.database_tls else "linux-rm-host-recovery")
     if args.isolated_host:
         group = "linux-rm-host-isolation"
+    if args.least_privilege:
+        group = "linux-rm-host-privileges"
     out = ROOT / "docs/phase-2/evidence" / group / token
     work = Path("D:/codex-builds") / ("linux-rm-host-" + token)
     out.mkdir(parents=True)
@@ -139,6 +143,10 @@ def main():
                   "crates/seata_transport/tests/live_tc_tls_sidecar.rs", "crates/seata_transport/tests/support/tc_tls_sidecar.rs"]
     if args.isolated_host:
         files += ["tools/formal-source-junit/linux_rm_host_isolation.py", "docs/phase-2/linux-rm-host-isolation-contract.md"]
+    if args.least_privilege:
+        files += ["tools/formal-source-junit/linux_rm_host_privileges.py", "tools/formal-source-junit/rm_host_least_privilege.py",
+                  "docs/phase-2/linux-rm-host-privileges-contract.md", "docs/phase-1/mysql-rm-host-privileges-contract.md",
+                  *["deploy/mysql/" + name for name in ["at_rm_grants.sql.in", "at_writer_grants.sql.in", "at_metadata_grants.sql.in"]]]
     frozen = {name: sha(ROOT / name) for name in files}
     save(out / "source-inputs.json", frozen)
     save(out / "environment.json", dict(compiler=command("compiler", ["rustc", "+" + args.version + ".0", "-Vv"]).decode(),
@@ -184,6 +192,9 @@ def main():
         if tls:
             tls.configure(sql)
             tls.refusals(db, sql, Path(artifacts["seata-mysql-rm-host"]["path"]), host_ip)
+        if args.least_privilege:
+            import linux_rm_host_privileges as privileges
+            privileges.configure(command, sql, sql_base, out, work, db)
         template = ROOT / "docs/phase-2/evidence/exact-temporal-rust-owner-java/20261128_133635_d5470cdb/application.yml"
         config = re.sub(r"service-port: \d+", "service-port: 8091", template.read_text())
         config = re.sub(r"path: .*?/logs", "path: /runtime/logs", config)
@@ -240,6 +251,8 @@ def main():
                 settings["database"].update(user="host_tls_one", tls=tls.settings())
             if args.isolated_host:
                 settings["journal"]["path"] = "/journal/branches.log"
+            if args.least_privilege:
+                settings["at_permissions"] = dict(business_tables=["rm_host_records"], check_timeout_ms=2000)
             if mtls:
                 client["transport"] = "mutual_tls"
                 settings["tc_tls"] = mtls.settings("one")
@@ -254,11 +267,14 @@ def main():
                        "-e", "SEATA_MYSQL_PORT=3306", "-e", "SEATA_MYSQL_DATABASE=admission", "-e", "SEATA_MYSQL_PASSWORD=" + prior.PASSWORD,
                        "-e", "SEATA_RM_ENDPOINT=" + endpoint,
                        *(["-e", "SEATA_HOST_RECOVERY_JOURNAL=/runtime/" + direction + "/journal/branches.log"] if args.isolated_host else []),
+                       *(["-e", "SEATA_HOST_RECOVERY_MYSQL_USER=host_tls_writer"] if args.least_privilege else []),
                        *(["-e", "SEATA_HOST_RECOVERY_TLS=/runtime/tc-tls"] if mtls else []),
                        *(["-e", "SEATA_HOST_RECOVERY_MYSQL_TLS=/runtime/mysql-tls", "-e", "SEATA_JAVA_MYSQL_TLS=/runtime/mysql-tls"] if tls else []),
                        "--entrypoint", "/b/" + binary.name],
                        [prior.TEST, "--ignored", "--exact", "--nocapture"])
                 phase = wait_json(case, "phase-held.json", producer)
+                if args.least_privilege:
+                    tls.sessions(sql, direction + "-writer-mysql-sessions", "host_tls_writer")
                 assert phase["resource"] == resource and phase["lock"] == "rm_host_records:1"
                 original = (case / "original.undo.json").read_bytes()
                 where = f"xid=X'{phase['xid'].encode().hex()}' AND branch_id={phase['branch_id']}"
@@ -337,13 +353,22 @@ def main():
                 rejected = sql(direction + "-rejected-control", control_query).split("\t")
                 assert rejected[1:] == held[1:]
                 assert sql(direction + "-rejected-business", "SELECT v FROM rm_host_records WHERE id=1") == "11"
+                if args.least_privilege:
+                    privileges.revoke(sql, direction)
                 (case / "restore.request").write_text("restore exact original Undo bytes\n")
+                if args.least_privilege:
+                    wait_json(case, "restored.json", producer)
+                    privileges.verify_denied(sql, save, evidence, direction, second_state, live, fetch, wait,
+                        phase, control_query, original, second["address"])
                 wait_json(case, "finished.json", producer)
                 expected = ["1", "0", "1", "1"] if direction == "commit" else ["2", "1", "0", "1"]
                 final = wait(lambda: (value if (value := sql(direction + "-terminal-" + str(len(commands)), control_query).split("\t"))[:4] == expected else None), producer)
                 assert sql(direction + "-final-business", "SELECT v FROM rm_host_records WHERE id=1") == ("11" if direction == "commit" else "10")
                 completed = f'seata_rm_journal_branches{{phase="{direction}",state="completed"}} 1\n'
                 wait(lambda: completed in fetch(second["address"]), two)
+                if args.least_privilege:
+                    assert fetch(second["address"], "/readyz") == "ready\n"
+                    save(evidence / "permission-restored.json", dict(pid=live(two)["State"]["Pid"], ready="ready\n"))
                 (evidence / "completed.metrics").write_text(fetch(second["address"]), encoding="utf-8")
                 assert live(two)["State"]["Pid"] == second_state["State"]["Pid"]
                 command(direction + "-sigterm", ["docker", "kill", "--signal", "SIGTERM", two])
@@ -388,6 +413,7 @@ def main():
         save(out / "result.json", dict(status="passed", versions=[args.version], directions=["commit", "rollback"], globals=2,
              database_tls=args.database_tls,
              isolated_host=args.isolated_host,
+             least_privilege=args.least_privilege,
              tc_mtls=args.tc_mtls, frame_recorder_platform="Linux" if mtls else "Windows",
              native_linux_components=["normal-feature RM host", "rbatis producer", "original Java TC", "MySQL"],
              controller_platform="Windows", original_java_parser_platform="Windows", original_tc_sha256=sha(jar)))

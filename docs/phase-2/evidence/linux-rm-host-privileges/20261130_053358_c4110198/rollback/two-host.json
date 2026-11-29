@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "database": {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "user": "host_tls_two",
+    "password_env": "SEATA_HOST_PASSWORD",
+    "database": "admission",
+    "jdbc_profile": 1,
+    "maximum_connections": 4,
+    "acquire_timeout_ms": 3000,
+    "operation_timeout_ms": 20000,
+    "no_auto_value_on_zero": false,
+    "tls": {
+      "mode": "verify_identity",
+      "ca_pem": "/runtime/mysql-tls/ca.pem",
+      "client_certificate_pem": "/runtime/mysql-tls/client.pem",
+      "client_private_key_pem": "/runtime/mysql-tls/client.key.pem"
+    }
+  },
+  "journal": {
+    "path": "/journal/branches.log",
+    "max_branches": 128,
+    "max_file_bytes": 8388608,
+    "max_record_bytes": 65536,
+    "max_leases": 16
+  },
+  "metrics": {
+    "address": "127.0.0.1:0",
+    "token_env": "SEATA_HOST_TOKEN"
+  },
+  "at_permissions": {
+    "business_tables": [
+      "rm_host_records"
+    ],
+    "check_timeout_ms": 2000
+  },
+  "tc_tls": {
+    "server_name": "seata.example.test",
+    "roots_der": [
+      "/runtime/tc-tls/root.der"
+    ],
+    "certificate_chain_der": [
+      "/runtime/tc-tls/renewed-client.der"
+    ],
+    "private_key_der": "/runtime/tc-tls/renewed-client.key.der"
+  }
+}

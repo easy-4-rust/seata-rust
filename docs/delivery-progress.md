@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[Linux 隔离与数据库最小授权组合](phase-2/evidence/linux-rm-host-privileges/README.md)：双 Rust 1.99/1.85 四笔原 TC 提交/回滚、100 次实际数据库权限拒绝、受限 rbatis CRUD/隐藏约束拒绝通过。八个正常宿主保持既有 OS 隔离；恢复原 Undo 字节后撤权故障实际 1142，业务/Undo/终态不推进，同内核 PID readiness 503、重新授权后 200 并完成原分支。原始 HTTP/数据库/帧及九项重算摘要反例核验通过。生产 Rust 与锁未改；完整写入器准入、独立主机/systemd、长期负载及完整 WP05–07/Phase 5–7 仍开放。
+
 [Linux 正常宿主运行权限隔离](phase-2/evidence/linux-rm-host-isolation/README.md)：双 Rust 1.99/1.85 四笔原 TC 提交/回滚通过，八个宿主实际 UID/GID 65532、零 capabilities、no-new-privileges、只读根及配置/证书挂载通过。32 次真实写入拒绝、8 次日志创建/同步/删除及原 Pending 强杀恢复通过；既有 root 日志未交接的实际失败已保留，部署控制器交接后原分支收敛。双版 GNU 严格检查和六项重算摘要反例通过。数据库最小授权完整组合、独立主机/systemd、长期负载及完整 WP05–07/Phase 5–7 继续开放。
 
 [宿主首次等待前信号修复与双 Rust Linux 联试](phase-2/evidence/host-early-signals/README.md)：真实旧版 SIGINT 丢失已复现；Unix 构造时注册后，Rust 1.99/1.85 的四个 Linux 信号用例通过，取消等待后可继续接收。两版另完成 mTLS/数据库 TLS 原 TC 提交与回滚共四笔，改写 Undo 拒绝、恢复原字节同分支成功。Windows 宿主各 8 项及双平台严格检查通过，六项重算摘要反例拒绝。以下既有记录保留历史范围；其中“Rust 1.85 Linux 未验证”已由本次选定组合更新，完整生产、长期负载及 WP07/Phase 5–7 仍开放。
