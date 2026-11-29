@@ -104,8 +104,12 @@ mod native {
         let out = PathBuf::from(std::env::var("SEATA_SQL_MATRIX_OUT").unwrap());
         let commit = std::env::var("SEATA_SQL_MATRIX_DIRECTION").unwrap() == "commit";
         let mut admin = owned_mysql::admin().await;
+        let business_port = std::env::var("SEATA_BUSINESS_MYSQL_PORT")
+            .unwrap()
+            .parse()
+            .unwrap();
         let source = MySqlDataSource::connect(
-            owned_mysql::options(None)
+            owned_mysql::options(Some(business_port))
                 .with_java_tc_mysql_db_lock_profile()
                 .require_at_jdbc_profile_binding()
                 .operation_timeout(Duration::from_secs(15))
@@ -114,7 +118,7 @@ mod native {
         .await
         .unwrap();
         let zero_source = MySqlDataSource::connect(
-            owned_mysql::options(None)
+            owned_mysql::options(Some(business_port))
                 .with_java_tc_mysql_db_lock_profile()
                 .require_at_jdbc_profile_binding()
                 .with_no_auto_value_on_zero(),
@@ -164,6 +168,7 @@ mod native {
         let data = matrix();
         for case in data["accepted"].as_array().unwrap() {
             let id = case["id"].as_str().unwrap();
+            signal(&out, &format!("{id}.start")).await;
             sqlx::raw_sql(case["ddl"].as_str().unwrap())
                 .execute(&mut admin)
                 .await
@@ -198,9 +203,14 @@ mod native {
                 case["last_insert_id"].as_u64().unwrap()
             );
             assert_eq!(affected, case["affected"].as_u64().unwrap());
+            let mut prior = case["seed"].as_array().unwrap().clone();
+            if let Some(peer) = case["peer_rows"].as_array() {
+                prior.extend(peer.iter().cloned());
+            }
+            prior.sort_by_key(|r| r[0].as_str().unwrap().parse::<u64>().unwrap());
             assert_eq!(
                 rows(&mut admin).await,
-                case["seed"],
+                serde_json::Value::Array(prior),
                 "uncommitted {id} leaked"
             );
             let checked = manager
@@ -244,7 +254,7 @@ mod native {
                 if commit {
                     &case["expected"]
                 } else {
-                    &case["seed"]
+                    case.get("rollback_expected").unwrap_or(&case["seed"])
                 }
                 .clone(),
                 "final {id}"

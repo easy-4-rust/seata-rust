@@ -1,4 +1,5 @@
 mod mysql_escape_handler;
+mod mysql_generated_insert_executor;
 mod mysql_insert_executor;
 mod mysql_undo_log_manager;
 mod undo_fence_decision;

@@ -43,13 +43,48 @@ fn zero_mode_and_null_control_generation_without_inventing_batch_ids() {
         MySqlInsertKeyPlan::assigned(vec![vec![FieldValue::Null]], true, true).unwrap(),
         MySqlInsertKeyPlan::Generated
     ));
-    assert!(MySqlInsertKeyPlan::assigned(
-        vec![vec![FieldValue::Null], vec![FieldValue::Unsigned(200)]],
-        true,
-        false
-    )
-    .is_err());
-    assert!(MySqlInsertKeyPlan::generated(2).is_err());
+    assert!(matches!(
+        MySqlInsertKeyPlan::assigned(
+            vec![vec![FieldValue::Null], vec![FieldValue::Unsigned(200)]],
+            true,
+            false
+        )
+        .unwrap(),
+        MySqlInsertKeyPlan::GeneratedBatch { rows: 2, .. }
+    ));
+    assert!(matches!(
+        MySqlInsertKeyPlan::generated(2).unwrap(),
+        MySqlInsertKeyPlan::GeneratedBatch { rows: 2, .. }
+    ));
+}
+
+#[test]
+fn generated_batches_bound_rows_and_keep_explicit_zero_or_low_keys() {
+    assert!(MySqlInsertKeyPlan::generated(0).is_err());
+    assert!(MySqlInsertKeyPlan::generated(1025).is_err());
+    assert!(matches!(
+        MySqlInsertKeyPlan::generated(1024).unwrap(),
+        MySqlInsertKeyPlan::GeneratedBatch { rows: 1024, .. }
+    ));
+    let keys = vec![vec![FieldValue::Signed(0)], vec![FieldValue::Null]];
+    match MySqlInsertKeyPlan::assigned(keys.clone(), true, true).unwrap() {
+        MySqlInsertKeyPlan::GeneratedBatch { rows, explicit } => {
+            assert_eq!(rows, 2);
+            assert_eq!(explicit, vec![vec![FieldValue::Signed(0)]]);
+        }
+        _ => panic!("generated batch expected"),
+    }
+    match MySqlInsertKeyPlan::assigned(keys, true, false).unwrap() {
+        MySqlInsertKeyPlan::GeneratedBatch { rows, explicit } => {
+            assert_eq!(rows, 2);
+            assert!(explicit.is_empty());
+        }
+        _ => panic!("generated batch expected"),
+    }
+    assert!(MySqlInsertKeyPlan::generated(2)
+        .unwrap()
+        .resolve(MySqlStatementResult::new(2, 100), &table(true, 64))
+        .is_err());
 }
 #[test]
 fn original_unsigned_id_is_lossless_and_count_zero_and_domain_overflow_are_rejected() {

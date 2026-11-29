@@ -153,3 +153,6 @@ UPDATE/DELETE 的有界 WHERE LIKE/NOT LIKE 已通过[完整当前 SQL 现场](e
 
 
 [数据库就绪](evidence/mysql-rm-host-health/README.md)：正常宿主 ready 现要求新鲜绑定检查，故障或过期返回 503，live 仍为 200；真实配置、撤权和数据库重启后同 PID 恢复。双版本 20 进程场景及当前源码四笔 TLS Undo 接管通过。此项不代表全部业务表权限或完整生产门禁。
+
+
+[批量自增](evidence/mysql-auto-increment/batch_readme.md)：生成与混合显式键 VALUES 已通过双版本双方向，保留原回执、实际键与原 Undo/SHA/锁，不计算连续 ID；外部行不进入补偿。支持既有预算内 2–1024 行，歧义失败关闭。默认业务 COMMIT 和生产总门禁未打开。

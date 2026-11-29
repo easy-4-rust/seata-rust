@@ -117,3 +117,6 @@ WP05推进[SQL parser core原对象迁移](docs/phase-2/evidence/sqlparser-index
 
 
 [宿主数据库就绪门禁](docs/phase-2/evidence/mysql-rm-host-health/README.md)现以有期限后台绑定采样组合原 TC 登记与排空状态；真实绑定错误、撤权和 MySQL 重启驱动同 PID 的 503/200，live 保持 200。双版本 20 个进程场景、四笔重跑 TLS 接管、各 911 passed / 425 ignored、严格检查和移除依赖门禁反例通过。完整生产门禁和后续阶段继续。
+
+
+[批量自增实际键发现](docs/phase-2/evidence/mysql-auto-increment/batch_readme.md)已支持 2–1024 行及混合显式/生成主键，保留原回执，不推算连续 ID。双版本 104 笔原 TC 提交/补偿、并发外部键排除、原 Java Undo/SHA/锁/帧、各 912 passed / 426 ignored、严格 Clippy 与当前读隔离反例通过。完整 SQL/ORM/写入器和生产及后续阶段继续。

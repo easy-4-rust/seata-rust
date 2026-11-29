@@ -230,3 +230,8 @@ MySQL TLS 和提交回调权限故障已在固定原 Java TC、MySQL 8.4.13 与 
 ### 有界 CASE 增量
 
 [CASE 契约](mysql-case-expression-contract.md)及[现场证据](evidence/mysql-case-expressions/README.md)扩充 SET/WHERE 的简单/搜索 CASE。双版本 64 笔原 TC 事务及原 Java 差分通过，保留原算符/深度/参数预算和所有分支校验。完整 SQL、写入器和生产门禁继续开放。
+
+
+### 批量自增实际键发现
+
+[当前增量](evidence/mysql-auto-increment/batch_readme.md)允许 2–1024 行生成或混合显式/生成键。执行前原 RR 一致性读、原回执下界及实际键集合定位，不预测 ID；多余/缺失/歧义拒绝并沿原回滚。双版本 104 笔原 TC 事务、外部高键排除及原 Java Undo/SHA/锁/补偿通过，不关闭完整 SQL/写入器或生产门禁。

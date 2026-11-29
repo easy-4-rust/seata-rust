@@ -22,8 +22,8 @@ def verify(out, full):
     need(names == {p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file() and p.name != 'catalog.json'}, 'Catalog coverage differs')
     result = json.loads((out / 'result.json').read_bytes()); versions, directions = result['versions'], result['directions']
     if full: need(versions == ['1.99', '1.85'] and directions == ['commit', 'rollback'], 'Full matrix missing')
-    need(result['status'] == 'passed' and result['accepted'] == 13 and result['rejected'] == 0
-         and result['execution_rejected'] == 3 and result['globals'] == 13 * len(versions) * len(directions)
+    need(result['status'] == 'passed' and result['accepted'] == 26 and result['rejected'] == 0
+         and result['execution_rejected'] == 1 and result['globals'] == 26 * len(versions) * len(directions)
          and result['mocks'] is False and result['tc_sha256'] == reg.JAR_SHA, 'Native scope/count differs')
     create, = [c for c in json.loads((out / 'commands.json').read_bytes()) if c['label'] == 'create']
     need(create['argv'][-2:] == ['--auto-increment-increment=7','--auto-increment-offset=3'], 'Non-unit allocation fixture differs')
@@ -31,7 +31,7 @@ def verify(out, full):
         need(sha(ROOT / row['path']) == row['sha256'] == sha(out / 'source' / row['path']), 'Executed source differs')
     for row in json.loads((out / 'dependencies.json').read_bytes()): need(sha(Path(row['path'])) == row['sha256'], 'Java dependency differs')
     matrix = json.loads((ROOT / 'crates/seata_db_mysql/tests/data/mysql_auto_increment.json').read_bytes())
-    cases = {c['id']: c for c in matrix['accepted']}; need(len(cases) == 13 and len(matrix['rejected']) == 3, 'Matrix asset differs')
+    cases = {c['id']: c for c in matrix['accepted']}; need(len(cases) == 26 and len(matrix['rejected']) == 1, 'Matrix asset differs')
     binaries = json.loads((out / 'rust-binaries.json').read_bytes()); commands = json.loads((out / 'commands.json').read_bytes())
     need(all(c['exit_code'] == 0 for c in commands), 'Native command failed')
     for version in versions:
@@ -40,9 +40,20 @@ def verify(out, full):
         need(b'test result: ok. 1 passed;' in (out / ('classify-' + version + '.stdout')).read_bytes(), 'Classifier did not execute')
         need(any(c['label'] == 'clippy-' + version and c['argv'][-2:] == ['-D', 'warnings'] for c in commands), 'Strict Clippy missing')
     metadata = json.loads((out / 'metadata-binaries.json').read_bytes())
+    snapshots=json.loads((out/'snapshot-binaries.json').read_bytes())
     for version in versions:
         need(sha(Path(metadata[version]['path'])) == metadata[version]['sha256'], 'Metadata binary differs')
         need(b'test result: ok. 1 passed;' in (out / ('metadata-' + version + '.stdout')).read_bytes(), 'Bidirectional physical attribute race did not execute')
+        need(sha(Path(snapshots[version]['path']))==snapshots[version]['sha256'] and b'test result: ok. 1 passed;' in (out/('snapshot-'+version+'.stdout')).read_bytes(),'RR snapshot fixture did not execute')
+        for empty in [False,True]:
+            row=json.loads((out/'snapshot'/version/('empty.json' if empty else 'populated.json')).read_bytes())
+            frame=bytes(row['captured_packet'])
+            need(row['empty']==empty and row['first_id']==101 and row['affected']==2 and row['peer_id']==115
+                and row['uncommitted_own_rows_visible'] is False and row['after_rollback']==([[115,999]] if empty else [[1,10],[115,999]])
+                and frame[4:]==b'\x16SELECT `id` FROM `auto_items` WHERE `id` >= ? ORDER BY `id` LIMIT 1025','Actual RR snapshot or peer ownership differs')
+    key_proxy=json.loads((out/'mysql-key-proxy.json').read_bytes())
+    need(key_proxy['stopped'] and key_proxy['active_handlers']==0 and not key_proxy['errors'] and not key_proxy['field_translation']
+        and len(key_proxy['captures'])==2*len(versions)*len(directions),'Actual key barrier coverage differs')
     observations = json.loads((out / 'observations.json').read_bytes())
     need(len(observations) == result['globals'] and {(o['version'], o['direction'], o['id']) for o in observations}
          == {(v, d, id) for v in versions for d in directions for id in cases}, 'Observed coverage differs')
@@ -72,10 +83,10 @@ def verify(out, full):
         need(command['argv'][0] == binaries[version]['path'] and command['sha256'] == binaries[version]['sha256'], 'Executed binary differs')
         need(b'test result: ok. 1 passed;' in (folder / 'client-stdout.log').read_bytes(), 'Native test missing')
         rejected = json.loads((folder / 'execution-rejected.json').read_bytes())
-        need(len(rejected) == 3 and {r['id'] for r in rejected} == {r['id'] for r in matrix['rejected']} and all(r['inserts_before'] == r['inserts_after'] and r['inserts_before'] > 0 and r['rows'] == [['1',10]] for r in rejected), 'Generated batch/composite rejection differs')
+        need(len(rejected) == 1 and {r['id'] for r in rejected} == {r['id'] for r in matrix['rejected']} and all(r['inserts_before'] == r['inserts_after'] and r['inserts_before'] > 0 and r['rows'] == [['1',10]] for r in rejected), 'Composite rejection differs')
         rows = [json.loads(line) for line in (out / (prefix + '-business.stdout')).read_text(encoding='utf-8').splitlines()]
         need(rows == case['expected'] == phase['phase_one'], 'Independent phase one differs')
-        before = {r[0]: r for r in case['seed']}; after = {r[0]: r for r in case['expected']}
+        before = {r[0]: r for r in case['seed']+case.get('peer_rows',[])}; after = {r[0]: r for r in case['expected']}
         changed = {k for k in before.keys() | after.keys() if before.get(k) != after.get(k)}
         lock = phase['lock']; need(lock.startswith('auto_items:') and set(lock.split(':', 1)[1].split(',')) == changed, 'Exact lock keys differ')
         tc_rows = [line.split('\t') for line in (out / (prefix + '-tc.stdout')).read_text(encoding='utf-8').splitlines()]
@@ -109,7 +120,17 @@ def verify(out, full):
         terminal = [c for c in commands if c['label'].startswith(prefix + '-terminal')]
         need(terminal and (out / (terminal[-1]['label'] + '.stdout')).read_bytes().strip() == b'0\t0\t0\t0', 'TC/normal Undo remains')
         final = [json.loads(line) for line in (out / (prefix + '-final.stdout')).read_text(encoding='utf-8').splitlines()]
-        need(final == observation['final'] == (case['expected'] if direction == 'commit' else case['seed']), 'Final business differs')
+        need(final == observation['final'] == (case['expected'] if direction == 'commit' else case.get('rollback_expected',case['seed'])), 'Final business differs')
+        if case.get('peer_rows'):
+            barrier=json.loads((folder/(id+'.mysql-held.json')).read_bytes());frame=bytes.fromhex(barrier['frame_hex'])
+            need(frame[4:]==b'\x16SELECT `id` FROM `auto_items` WHERE `id` >= ? ORDER BY `id` LIMIT 1025'
+                and len(frame)==4+int.from_bytes(frame[:3],'little') and barrier['field_translation'] is False
+                and barrier['forwarded_once'] and barrier['sha256']==barrier['forwarded_sha256']==hashlib.sha256(frame).hexdigest(),'Actual key discovery barrier differs')
+            before_peer=[json.loads(line) for line in (out/(prefix+'-before-peer-rows.stdout')).read_text().splitlines()]
+            after_peer=[json.loads(line) for line in (out/(prefix+'-after-peer-rows.stdout')).read_text().splitlines()]
+            need(before_peer==case['seed'] and after_peer==case['rollback_expected'],'Peer isolation differs')
+            count=int((out/(prefix+'-before-peer-count.stdout')).read_text())
+            need(int((out/(prefix+'-after-peer-count.stdout')).read_text())==count+1,'Peer effect was not exactly one insert')
         recovery = (out / (prefix + '-recovery.stdout')).read_text(encoding='utf-8').strip().split('\t')
         need(recovery[:4] == (['1','0','1','1'] if direction == 'commit' else ['2','1','0','1']) and recovery[4].lower() == digest, 'Recovery history/checksum differs')
         completed.add((xid, branch))

@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import uuid
 from java_writer_jdbc_profile_tc import ROOT, BASE, MIGRATIONS, IMAGE, PASSWORD, module, need, put, reg, save, sha, support, port, wait
+from mysql_batch_key_proxy import BatchKeyProxy
 
 DATA = ROOT / 'crates/seata_db_mysql/tests/data/mysql_auto_increment.json'
 NATIVE = 'native::original_java_tc_executes_auto_increment'
@@ -39,7 +40,8 @@ def run(versions, directions):
         if not p.name.startswith(('mockito-', 'byte-buddy-', 'objenesis-', 'lombok-')): jars.append(p)
     inputs = [ROOT / 'tools/formal-source-junit/validate_auto_increment.py', ROOT / 'docs/phase-2/mysql-auto-increment-contract.md', Path(__file__).resolve(), ROOT / 'tools/formal-source-junit/SqlMatrixUndoOracle.java', ROOT / 'Cargo.toml', ROOT / 'Cargo.lock',
         *sorted(p for p in (ROOT / 'crates').rglob('*') if p.is_file()),
-        *sorted(p for p in (ROOT / 'third_party/sqlx_mysql').rglob('*') if p.is_file()), ROOT / 'tools/formal-source-junit/java_writer_jdbc_profile_tc.py',
+        *sorted(p for p in (ROOT / 'third_party').rglob('*') if p.is_file()),
+        *sorted(p for p in (ROOT / 'examples/mysql_rm_host').rglob('*') if p.is_file()),ROOT/'tools/formal-source-junit/mysql_batch_key_proxy.py', ROOT / 'tools/formal-source-junit/java_writer_jdbc_profile_tc.py',
         Path(support.__file__), Path(reg.__file__), ROOT / 'tools/formal-tc-lock-coverage/live.py', ROOT / 'tools/formal-rm-java/validate.py',
         ROOT / 'tools/java-go-at-shared-lock/proxy.py', ROOT / 'tools/java-go-at-shared-lock/wire.py', ROOT / 'tools/go-java-v1-real-at/verify.py']
     template_path = ROOT / 'docs/phase-2/evidence/exact-temporal-rust-owner-java/20261128_133635_d5470cdb/application.yml'
@@ -53,7 +55,7 @@ def run(versions, directions):
         '-encoding', 'UTF-8', '-cp', cp, '-d', classes, ROOT / 'tools/formal-source-junit/SqlMatrixUndoOracle.java']))
     command('compile-oracle', [reg.JAVA.with_name('javac.exe'), '@' + str(argfile)])
     for p in classes.rglob('*.class'): put(out / 'classes' / p.relative_to(classes), p.read_bytes())
-    binaries = {}; metadata = {}
+    binaries = {}; metadata = {}; snapshots = {}
     for version in versions:
         env['CARGO_TARGET_DIR'] = str(ROOT.parent / ('.seata-target-nodebug' if version == '1.99' else '.seata-target-nodebug-185'))
         command('rustc-' + version, ['rustc', '+' + version + '.0', '--version'])
@@ -70,23 +72,32 @@ def run(versions, directions):
         binary_meta = work / ('metadata-' + version + '.exe'); put(binary_meta, original_meta.read_bytes()); metadata[version] = dict(path=str(binary_meta),sha256=sha(binary_meta))
         command('clippy-' + version, ['cargo', '+' + version + '.0', 'clippy', '--manifest-path', ROOT / 'Cargo.toml', '--offline', '--locked', '-p', 'seata-db-mysql',
             '--features', 'experimental_changed_commit', '--test', 'live_auto_increment_java', '--', '-D', 'warnings'], timeout=240)
+        raw_snapshot=command('build-snapshot-'+version,['cargo','+'+version+'.0','test','--manifest-path',ROOT/'Cargo.toml','--offline','--locked','-p','seata-db-mysql','--test','live_batch_snapshot','--no-run','--message-format=json'],timeout=240)
+        artifacts_snapshot=[json.loads(line) for line in raw_snapshot.splitlines() if line.startswith(b'{')]
+        original_snapshot,=[Path(a['executable']) for a in artifacts_snapshot if a.get('executable') and a['target']['name']=='live_batch_snapshot']
+        snapshot_binary=work/('snapshot-'+version+'.exe');put(snapshot_binary,original_snapshot.read_bytes());snapshots[version]=dict(path=str(snapshot_binary),sha256=sha(snapshot_binary))
     save(out / 'rust-binaries.json', binaries)
     save(out / 'metadata-binaries.json',metadata)
-    db_port, tc_port = port(), port(); need(db_port != tc_port, 'Port overlap')
-    resource = 'jdbc:mysql://127.0.0.1:' + str(db_port) + '/admission'; data = work / 'data'; data.mkdir()
+    save(out/'snapshot-binaries.json',snapshots)
+    db_port, tc_port, business_port = port(), port(), port(); need(len({db_port,tc_port,business_port})==3, 'Port overlap')
+    storage_resource='jdbc:mysql://127.0.0.1:' + str(db_port) + '/admission'
+    resource = 'jdbc:mysql://127.0.0.1:' + str(business_port) + '/admission'; data = work / 'data'; data.mkdir()
     container = command('create', ['docker', 'create', '--pull=never', '--name', 'sql-matrix-' + stamp.replace('_', '-'), '--label', 'seata.fixture.owner=' + stamp,
         '--mount', 'type=bind,source=' + data.as_posix() + ',target=/var/lib/mysql', '-p', '127.0.0.1:' + str(db_port) + ':3306',
         '-e', 'MYSQL_ROOT_PASSWORD=' + PASSWORD, '-e', 'MYSQL_ROOT_HOST=%', '-e', 'MYSQL_DATABASE=admission', IMAGE, '--auto-increment-increment=7', '--auto-increment-offset=3']).decode().strip()
     sql = ['docker', 'exec', '-e', 'MYSQL_PWD=' + PASSWORD, container, 'mysql', '-h127.0.0.1', '-uroot', '-r', '-N', '-B', 'admission', '-e']
     counts = 'SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table),(SELECT COUNT(*) FROM undo_log WHERE log_status=0)'
     business = 'SELECT JSON_ARRAY(CAST(id AS CHAR),v) FROM auto_items ORDER BY id'
-    tc = client = relay = None; observations = []
+    tc = client = relay = mysql_proxy = None; observations = []
     matrix = json.loads(DATA.read_bytes())
     try:
         command('start', ['docker', 'start', container]); command('ready', ['docker', 'exec', container, 'mysqladmin', '-h127.0.0.1', '-uroot', '-p' + PASSWORD, '--wait=60', 'ping'])
         for version in versions:
             env.update(SEATA_MYSQL_PORT=str(db_port),SEATA_MYSQL_DATABASE='admission',SEATA_MYSQL_PASSWORD=PASSWORD)
             command('metadata-' + version, [metadata[version]['path'],'independent_extra_ddl_rejects_invisible_generated_and_auto_increment_columns','--ignored','--exact','--nocapture'])
+            env['SEATA_BATCH_SNAPSHOT_OUT']=str(out/'snapshot'/version)
+            command('snapshot-'+version,[snapshots[version]['path'],'original_rr_snapshot_excludes_peer_generated_keys','--ignored','--exact','--nocapture'])
+        env.pop('SEATA_BATCH_SNAPSHOT_OUT',None)
         ddl = b''.join(command(label + '-schema', ['git', '-C', reg.ORACLE, 'show', reg.PIN + ':' + path]) for label, path in [
             ('server', 'script/server/db/mysql.sql'), ('undo', 'script/client/at/db/mysql.sql')])
         for name in ['001_seata_rs_at_branch_v1.sql', '002_seata_rs_at_registration_origin.sql', '003_seata_rs_at_commit_decision.sql',
@@ -99,13 +110,14 @@ def run(versions, directions):
         import re
         config = re.sub(r'service-port: \d+', 'service-port: ' + str(tc_port), template)
         config = re.sub(r'path: .*?/logs', 'path: ' + work.as_posix() + '/logs', config)
-        config = re.sub(r'jdbc:mysql://127\.0\.0\.1:\d+/admission', resource, config)
+        config = re.sub(r'jdbc:mysql://127\.0\.0\.1:\d+/admission', storage_resource, config)
         put(work / 'application.yml', config); put(out / 'application.yml', config)
         tc_args = [reg.JAVA, '-XX:ActiveProcessorCount=2', '-Xmx512m', '-Duser.timezone=UTC', '-Djava.io.tmpdir=D:/Temp', '-Duser.home=' + str(work),
             '-Dspring.config.location=file:' + (work / 'application.yml').as_posix(), '-Dloader.path=' + next(p for p in jars if p.name == 'mysql-connector-java-8.0.27.jar').as_posix(),
             '-cp', jar, 'org.springframework.boot.loader.launch.PropertiesLauncher', '-h', '127.0.0.1']
         save(out / 'tc-command.json', dict(argv=list(map(str, tc_args)), sha256=sha(jar)))
         tc = support.spawn(tc_args, work, env, out, 'tc'); support.wait_owned(tc, tc_port, env)
+        mysql_proxy=BatchKeyProxy(business_port,db_port)
         proxy = module('sql_matrix_native_proxy', ROOT / 'tools/java-go-at-shared-lock/proxy.py')
         for version in versions:
             for direction in directions:
@@ -114,10 +126,22 @@ def run(versions, directions):
                 args = [Path(binaries[version]['path']), NATIVE, '--ignored', '--exact', '--nocapture']
                 save(folder / 'command.json', dict(argv=list(map(str, args)), sha256=binaries[version]['sha256']))
                 extra = dict(SEATA_SQL_MATRIX_OUT=str(folder), SEATA_SQL_MATRIX_DIRECTION=direction, SEATA_MYSQL_PORT=str(db_port), SEATA_MYSQL_DATABASE='admission',
-                    SEATA_MYSQL_PASSWORD=PASSWORD, SEATA_RM_ENDPOINT='127.0.0.1:' + str(listener), SEATA_TM_ENDPOINT='127.0.0.1:' + str(listener))
+                    SEATA_MYSQL_PASSWORD=PASSWORD,SEATA_BUSINESS_MYSQL_PORT=str(business_port), SEATA_RM_ENDPOINT='127.0.0.1:' + str(listener), SEATA_TM_ENDPOINT='127.0.0.1:' + str(listener))
                 client = support.spawn(args, ROOT, env | extra, folder, 'client')
                 for case in matrix['accepted']:
                     id = case['id']; prefix = label + '-' + id
+                    if case.get('peer_rows'):mysql_proxy.arm(folder,id)
+                    put(folder/(id+'.start'),'start original statement')
+                    if case.get('peer_rows'):
+                        wait((folder/(id+'.mysql-held.json')).exists,client,prefix+' actual key PREPARE barrier')
+                        query="SELECT COUNT_INSERT FROM performance_schema.table_io_waits_summary_by_table WHERE OBJECT_SCHEMA=DATABASE() AND OBJECT_NAME='auto_items'"
+                        count=int(command(prefix+'-before-peer-count',sql+[query]).strip())
+                        before_peer=[json.loads(line) for line in command(prefix+'-before-peer-rows',sql+[business]).decode().splitlines()]
+                        need(before_peer==case['seed'],'Original statement leaked before commit')
+                        command(prefix+'-peer-insert',sql+['INSERT INTO auto_items(v) VALUES(999)'])
+                        need(int(command(prefix+'-after-peer-count',sql+[query]).strip())==count+1,'Peer did not perform exactly one write')
+                        need([json.loads(line) for line in command(prefix+'-after-peer-rows',sql+[business]).decode().splitlines()]==case['rollback_expected'],'Peer visibility differs')
+                        mysql_proxy.release()
                     wait((folder / (id + '.held.json')).exists, client, prefix + ' phase')
                     phase = json.loads((folder / (id + '.held.json')).read_bytes())
                     rows = [json.loads(line) for line in command(prefix + '-business', sql + [business]).decode().splitlines()]
@@ -130,7 +154,7 @@ def run(versions, directions):
                     wait((folder / (id + '.finished.json')).exists, client, prefix + ' finished')
                     wait(lambda: command(prefix + '-terminal', sql + [counts]).strip() == b'0\t0\t0\t0', client, prefix + ' cleanup')
                     final = [json.loads(line) for line in command(prefix + '-final', sql + [business]).decode().splitlines()]
-                    need(final == (case['expected'] if direction == 'commit' else case['seed']), 'Independent SQL matrix final differs')
+                    need(final == (case['expected'] if direction == 'commit' else case.get('rollback_expected',case['seed'])), 'Independent SQL matrix final differs')
                     recovery = command(prefix + '-recovery', sql + ["SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'"
                         + phase['xid'].encode().hex() + "' AND branch_id=" + str(phase['branch_id'])]).decode().strip().split('\t')
                     need(recovery[:4] == (['1','0','1','1'] if direction == 'commit' else ['2','1','0','1'])
@@ -145,14 +169,16 @@ def run(versions, directions):
         command('java-oracle', oracle_args)
         need(len(json.loads((out / 'java-oracle.json').read_bytes())['cases']) == len(observations), 'Original Java parser coverage differs')
         for p in inputs: need(sha(p) == sha(out / 'source' / p.relative_to(ROOT)), 'Source drift during SQL matrix')
-        save(out / 'result.json', dict(status='passed', versions=versions, directions=directions, accepted=13, rejected=0, execution_rejected=3,
-            globals=len(observations), mocks=False, tc_sha256=sha(jar), scope='single generated primary key and explicit key batches; not generated key batches or production admission'))
+        save(out / 'result.json', dict(status='passed', versions=versions, directions=directions, accepted=26, rejected=0, execution_rejected=1,
+            globals=len(observations), mocks=False, tc_sha256=sha(jar), scope='original single keys and actual RR batch key discovery; no arithmetic key prediction or production admission'))
     except Exception as error:
         save(out / 'result.json', dict(status='incomplete_evidence',reason=str(error)))
         raise
     finally:
         if relay: relay.close()
-        support.stop(client); support.stop(tc); command('stop-mysql', ['docker', 'stop', '--time=15', container], timeout=40)
+        support.stop(client)
+        if mysql_proxy:save(out/'mysql-key-proxy.json',mysql_proxy.stop())
+        support.stop(tc); command('stop-mysql', ['docker', 'stop', '--time=15', container], timeout=40)
         save(out / 'catalog.json', dict(members=[dict(path=p.relative_to(out).as_posix(), sha256=sha(p)) for p in sorted(out.rglob('*')) if p.is_file() and p.name != 'catalog.json']))
     save(out / 'catalog.json', dict(members=[dict(path=p.relative_to(out).as_posix(), sha256=sha(p)) for p in sorted(out.rglob('*')) if p.is_file() and p.name != 'catalog.json']))
     print('AUTO_INCREMENT_PASS ' + str(out), flush=True)

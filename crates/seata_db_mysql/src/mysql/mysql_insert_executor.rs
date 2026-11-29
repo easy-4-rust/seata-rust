@@ -11,7 +11,7 @@ use sqlx::{MySql, Row, Transaction};
 use std::sync::atomic::{AtomicU64, Ordering};
 static NEXT_STAGING_TABLE: AtomicU64 = AtomicU64::new(1);
 
-/// 完整显式键或单行原生回执确定主键的 INSERT 执行器，不猜自增序列。
+/// 完整显式键、单行原回执或批量 RR 实际键发现的 INSERT 执行器，不猜自增序列。
 /// 对应 Java: org.apache.seata.rm.datasource.exec.mysql.MySQLInsertExecutor#getPkValuesByColumn（部分实现）。
 pub(crate) struct MySqlInsertExecutor;
 impl MySqlInsertExecutor {
@@ -24,6 +24,12 @@ impl MySqlInsertExecutor {
     ) -> Result<(MySqlStatementResult, SqlUndoLog), DbError> {
         let table = MySqlTableMetaReader::fetch(tx, database, sql.table_name()).await?;
         let key_plan = Self::primary_values(tx, &table, sql, parameters).await?;
+        let key_plan = match key_plan {
+            MySqlInsertKeyPlan::GeneratedBatch { rows, explicit } => {
+                return super::mysql_generated_insert_executor::MySqlGeneratedInsertExecutor::execute(tx, table, sql, parameters, rows, explicit).await;
+            }
+            plan => plan,
+        };
         let result = StatementCallback::execute(tx, sql, parameters).await?;
         let keys = key_plan.resolve(result, &table)?;
         let after = MySqlImageReader::read_keys(tx, &table, &keys).await?;
