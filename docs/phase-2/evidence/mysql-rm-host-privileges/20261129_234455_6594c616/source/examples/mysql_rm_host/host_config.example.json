@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "database": {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "user": "seata_rm",
+    "password_env": "SEATA_MYSQL_PASSWORD",
+    "database": "seata_business",
+    "jdbc_profile": 1,
+    "maximum_connections": 4,
+    "acquire_timeout_ms": 3000,
+    "operation_timeout_ms": 20000,
+    "no_auto_value_on_zero": false,
+    "tls": { "mode": "verify_identity", "ca_pem": "E:/seata/certs/mysql_ca.pem" }
+  },
+  "journal": {
+    "path": "E:/seata/runtime/branches.log",
+    "max_branches": 10000,
+    "max_file_bytes": 67108864,
+    "max_record_bytes": 65536,
+    "max_leases": 32
+  },
+  "metrics": { "address": "127.0.0.1:9090", "token_env": "SEATA_METRICS_TOKEN" },
+  "tc_tls": {
+    "server_name": "tc.example.internal",
+    "roots_der": ["E:/seata/certs/tc_ca.der"],
+    "certificate_chain_der": ["E:/seata/certs/rm_client.der"],
+    "private_key_der": "E:/seata/certs/rm_client_key.der"
+  }
+}

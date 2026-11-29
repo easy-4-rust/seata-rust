@@ -1,0 +1,135 @@
+[
+  {
+    "name": "identity",
+    "sql": "SELECT CURRENT_USER(),(SELECT VARIABLE_VALUE FROM performance_schema.session_status WHERE VARIABLE_NAME='Ssl_version'); SELECT jdbc_profile FROM seata_rs_at_resource_binding WHERE slot=1",
+    "exit_code": 0,
+    "stdout": "host_tls_one@%\tTLSv1.3\n1\n",
+    "stderr": ""
+  },
+  {
+    "name": "permanent_create",
+    "sql": "CREATE TABLE admission.lp_forbidden(id INT)",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: CREATE command denied to user 'host_tls_one'@'127.0.0.1' for table 'lp_forbidden'\n"
+  },
+  {
+    "name": "permanent_alter",
+    "sql": "ALTER TABLE admission.rm_host_records ADD COLUMN forbidden INT",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: ALTER command denied to user 'host_tls_one'@'127.0.0.1' for table 'rm_host_records'\n"
+  },
+  {
+    "name": "permanent_drop",
+    "sql": "DROP TABLE admission.lp_ddl_probe",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: DROP command denied to user 'host_tls_one'@'127.0.0.1' for table 'lp_ddl_probe'\n"
+  },
+  {
+    "name": "account_create",
+    "sql": "CREATE USER 'lp_forbidden'@'localhost' ACCOUNT LOCK",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1227 (42000) at line 1: Access denied; you need (at least one of) the CREATE USER privilege(s) for this operation\n"
+  },
+  {
+    "name": "grant",
+    "sql": "GRANT SELECT ON admission.* TO 'host_tls_one'@'%'",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1044 (42000) at line 1: Access denied for user 'host_tls_one'@'%' to database 'admission'\n"
+  },
+  {
+    "name": "global_setting",
+    "sql": "SET GLOBAL max_connections=1000",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1227 (42000) at line 1: Access denied; you need (at least one of) the SUPER or SYSTEM_VARIABLES_ADMIN privilege(s) for this operation\n"
+  },
+  {
+    "name": "system_accounts",
+    "sql": "SELECT User FROM mysql.user",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: SELECT command denied to user 'host_tls_one'@'127.0.0.1' for table 'user'\n"
+  },
+  {
+    "name": "raw_fk_dictionary",
+    "sql": "SELECT COUNT(*) FROM information_schema.INNODB_FOREIGN",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1227 (42000) at line 1: Access denied; you need (at least one of) the PROCESS privilege(s) for this operation\n"
+  },
+  {
+    "name": "binding_update",
+    "sql": "UPDATE admission.seata_rs_at_resource_binding SET jdbc_profile=jdbc_profile WHERE slot=1",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: UPDATE command denied to user 'host_tls_one'@'127.0.0.1' for table 'seata_rs_at_resource_binding'\n"
+  },
+  {
+    "name": "undo_rewrite",
+    "sql": "UPDATE admission.undo_log SET rollback_info=rollback_info WHERE 1=0",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: UPDATE command denied to user 'host_tls_one'@'127.0.0.1' for table 'undo_log'\n"
+  },
+  {
+    "name": "history_delete",
+    "sql": "DELETE FROM admission.seata_rs_at_branch_v1 WHERE 1=0",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: DELETE command denied to user 'host_tls_one'@'127.0.0.1' for table 'seata_rs_at_branch_v1'\n"
+  },
+  {
+    "name": "history_identity",
+    "sql": "UPDATE admission.seata_rs_at_branch_v1 SET resource_id=resource_id WHERE 1=0",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1143 (42000) at line 1: UPDATE command denied to user 'host_tls_one'@'127.0.0.1' for column 'resource_id' in table 'seata_rs_at_branch_v1'\n"
+  },
+  {
+    "name": "attempt_delete",
+    "sql": "DELETE FROM admission.seata_rs_at_commit_attempt WHERE 1=0",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: DELETE command denied to user 'host_tls_one'@'127.0.0.1' for table 'seata_rs_at_commit_attempt'\n"
+  },
+  {
+    "name": "routine_replace",
+    "sql": "ALTER PROCEDURE admission.seata_rs_at_constraint_flags_v1 SQL SECURITY INVOKER",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1370 (42000) at line 1: alter routine command denied to user 'host_tls_one'@'%' for routine 'admission.seata_rs_at_constraint_flags_v1'\n"
+  },
+  {
+    "name": "checksum_rewrite",
+    "sql": "UPDATE admission.seata_rs_at_branch_v1 SET undo_sha256=undo_sha256 WHERE 1=0",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1143 (42000) at line 1: UPDATE command denied to user 'host_tls_one'@'127.0.0.1' for column 'undo_sha256' in table 'seata_rs_at_branch_v1'\n"
+  },
+  {
+    "name": "witness_rewrite",
+    "sql": "UPDATE admission.seata_rs_at_branch_v1 SET first_phase_committed=first_phase_committed WHERE 1=0",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1143 (42000) at line 1: UPDATE command denied to user 'host_tls_one'@'127.0.0.1' for column 'first_phase_committed' in table 'seata_rs_at_branch_v1'\n"
+  },
+  {
+    "name": "attempt_read",
+    "sql": "SELECT xid FROM admission.seata_rs_at_commit_attempt LIMIT 0",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: SELECT command denied to user 'host_tls_one'@'127.0.0.1' for table 'seata_rs_at_commit_attempt'\n"
+  },
+  {
+    "name": "temporary_create",
+    "sql": "CREATE TEMPORARY TABLE admission.lp_temporary(id INT)",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1044 (42000) at line 1: Access denied for user 'host_tls_one'@'%' to database 'admission'\n"
+  }
+]

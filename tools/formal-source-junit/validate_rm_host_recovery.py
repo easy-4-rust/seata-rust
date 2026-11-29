@@ -16,6 +16,7 @@ def verify(out,full=True):
     result=json.loads((out/'result.json').read_bytes());versions=result['versions'];directions=result['directions']
     renewal=result['scope']=='normal-feature mTLS host renews client identity under same TC trust and recovers original Pending through Undo restore'
     database_tls=result.get('database_tls',False)
+    privileges=result.get('least_privilege',False)
     if full:need(versions==['1.99','1.85'] and directions==['commit','rollback'],'Full recovery matrix missing')
     need(result['status']=='passed' and result['mocks'] is False and result['tc_sha256']==reg.JAR_SHA
         and result['globals']==len(versions)*len(directions) and (renewal or result['scope']=='normal-feature host recovers durable Pending and rejects modified Undo; exact bytes restore permits same original TC branch completion'
@@ -108,19 +109,35 @@ def verify(out,full=True):
         need(registrations[0]['xid']==xid and registrations[0]['resource']==phase['resource'] and registrations[0]['lock_key']==phase['lock'],'Original branch registration differs')
         ack=[f for f in frames if f['code']==12 and f['id']==registrations[0]['id'] and f['connection']==registrations[0]['connection']]
         need(len(ack)==1 and ack[0]['branch_id']==branch and ack[0]['result']==1,'Original registration receipt differs')
-        rm=[f for f in frames if f['code']==103];need(len(rm)==3,'Expected producer and two host RM registrations')
-        first_connection=rm[1]['connection'];second_connection=rm[2]['connection']
+        rm=[f for f in frames if f['code']==103]
+        if privileges:
+            producer=json.loads((folder/'producer-command.json').read_bytes())
+            binaries=json.loads((out/'rust-binaries.json').read_bytes())[version]
+            need(producer['sha256']==binaries['producer']['sha256'] and producer['argv'][0]==binaries['producer']['path'],'Producer executable provenance differs')
+            owners={producer['pid'],one['pid'],two['pid']};need(len(owners)==3,'Owned process identities overlap')
+            connected={e['connection']:e for e in events if e['event']=='connected'}
+            need(connected and all(e.get('client_pid') in owners and e.get('owner_api')=='GetExtendedTcpTable/TCP_TABLE_OWNER_PID_ALL' for e in connected.values()),'Owned TCP origin process differs')
+            need(len(rm)>=3 and len({f['connection'] for f in rm})==len(rm),'Expected distinct original RM generations')
+            roles=[connected[f['connection']]['client_pid'] for f in rm]
+            need(roles[:2]==[producer['pid'],one['pid']] and all(pid==two['pid'] for pid in roles[2:]) and all(f['resource']==phase['resource'] for f in rm),'Host RM registration process provenance differs')
+            first_connection=rm[1]['connection'];second_connections={f['connection'] for f in rm[2:]};second_connection=rm[2]['connection']
+        else:
+            need(len(rm)==3,'Expected producer and two host RM registrations')
+            first_connection=rm[1]['connection'];second_connection=rm[2]['connection'];second_connections={second_connection}
         for request in rm:
             replies=[f for f in frames if f['code']==104 and f['id']==request['id'] and f['connection']==request['connection']]
             need(len(replies)==1 and replies[0]['identified'],'Host was not identified by original TC')
         callbacks=[f for f in frames if f['code'] in [3,5]]
         need(callbacks and all(f['xid']==xid and f['branch_id']==branch and f['resource']==phase['resource'] and f['code']==(3 if direction=='commit' else 5) for f in callbacks),'Callback identity/direction changed')
         need(any(f['connection']==first_connection and f['sequence']<killed['proxy_sequence'] for f in callbacks),'First host had no callback before death')
-        replies=[f for f in frames if f['code']==(4 if direction=='commit' else 6) and f['connection']==second_connection]
+        replies=[f for f in frames if f['code']==(4 if direction=='commit' else 6) and f['connection'] in second_connections]
         failed=status_codes['PhaseTwo_CommitFailed_Retryable' if direction=='commit' else 'PhaseTwo_RollbackFailed_Retryable']
         success=status_codes['PhaseTwo_Committed' if direction=='commit' else 'PhaseTwo_Rollbacked']
         need(any(f['status']==failed for f in replies) and any(f['status']==success for f in replies),'Original TC did not observe rejection then success')
         need(all(f['xid']==xid and f['branch_id']==branch for f in replies),'Response identity changed')
+        if privileges:
+            need(all(f['connection'] in ({first_connection}|second_connections) for f in callbacks),'Callback targeted an unowned RM generation')
+            need(all(sum(request['connection']==reply['connection'] and request['id']==reply['id'] for request in callbacks)==1 for reply in replies),'Callback reply lacks original generation/request pairing')
         errors=[e for e in events if e['event']=='stream_error']
         need(all(e['connection']==first_connection and e['error_type']=='ConnectionResetError' and e['winerror']==10054 and e['pending_bytes']==0 for e in errors),'Unattributed or truncated stream error')
         proxy=json.loads((folder/'proxy-result.json').read_bytes())
@@ -156,7 +173,14 @@ def verify(out,full=True):
         material=json.loads((out/'mysql-tls-material.json').read_bytes());folder=Path(material['path'])
         need(material['private_keys_only_in_D'] and folder.drive.upper()=='D:','MySQL private material location differs')
         for row in material['certificates']:need(sha(out/row['path'])==row['sha256']==sha(folder/Path(row['path']).name),'Actual MySQL certificate differs')
-        need(not any('key.der' in name or 'key.pem' in name or name.endswith('.p12') for name in names),'Private MySQL material entered evidence')
+        private_names={name for name in names if 'key.der' in name or 'key.pem' in name or name.endswith('.p12')}
+        if privileges:
+            # 完整源码快照包含上游公开、已提交的固定测试密钥；只允许这个路径和原字节。
+            published='source/third_party/rbdc/tests/fixtures/test_server_key.pem'
+            need(private_names <= {published},'Private MySQL material entered evidence')
+            if published in private_names:
+                need(sha(out/published)=='2dfa4c9fbf07b6db02709ef3318d220912275b230349b045443cd0649daccadf','Published vendored test key differs')
+        else:need(not private_names,'Private MySQL material entered evidence')
         need((out/'mysql-tls-policy.stdout').read_text().splitlines()==['1\tTLSv1.3','host_tls_one\tX509','host_tls_two\tX509'],'Database enforcement differs')
         observer=(out/'mysql-tls-observer.stdout').read_text()
         need(observer.startswith('CALL admission.host_tls_observe()\n') and 'performance_schema.session_status' in observer and 'Ssl_version' in observer and 'Ssl_cipher' in observer and 'CONNECTION_ID()' in observer.upper(),'Connection observer is not actual per-session status')

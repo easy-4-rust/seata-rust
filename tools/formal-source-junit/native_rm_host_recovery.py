@@ -18,12 +18,15 @@ TOKEN='rm-host-recovery-test-token-1234567890'
 TEST='original_tc_retries_same_branch_after_host_crash_and_undo_restore'
 
 
-def run(versions,directions,tls_renewal=False,database_tls=False):
+def run(versions,directions,tls_renewal=False,database_tls=False,least_privilege=False):
     stamp=datetime.datetime.now().strftime('%Y%m%d_%H%M%S')+'_'+uuid.uuid4().hex[:8]
     out=ROOT/('docs/phase-2/evidence/mysql-rm-host-renewal' if tls_renewal else 'docs/phase-2/evidence/mysql-rm-host-recovery')/stamp
     if database_tls:
         need(not tls_renewal,'Database TLS and TC renewal have separate acceptance matrices')
         out=ROOT/'docs/phase-2/evidence/mysql-rm-host-database-tls'/stamp
+    if least_privilege:
+        need(database_tls and not tls_renewal,'Least privilege requires the explicit database TLS profile')
+        out=ROOT/'docs/phase-2/evidence/mysql-rm-host-privileges'/stamp
     work=Path('D:/codex-builds')/('mysql-rm-host-recovery-'+stamp)
     out.mkdir(parents=True);work.mkdir(parents=True);print('HOST_RECOVERY '+str(out),flush=True)
     env=os.environ|dict(TEMP='D:/Temp',TMP='D:/Temp',PYTHONDONTWRITEBYTECODE='1',DOCKER_CONFIG='D:/Temp/seata-docker-config',
@@ -54,8 +57,11 @@ def run(versions,directions,tls_renewal=False,database_tls=False):
         ROOT/'tools/go-java-v1-real-at/verify.py',Path(reg.__file__),Path(support.__file__)]
     if tls_renewal:inputs += [ROOT/'docs/phase-1/mysql-rm-host-renewal-contract.md',ROOT/'tools/formal-source-junit/rm_host_tls_frontend.py']
     if database_tls:inputs += [ROOT/'docs/phase-1/mysql-rm-host-database-tls-contract.md',ROOT/'tools/formal-source-junit/rm_host_mysql_tls.py']
+    if least_privilege:inputs += [ROOT/'docs/phase-1/mysql-rm-host-privileges-contract.md',ROOT/'tools/formal-source-junit/rm_host_least_privilege.py',ROOT/'tools/formal-source-junit/validate_rm_host_privileges.py',ROOT/'tools/formal-source-junit/rm_host_process_proxy.py',*sorted((ROOT/'deploy/mysql').glob('*'))]
     for directory in ['crates','third_party','examples/mysql_rm_host']:inputs += [p for p in (ROOT/directory).rglob('*') if p.is_file()]
     frozen={p.relative_to(ROOT).as_posix():sha(p) for p in sorted(set(inputs))};save(out/'source-inputs.json',frozen)
+    if least_privilege:
+        for name in frozen:put(out/'source'/name,(ROOT/name).read_bytes())
     classes=work/'classes';classes.mkdir();cp=os.pathsep.join(map(str,jars))
     argfile=work/'compile.args';put(argfile,'\n'.join('"'+str(a).replace('\\','/')+'"' for a in ['-encoding','UTF-8','-cp',cp,'-d',classes,ROOT/'tools/formal-source-junit/SqlMatrixUndoOracle.java']))
     command('compile-oracle',[reg.JAVA.with_name('javac.exe'),'@'+str(argfile)])
@@ -106,6 +112,9 @@ def run(versions,directions,tls_renewal=False,database_tls=False):
         ddl+=("INSERT INTO seata_rs_at_resource_binding(slot,resource_id,tinyint1_is_bit,jdbc_profile) VALUES(1,X'"+resource.encode().hex()+"',1,1)").encode()
         command('schema',['docker','exec','-i','-e','MYSQL_PWD='+PASSWORD,container,'mysql','-uroot','admission'],data=ddl)
         if database_tls:mysql_tls.configure(command,sql,out)
+        if least_privilege:
+            import rm_host_least_privilege as privilege
+            privilege.configure(command,sql,out,work,env,container)
         config=re.sub(r'service-port: \d+','service-port: '+str(tc_port),template.read_text())
         config=re.sub(r'path: .*?/logs','path: '+work.as_posix()+'/logs',config)
         config=re.sub(r'jdbc:mysql://127\.0\.0\.1:\d+/admission',resource,config)
@@ -125,7 +134,12 @@ def run(versions,directions,tls_renewal=False,database_tls=False):
             if database_tls:mysql_tls.rejections(version,binaries[version]['host']['path'],mysql_material,work,out,env,command,sql,db_port)
             for direction in directions:
                 if database_tls:command(version+'-'+direction+'-reset-mysql-observer',sql+['TRUNCATE TABLE admission.host_tls_sessions'])
-                label=version+'-'+direction;folder=out/label;folder.mkdir();listener=port();relay=RecoveryWireProxy(folder,listener,tc_port);relay.start()
+                label=version+'-'+direction;folder=out/label;folder.mkdir();listener=port()
+                if least_privilege:
+                    from rm_host_process_proxy import ProcessWireProxy
+                    relay=ProcessWireProxy(folder,listener,tc_port)
+                else:relay=RecoveryWireProxy(folder,listener,tc_port)
+                relay.start()
                 endpoint='127.0.0.1:'+str(listener)
                 if tls_renewal:
                     tls_frontend=frontend.Frontend(material,endpoint,'rm-host-renewal',additional_clients=[(material/'renewed-client.der').read_bytes()])
@@ -134,8 +148,11 @@ def run(versions,directions,tls_renewal=False,database_tls=False):
                     SEATA_MYSQL_DATABASE='admission',SEATA_MYSQL_PASSWORD=PASSWORD,SEATA_RM_ENDPOINT=endpoint)
                 if tls_renewal:extra['SEATA_HOST_RECOVERY_TLS']=str(material)
                 if database_tls:extra.update(SEATA_HOST_RECOVERY_MYSQL_TLS=str(mysql_material),SEATA_JAVA_MYSQL_TLS=str(mysql_material))
+                if least_privilege:extra['SEATA_HOST_RECOVERY_MYSQL_USER']='host_tls_writer'
                 producer=support.spawn([binaries[version]['producer']['path'],TEST,'--ignored','--exact','--nocapture'],ROOT,env|extra,folder,'producer')
+                if least_privilege:save(folder/'producer-command.json',dict(pid=producer.pid,argv=[binaries[version]['producer']['path'],TEST,'--ignored','--exact','--nocapture'],sha256=binaries[version]['producer']['sha256']))
                 wait((folder/'phase-held.json').exists,producer,label+' held',seconds=45)
+                if least_privilege:mysql_tls.sessions(command,sql,label+'-writer-mysql-sessions','host_tls_writer')
                 phase=json.loads((folder/'phase-held.json').read_bytes());need(phase['lock']=='rm_host_records:1','Exact branch lock differs')
                 xid_hex=phase['xid'].encode().hex();branch=int(phase['branch_id']);where="xid=X'"+xid_hex+"' AND branch_id="+str(branch)
                 undo_query="SELECT HEX(rollback_info) FROM undo_log WHERE xid=CONVERT(X'"+xid_hex+"' USING utf8mb4) AND branch_id="+str(branch)+" AND log_status=0"
@@ -191,7 +208,9 @@ def run(versions,directions,tls_renewal=False,database_tls=False):
                 rejected_control=command(label+'-rejected-control',sql+[control_query]).decode().strip().split('\t')
                 need(rejected_control[1:4]==['0','0','1'] and rejected_control[4].lower()==phase['checksum'],'Tampered branch advanced terminal state')
                 need(command(label+'-rejected-business',sql+['SELECT v FROM rm_host_records WHERE id=1']).strip()==b'11','Tampered branch changed business data')
+                if least_privilege:privilege.revoke(command,sql,label)
                 put(folder/'restore.request','restore exact original bytes');wait((folder/'restored.json').exists,producer,label+' restored',seconds=20)
+                if least_privilege:privilege.wait_denied(command,sql,label,host,second,fetch,folder,original,undo_query,control_query,phase['checksum'],direction)
                 wait((folder/'finished.json').exists,producer,label+' original TC finished',seconds=70)
                 final_expected=['1','0','1','1'] if direction=='commit' else ['2','1','0','1']
                 def terminal():return command(label+'-terminal-'+str(len(commands)),sql+[control_query]).decode().strip().split('\t')[:4]==final_expected
@@ -223,7 +242,7 @@ def run(versions,directions,tls_renewal=False,database_tls=False):
         need(len(json.loads((out/'java-oracle.json').read_bytes())['cases'])==len(observations),'Original parser count differs')
         need(all(sha(ROOT/name)==digest for name,digest in frozen.items()),'Frozen source drift')
         save(out/'result.json',dict(status='passed',versions=versions,directions=directions,globals=len(observations),tc_sha256=sha(jar),mocks=False,
-            database_tls=database_tls,
+            database_tls=database_tls,least_privilege=least_privilege,
             scope=('normal-feature host verifies MySQL TLS identity and recovers original Pending through Undo restore' if database_tls else
                 'normal-feature mTLS host renews client identity under same TC trust and recovers original Pending through Undo restore' if tls_renewal else
                 'normal-feature host recovers durable Pending and rejects modified Undo; exact bytes restore permits same original TC branch completion')))
@@ -240,5 +259,5 @@ def run(versions,directions,tls_renewal=False,database_tls=False):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--versions',default='1.99,1.85');parser.add_argument('--directions',default='commit,rollback');parser.add_argument('--tls-renewal',action='store_true')
-    parser.add_argument('--database-tls',action='store_true')
-    args=parser.parse_args();run(args.versions.split(','),args.directions.split(','),args.tls_renewal,args.database_tls)
+    parser.add_argument('--database-tls',action='store_true');parser.add_argument('--least-privilege',action='store_true')
+    args=parser.parse_args();run(args.versions.split(','),args.directions.split(','),args.tls_renewal,args.database_tls,args.least_privilege)

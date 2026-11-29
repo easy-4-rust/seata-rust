@@ -28,10 +28,17 @@ def details(packet):
 
 def run(packet):
     verify(packet)
+    privileges=json.loads((packet/'result.json').read_bytes()).get('least_privilege',False)
+    if privileges:
+        from validate_rm_host_privileges import verify as verify_privileges
+        verify_privileges(packet)
     out=packet/'regression';out.mkdir(exist_ok=False)
     save(out/'java-image-checks.json',details(packet))
     frozen=json.loads((packet/'source-inputs.json').read_bytes())
     frozen[Path(__file__).relative_to(ROOT).as_posix()]=sha(Path(__file__))
+    if privileges:
+        controls=ROOT/'tools/formal-source-junit/rm_host_privilege_controls.py'
+        frozen[controls.relative_to(ROOT).as_posix()]=sha(controls)
     save(out/'source-inputs.json',frozen)
     env=os.environ|dict(CARGO_HOME=str(ROOT.parent/'.seata-cargo-cache'),TEMP='D:/Temp',TMP='D:/Temp',
         CARGO_PROFILE_TEST_DEBUG='0',CARGO_PROFILE_DEV_DEBUG='0',CARGO_INCREMENTAL='0',CARGO_BUILD_JOBS='2')
@@ -54,10 +61,13 @@ def run(packet):
             if name=='workspace':
                 rows=re.findall(rb'test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored',result.stdout)
                 total=[sum(int(row[i]) for row in rows) for i in range(3)]
-                need(total==([904,0,425] if json.loads((packet/'result.json').read_bytes()).get('database_tls') else [895,0,424]),'Unexpected workspace counts');totals[version]=total
+                need(total==([912,0,428] if privileges else [904,0,425] if json.loads((packet/'result.json').read_bytes()).get('database_tls') else [895,0,424]),'Unexpected workspace counts');totals[version]=total
             if name=='normal-host-tree':need(b'experimental_changed_commit' not in result.stdout,'Normal host enabled business commit')
+    if privileges:
+        from rm_host_privilege_controls import run as control_run
+        control_run(packet,out)
     need(all(sha(ROOT/name)==digest for name,digest in frozen.items()),'Frozen recovery/runtime source drift')
-    save(out/'source-end.json',frozen);save(out/'result.json',dict(status='passed',totals=totals,globals=4))
+    save(out/'source-end.json',frozen);save(out/'result.json',dict(status='passed',totals=totals,globals=4,least_privilege=privileges,evidence_controls=12 if privileges else 0))
     save(packet/'catalog.json',dict(members=[dict(path=p.relative_to(packet).as_posix(),sha256=sha(p)) for p in sorted(packet.rglob('*')) if p.is_file() and p.name!='catalog.json']))
     print('HOST_RECOVERY_REGRESSION_PASS '+str(packet),flush=True)
 

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "roles": "rm",
+  "transport": "plaintext",
+  "startup_timeout_ms": 10000,
+  "identity": {
+    "version": "1.1.0",
+    "application_id": "rm-host-rust",
+    "transaction_service_group": "cross_lock"
+  },
+  "network": {
+    "endpoint": "127.0.0.1:56135",
+    "maximum_connections": 1,
+    "maximum_inbound": 8,
+    "maximum_pending": 64,
+    "connect_timeout_ms": 2000,
+    "write_timeout_ms": 2000,
+    "request_timeout_ms": 5000,
+    "registration_timeout_ms": 5000,
+    "reconnect_initial_ms": 20,
+    "reconnect_maximum_ms": 80,
+    "reconnect_stable_ms": 1000,
+    "idle": null
+  },
+  "frames": {
+    "maximum_frame_bytes": 65536,
+    "maximum_head_bytes": 32767,
+    "maximum_header_entries": 128,
+    "maximum_payload_bytes": 65536,
+    "maximum_batch_children": 512,
+    "maximum_payload_nodes": 1024,
+    "maximum_nesting_depth": 16
+  },
+  "callbacks": {
+    "timeout_ms": 30000,
+    "maximum_workers": 16,
+    "maximum_batch": 256
+  }
+}

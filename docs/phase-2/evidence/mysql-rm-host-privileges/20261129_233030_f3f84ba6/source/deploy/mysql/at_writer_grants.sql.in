@@ -1,0 +1,10 @@
+-- 仅由部署管理员渲染并审核后执行；账号、TLS 与 012 过程预先存在。
+GRANT SELECT, INSERT, UPDATE, DELETE ON `{{SCHEMA}}`.`{{BUSINESS_TABLE}}` TO '{{WRITER_USER}}'@'{{ACCOUNT_HOST}}';
+GRANT CREATE TEMPORARY TABLES ON `{{SCHEMA}}`.* TO '{{WRITER_USER}}'@'{{ACCOUNT_HOST}}';
+GRANT SELECT ON `{{SCHEMA}}`.`seata_rs_at_resource_binding` TO '{{WRITER_USER}}'@'{{ACCOUNT_HOST}}';
+GRANT SELECT, INSERT, DELETE ON `{{SCHEMA}}`.`undo_log` TO '{{WRITER_USER}}'@'{{ACCOUNT_HOST}}';
+GRANT SELECT, INSERT ON `{{SCHEMA}}`.`seata_rs_at_branch_v1` TO '{{WRITER_USER}}'@'{{ACCOUNT_HOST}}';
+GRANT UPDATE (phase, terminal, commit_authorized, commit_terminal, modified_at, first_phase_committed, undo_sha256) ON `{{SCHEMA}}`.`seata_rs_at_branch_v1` TO '{{WRITER_USER}}'@'{{ACCOUNT_HOST}}';
+GRANT SELECT, INSERT ON `{{SCHEMA}}`.`seata_rs_at_commit_attempt` TO '{{WRITER_USER}}'@'{{ACCOUNT_HOST}}';
+GRANT UPDATE (report_started, modified_at) ON `{{SCHEMA}}`.`seata_rs_at_commit_attempt` TO '{{WRITER_USER}}'@'{{ACCOUNT_HOST}}';
+GRANT EXECUTE ON PROCEDURE `{{SCHEMA}}`.`seata_rs_at_constraint_flags_v1` TO '{{WRITER_USER}}'@'{{ACCOUNT_HOST}}';

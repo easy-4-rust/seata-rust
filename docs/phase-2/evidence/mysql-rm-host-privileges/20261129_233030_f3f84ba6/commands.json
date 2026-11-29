@@ -1,0 +1,285 @@
+[
+  {
+    "label": "java-pin",
+    "argv": [
+      "git",
+      "-C",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-java-phase09-oracle",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "branch-status-source",
+    "argv": [
+      "git",
+      "-C",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-java-phase09-oracle",
+      "show",
+      "cba73e180fd8896a99df6415b859d275122feaa7:core/src/main/java/org/apache/seata/core/model/BranchStatus.java"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "compile-oracle",
+    "argv": [
+      "D:\\Java\\jdk-17.0.12\\bin\\javac.exe",
+      "@D:\\codex-builds\\mysql-rm-host-recovery-20261129_233030_f3f84ba6\\compile.args"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-host-1.99",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "build",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\Cargo.toml",
+      "-p",
+      "seata-mysql-rm-host"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-producer-1.99",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\Cargo.toml",
+      "-p",
+      "seata-client",
+      "--features",
+      "experimental_changed_commit",
+      "--test",
+      "live_rm_host_recovery",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "generate-mysql-pki",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\Cargo.toml",
+      "-p",
+      "seata-transport",
+      "--features",
+      "tls",
+      "--test",
+      "tls_transport",
+      "export_mysql_host_tls_material",
+      "--",
+      "--ignored",
+      "--exact"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-java-truststore",
+    "argv": [
+      "D:\\Java\\jdk-17.0.12\\bin\\keytool.exe",
+      "-importcert",
+      "-noprompt",
+      "-alias",
+      "mysql-host-fixture",
+      "-file",
+      "D:\\codex-builds\\mysql-rm-host-recovery-20261129_233030_f3f84ba6\\mysql-tls\\ca.pem",
+      "-keystore",
+      "D:\\codex-builds\\mysql-rm-host-recovery-20261129_233030_f3f84ba6\\mysql-tls\\trust.p12",
+      "-storetype",
+      "PKCS12",
+      "-storepass",
+      "seata-mysql-fixture-only"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "host-recovery-20261129-233030-f3f84ba6",
+      "--label",
+      "seata.fixture.owner=20261129_233030_f3f84ba6",
+      "--mount",
+      "type=bind,source=D:/codex-builds/mysql-rm-host-recovery-20261129_233030_f3f84ba6/data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:51279:3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=admission",
+      "--mount",
+      "type=bind,source=D:/codex-builds/mysql-rm-host-recovery-20261129_233030_f3f84ba6/mysql-tls,target=/seata-tls,readonly",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902",
+      "--ssl-ca=/seata-tls/ca.pem",
+      "--ssl-cert=/seata-tls/server.pem",
+      "--ssl-key=/seata-tls/server.key.pem",
+      "--require-secure-transport=ON",
+      "--tls-version=TLSv1.3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "image",
+    "argv": [
+      "docker",
+      "inspect",
+      "--format={{.Image}}",
+      "00142db277196b13e73a43e2cd6fb9d44a1bd444c68394a92b349262917c4a4f"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start",
+    "argv": [
+      "docker",
+      "start",
+      "00142db277196b13e73a43e2cd6fb9d44a1bd444c68394a92b349262917c4a4f"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "ready",
+    "argv": [
+      "docker",
+      "exec",
+      "00142db277196b13e73a43e2cd6fb9d44a1bd444c68394a92b349262917c4a4f",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-pseata-mysql-fixture-only",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "server-schema",
+    "argv": [
+      "git",
+      "-C",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-java-phase09-oracle",
+      "show",
+      "cba73e180fd8896a99df6415b859d275122feaa7:script/server/db/mysql.sql"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "undo-schema",
+    "argv": [
+      "git",
+      "-C",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-java-phase09-oracle",
+      "show",
+      "cba73e180fd8896a99df6415b859d275122feaa7:script/client/at/db/mysql.sql"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "00142db277196b13e73a43e2cd6fb9d44a1bd444c68394a92b349262917c4a4f",
+      "mysql",
+      "-uroot",
+      "admission"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-host-accounts",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "00142db277196b13e73a43e2cd6fb9d44a1bd444c68394a92b349262917c4a4f",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "CREATE TABLE admission.host_tls_sessions(id BIGINT UNSIGNED PRIMARY KEY,account VARCHAR(64),tls VARCHAR(32),cipher VARCHAR(128)) ENGINE=InnoDB;CREATE PROCEDURE admission.host_tls_observe() SQL SECURITY DEFINER INSERT INTO admission.host_tls_sessions SELECT CONNECTION_ID(),SUBSTRING_INDEX(USER(),'@',1),(SELECT VARIABLE_VALUE FROM performance_schema.session_status WHERE VARIABLE_NAME='Ssl_version'),(SELECT VARIABLE_VALUE FROM performance_schema.session_status WHERE VARIABLE_NAME='Ssl_cipher');SET GLOBAL init_connect='CALL admission.host_tls_observe()';CREATE USER 'host_tls_one'@'%' IDENTIFIED BY 'seata-mysql-fixture-only' REQUIRE X509;GRANT ALL PRIVILEGES ON admission.* TO 'host_tls_one'@'%';GRANT PROCESS ON *.* TO 'host_tls_one'@'%';CREATE USER 'host_tls_two'@'%' IDENTIFIED BY 'seata-mysql-fixture-only' REQUIRE X509;GRANT ALL PRIVILEGES ON admission.* TO 'host_tls_two'@'%';GRANT PROCESS ON *.* TO 'host_tls_two'@'%'"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-tls-policy",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "00142db277196b13e73a43e2cd6fb9d44a1bd444c68394a92b349262917c4a4f",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT @@require_secure_transport,@@tls_version; SELECT user,ssl_type FROM mysql.user WHERE user IN ('host_tls_one','host_tls_two') ORDER BY user"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-tls-observer",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "00142db277196b13e73a43e2cd6fb9d44a1bd444c68394a92b349262917c4a4f",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT @@init_connect; SHOW CREATE PROCEDURE admission.host_tls_observe"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "stop-mysql",
+    "argv": [
+      "docker",
+      "stop",
+      "--time=15",
+      "00142db277196b13e73a43e2cd6fb9d44a1bd444c68394a92b349262917c4a4f"
+    ],
+    "exit_code": 0
+  }
+]

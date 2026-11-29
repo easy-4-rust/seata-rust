@@ -1,6 +1,8 @@
 //! 原 TC 与独立 RM 宿主的真实 Pending、Undo 摘要拒绝及同分支继续完成。
 #![cfg(feature = "experimental_changed_commit")]
 #![allow(clippy::unwrap_used)]
+#[path = "support/least_privilege_writer.rs"]
+mod least_privilege_writer;
 #[path = "../../seata_orm_rbatis/tests/support/owned_mysql.rs"]
 mod owned_mysql;
 mod support;
@@ -62,14 +64,27 @@ async fn run() {
     let mut barrier_admin = owned_mysql::admin().await;
     let database_options = if let Some(folder) = std::env::var_os("SEATA_HOST_RECOVERY_MYSQL_TLS") {
         let folder = PathBuf::from(folder);
-        MySqlOptions::new(
+        let user =
+            std::env::var("SEATA_HOST_RECOVERY_MYSQL_USER").unwrap_or_else(|_| "root".into());
+        let options = MySqlOptions::new(
             "127.0.0.1".into(),
             std::env::var("SEATA_MYSQL_PORT").unwrap().parse().unwrap(),
-            "root".into(),
+            user.clone(),
             std::env::var("SEATA_MYSQL_PASSWORD").unwrap(),
             std::env::var("SEATA_MYSQL_DATABASE").unwrap(),
         )
-        .unwrap()
+        .unwrap();
+        if user != "root" {
+            assert_eq!(user, "host_tls_writer");
+            options
+                .with_tls_client_identity_pem(
+                    std::fs::read(folder.join("client.pem")).unwrap(),
+                    std::fs::read(folder.join("client.key.pem")).unwrap(),
+                )
+                .unwrap()
+        } else {
+            options
+        }
         .with_tls_ca_pem(std::fs::read(folder.join("ca.pem")).unwrap())
         .unwrap()
     } else {
@@ -152,6 +167,9 @@ async fn run() {
     }
     sqlx::raw_sql("DROP TABLE IF EXISTS rm_host_records; CREATE TABLE rm_host_records(id INT PRIMARY KEY,v INT NOT NULL) ENGINE=InnoDB; INSERT INTO rm_host_records VALUES(1,10)")
         .execute(&mut admin).await.unwrap();
+    if std::env::var_os("SEATA_HOST_RECOVERY_MYSQL_USER").is_some() {
+        least_privilege_writer::verify(&source, &mut admin, &out).await;
+    }
     let cfg = TransactionConfig::builder("rm-host-recovery".into())
         .transaction_timeout(Duration::from_secs(180))
         .build()
