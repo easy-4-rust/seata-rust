@@ -46,12 +46,16 @@ def main():
     parser.add_argument("--log-capacity-probe", action="store_true")
     parser.add_argument("--expect-capacity-red", action="store_true")
     parser.add_argument("--startup-control-tests", action="store_true")
+    parser.add_argument("--startup-io-probe", action="store_true")
+    parser.add_argument("--expect-startup-io-red", action="store_true")
     args = parser.parse_args()
     assert not args.isolated_host or (args.tc_mtls and args.database_tls), "isolation requires both TLS profiles"
     assert not args.least_privilege or args.isolated_host, "separated grants require the isolated TLS profile"
     assert not args.structured_logs or args.least_privilege, "logging profile requires separated privileges"
     assert not args.log_capacity_probe or args.structured_logs
     assert not args.expect_capacity_red or args.log_capacity_probe
+    assert not args.expect_startup_io_red or args.startup_io_probe
+    assert not args.startup_io_probe or (not args.tc_mtls and not args.database_tls and not args.log_capacity_probe)
     token = time.strftime("%Y%m%d_%H%M%S_") + uuid.uuid4().hex[:8]
     group = "linux-tc-mtls" if args.tc_mtls else ("linux-rm-host-database-tls" if args.database_tls else "linux-rm-host-recovery")
     if args.isolated_host:
@@ -65,6 +69,8 @@ def main():
     if args.startup_control_tests:
         assert not args.database_tls and not args.tc_mtls
         group = "linux-host-startup-control"
+    if args.startup_io_probe:
+        group = "linux-host-startup-io"
     out = ROOT / "docs/phase-2/evidence" / group / token
     work = Path("D:/codex-builds") / ("linux-rm-host-" + token)
     out.mkdir(parents=True)
@@ -170,6 +176,8 @@ def main():
         files += ["docs/phase-1/mysql-rm-host-log-supervision-contract.md", "tools/formal-source-junit/linux_host_log_capacity.py"]
     if args.startup_control_tests:
         files += ["docs/phase-1/mysql-rm-host-startup-control-contract.md", "tools/formal-source-junit/linux_host_startup_tests.py"]
+    if args.startup_io_probe:
+        files += ["docs/phase-1/mysql-rm-host-startup-io-contract.md","tools/formal-source-junit/linux_startup_io_probe.py","tools/formal-source-junit/startup_io_proxy.py"]
     frozen = {name: sha(ROOT / name) for name in files}
     save(out / "source-inputs.json", frozen)
     save(out / "environment.json", dict(compiler=command("compiler", ["rustc", "+" + args.version + ".0", "-Vv"]).decode(),
@@ -214,6 +222,8 @@ def main():
         if args.startup_control_tests:
             from linux_host_startup_tests import run as startup_tests
             startup_tests(work,out,artifacts,db,token,UBUNTU,create,command,live,wait_json,sql,prior.PASSWORD)
+        if args.startup_io_probe:
+            sql("io-account",f"CREATE USER 'startup_io_host'@'%' IDENTIFIED BY '{prior.PASSWORD}'; GRANT ALL PRIVILEGES ON admission.* TO 'startup_io_host'@'%'; GRANT PROCESS ON *.* TO 'startup_io_host'@'%'")
         host_ip = command("docker-host-address", ["docker", "run", "--rm", "--pull=never", UBUNTU, "getent", "ahostsv4", "host.docker.internal"]).decode().split()[0]
         if tls:
             tls.configure(sql)
@@ -260,7 +270,11 @@ def main():
                 sidecar_name, endpoint = mtls.start(case, evidence, db, create, live, wait_json)
             else:
                 proxy_port = prior.port()
-                relay = prior.RecoveryWireProxy(evidence, proxy_port, tc_port)
+                if args.startup_io_probe:
+                    from startup_io_proxy import StartupIoProxy
+                    relay = StartupIoProxy(evidence,proxy_port,tc_port)
+                else:
+                    relay = prior.RecoveryWireProxy(evidence, proxy_port, tc_port)
                 relay.start()
                 endpoint = f"{host_ip}:{proxy_port}"
             producer = "linux-rm-producer-" + direction + "-" + token.lower()
@@ -294,7 +308,7 @@ def main():
                        "-e", "SEATA_RM_ENDPOINT=" + endpoint,
                        *(["-e", "SEATA_HOST_RECOVERY_JOURNAL=/runtime/" + direction + "/journal/branches.log"] if args.isolated_host else []),
                        *(["-e", "SEATA_HOST_RECOVERY_MYSQL_USER=host_tls_writer"] if args.least_privilege else []),
-                       *(["-e", "SEATA_HOST_LOG_CAPACITY_PROBE=1"] if args.log_capacity_probe else []),
+                       *(["-e", "SEATA_HOST_LOG_CAPACITY_PROBE=1"] if args.log_capacity_probe or args.startup_io_probe else []),
                        *(["-e", "SEATA_HOST_RECOVERY_TLS=/runtime/tc-tls"] if mtls else []),
                        *(["-e", "SEATA_HOST_RECOVERY_MYSQL_TLS=/runtime/mysql-tls", "-e", "SEATA_JAVA_MYSQL_TLS=/runtime/mysql-tls"] if tls else []),
                        "--entrypoint", "/b/" + binary.name],
@@ -385,6 +399,11 @@ def main():
                     from linux_host_log_capacity import run as capacity_probe
                     capacity_probe(command,save,sql,case,evidence,direction,phase,control_query,held,
                         start_host,live,inspect,fetch,wait,wait_json,producer,tls,args.expect_capacity_red)
+                if args.startup_io_probe:
+                    from linux_startup_io_probe import run as startup_io
+                    startup_io(work,case,evidence,direction,phase,held,control_query,settings,client,
+                        Path(artifacts["seata-mysql-rm-host"]["path"]),db,tc,producer,token,UBUNTU,
+                        relay,create,command,save,sql,live,inspect,wait,wait_json,prior.PASSWORD,TOKEN,args.expect_startup_io_red)
                 two, second, second_state = start_host("two")
                 assert first_state["State"]["Pid"] != second_state["State"]["Pid"]
                 failure = f'seata_mysql_control_total{{operation="{direction}",outcome="before_commit_error"}} '
@@ -466,6 +485,7 @@ def main():
              structured_logs=args.structured_logs,
              log_capacity_probe=args.log_capacity_probe, expect_capacity_red=args.expect_capacity_red,
              startup_control_tests=args.startup_control_tests,
+             startup_io_probe=args.startup_io_probe, expect_startup_io_red=args.expect_startup_io_red,
              tc_mtls=args.tc_mtls, frame_recorder_platform="Linux" if mtls else "Windows",
              native_linux_components=["normal-feature RM host", "rbatis producer", "original Java TC", "MySQL"],
              controller_platform="Windows", original_java_parser_platform="Windows", original_tc_sha256=sha(jar)))

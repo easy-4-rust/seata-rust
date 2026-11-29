@@ -74,6 +74,9 @@ impl HostStartupControl {
             cause.database_cleanup_failed |= error.database_cleanup_failed;
             cause.metrics_cleanup_failed |= error.metrics_cleanup_failed;
             cause.structured_logs_cleanup_failed |= error.structured_logs_cleanup_failed;
+            if cause.structured_log_io.is_none() {
+                cause.structured_log_io = error.structured_log_io;
+            }
         }
         cause
     }

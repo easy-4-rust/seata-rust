@@ -1,4 +1,6 @@
-use crate::{host_logging_settings::HostLoggingSettings, HostError};
+use crate::{
+    host_log_io_failure::HostLogIoFailure, host_logging_settings::HostLoggingSettings, HostError,
+};
 use seata_observability::{
     StructuredLogFileReport, StructuredLogFileShutdown, StructuredLogFileSink,
     StructuredLogSampler, StructuredLogSubscriber,
@@ -10,6 +12,7 @@ use std::{fs::OpenOptions, time::Duration};
 pub struct HostLog {
     sink: StructuredLogFileSink,
     timeout: Duration,
+    first_io_failure: Option<HostLogIoFailure>,
 }
 impl HostLog {
     /// 参数为已校验的部署设置；返回进程输出控制器及只读采样器，不替换既有全局订阅器。
@@ -33,6 +36,7 @@ impl HostLog {
         let logs = Self {
             sink,
             timeout: Duration::from_millis(settings.shutdown_timeout_ms),
+            first_io_failure: None,
         };
         if tracing::subscriber::set_global_default(subscriber).is_err() {
             return match logs
@@ -48,9 +52,14 @@ impl HostLog {
     /// 无参数；等待同一文件任务意外结束并返回固定运行错误，不取消或重建原任务。
     /// 取消本次等待不请求停止，之后仍可继续等待或执行 finish；只观察结束，不授权恢复业务。
     pub async fn wait_failure(&mut self) -> HostError {
-        let _ = self.sink.wait().await;
+        if let Err(failure) = self.sink.wait().await {
+            if self.first_io_failure.is_none() {
+                self.first_io_failure = HostLogIoFailure::capture(failure);
+            }
+        }
         let mut error = HostError::runtime("structured_log_worker");
         error.structured_logs_cleanup_failed = true;
+        error.structured_log_io = self.first_io_failure.clone();
         error
     }
     /// 参数为业务资源的关闭结果；消费控制器并返回排空/同步报告，保留业务错误和独立日志失败标志。
@@ -59,9 +68,8 @@ impl HostLog {
         mut self,
         result: Result<(), HostError>,
     ) -> Result<StructuredLogFileReport, HostError> {
-        if let Ok(StructuredLogFileShutdown::Complete(report)) =
-            self.sink.shutdown(self.timeout).await
-        {
+        let outcome = self.sink.shutdown(self.timeout).await;
+        if let Ok(StructuredLogFileShutdown::Complete(report)) = outcome {
             if report.written_records == report.synchronized_records {
                 return result.map(|()| report);
             }
@@ -70,6 +78,12 @@ impl HostLog {
             .err()
             .unwrap_or_else(|| HostError::runtime("structured_log_shutdown"));
         error.structured_logs_cleanup_failed = true;
+        // 保留监督时首次观察的时刻；关闭阶段不覆盖原业务错误或更早的 I/O 事实。
+        if error.structured_log_io.is_none() {
+            error.structured_log_io = self
+                .first_io_failure
+                .or_else(|| outcome.err().and_then(HostLogIoFailure::capture));
+        }
         Err(error)
     }
 }

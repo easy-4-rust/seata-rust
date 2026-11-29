@@ -27,7 +27,11 @@ class RecoveryWireProxy(base.WireProxy):
                     frame=bytes(pending[:length]);del pending[:length];body=frame[head:]
                     self.record(event='wire',connection=number,direction=direction,id=int.from_bytes(frame[12:16],'big',signed=True),
                         kind=frame[9],payload_type=int.from_bytes(body[:2],'big') if body else None,frame_hex=frame.hex(),sha256=hashlib.sha256(frame).hexdigest())
+                    hook=getattr(self,'before_forward',None)
+                    if hook:hook(number,to_tc,frame)
                     target.sendall(frame)
+                    hook=getattr(self,'after_forward',None)
+                    if hook:hook(number,to_tc,frame)
         except (OSError,RuntimeError) as error:
             if not self.closed.is_set():
                 self.errors.append(repr(error))

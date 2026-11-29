@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "database": {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "user": "startup_io_host",
+    "password_env": "SEATA_HOST_PASSWORD",
+    "database": "admission",
+    "jdbc_profile": 1,
+    "maximum_connections": 4,
+    "acquire_timeout_ms": 3000,
+    "operation_timeout_ms": 20000,
+    "no_auto_value_on_zero": false,
+    "tls": {
+      "mode": "insecure_loopback"
+    }
+  },
+  "journal": {
+    "path": "/journal/branches.log",
+    "max_branches": 128,
+    "max_file_bytes": 8388608,
+    "max_record_bytes": 65536,
+    "max_leases": 16
+  },
+  "metrics": {
+    "address": "127.0.0.1:0",
+    "token_env": "SEATA_HOST_TOKEN"
+  },
+  "structured_logs": {
+    "path": "/log-out/events.jsonl",
+    "capacity": 256,
+    "maximum_record_bytes": 8192,
+    "maximum_file_bytes": 8388608,
+    "records_per_sync": 16,
+    "sync_interval_ms": 100,
+    "shutdown_timeout_ms": 5000
+  }
+}

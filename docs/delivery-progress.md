@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[ready 前真实日志 I/O 故障](phase-2/evidence/linux-host-startup-io/README.md)：仅实际 Io 增加脱敏细分诊断并保留首次观察时间。双 Rust 1.99/1.85 四笔原 TC 提交/回滚均在原 TM 回复释放前观察到内核 EFBIG 27，未发布 started、无外部信号退出 1，原 Pending/Undo/业务/控制状态保持，后继宿主完成同一分支。旧版缺少诊断的两笔对照、八项证据反例、Windows 各 10 passed / 2 ignored 和双平台严格 Clippy 通过。最初等待过短的失败夹具保留；阻塞 I/O、轮转采集、长期负载及完整 WP05–07/Phase 5–7 继续开放。
+
 [正常宿主一次性启动控制](phase-2/evidence/linux-host-startup-control/README.md)：保留原 start 接口，增加阶段关闭检查和同 Future 的 cancel_and_wait；主进程停止/日志失败等待实际初始化清理。双 Rust 真实 MySQL 八场景及运行中外部连接核对通过，另原 TC 普通/TLS/日志监督回归八笔通过。Windows 各 10 passed / 2 ignored、双平台严格检查及八项证据反例通过。修正验收器重新授权后过早断言 ready 的时序；生产源码严格核对当前输入，控制器保留实际执行快照。启动中日志 I/O 专项、阻塞 I/O、轮转采集、长期负载及完整 WP05–07/Phase 5–7 保持开放。
 
 [正常宿主日志任务故障监督](phase-2/evidence/linux-host-log-supervision/README.md)：旧版两进程容量失败后仍 ready 的红色对照已复现；新实现双 Rust 1.99/1.85 四个正常容量宿主无外部信号退出 1，监听/数据库关闭，原 Pending/Undo/业务/控制终态保持，后继宿主完成原四笔提交/回滚。Windows 各 10 passed / 1 ignored、五个子进程场景、双平台严格检查及八项重算摘要反例通过。启动中故障专项、阻塞 I/O、轮转采集、长期负载和完整 WP05–07/Phase 5–7 继续开放。

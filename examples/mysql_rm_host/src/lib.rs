@@ -9,6 +9,7 @@ mod host_database_tls_settings;
 mod host_error;
 mod host_journal_settings;
 mod host_log;
+mod host_log_io_failure;
 mod host_logging_settings;
 mod host_metrics_settings;
 mod host_settings;

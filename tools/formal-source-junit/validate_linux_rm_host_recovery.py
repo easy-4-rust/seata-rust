@@ -163,7 +163,7 @@ def verify(out):
         ack, = [f for f in frames if f["code"] == 12 and f["connection"] == registered[0]["connection"] and f["id"] == registered[0]["id"]]
         assert ack["result"] == 1 and ack["branch_id"] == branch
         rm = [f for f in frames if f["code"] == 103]
-        registrations = 4 if result.get("log_capacity_probe") else 3
+        registrations = 4 if result.get("log_capacity_probe") or result.get("startup_io_probe") else 3
         assert len(rm) == registrations and len({f["connection"] for f in rm}) == registrations
         for request in rm:
             response, = [f for f in frames if f["code"] == 104 and (f["connection"], f["id"]) == (request["connection"], request["id"])]
@@ -197,7 +197,7 @@ def verify(out):
         assert case["logs"] == 1
         path = out / case["path"]
         assert normalize(load(path)) == normalize(load(path.with_name(path.name + ".java.json")))
-    assert len(load(out / "cleanup.json")["removed"]) == (15 if result.get("tc_mtls") else 8) + (2 if result.get("log_capacity_probe") else 0) + (1 if result.get("startup_control_tests") else 0)
+    assert len(load(out / "cleanup.json")["removed"]) == (15 if result.get("tc_mtls") else 8) + (2 if result.get("log_capacity_probe") or result.get("startup_io_probe") else 0) + (1 if result.get("startup_control_tests") else 0)
     return dict(status="passed", linux_rust=version, original_tc_globals=2,
                 directions=counts, sigkill_exits=2, clean_sigterm_exits=2,
                 original_java_undo_cases=2, catalog_sha256=sha(out / "catalog.json"))

@@ -10,6 +10,7 @@ pub struct HostError {
     pub(crate) database_cleanup_failed: bool,
     pub(crate) metrics_cleanup_failed: bool,
     pub(crate) structured_logs_cleanup_failed: bool,
+    pub(crate) structured_log_io: Option<crate::host_log_io_failure::HostLogIoFailure>,
 }
 impl HostError {
     fn new(code: u8, stage: &'static str) -> Self {
@@ -20,6 +21,7 @@ impl HostError {
             database_cleanup_failed: false,
             metrics_cleanup_failed: false,
             structured_logs_cleanup_failed: false,
+            structured_log_io: None,
         }
     }
     pub(crate) fn usage() -> Self {
@@ -46,6 +48,9 @@ impl HostError {
             "metrics_cleanup_failed":self.metrics_cleanup_failed});
         if self.structured_logs_cleanup_failed {
             value["structured_logs_cleanup_failed"] = serde_json::Value::Bool(true);
+        }
+        if let Some(io) = &self.structured_log_io {
+            value["structured_log_io"] = serde_json::json!(io);
         }
         value
     }
