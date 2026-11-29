@@ -96,3 +96,6 @@ WP05推进[SQL parser core原对象迁移](docs/phase-2/evidence/sqlparser-index
 
 
 [MySQL RM host 运行入口](docs/phase-2/evidence/mysql-rm-host/README.md)新增真实进程配置、严格绑定准入、原 TC 登记、认证探针和独立清理。双版本十八个进程场景、各 895 passed / 422 ignored、严格 Clippy 与 Windows release 检查通过。空日志重开不等同于 Pending 恢复；同一分支的进程接管与 Undo 改写/恢复联试继续实施。
+
+
+[RM host 的 Pending 接管与 Undo 摘要恢复](docs/phase-2/evidence/mysql-rm-host-recovery/README.md)已通过双 Rust、提交/回滚四笔原 TC 事务：真实 Pending 后杀死首个宿主，第二宿主拒绝改写 Undo，恢复原字节后同一分支完成，日志重开为 Completed。rbatis 业务写入和原 Undo/SHA 共用原事务，原 Java parser 与原帧核验通过；各 895 passed / 423 ignored。完整生产与其余计划继续实施。

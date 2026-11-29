@@ -58,3 +58,6 @@
 
 
 [MySQL RM host 首期运行入口](../phase-2/evidence/mysql-rm-host/README.md)已成为可执行工作区示例，正常构建不启用 changed-COMMIT。静态双文档/环境引用/TLS 校验、有界部署绑定检查、原 TC RM 登记、认证探针、独立清理及日志重开在两个版本十八个真实进程场景通过；各 895 passed / 422 ignored、严格 Clippy 与 Windows release 检查通过。当前运行包没有 Pending 分支，不能据此关闭宿主恢复契约；接下来完成原 TC 下持久 Pending 接管、杀死后恢复、Undo 改写拒绝和恢复原字节继续完成，完整生产门禁及后续阶段仍开放。
+
+
+[宿主 Pending 恢复现场](../phase-2/evidence/mysql-rm-host-recovery/README.md)补齐双版本双方向四笔真实原 TC 事务：rbatis 原事务提交业务/Undo/摘要，第一宿主持久 Pending 后死亡，第二宿主 recover 拒绝仅空格改写的 Undo；恢复原字节且 PID 不变后原分支完成。独立数据库、日志重开、原 Java parser、固定 Java 状态枚举和透明逐连接帧核验通过；各 895 passed / 423 ignored、client/host 严格 Clippy 通过。首期宿主恢复项不再列为缺失，宿主 mTLS、证书运维、权限/负载/Linux、完整 SQL/写入器、生产门禁及 Phase 5–7 仍开放。

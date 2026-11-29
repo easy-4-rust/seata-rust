@@ -1,0 +1,118 @@
+"""Audit actual Pending recovery, raw Undo/control facts, original TC frames and same-process restoration."""
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+from java_writer_jdbc_profile_tc import ROOT, module, need, reg, sha
+
+
+def verify(out,full=True):
+    names=set()
+    for row in json.loads((out/'catalog.json').read_bytes())['members']:
+        name=row['path'];need(not Path(name).is_absolute() and '..' not in Path(name).parts and name not in names,'Invalid catalog member')
+        names.add(name);need(sha(out/name)==row['sha256'],'Catalog digest differs')
+    need(names=={p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file() and p.name!='catalog.json'},'Catalog coverage differs')
+    result=json.loads((out/'result.json').read_bytes());versions=result['versions'];directions=result['directions']
+    if full:need(versions==['1.99','1.85'] and directions==['commit','rollback'],'Full recovery matrix missing')
+    need(result['status']=='passed' and result['mocks'] is False and result['tc_sha256']==reg.JAR_SHA
+        and result['globals']==len(versions)*len(directions) and result['scope']=='normal-feature host recovers durable Pending and rejects modified Undo; exact bytes restore permits same original TC branch completion','Result scope differs')
+    for name,digest in json.loads((out/'source-inputs.json').read_bytes()).items():need(sha(ROOT/name)==digest,'Executed source differs')
+    for row in json.loads((out/'dependencies.json').read_bytes()):need(sha(Path(row['path']))==row['sha256'],'Java dependency differs')
+    commands=json.loads((out/'commands.json').read_bytes());need(all(c['exit_code']==0 for c in commands),'Fixture command failed')
+    status_source=next(c for c in commands if c['label']=='branch-status-source')
+    need(status_source['argv'][-1]==reg.PIN+':core/src/main/java/org/apache/seata/core/model/BranchStatus.java','Status source pin differs')
+    status_codes={name:int(code) for name,code in re.findall(r'^\s*(\w+)\((\d+)\)[,;]',(out/'branch-status-source.stdout').read_text(encoding='utf-8'),re.M)}
+    for version in versions:
+        args=next(c['argv'] for c in commands if c['label']=='build-host-'+version)
+        need('--features' not in args and '--all-features' not in args,'Host enabled experimental first-phase commit')
+    oracle=json.loads((out/'java-oracle.json').read_bytes());need(oracle['jackson']=='2.18.3' and len(oracle['cases'])==result['globals'],'Original parser scope differs')
+    dependencies=json.loads((out/'dependencies.json').read_bytes())
+    parser_jar,=[Path(row['path']) for row in dependencies if Path(row['path']).name=='seata-rm-datasource-2.8.0-SNAPSHOT.jar']
+    need('org.apache.seata.rm.datasource.undo.parser.JacksonUndoLogParser source: file:/'+parser_jar.as_posix()
+        in (out/'oracle-class-load.log').read_text(encoding='utf-8'),'Oracle did not load original Java parser')
+    decoder=module('rm_host_recovery_wire_audit',ROOT/'tools/java-go-at-shared-lock/wire.py')
+    observations=json.loads((out/'observations.json').read_bytes())
+    need(len(observations)==result['globals'] and {(o['version'],o['direction']) for o in observations}=={(v,d) for v in versions for d in directions},'Observation coverage differs')
+    for observation in observations:
+        version,direction=observation['version'],observation['direction'];label=version+'-'+direction;folder=out/label
+        phase=observation['phase'];xid=phase['xid'];branch=phase['branch_id'];digest=phase['checksum']
+        need([case for case in oracle['cases'] if case['path']==label+'/original.undo.json']==[
+            dict(path=label+'/original.undo.json',xid=xid,branch_id=branch,logs=1)],'Original Java parser identity differs')
+        need(phase==json.loads((folder/'phase-held.json').read_bytes()) and phase['lock']=='rm_host_records:1' and phase['affected_rows']==1
+            and phase['initial_rm_closed'] and phase['barrier_locked'],'Phase-one provenance differs')
+        original=(folder/'original.undo.json').read_bytes();altered=(folder/'tampered-undo.bin').read_bytes()
+        need(hashlib.sha256(original).hexdigest()==digest and altered==original+b' ' and hashlib.sha256(altered).hexdigest()!=digest,'Undo byte mutation differs')
+        need(json.loads(original)==json.loads(altered),'Mutation changed JSON semantics')
+        need(bytes.fromhex((out/(label+'-original-undo.stdout')).read_text().strip())==original,'Original database Undo differs')
+        need(bytes.fromhex((out/(label+'-corrupt-undo.stdout')).read_text().strip())==altered,'Corrupted database Undo differs')
+        expected=['1','0','1','1'] if direction=='commit' else ['2','1','0','1']
+        final=(out/(label+'-final-control.stdout')).read_text().strip().split('\t')
+        need(final==observation['final_control'] and final[:4]==expected and final[4].lower()==digest,'Final durable control differs')
+        rejected=(out/(label+'-rejected-control.stdout')).read_text().strip().split('\t')
+        need(rejected==observation['rejected_control'] and rejected[1:4]==['0','0','1'] and rejected[4].lower()==digest,'Corrupt Undo advanced terminal state')
+        need((out/(label+'-phase-one-business.stdout')).read_bytes().strip()==b'11' and (out/(label+'-rejected-business.stdout')).read_bytes().strip()==b'11','Uncommitted or corrupted data effect differs')
+        final_value=11 if direction=='commit' else 10
+        need(int((out/(label+'-final-business.stdout')).read_text().strip())==observation['final_value']==final_value,'Final business effect differs')
+        tc=[line.split('\t') for line in (out/(label+'-phase-one-tc.stdout')).read_text().splitlines()]
+        need(tc==[[xid,str(branch),phase['resource'],'2'],[xid,str(branch),'rm_host_records','1']],'Original TC branch/lock facts differ')
+        need((out/(label+'-counts.stdout')).read_bytes().strip()==b'0\t0\t0\t0','Original TC/Normal Undo not terminal')
+        fences=(out/(label+'-final-fences.stdout')).read_text().splitlines()
+        need(fences==([] if direction=='commit' else [xid+'\t'+str(branch)+'\t1']),'Undo cleanup/fence differs')
+        need(json.loads((folder/'pending-reopened.json').read_bytes())==dict(xid=xid,branch_id=branch,state='Pending',pending=1),'Durable Pending reopening differs')
+        need(json.loads((folder/'completed-reopened.json').read_bytes())==dict(xid=xid,branch_id=branch,state='Completed',pending=0,completed=1),'Durable Completed reopening differs')
+        pending_bytes=(folder/'pending-journal.bin').read_bytes();final_bytes=(folder/'branches.log').read_bytes()
+        need(pending_bytes.startswith(b'SRMJNL01') and len(pending_bytes)>8 and final_bytes.startswith(pending_bytes) and len(final_bytes)>len(pending_bytes),'Journal was replaced instead of appended')
+        for name in ['end-started.json','end-result.json']:
+            end=json.loads((folder/name).read_bytes());need(end['xid']==xid and end['attempts']==1,'Business end was resent')
+        killed=json.loads((folder/'host-one-killed.json').read_bytes())
+        one=json.loads((folder/'host-one-command.json').read_bytes());two=json.loads((folder/'host-two-command.json').read_bytes())
+        need(killed['pid']==one['pid']==observation['host_one']['pid'] and killed['pending_observed'] and killed['exit_code']!=0,'First host death not observed')
+        need(two['pid']==observation['host_two']['pid'] and two['pid']!=one['pid'],'Host two process identity differs')
+        need(json.loads((folder/'host-two-cleaned.json').read_bytes())==dict(pid=two['pid'],exit_code=0,listener_closed=True),'Second-host cleanup differs')
+        started=[json.loads(line) for line in (folder/'host-two.stdout').read_bytes().splitlines()]
+        need(len(started)==2 and started[0]==observation['host_two'] and started[1]==dict(schema_version=1,event='stopped',clean=True),'Host two restarted or failed cleanup')
+        need(not (folder/'host-one.stderr').read_bytes() and not (folder/'host-two.stderr').read_bytes(),'Unexpected host diagnostics')
+        need('test result: ok. 1 passed;' in (folder/'producer-stdout.log').read_text(),'Producer assertions did not run')
+        def metric(name,key):
+            text=(folder/name).read_text();return next(int(line.rsplit(' ',1)[1]) for line in text.splitlines() if line.startswith(key+' '))
+        prefix='seata_rm_journal_branches{phase="'+direction+'",state="'
+        need(metric('pending.metrics',prefix+'pending"}')==1 and metric('rejected.metrics',prefix+'pending"}')==1
+            and metric('rejected.metrics',prefix+'completed"}')==0 and metric('completed.metrics',prefix+'pending"}')==0
+            and metric('completed.metrics',prefix+'completed"}')==1,'Runtime journal transitions differ')
+        recover='seata_rm_resource_attempts_total{phase="'+direction+'",operation="recover"}'
+        need(metric('rejected.metrics',recover)>=1 and metric('completed.metrics',recover)>=2,'Pending did not enter actual recovery')
+        need(metric('rejected.metrics','seata_mysql_control_total{operation="'+direction+'",outcome="before_commit_error"}')>=1,'Corrupt recovery did not fail')
+        events=json.loads((folder/'proxy-events.json').read_bytes());frames=[]
+        for row in events:
+            if row['event']!='wire':continue
+            need(row['payload_type']!=111,'Unexpected cleanup frame requires explicit audit')
+            value=decoder.decode(row);value['direction']=row['direction'];frames.append(value)
+        begins=[f for f in frames if f['code']==1];ends=[f for f in frames if f['code'] in [7,9]];registrations=[f for f in frames if f['code']==11]
+        need(len(begins)==len(ends)==len(registrations)==1 and ends[0]['code']==(7 if direction=='commit' else 9) and ends[0]['xid']==xid,'Business request replay or direction changed')
+        need(registrations[0]['xid']==xid and registrations[0]['resource']==phase['resource'] and registrations[0]['lock_key']==phase['lock'],'Original branch registration differs')
+        ack=[f for f in frames if f['code']==12 and f['id']==registrations[0]['id'] and f['connection']==registrations[0]['connection']]
+        need(len(ack)==1 and ack[0]['branch_id']==branch and ack[0]['result']==1,'Original registration receipt differs')
+        rm=[f for f in frames if f['code']==103];need(len(rm)==3,'Expected producer and two host RM registrations')
+        first_connection=rm[1]['connection'];second_connection=rm[2]['connection']
+        for request in rm:
+            replies=[f for f in frames if f['code']==104 and f['id']==request['id'] and f['connection']==request['connection']]
+            need(len(replies)==1 and replies[0]['identified'],'Host was not identified by original TC')
+        callbacks=[f for f in frames if f['code'] in [3,5]]
+        need(callbacks and all(f['xid']==xid and f['branch_id']==branch and f['resource']==phase['resource'] and f['code']==(3 if direction=='commit' else 5) for f in callbacks),'Callback identity/direction changed')
+        need(any(f['connection']==first_connection and f['sequence']<killed['proxy_sequence'] for f in callbacks),'First host had no callback before death')
+        replies=[f for f in frames if f['code']==(4 if direction=='commit' else 6) and f['connection']==second_connection]
+        failed=status_codes['PhaseTwo_CommitFailed_Retryable' if direction=='commit' else 'PhaseTwo_RollbackFailed_Retryable']
+        success=status_codes['PhaseTwo_Committed' if direction=='commit' else 'PhaseTwo_Rollbacked']
+        need(any(f['status']==failed for f in replies) and any(f['status']==success for f in replies),'Original TC did not observe rejection then success')
+        need(all(f['xid']==xid and f['branch_id']==branch for f in replies),'Response identity changed')
+        errors=[e for e in events if e['event']=='stream_error']
+        need(all(e['connection']==first_connection and e['error_type']=='ConnectionResetError' and e['winerror']==10054 and e['pending_bytes']==0 for e in errors),'Unattributed or truncated stream error')
+        proxy=json.loads((folder/'proxy-result.json').read_bytes())
+        need(len(proxy['errors'])==len(errors) and not proxy['field_translation'] and not proxy['fault_injection'],'Proxy source differs')
+    print('HOST_RECOVERY_VERIFIED '+str(out),flush=True)
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser();parser.add_argument('--evidence',type=Path,required=True);parser.add_argument('--partial',action='store_true')
+    args=parser.parse_args();verify(args.evidence.resolve(),not args.partial)
