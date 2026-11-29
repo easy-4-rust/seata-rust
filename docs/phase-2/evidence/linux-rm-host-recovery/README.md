@@ -1,5 +1,7 @@
 # Linux 正常 RM 宿主强杀、重启与原 TC 重试
 
+当前工具的最新[普通路径两笔回归](20261130_044253_43dc6685/result.json)已通过[独立核验](20261130_044253_43dc6685/audit/independent-validation.json)，catalog 为 `da80784cdb4733941264378f1f143908322740c86008cd67f4b40e7b12b80f03`；对应增加 Linux mTLS 选项后的工具版本。下列旧包保留各自执行阶段的证据。
+
 当前工具在增加数据库 TLS 选项及固定 D 盘临时目录后，已[重新完成普通路径两笔回归](20261130_042218_d5334265/result.json)并通过[独立核验](20261130_042218_d5334265/audit/independent-validation.json)，catalog 为 `8a43700c6c8b965516862d167ba03bc3fb9946dac236a4a3f580a6cf6c13fb07`。以下记录保留原提交阶段的现场与统计；匹配当前工具源码的复核使用本次回归包。[数据库 TLS 组合](../linux-rm-host-database-tls/README.md)另有独立证据。
 
 对应 [WP07 增量契约](../../linux-rm-host-recovery-contract.md)。本轮仅新增运行器、核验器和证据，未修改生产 Rust、配置接口、依赖锁或默认实验提交门槛。

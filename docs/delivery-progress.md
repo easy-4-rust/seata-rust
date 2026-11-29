@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[Linux TC mTLS、续期与数据库 TLS 组合](phase-2/evidence/linux-tc-mtls/README.md)通过 Rust 1.99 原 TC 提交/回滚两笔，另四笔普通/数据库 TLS 回归。Linux 夹具侧车仅向原 TC 回环转发，10 个已认证会话与 65 次拒绝、五种真实 TC 身份场景、五种数据库拒绝、原帧/字节数、原 Pending 续期恢复及 SIGTERM 通过。双 Windows Rust 各 9 passed / 5 ignored、严格 Clippy 与七项重算摘要反例通过。生产实现与依赖锁未改；生产侧车发布/容量运维、Rust 1.85 Linux、完整证书撤销轮换、Linux 最小权限、systemd/独立主机及完整 WP07/Phase 5–7 继续开放。
+
 [Linux MySQL TLS 组合](phase-2/evidence/linux-rm-host-database-tls/README.md)补齐 Rust 1.99、原 TC 与正常宿主的 TLS 1.3/X509 提交/回滚两笔，普通路径另两笔回归。五种错误身份/凭据实际拒绝且不联系 TC；两宿主账号的原会话 cipher、强杀后原 Pending/Undo 摘要与原分支收敛、SIGTERM 清理及连接释放通过。七项重算目录摘要反例被拒绝。仅修改验收工具与文档；Rust 1.85 Linux、TC mTLS Linux 组合、Linux 最小权限/证书轮换、独立主机/systemd、长负载及完整 WP07/Phase 5–7 继续开放。
 
 [Linux 正常宿主强杀、原 TC 与原 Undo](phase-2/evidence/linux-rm-host-recovery/README.md)补齐 Rust 1.99 的 Linux 原 TC 提交/回滚两笔、正常功能 RM 宿主两代恢复。第一宿主真实 SIGKILL 退出 137，Pending 日志重开；第二宿主对改写 Undo 返回 9/1 次原可重试失败，原字节恢复后同分支成功，日志追加 Completed。两次真实 SIGTERM 退出 0、监听关闭及原 Java parser 通过，六项重算摘要反例被拒绝。仅新增验收工具/证据；Rust 1.85 Linux、Linux TLS 组合、独立主机/systemd、长负载和完整 WP07/Phase 5–7 继续开放。

@@ -171,7 +171,7 @@ def verify(out):
         assert case["logs"] == 1
         path = out / case["path"]
         assert normalize(load(path)) == normalize(load(path.with_name(path.name + ".java.json")))
-    assert len(load(out / "cleanup.json")["removed"]) == 8
+    assert len(load(out / "cleanup.json")["removed"]) == (15 if result.get("tc_mtls") else 8)
     return dict(status="passed", linux_rust="1.99", original_tc_globals=2,
                 directions=counts, sigkill_exits=2, clean_sigterm_exits=2,
                 original_java_undo_cases=2, catalog_sha256=sha(out / "catalog.json"))

@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[Linux TC mTLS 与续期恢复](docs/phase-2/evidence/linux-tc-mtls/README.md)：Linux 测试侧车终止 TLS 1.3，校验客户端证书与叶指纹；正常宿主强杀后使用续期身份继续原 Pending，原 TC 提交/回滚两笔通过。五种 TC 身份拒绝、MySQL TLS/X509、原始帧与字节计数通过，另四笔普通/数据库 TLS 回归通过。侧车为验收夹具，Rust 1.85 Linux 与完整生产验收继续开放。
+
 [Linux MySQL TLS 与宿主恢复](docs/phase-2/evidence/linux-rm-host-database-tls/README.md)：Rust 1.99 的 TLS 1.3/X509 提交与回滚两笔通过，五种真实错误配置均在数据库连接阶段拒绝。两代宿主的实际 cipher、强杀后同分支 Undo 恢复、SIGTERM 及连接释放核验通过，同版普通路径两笔回归通过。生产实现未改；Rust 1.85 Linux、TC mTLS 与完整生产验收仍开放。
 
 [Linux 正常宿主强杀恢复](docs/phase-2/evidence/linux-rm-host-recovery/README.md)：Rust 1.99 的正常功能 RM 宿主、rbatis 生产者、原 Java TC 与 MySQL 实际 Linux 提交/回滚两笔通过。两次 SIGKILL 后原 Pending 重开，改写 Undo 被原 TC 回调拒绝，原字节恢复后同分支完成；两次 SIGTERM 清理及原 Java Undo parser 通过。生产实现与实验门槛未改；Rust 1.85 Linux 和完整生产门禁仍开放。

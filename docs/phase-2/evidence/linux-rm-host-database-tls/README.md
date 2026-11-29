@@ -1,5 +1,7 @@
 # Linux 正常宿主恢复：MySQL TLS 组合
 
+当前工具在增加 Linux TC mTLS 后，已[重新完成数据库 TLS 独立组合两笔](20261130_044253_13ee1c89/result.json)，[独立核验](20261130_044253_13ee1c89/audit/independent-validation.json)通过；catalog 为 `aa8c022bb96d20ddb00c2365e1191374bb087e5dbec7d49a0f15f4721cc4d2c7`。以下保留原阶段现场；匹配当前工具源码的复核使用此次回归包。[TC mTLS 与数据库 TLS 组合](../linux-tc-mtls/README.md)另有证据。
+
 对应 [WP07 增量契约](../../linux-rm-host-database-tls-contract.md)。本轮只扩展运行器、核验器和证据，生产 Rust、迁移、依赖锁与默认实验提交门槛均未改。
 
 最终 TLS 现场：[20261130_042218_72daa5e0](20261130_042218_72daa5e0/result.json)。Rust 1.99 GNU ELF 的正常 RM 宿主、原 rbatis 生产者、原 Java TC 与 MySQL 均实际运行于 Linux。MySQL 强制 secure_transport/TLS 1.3；两代宿主分别使用 REQUIRE X509 的 `host_tls_one`、`host_tls_two`，校验 CA 和真实 127.0.0.1 身份。原 TC 使用 VERIFY_IDENTITY 与 D 盘运行目录中的信任库，生产者及其观察连接启用已有 CA 验证配置。控制器、透明帧记录器和原 Java Undo parser 运行于 Windows。

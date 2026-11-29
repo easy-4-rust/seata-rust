@@ -1,5 +1,7 @@
 # Seata-Rust V1 — Implementation Acceptance Checklist and Dependency Plan
 
+Linux TC mTLS 增量（2026-11-30）：[Linux 终止侧车、续期与原 Pending](../phase-2/evidence/linux-tc-mtls/README.md)通过原 TC 提交/回滚两笔，另四笔普通/数据库 TLS 回归。五种 TC 身份拒绝、MySQL TLS/X509、原帧字节计数及原字节恢复后同分支完成独立核验通过；双 Windows Rust 目标测试/严格检查通过。侧车为验收夹具，生产发布/运维、Rust 1.85 Linux、完整证书撤销轮换与完整 WP07/后续阶段保持开放。
+
 Linux 数据库 TLS 增量（2026-11-30）：[TLS 1.3/X509 与正常宿主强杀恢复](../phase-2/evidence/linux-rm-host-database-tls/README.md)通过 Rust 1.99 的原 TC 提交/回滚两笔、五种真实身份/凭据拒绝，普通路径另两笔回归。实际宿主会话、同分支 Undo 恢复、SIGTERM 和连接释放独立核验通过；生产源码与默认实验门槛未改。Rust 1.85 Linux、TC mTLS/最小权限 Linux 组合、证书轮换及完整 WP07/后续阶段仍开放。
 
 Linux 正常宿主增量（2026-11-30）：[原 TC、rbatis 与真实强杀重启](../phase-2/evidence/linux-rm-host-recovery/README.md)通过 Rust 1.99 的 Linux 提交/回滚两笔。正常功能宿主 SIGKILL 后复用原 Pending，改写 Undo 的原回调失败，原字节恢复后同分支完成；两次 SIGTERM 清理、监听关闭及原 Java parser 通过。生产 Rust 和默认实验提交门槛未改；Rust 1.85 Linux、Linux TLS 组合、systemd/独立主机、长负载及完整 WP07/后续阶段继续开放。

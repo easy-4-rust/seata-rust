@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "database": {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "user": "host_tls_one",
+    "password_env": "SEATA_HOST_PASSWORD",
+    "database": "admission",
+    "jdbc_profile": 1,
+    "maximum_connections": 2,
+    "acquire_timeout_ms": 2000,
+    "operation_timeout_ms": 5000,
+    "no_auto_value_on_zero": false,
+    "tls": {
+      "mode": "verify_identity",
+      "ca_pem": "/runtime/mysql-tls/ca.pem"
+    }
+  },
+  "journal": {
+    "path": "/runtime/refusals/missing_client/branches.log",
+    "max_branches": 128,
+    "max_file_bytes": 8388608,
+    "max_record_bytes": 65536,
+    "max_leases": 16
+  },
+  "metrics": {
+    "address": "127.0.0.1:0",
+    "token_env": "SEATA_HOST_TOKEN"
+  }
+}

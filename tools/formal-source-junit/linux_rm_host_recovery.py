@@ -38,9 +38,11 @@ def main():
     parser.add_argument("--build-json", type=Path, required=True)
     parser.add_argument("--build-log", type=Path, required=True)
     parser.add_argument("--database-tls", action="store_true")
+    parser.add_argument("--tc-mtls", action="store_true")
     args = parser.parse_args()
     token = time.strftime("%Y%m%d_%H%M%S_") + uuid.uuid4().hex[:8]
-    out = ROOT / ("docs/phase-2/evidence/linux-rm-host-database-tls" if args.database_tls else "docs/phase-2/evidence/linux-rm-host-recovery") / token
+    group = "linux-tc-mtls" if args.tc_mtls else ("linux-rm-host-database-tls" if args.database_tls else "linux-rm-host-recovery")
+    out = ROOT / "docs/phase-2/evidence" / group / token
     work = Path("D:/codex-builds") / ("linux-rm-host-" + token)
     out.mkdir(parents=True)
     for name in ["data", "runtime", "runtime/tmp", "runtime/logs"]:
@@ -107,7 +109,7 @@ def main():
     shutil.copyfile(__file__, out / "runner.py")
     rows = [json.loads(line) for line in args.build_json.read_text(encoding="utf-8-sig").splitlines() if line.startswith("{")]
     artifacts = {}
-    for name in ["seata-mysql-rm-host", "live_rm_host_recovery"]:
+    for name in ["seata-mysql-rm-host", "live_rm_host_recovery", *(["live_tc_tls_sidecar"] if args.tc_mtls else [])]:
         row, = [r for r in rows if r.get("executable") and r["target"]["name"] == name]
         binary = Path(row["executable"])
         assert binary.read_bytes()[:6] == b"\x7fELF\x02\x01"
@@ -124,6 +126,9 @@ def main():
               "tools/java-go-at-shared-lock/wire.py", "tools/formal-source-junit/SqlMatrixUndoOracle.java"]
     if args.database_tls:
         files += ["tools/formal-source-junit/linux_rm_host_mysql_tls.py", "docs/phase-2/linux-rm-host-database-tls-contract.md"]
+    if args.tc_mtls:
+        files += ["tools/formal-source-junit/linux_tc_mtls.py", "docs/phase-2/linux-tc-mtls-contract.md",
+                  "crates/seata_transport/tests/live_tc_tls_sidecar.rs", "crates/seata_transport/tests/support/tc_tls_sidecar.rs"]
     frozen = {name: sha(ROOT / name) for name in files}
     save(out / "source-inputs.json", frozen)
     save(out / "environment.json", dict(compiler=command("compiler", ["rustc", "+stable", "-Vv"]).decode(),
@@ -138,9 +143,14 @@ def main():
         from linux_rm_host_mysql_tls import LinuxMySqlTls
         tls = LinuxMySqlTls(ROOT, work, out, command, prior, token, UBUNTU)
         tls.prepare()
+    mtls = None
+    if args.tc_mtls:
+        from linux_tc_mtls import LinuxTcMtls
+        mtls = LinuxTcMtls(ROOT, work, out, command, prior, token, UBUNTU, artifacts["live_tc_tls_sidecar"])
+        mtls.prepare()
     try:
         create(db, MYSQL, ["--mount", f"type=bind,source={work / 'data'},target=/var/lib/mysql",
-               "-p", f"127.0.0.1:{tc_port}:8091", "-e", "MYSQL_ROOT_PASSWORD=" + prior.PASSWORD,
+               *([] if mtls else ["-p", f"127.0.0.1:{tc_port}:8091"]), "-e", "MYSQL_ROOT_PASSWORD=" + prior.PASSWORD,
                "-e", "MYSQL_ROOT_HOST=%", "-e", "MYSQL_DATABASE=admission", *(tls.mount() if tls else [])], tls.server_options() if tls else [])
         sql_base = ["docker", "exec", "-e", "MYSQL_PWD=" + prior.PASSWORD, db,
                     "mysql", "--default-character-set=utf8mb4", "-h127.0.0.1", "-uroot", "-r", "-N", "-B", "admission", "-e"]
@@ -174,6 +184,9 @@ def main():
                 "-Dspring.config.location=file:/runtime/application.yml", "-Dloader.path=/runtime/mysql-driver.jar",
                 "-cp", "/runtime/seata-server.jar", "org.springframework.boot.loader.launch.PropertiesLauncher", "-h", "127.0.0.1"])
         def tc_ready():
+            if mtls:
+                logs = command("tc-startup-" + str(len(commands)), ["docker", "logs", tc])
+                return b"seata server started in" in logs and b"service listen port: 8091" in logs
             try:
                 with socket.create_connection(("127.0.0.1", tc_port), timeout=0.3):
                     # Docker's published socket can accept before the original TC is ready.
@@ -190,17 +203,40 @@ def main():
             case.mkdir()
             evidence = out / direction
             evidence.mkdir()
-            proxy_port = prior.port()
-            relay = prior.RecoveryWireProxy(evidence, proxy_port, tc_port)
-            relay.start()
+            relay = None
+            if mtls:
+                sidecar_name, endpoint = mtls.start(case, evidence, db, create, live, wait_json)
+            else:
+                proxy_port = prior.port()
+                relay = prior.RecoveryWireProxy(evidence, proxy_port, tc_port)
+                relay.start()
+                endpoint = f"{host_ip}:{proxy_port}"
             producer = "linux-rm-producer-" + direction + "-" + token.lower()
             common = ["--network", "container:" + db, "--mount", f"type=bind,source={work / 'runtime'},target=/runtime"]
+            client = json.loads((ROOT / "crates/seata_client/tests/data/client_config.json").read_bytes())
+            client.update(roles="rm", startup_timeout_ms=10000)
+            client["identity"].update(application_id="rm-host-rust", transaction_service_group="cross_lock")
+            client["network"]["endpoint"] = endpoint
+            settings = dict(schema_version=1, database=dict(host="127.0.0.1", port=3306, user="root", password_env="SEATA_HOST_PASSWORD", database="admission",
+                jdbc_profile=1, maximum_connections=4, acquire_timeout_ms=3000, operation_timeout_ms=20000, no_auto_value_on_zero=False,
+                tls=dict(mode="insecure_loopback")), journal=dict(path=f"/runtime/{direction}/branches.log", max_branches=128, max_file_bytes=8388608,
+                max_record_bytes=65536, max_leases=16), metrics=dict(address="127.0.0.1:0", token_env="SEATA_HOST_TOKEN"))
+            if tls:
+                settings["database"].update(user="host_tls_one", tls=tls.settings())
+            if mtls:
+                client["transport"] = "mutual_tls"
+                settings["tc_tls"] = mtls.settings("one")
+            save(case / "client.json", client)
+            save(case / "host.json", settings)
             try:
+                if mtls and direction == "commit":
+                    mtls.refusals(case, evidence, db, endpoint, settings, client, Path(artifacts["seata-mysql-rm-host"]["path"]), create)
                 binary = Path(artifacts["live_rm_host_recovery"]["path"])
                 create(producer, UBUNTU, [*common, "--mount", f"type=bind,source={binary.parent},target=/b,readonly",
                        "-e", "SEATA_HOST_RECOVERY_OUT=/runtime/" + direction, "-e", "SEATA_HOST_RECOVERY_DIRECTION=" + direction,
                        "-e", "SEATA_MYSQL_PORT=3306", "-e", "SEATA_MYSQL_DATABASE=admission", "-e", "SEATA_MYSQL_PASSWORD=" + prior.PASSWORD,
-                       "-e", f"SEATA_RM_ENDPOINT={host_ip}:{proxy_port}",
+                       "-e", "SEATA_RM_ENDPOINT=" + endpoint,
+                       *(["-e", "SEATA_HOST_RECOVERY_TLS=/runtime/tc-tls"] if mtls else []),
                        *(["-e", "SEATA_HOST_RECOVERY_MYSQL_TLS=/runtime/mysql-tls", "-e", "SEATA_JAVA_MYSQL_TLS=/runtime/mysql-tls"] if tls else []),
                        "--entrypoint", "/b/" + binary.name],
                        [prior.TEST, "--ignored", "--exact", "--nocapture"])
@@ -213,16 +249,6 @@ def main():
                 assert held == ["0", "0", "0", "1", hashlib.sha256(original).hexdigest().upper()]
                 assert sql(direction + "-held-business", "SELECT v FROM rm_host_records WHERE id=1") == "11"
                 sql(direction + "-held-tc", "SELECT xid,branch_id,resource_id,status FROM branch_table WHERE " + where + "; SELECT xid,branch_id,table_name,pk FROM lock_table WHERE " + where)
-                client = json.loads((ROOT / "crates/seata_client/tests/data/client_config.json").read_bytes())
-                client.update(roles="rm", startup_timeout_ms=10000)
-                client["identity"].update(application_id="rm-host-rust", transaction_service_group="cross_lock")
-                client["network"]["endpoint"] = f"{host_ip}:{proxy_port}"
-                settings = dict(schema_version=1, database=dict(host="127.0.0.1", port=3306, user="root", password_env="SEATA_HOST_PASSWORD", database="admission",
-                    jdbc_profile=1, maximum_connections=4, acquire_timeout_ms=3000, operation_timeout_ms=20000, no_auto_value_on_zero=False,
-                    tls=dict(mode="insecure_loopback")), journal=dict(path=f"/runtime/{direction}/branches.log", max_branches=128, max_file_bytes=8388608,
-                    max_record_bytes=65536, max_leases=16), metrics=dict(address="127.0.0.1:0", token_env="SEATA_HOST_TOKEN"))
-                save(case / "client.json", client)
-                save(case / "host.json", settings)
                 def fetch(address, path="/metrics", expected=200):
                     port = int(address.rsplit(":", 1)[1])
                     script = f"exec 3<>/dev/tcp/127.0.0.1/{port}; printf 'GET {path} HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer {TOKEN}\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
@@ -239,6 +265,8 @@ def main():
                     binary = Path(artifacts["seata-mysql-rm-host"]["path"])
                     if tls:
                         settings["database"].update(user="host_tls_one" if generation == "one" else "host_tls_two", tls=tls.settings())
+                    if mtls:
+                        settings["tc_tls"] = mtls.settings(generation)
                     save(case / (generation + "-host.json"), settings)
                     create(name, UBUNTU, [*common, "--mount", f"type=bind,source={binary.parent},target=/b,readonly",
                            "-e", "SEATA_HOST_PASSWORD=" + prior.PASSWORD, "-e", "SEATA_HOST_TOKEN=" + TOKEN, "--entrypoint", "/b/" + binary.name],
@@ -266,7 +294,8 @@ def main():
                 assert command(direction + "-first-exit", ["docker", "wait", one]).strip() == b"137"
                 killed = inspect(one)
                 assert not killed["State"]["Running"] and not killed["State"]["OOMKilled"]
-                save(evidence / "killed.json", dict(state=killed, kernel_pid=first_state["State"]["Pid"], proxy_sequence=len(relay.events)))
+                sequence = max([r["sequence"] for r in mtls.events(case)], default=0) if mtls else len(relay.events)
+                save(evidence / "killed.json", dict(state=killed, kernel_pid=first_state["State"]["Pid"], proxy_sequence=sequence))
                 (case / "host-one-stopped").write_text("observed SIGKILL exit 137\n")
                 wait_json(case, "tampered.json", producer)
                 if tls:
@@ -305,6 +334,8 @@ def main():
                 command(direction + "-producer-logs", ["docker", "logs", producer])
                 counts = sql(direction + "-final-counts", "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table),(SELECT COUNT(*) FROM undo_log WHERE log_status=0)")
                 assert counts == "0\t0\t0\t0"
+                if mtls:
+                    mtls.stop(sidecar_name, case, evidence)
                 for path in case.iterdir():
                     if path.is_file():
                         shutil.copyfile(path, evidence / path.name)
@@ -313,7 +344,8 @@ def main():
                 save(out / "observations.json", observations)
                 print(direction + " actual Linux host death/restart/Undo restore/SIGTERM passed", flush=True)
             finally:
-                relay.close()
+                if relay:
+                    relay.close()
         # Original Java parser operates on the actual Linux-produced bytes using pinned local dependencies.
         jars = [Path(r["path"]) for r in dependencies if not Path(r["path"]).name.startswith(("mockito-", "byte-buddy-", "objenesis-", "lombok-"))]
         classes = work / "classes"
@@ -325,6 +357,7 @@ def main():
         assert frozen == {name: sha(ROOT / name) for name in frozen}
         save(out / "result.json", dict(status="passed", versions=["1.99"], directions=["commit", "rollback"], globals=2,
              database_tls=args.database_tls,
+             tc_mtls=args.tc_mtls, frame_recorder_platform="Linux" if mtls else "Windows",
              native_linux_components=["normal-feature RM host", "rbatis producer", "original Java TC", "MySQL"],
              controller_platform="Windows", original_java_parser_platform="Windows", original_tc_sha256=sha(jar)))
     finally:

@@ -39,6 +39,10 @@ impl RenewalPki {
             "seata-client.example.test",
             ExtendedKeyUsagePurpose::ClientAuth,
         );
+        let (unapproved, unapproved_key) = issue(
+            "seata-client.example.test",
+            ExtendedKeyUsagePurpose::ClientAuth,
+        );
         let first = seata_transport::TlsClientConfig::new(
             "seata.example.test".into(),
             vec![root.clone()],
@@ -64,6 +68,8 @@ impl RenewalPki {
             ("client.key.der", client_key),
             ("renewed-client.der", renewed),
             ("renewed-client.key.der", renewed_key),
+            ("unapproved-client.der", unapproved),
+            ("unapproved-client.key.der", unapproved_key),
         ] {
             std::fs::write(folder.join(name), bytes).unwrap();
         }
