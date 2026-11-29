@@ -920,6 +920,8 @@ V1 是否完成由硬性验收指标决定，而不是模块数量。
 
 > 这只是规划验收清单，不代表目前已经通过。
 
+2026-11-30 同全局事务补证：[固定 Java/Rust 现场](../phase-2/evidence/java-rust-same-global/README.md)已由双 Rust 工具链完成 12 笔原 XID、20 个真实分支的两种拓扑提交/整体补偿与 Java 本地失败路径。该项复用正式 TM/RM/rbatis 与原 Java RM，原帧/PID/Undo/SHA/最终数据已核验。文件传递夹具不代替生产 RPC 上下文，公开业务 COMMIT 和完整 V1/生产门禁保持开放。
+
 ## 十二、重要架构决策
 
 | 决策 | 建议 |

@@ -20,6 +20,8 @@ Seata-Rust follows a staged strategy:
 
 ## Architecture & Roadmap
 
+[Java/Rust 同全局事务联试](docs/phase-2/evidence/java-rust-same-global/README.md)已完成双版本 12 笔原 XID、20 个真实分支：同资源同一行和不同 schema 均通过提交、整体补偿及 Java 本地失败回滚。使用原 Java RM 与正式 Rust TM/RM/rbatis；生产 RPC、公开提交及完整 V1 门禁继续验收。
+
 MySQL AT 已补齐[单表 UPDATE/DELETE 排序限行](docs/phase-2/evidence/mysql-dml-selection/README.md)：前镜像保留原 ORDER/LIMIT，后镜像按选中原主键对齐。双版本 64 笔原 TC 提交/补偿、原 Java 参数化选行与 Undo 对照通过；完整 SQL、生产门禁和后续阶段继续开放。
 
 正式 Rust workspace 现包含 Protocol、Transport、TM、RM、AT、MySQL、XA、TCC 和可观测性等十五个 crate。WP01–WP04 已通过批准的初期组件与固定 Java TC 验收；完整 V1 和生产发布门禁仍开放。
