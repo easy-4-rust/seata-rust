@@ -1,5 +1,7 @@
 # 正常 RM 进程的显式文件日志接入
 
+后续进展：[正常进程日志任务监督](../linux-host-log-supervision/README.md)已用实际原 TC 补齐双 Rust 运行期容量耗尽后的自动关闭与原 Pending 恢复。下文“实际宿主容量耗尽的进程退出/监督待完成”为本轮历史范围；启动中故障专项、阻塞 I/O、轮转留存和完整生产门禁仍开放。
+
 对应 [宿主文件日志契约](../../../phase-1/mysql-rm-host-logging-contract.md)，复用正式 StructuredLogSubscriber、六指标和 StructuredLogFileSink。新增生产宿主接入，未改协议、Java Undo、数据库迁移和默认实验提交门槛。Cargo.lock 只为宿主增加已存在 tracing 的直接依赖边，没有新增包版本或升级。
 
 ## 行为与接入

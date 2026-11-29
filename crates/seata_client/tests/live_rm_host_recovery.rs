@@ -65,6 +65,7 @@ async fn run() {
     };
     let mut admin = owned_mysql::admin().await;
     let mut barrier_admin = owned_mysql::admin().await;
+    let mut log_probe_admin = owned_mysql::admin().await;
     let database_options = if let Some(folder) = std::env::var_os("SEATA_HOST_RECOVERY_MYSQL_TLS") {
         let folder = PathBuf::from(folder);
         let user =
@@ -294,11 +295,33 @@ async fn run() {
         .unwrap();
         assert_eq!(update.rows_affected(), 1);
         std::fs::write(out.join("tampered-undo.bin"), &altered).unwrap();
+        let log_probe_barrier = if std::env::var_os("SEATA_HOST_LOG_CAPACITY_PROBE").is_some() {
+            let mut transaction = log_probe_admin.begin().await.unwrap();
+            sqlx::query("SELECT branch_id FROM seata_rs_at_branch_v1 WHERE xid=? AND branch_id=? FOR UPDATE")
+                .bind(xid.as_str().as_bytes()).bind(branch).fetch_one(&mut *transaction).await.unwrap();
+            Some(transaction)
+        } else {
+            None
+        };
         save(
             &out,
             "tampered.json",
             serde_json::json!({"xid":xid.as_str(),"branch_id":branch,"sha256":format!("{:x}",Sha256::digest(&altered)),"valid_json":serde_json::from_slice::<serde_json::Value>(&altered).is_ok()}),
         );
+        if let Some(transaction) = log_probe_barrier {
+            save(
+                &out,
+                "log-probe-barrier.json",
+                serde_json::json!({"xid":xid.as_str(),"branch_id":branch,"locked":true}),
+            );
+            signal(&out, "capacity-host-ready").await;
+            transaction.rollback().await.unwrap();
+            save(
+                &out,
+                "log-probe-released.json",
+                serde_json::json!({"xid":xid.as_str(),"branch_id":branch,"released":true}),
+            );
+        }
         signal(&out, "restore.request").await;
         let update = sqlx::query(
             "UPDATE undo_log SET rollback_info=? WHERE xid=? AND branch_id=? AND log_status=0",

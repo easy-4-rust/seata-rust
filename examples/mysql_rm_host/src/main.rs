@@ -1,5 +1,7 @@
 //! 薄进程入口：解析、运行、结构化输出与退出码映射。
-use seata_mysql_rm_host::{HostCommand, HostConfig, HostError, MySqlRmHost, ProcessControl};
+use seata_mysql_rm_host::{
+    HostCommand, HostConfig, HostError, HostLog, MySqlRmHost, ProcessControl,
+};
 use std::{
     io::{self, Write},
     process::ExitCode,
@@ -34,10 +36,11 @@ fn main() -> ExitCode {
             match runtime.block_on(async {
                 let mut control=ProcessControl::new(args.stdin_shutdown())?;
                 let mut config=HostConfig::load(&args)?;
-                let logging=config.start_process_logging().await?;
+                let mut logging=config.start_process_logging().await?;
                 let result=async {
                 let host=tokio::select! {biased;
                     stop=control.wait()=>{stop?;return Err(runtime_error("startup_cancelled"));},
+                    failure=wait_log_failure(&mut logging)=>return Err(failure),
                     host=MySqlRmHost::start(config)=>host?,
                 };
                 let event=serde_json::json!({"schema_version":1,"event":"started","pid":std::process::id(),"address":host.local_addr().to_string()});
@@ -45,7 +48,10 @@ fn main() -> ExitCode {
                     host.shutdown().await?;
                     return if error.kind()==io::ErrorKind::BrokenPipe {Ok(())} else {Err(runtime_error("stdout_write"))};
                 }
-                let stop=control.wait().await;
+                let stop=tokio::select! {biased;
+                    stop=control.wait()=>stop,
+                    failure=wait_log_failure(&mut logging)=>Err(failure),
+                };
                 let shutdown=host.shutdown().await;
                 // 无论停止源是否有效，都先尝试完整资源清理；清理失败优先返回其独立标志。
                 shutdown?;stop?;
@@ -63,6 +69,13 @@ fn main() -> ExitCode {
                 }
             }) {Ok(())=>ExitCode::SUCCESS,Err(error)=>fail(error)}
         }
+    }
+}
+async fn wait_log_failure(logging: &mut Option<HostLog>) -> HostError {
+    if let Some(logging) = logging {
+        logging.wait_failure().await
+    } else {
+        std::future::pending().await
     }
 }
 fn runtime_error(stage: &'static str) -> HostError {

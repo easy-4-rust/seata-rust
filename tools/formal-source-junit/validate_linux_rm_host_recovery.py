@@ -155,7 +155,8 @@ def verify(out):
         ack, = [f for f in frames if f["code"] == 12 and f["connection"] == registered[0]["connection"] and f["id"] == registered[0]["id"]]
         assert ack["result"] == 1 and ack["branch_id"] == branch
         rm = [f for f in frames if f["code"] == 103]
-        assert len(rm) == 3 and len({f["connection"] for f in rm}) == 3
+        registrations = 4 if result.get("log_capacity_probe") else 3
+        assert len(rm) == registrations and len({f["connection"] for f in rm}) == registrations
         for request in rm:
             response, = [f for f in frames if f["code"] == 104 and (f["connection"], f["id"]) == (request["connection"], request["id"])]
             assert response["identified"] and request["resource"] == phase["resource"]
@@ -163,7 +164,7 @@ def verify(out):
         assert callbacks and all(f["xid"] == xid and f["branch_id"] == branch and f["resource"] == phase["resource"] and
                                   f["code"] == (3 if direction == "commit" else 5) for f in callbacks)
         assert any(f["connection"] == rm[1]["connection"] and f["sequence"] < killed["proxy_sequence"] for f in callbacks)
-        replies = [f for f in frames if f["code"] == (4 if direction == "commit" else 6) and f["connection"] == rm[2]["connection"]]
+        replies = [f for f in frames if f["code"] == (4 if direction == "commit" else 6) and f["connection"] == rm[-1]["connection"]]
         failure, success = (6, 5) if direction == "commit" else (9, 8)
         failed = [f for f in replies if f["status"] == failure]
         succeeded = [f for f in replies if f["status"] == success]
@@ -188,7 +189,7 @@ def verify(out):
         assert case["logs"] == 1
         path = out / case["path"]
         assert normalize(load(path)) == normalize(load(path.with_name(path.name + ".java.json")))
-    assert len(load(out / "cleanup.json")["removed"]) == (15 if result.get("tc_mtls") else 8)
+    assert len(load(out / "cleanup.json")["removed"]) == (15 if result.get("tc_mtls") else 8) + (2 if result.get("log_capacity_probe") else 0)
     return dict(status="passed", linux_rust=version, original_tc_globals=2,
                 directions=counts, sigkill_exits=2, clean_sigterm_exits=2,
                 original_java_undo_cases=2, catalog_sha256=sha(out / "catalog.json"))

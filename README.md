@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[正常宿主日志任务故障监督](docs/phase-2/evidence/linux-host-log-supervision/README.md)：旧版两进程容量失败后仍 ready 的红色对照已复现；新实现双 Rust 1.99/1.85 四个正常容量宿主无外部信号退出 1，监听/数据库关闭，原 Pending/Undo/业务/控制终态保持，后继宿主完成原四笔提交/回滚。Windows 各 10 passed / 1 ignored、五个子进程场景、双平台严格检查及八项重算摘要反例通过。启动中故障专项、阻塞 I/O、轮转采集、长期负载和完整 WP05–07/Phase 5–7 继续开放。
+
 [正常 RM 进程有界文件日志](docs/phase-2/evidence/linux-rm-host-logging/README.md)：显式配置才创建新文件并安装订阅器，拒绝覆盖，业务关闭后排空/同步，日志失败保留独立诊断。双 Rust Linux 四笔原 TC 事务共 240 条正式日志与 0600/最终同步报告相符；关闭日志的两笔回归通过。Windows 宿主各 10 passed / 1 ignored、四个子进程场景、双平台严格检查及七项证据反例通过。实际宿主容量耗尽/监督、轮转留存、远程采集、长期负载与完整 WP05–07/Phase 5–7 继续开放。
 
 [Linux 隔离与数据库最小授权组合](docs/phase-2/evidence/linux-rm-host-privileges/README.md)：双 Rust 1.99/1.85 四笔原 TC 提交/回滚、100 次实际数据库权限拒绝、受限 rbatis CRUD/隐藏约束拒绝通过。八个正常宿主保持既有 OS 隔离；恢复原 Undo 字节后撤权故障实际 1142，业务/Undo/终态不推进，同内核 PID readiness 503、重新授权后 200 并完成原分支。原始 HTTP/数据库/帧及九项重算摘要反例核验通过。生产 Rust 与锁未改；完整写入器准入、独立主机/systemd、长期负载及完整 WP05–07/Phase 5–7 仍开放。

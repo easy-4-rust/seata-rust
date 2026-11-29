@@ -45,6 +45,14 @@ impl HostLog {
         }
         Ok((logs, sampler))
     }
+    /// 无参数；等待同一文件任务意外结束并返回固定运行错误，不取消或重建原任务。
+    /// 取消本次等待不请求停止，之后仍可继续等待或执行 finish；只观察结束，不授权恢复业务。
+    pub async fn wait_failure(&mut self) -> HostError {
+        let _ = self.sink.wait().await;
+        let mut error = HostError::runtime("structured_log_worker");
+        error.structured_logs_cleanup_failed = true;
+        error
+    }
     /// 参数为业务资源的关闭结果；消费控制器并返回排空/同步报告，保留业务错误和独立日志失败标志。
     /// 超时不声称完成，不自动重开文件；调用者不得输出 clean stop。
     pub async fn finish(

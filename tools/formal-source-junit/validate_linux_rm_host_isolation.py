@@ -17,7 +17,8 @@ def verify(out):
         producer = "linux-rm-producer-" + direction + "-" + token.lower()
         assert owner["exit_code"] == 0 and owner["argv"] == ["docker", "exec", producer, "chown", "65532:65532",
             f"/runtime/{direction}/journal", f"/runtime/{direction}/journal/branches.log"]
-        for generation in ["one", "two"]:
+        generations = ["one", "probe", "two"] if base.load(out / "result.json").get("log_capacity_probe") else ["one", "two"]
+        for generation in generations:
             label = direction + "-" + generation
             state = base.load(out / direction / (generation + "-running.json"))
             config, host = state["Config"], state["HostConfig"]
@@ -56,7 +57,8 @@ def verify(out):
             assert "sync /journal/permission-probe" in command["argv"][-1]
             assert (out / (label + "-journal-write.stdout")).read_bytes() == b"writable\n"
         assert base.sha(out / direction / "branches.log") == base.sha(source / "branches.log")
-    result.update(isolated_normal_hosts=4, actual_denied_writes=16, actual_journal_probes=4,
+    count = 6 if base.load(out / "result.json").get("log_capacity_probe") else 4
+    result.update(isolated_normal_hosts=count, actual_denied_writes=count*4, actual_journal_probes=count,
                   uid=65532, rootfs_readonly=True, config_and_keys_readonly=True)
     return result
 

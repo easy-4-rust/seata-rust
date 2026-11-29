@@ -11,7 +11,7 @@ use std::{
 #[cfg(windows)]
 #[test]
 fn logging_processes_flush_reject_conflict_and_preserve_independent_failures() {
-    for mode in ["flush", "capacity", "combined", "conflict"] {
+    for mode in ["flush", "capacity", "combined", "conflict", "supervision"] {
         let path = PathBuf::from(format!(
             "D:/codex-builds/host-log-{}-{mode}",
             std::process::id()
@@ -63,7 +63,7 @@ async fn owned_logging_case() {
         "journal":{"path":out.join("branches.log"),"max_branches":16,"max_file_bytes":1048576,"max_record_bytes":65536,"max_leases":16},
         "metrics":{"address":"127.0.0.1:0","token_env":"SEATA_LOG_TOKEN"},
         "structured_logs":{"path":log,"capacity":16,"maximum_record_bytes":8192,
-            "maximum_file_bytes":if mode=="capacity"||mode=="combined"{1}else{1048576},
+            "maximum_file_bytes":if mode=="capacity"||mode=="combined"||mode=="supervision"{1}else{1048576},
             "records_per_sync":64,"sync_interval_ms":60000,"shutdown_timeout_ms":1000}});
     std::fs::write(&host, serde_json::to_vec(&settings).unwrap()).unwrap();
     std::env::set_var("SEATA_LOG_PASSWORD", "private-host-log-password");
@@ -96,8 +96,35 @@ async fn owned_logging_case() {
             .is_none());
         assert!(std::fs::read(&log).unwrap().is_empty());
     } else {
-        let logs = config.start_process_logging().await.unwrap().unwrap();
+        let mut logs = config.start_process_logging().await.unwrap().unwrap();
+        if mode == "supervision" {
+            use std::{
+                future::Future,
+                task::{Context, Poll, Waker},
+            };
+            let mut waiting = Box::pin(logs.wait_failure());
+            assert!(matches!(
+                waiting
+                    .as_mut()
+                    .poll(&mut Context::from_waker(Waker::noop())),
+                Poll::Pending
+            ));
+            drop(waiting);
+        }
         tracing::info!(target:"seata_tm::rpc",operation="Status",xid="tc:host-log",request_id=7,outcome="response","tm_rpc_outcome");
+        if mode == "supervision" {
+            let error =
+                tokio::time::timeout(std::time::Duration::from_secs(2), logs.wait_failure())
+                    .await
+                    .unwrap();
+            assert_eq!(error.diagnostic()["stage"], "structured_log_worker");
+            let final_error = logs.finish(Err(error)).await.unwrap_err().diagnostic();
+            assert_eq!(final_error["stage"], "structured_log_worker");
+            assert_eq!(final_error["structured_logs_cleanup_failed"], true);
+            assert!(std::fs::read(&log).unwrap().is_empty());
+            std::fs::write(out.join("passed"), b"passed\n").unwrap();
+            return;
+        }
         let result = logs
             .finish(if mode == "combined" {
                 Err(HostError::process_failure("business_sentinel"))

@@ -43,10 +43,14 @@ def main():
     parser.add_argument("--isolated-host", action="store_true")
     parser.add_argument("--least-privilege", action="store_true")
     parser.add_argument("--structured-logs", action="store_true")
+    parser.add_argument("--log-capacity-probe", action="store_true")
+    parser.add_argument("--expect-capacity-red", action="store_true")
     args = parser.parse_args()
     assert not args.isolated_host or (args.tc_mtls and args.database_tls), "isolation requires both TLS profiles"
     assert not args.least_privilege or args.isolated_host, "separated grants require the isolated TLS profile"
     assert not args.structured_logs or args.least_privilege, "logging profile requires separated privileges"
+    assert not args.log_capacity_probe or args.structured_logs
+    assert not args.expect_capacity_red or args.log_capacity_probe
     token = time.strftime("%Y%m%d_%H%M%S_") + uuid.uuid4().hex[:8]
     group = "linux-tc-mtls" if args.tc_mtls else ("linux-rm-host-database-tls" if args.database_tls else "linux-rm-host-recovery")
     if args.isolated_host:
@@ -55,6 +59,8 @@ def main():
         group = "linux-rm-host-privileges"
     if args.structured_logs:
         group = "linux-rm-host-logging"
+    if args.log_capacity_probe:
+        group = "linux-host-log-supervision"
     out = ROOT / "docs/phase-2/evidence" / group / token
     work = Path("D:/codex-builds") / ("linux-rm-host-" + token)
     out.mkdir(parents=True)
@@ -153,6 +159,8 @@ def main():
                   *["deploy/mysql/" + name for name in ["at_rm_grants.sql.in", "at_writer_grants.sql.in", "at_metadata_grants.sql.in"]]]
     if args.structured_logs:
         files += ["docs/phase-1/mysql-rm-host-logging-contract.md"]
+    if args.log_capacity_probe:
+        files += ["docs/phase-1/mysql-rm-host-log-supervision-contract.md", "tools/formal-source-junit/linux_host_log_capacity.py"]
     frozen = {name: sha(ROOT / name) for name in files}
     save(out / "source-inputs.json", frozen)
     save(out / "environment.json", dict(compiler=command("compiler", ["rustc", "+" + args.version + ".0", "-Vv"]).decode(),
@@ -274,6 +282,7 @@ def main():
                        "-e", "SEATA_RM_ENDPOINT=" + endpoint,
                        *(["-e", "SEATA_HOST_RECOVERY_JOURNAL=/runtime/" + direction + "/journal/branches.log"] if args.isolated_host else []),
                        *(["-e", "SEATA_HOST_RECOVERY_MYSQL_USER=host_tls_writer"] if args.least_privilege else []),
+                       *(["-e", "SEATA_HOST_LOG_CAPACITY_PROBE=1"] if args.log_capacity_probe else []),
                        *(["-e", "SEATA_HOST_RECOVERY_TLS=/runtime/tc-tls"] if mtls else []),
                        *(["-e", "SEATA_HOST_RECOVERY_MYSQL_TLS=/runtime/mysql-tls", "-e", "SEATA_JAVA_MYSQL_TLS=/runtime/mysql-tls"] if tls else []),
                        "--entrypoint", "/b/" + binary.name],
@@ -314,6 +323,8 @@ def main():
                         settings["structured_logs"] = dict(path=f"/journal/{generation}-events.jsonl",capacity=256,
                             maximum_record_bytes=8192,maximum_file_bytes=8388608,records_per_sync=16,
                             sync_interval_ms=100,shutdown_timeout_ms=5000)
+                        if generation == "probe":
+                            settings["structured_logs"]["maximum_file_bytes"] = 1
                     save(case / (generation + "-host.json"), settings)
                     host_options = common
                     if args.isolated_host:
@@ -355,6 +366,10 @@ def main():
                 if tls:
                     # The killed client's server query can still be waiting on the producer's barrier.
                     tls.sessions(sql, direction + "-one-mysql-closed", "host_tls_one", False)
+                if args.log_capacity_probe:
+                    from linux_host_log_capacity import run as capacity_probe
+                    capacity_probe(command,save,sql,case,evidence,direction,phase,control_query,held,
+                        start_host,live,inspect,fetch,wait,wait_json,producer,tls,args.expect_capacity_red)
                 two, second, second_state = start_host("two")
                 assert first_state["State"]["Pid"] != second_state["State"]["Pid"]
                 failure = f'seata_mysql_control_total{{operation="{direction}",outcome="before_commit_error"}} '
@@ -406,7 +421,7 @@ def main():
                 if args.isolated_host:
                     shutil.copyfile(case / "journal/branches.log", case / "branches.log")
                 if args.structured_logs:
-                    for generation in ["one", "two"]:
+                    for generation in (["one", "probe", "two"] if args.log_capacity_probe else ["one", "two"]):
                         shutil.copyfile(case / "journal" / (generation + "-events.jsonl"), evidence / (generation + "-events.jsonl"))
                         command(direction + "-" + generation + "-log-permissions", ["docker", "exec", tc,
                             "stat", "-c", "%a %u %g", f"/runtime/{direction}/journal/{generation}-events.jsonl"])
@@ -434,6 +449,7 @@ def main():
              isolated_host=args.isolated_host,
              least_privilege=args.least_privilege,
              structured_logs=args.structured_logs,
+             log_capacity_probe=args.log_capacity_probe, expect_capacity_red=args.expect_capacity_red,
              tc_mtls=args.tc_mtls, frame_recorder_platform="Linux" if mtls else "Windows",
              native_linux_components=["normal-feature RM host", "rbatis producer", "original Java TC", "MySQL"],
              controller_platform="Windows", original_java_parser_platform="Windows", original_tc_sha256=sha(jar)))

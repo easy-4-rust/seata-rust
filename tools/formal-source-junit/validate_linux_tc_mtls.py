@@ -66,9 +66,12 @@ def verify(out):
                 assert closed[connection][counter] > 0
         frames = [base.wire.decode(r) for r in events if r["event"] == "wire"]
         rm = [r for r in frames if r["code"] == 103]
-        assert len(rm) == 3
-        assert [connected[r["connection"]]["peer_sha256"] for r in rm] == [
-            base.sha(public / "client.der"), base.sha(public / "client.der"), base.sha(public / "renewed-client.der")]
+        expected_pins = [base.sha(public / "client.der"), base.sha(public / "client.der")]
+        if summary.get("log_capacity_probe"):
+            expected_pins.append(base.sha(public / "client.der"))
+        expected_pins.append(base.sha(public / "renewed-client.der"))
+        assert len(rm) == len(expected_pins)
+        assert [connected[r["connection"]]["peer_sha256"] for r in rm] == expected_pins
         assert all(r["native_bytes_forwarded"] == 0 for r in rejected)
         proxy = base.load(folder / "proxy-result.json")
         assert proxy["platform"] == "Linux" and proxy["backend"] == "127.0.0.1:8091"
