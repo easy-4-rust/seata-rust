@@ -10,12 +10,13 @@ import time
 
 
 class Frontend:
-    def __init__(self,material,upstream,role):
+    def __init__(self,material,upstream,role,additional_clients=()):
         host,port=upstream.rsplit(':',1)
         if not ipaddress.ip_address(host).is_loopback or not 0<int(port)<65536:raise ValueError('Loopback backend required')
         self.upstream=(host,int(port));self.role=role;self.events=[];self.handshake_errors=[];self.errors=[]
         self.connections=0;self.streams=[];self.workers=[];self.closed=threading.Event();self.lock=threading.Lock()
         material=Path(material);self.expected_client=hashlib.sha256((material/'client.der').read_bytes()).hexdigest()
+        self.expected_clients={self.expected_client,*[hashlib.sha256(cert).hexdigest() for cert in additional_clients]}
         self.context=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         self.context.minimum_version=self.context.maximum_version=ssl.TLSVersion.TLSv1_3
         self.context.verify_mode=ssl.CERT_REQUIRED
@@ -50,9 +51,9 @@ class Frontend:
                 return
             self.streams.append(stream)
             peer=hashlib.sha256(stream.getpeercert(binary_form=True)).hexdigest()
-            if stream.version()!='TLSv1.3' or peer!=self.expected_client:raise ValueError('Authenticated identity differs')
+            if stream.version()!='TLSv1.3' or peer not in self.expected_clients:raise ValueError('Authenticated identity differs')
             backend=socket.create_connection(self.upstream,timeout=3);self.streams.append(backend)
-            row=dict(role=self.role,connection=number,TLS=stream.version(),peer_sha256=peer,upstream_bytes=0,downstream_bytes=0,opened_qpc_ns=time.perf_counter_ns(),closed=False)
+            row=dict(role=self.role,connection=number,TLS=stream.version(),peer_sha256=peer,backend_client_port=backend.getsockname()[1],upstream_bytes=0,downstream_bytes=0,opened_qpc_ns=time.perf_counter_ns(),closed=False)
             self.events.append(row)
             stream.settimeout(.2);backend.settimeout(.2)
             done=threading.Event()
@@ -91,4 +92,5 @@ class Frontend:
         active=sum(worker.is_alive() for worker in self.workers)
         if self.thread.is_alive() or active or self.errors:raise RuntimeError('TLS terminator failed clean shutdown: '+str(self.errors))
         return dict(role=self.role,mutual_TLS=True,TLS='TLSv1.3',backend='loopback-only',expected_client_sha256=self.expected_client,
+            expected_clients_sha256=sorted(self.expected_clients),
             accepted_connections=self.connections,sessions=self.events,handshake_errors=self.handshake_errors,stopped=True,active_handlers=active,active_writers=0)

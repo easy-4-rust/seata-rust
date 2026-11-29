@@ -64,3 +64,6 @@
 
 
 [宿主 mTLS 材料与握手](../phase-2/evidence/mysql-rm-host-tls/README.md)取得双版本三十六个真实进程场景证据。正确身份先完成 TLS 1.3 双向握手再转发原 TC 登记，错误 SAN/根/客户端在实际握手阶段拒绝且无原生字节/TC 连接，六类材料错误静态拒绝；私钥仅在 D 盘。各 895 passed / 423 ignored、严格宿主/MySQL Clippy 与 Windows release 检查通过。采用显式回环终结器部署模型；数据库 TLS、TLS 下恢复组合、证书更新/吊销、生产代理、权限/负载/Linux 以及完整阶段仍开放。
+
+
+[mTLS 下客户端换证恢复](../phase-2/evidence/mysql-rm-host-renewal/README.md)已取得双版本双方向四笔原 TC 事务。旧/新证书签于同一 CA，TC 信任摘要不变；真实 TLS 会话以后端端口映射到原生连接，证实首宿主用旧身份、接管者用新身份。持久 Pending、Undo 改写拒绝/原字节恢复、同 PID 同分支完成、原 Java parser 和原 TC 帧通过；各 895 passed / 424 ignored、client/host/TLS 夹具及明文生产者严格 Clippy 通过。该项是重启换证交接，证书到期/吊销、根迁移、热加载、数据库 TLS 与完整生产和后续阶段仍开放。

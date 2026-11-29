@@ -80,20 +80,61 @@ async fn run() {
         None,
     )
     .unwrap();
-    let tm = TransactionManager::builder(support::connection(endpoint), identity.clone())
-        .request_timeout(Duration::from_secs(20))
-        .build()
-        .unwrap();
+    let tm_builder = TransactionManager::builder(support::connection(endpoint), identity.clone())
+        .request_timeout(Duration::from_secs(20));
+    #[cfg(feature = "tls")]
+    let tls = std::env::var_os("SEATA_HOST_RECOVERY_TLS").map(|folder| {
+        let folder = PathBuf::from(folder);
+        seata_transport::TlsClientConfig::new(
+            "seata.example.test".into(),
+            vec![std::fs::read(folder.join("root.der")).unwrap()],
+            vec![std::fs::read(folder.join("client.der")).unwrap()],
+            std::fs::read(folder.join("client.key.der")).unwrap(),
+        )
+        .unwrap()
+    });
+    #[cfg(feature = "tls")]
+    let tm_builder = if let Some(tls) = &tls {
+        tm_builder.transport_tls(tls.clone())
+    } else {
+        tm_builder
+    };
+    #[cfg(not(feature = "tls"))]
+    assert!(
+        std::env::var_os("SEATA_HOST_RECOVERY_TLS").is_none(),
+        "TLS fixture requires TLS feature"
+    );
+    let tm = tm_builder.build().unwrap();
     let catalog = ResourceCatalog::new(1, 32767).unwrap();
     catalog.register(manager.clone()).unwrap();
     let store = FileBranchStore::open(out.join("branches.log"), options())
         .await
         .unwrap();
-    let rm = ResourceManager::builder(support::connection(endpoint), identity, catalog, store)
-        .request_timeout(Duration::from_secs(20))
-        .callback_timeout(Duration::from_secs(20))
-        .build()
-        .unwrap();
+    let rm_builder =
+        ResourceManager::builder(support::connection(endpoint), identity, catalog, store)
+            .request_timeout(Duration::from_secs(20))
+            .callback_timeout(Duration::from_secs(20));
+    #[cfg(feature = "tls")]
+    let rm_builder = if let Some(tls) = tls {
+        rm_builder.transport_tls(tls)
+    } else {
+        rm_builder
+    };
+    let rm = rm_builder.build().unwrap();
+    #[cfg(feature = "tls")]
+    if std::env::var_os("SEATA_HOST_RECOVERY_TLS").is_some() {
+        let binding = tm.peer_trust_binding().unwrap();
+        use std::fmt::Write;
+        let mut encoded = String::with_capacity(64);
+        for byte in binding {
+            write!(&mut encoded, "{byte:02x}").unwrap();
+        }
+        save(
+            &out,
+            "producer-tls.json",
+            serde_json::json!({"mutual_tls":true,"peer_trust_binding":encoded}),
+        );
+    }
     sqlx::raw_sql("DROP TABLE IF EXISTS rm_host_records; CREATE TABLE rm_host_records(id INT PRIMARY KEY,v INT NOT NULL) ENGINE=InnoDB; INSERT INTO rm_host_records VALUES(1,10)")
         .execute(&mut admin).await.unwrap();
     let cfg = TransactionConfig::builder("rm-host-recovery".into())

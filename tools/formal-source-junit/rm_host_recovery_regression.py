@@ -43,6 +43,8 @@ def run(packet):
             ('workspace',base+['test','--offline','--locked','--workspace','--all-features']),
             ('client-clippy',base+['clippy','--offline','--locked','-p','seata-client','--all-targets','--all-features','--','-D','warnings']),
             ('host-clippy',base+['clippy','--offline','--locked','-p','seata-mysql-rm-host','--all-targets','--','-D','warnings']),
+            ('tls-fixture-clippy',base+['clippy','--offline','--locked','-p','seata-transport','--features','tls','--test','tls_transport','--','-D','warnings']),
+            ('plaintext-producer-clippy',base+['clippy','--offline','--locked','-p','seata-client','--features','experimental_changed_commit','--test','live_rm_host_recovery','--','-D','warnings']),
             ('normal-host-tree',base+['tree','--offline','--locked','-p','seata-mysql-rm-host','--edges','features'])]:
             label=version+'-'+name;print(label,flush=True)
             result=subprocess.run(argv,cwd=ROOT,env=env,capture_output=True,timeout=1200,creationflags=subprocess.CREATE_NO_WINDOW)
@@ -52,7 +54,7 @@ def run(packet):
             if name=='workspace':
                 rows=re.findall(rb'test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored',result.stdout)
                 total=[sum(int(row[i]) for row in rows) for i in range(3)]
-                need(total==[895,0,423],'Unexpected workspace counts');totals[version]=total
+                need(total==[895,0,424],'Unexpected workspace counts');totals[version]=total
             if name=='normal-host-tree':need(b'experimental_changed_commit' not in result.stdout,'Normal host enabled business commit')
     need(all(sha(ROOT/name)==digest for name,digest in frozen.items()),'Frozen recovery/runtime source drift')
     save(out/'source-end.json',frozen);save(out/'result.json',dict(status='passed',totals=totals,globals=4))

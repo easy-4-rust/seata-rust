@@ -5,6 +5,8 @@ use seata_transport::TlsClientConfig;
 #[path = "support/session_peer.rs"]
 #[allow(dead_code)]
 mod peer;
+#[path = "support/renewal_pki.rs"]
+mod renewal_pki;
 #[path = "support/tls_peer.rs"]
 mod tls_peer;
 use seata_transport::{
@@ -370,6 +372,13 @@ fn export_java_tls_material() {
     ] {
         std::fs::write(folder.join(name), bytes).unwrap();
     }
+}
+
+#[test]
+#[ignore = "owned original TC host certificate renewal fixture exporter"]
+fn export_renewal_tls_material() {
+    let folder = std::path::PathBuf::from(std::env::var("SEATA_TRANSPORT_TLS_MATERIAL").unwrap());
+    renewal_pki::RenewalPki::export(&folder);
 }
 
 #[test]

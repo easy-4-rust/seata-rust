@@ -14,9 +14,10 @@ def verify(out,full=True):
         names.add(name);need(sha(out/name)==row['sha256'],'Catalog digest differs')
     need(names=={p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file() and p.name!='catalog.json'},'Catalog coverage differs')
     result=json.loads((out/'result.json').read_bytes());versions=result['versions'];directions=result['directions']
+    renewal=result['scope']=='normal-feature mTLS host renews client identity under same TC trust and recovers original Pending through Undo restore'
     if full:need(versions==['1.99','1.85'] and directions==['commit','rollback'],'Full recovery matrix missing')
     need(result['status']=='passed' and result['mocks'] is False and result['tc_sha256']==reg.JAR_SHA
-        and result['globals']==len(versions)*len(directions) and result['scope']=='normal-feature host recovers durable Pending and rejects modified Undo; exact bytes restore permits same original TC branch completion','Result scope differs')
+        and result['globals']==len(versions)*len(directions) and (renewal or result['scope']=='normal-feature host recovers durable Pending and rejects modified Undo; exact bytes restore permits same original TC branch completion'),'Result scope differs')
     for name,digest in json.loads((out/'source-inputs.json').read_bytes()).items():need(sha(ROOT/name)==digest,'Executed source differs')
     for row in json.loads((out/'dependencies.json').read_bytes()):need(sha(Path(row['path']))==row['sha256'],'Java dependency differs')
     commands=json.loads((out/'commands.json').read_bytes());need(all(c['exit_code']==0 for c in commands),'Fixture command failed')
@@ -110,6 +111,33 @@ def verify(out,full=True):
         need(all(e['connection']==first_connection and e['error_type']=='ConnectionResetError' and e['winerror']==10054 and e['pending_bytes']==0 for e in errors),'Unattributed or truncated stream error')
         proxy=json.loads((folder/'proxy-result.json').read_bytes())
         need(len(proxy['errors'])==len(errors) and not proxy['field_translation'] and not proxy['fault_injection'],'Proxy source differs')
+        if renewal:
+            tls=json.loads((folder/'transport-tls.json').read_bytes())
+            old=sha(out/'certificates/client.der');new=sha(out/'certificates/renewed-client.der')
+            need(old!=new and tls['expected_clients_sha256']==sorted([old,new]),'Certificate renewal did not change identity')
+            need(tls['mutual_TLS'] and tls['TLS']=='TLSv1.3' and tls['stopped'] and not tls['handshake_errors'] and tls['active_handlers']==tls['active_writers']==0,'Renewal TLS lifecycle differs')
+            connections={e['connection']:e['client_port'] for e in events if e['event']=='connected'}
+            sessions=tls['sessions']
+            need(len(sessions)==tls['accepted_connections']==len(connections),'Native/TLS connection coverage differs')
+            for session in sessions:
+                need(session['TLS']=='TLSv1.3' and session['closed'] and session['upstream_bytes']>0 and session['downstream_bytes']>0,'Incomplete actual TLS session')
+                mapped=[connection for connection,port in connections.items() if port==session['backend_client_port']]
+                need(len(mapped)==1,'Cannot attribute TLS session to actual TC stream')
+                connection=mapped[0]
+                need(session['peer_sha256']==(new if connection==second_connection else old),'Unexpected certificate on native stream')
+            document=json.loads((folder/'client.json').read_bytes());need(document['transport']=='mutual_tls','Host transport downgraded')
+            first=json.loads((folder/'host-one-host.json').read_bytes());second=json.loads((folder/'host-two-host.json').read_bytes())
+            first_tls=first['tc_tls'];second_tls=second['tc_tls']
+            need(first_tls['server_name']==second_tls['server_name']=='seata.example.test' and first_tls['roots_der']==second_tls['roots_der'],'TC trust boundary changed during renewal')
+            need(sha(Path(first_tls['roots_der'][0]))==sha(out/'certificates/root.der') and sha(Path(first_tls['certificate_chain_der'][0]))==old
+                and sha(Path(second_tls['certificate_chain_der'][0]))==new and first_tls['private_key_der']!=second_tls['private_key_der'],'Certificate/key replacement differs')
+            need(Path(first_tls['private_key_der']).read_bytes()!=Path(second_tls['private_key_der']).read_bytes(),'Renewal reused old private key')
+            need(json.loads((folder/'producer-tls.json').read_bytes())==dict(mutual_tls=True,peer_trust_binding=(out/'certificates/peer-trust-binding.bin').read_bytes().hex()),'Producer TC trust differs')
+    if renewal:
+        material=json.loads((out/'tls-material.json').read_bytes())
+        need(material['private_keys_only_in_D'] and Path(material['path']).drive.upper()=='D:','Private material location differs')
+        for row in material['certificates']:need(sha(out/row['path'])==row['sha256'],'Renewal public material differs')
+        need(not any('key.der' in name or 'key.pem' in name for name in names),'Private material entered evidence')
     print('HOST_RECOVERY_VERIFIED '+str(out),flush=True)
 
 
