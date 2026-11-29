@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[Linux 正常宿主强杀、原 TC 与原 Undo](phase-2/evidence/linux-rm-host-recovery/README.md)补齐 Rust 1.99 的 Linux 原 TC 提交/回滚两笔、正常功能 RM 宿主两代恢复。第一宿主真实 SIGKILL 退出 137，Pending 日志重开；第二宿主对改写 Undo 返回 9/1 次原可重试失败，原字节恢复后同分支成功，日志追加 Completed。两次真实 SIGTERM 退出 0、监听关闭及原 Java parser 通过，六项重算摘要反例被拒绝。仅新增验收工具/证据；Rust 1.85 Linux、Linux TLS 组合、独立主机/systemd、长负载和完整 WP07/Phase 5–7 继续开放。
+
 [Linux/MySQL 摘要恢复与原分支回调](phase-2/evidence/linux-mysql-recovery/README.md)已通过 Rust 1.99 的真实 Linux/MySQL 现场：新用例、原 Undo/RM 恢复及库测试合计 96 passed / 7 ignored，另明确排除一个 Windows 子程序路径用例。合法等长 Undo 改写由独立恢复进程及原 RM 回调拒绝；恢复原字节后另一进程观察 Applied，同一分支完成补偿并保留原 Guard。双 Windows 目标各 73 passed / 32 ignored、严格 Clippy 及五项重算摘要反例通过。仅改测试/夹具和运行器，Rust 1.85 Linux、原 TC 的 Linux 数据库联合验收、强杀宿主重启和完整 WP07/Phase 5–7 继续开放。
 
 [Linux 原生执行与真实信号](phase-2/evidence/linux-runtime/README.md)补齐 Rust 1.99 GNU ELF 在既有 Ubuntu 容器中的组件运行：29 个协议/传输/TM 测试程序共 232 passed / 12 ignored，另执行 SIGINT/SIGTERM 两项独立 PID 1 生命周期，各两次真实信号。原 Commit 保持、排空和 EOF 通过，五项重算目录摘要的证据反例均拒绝。使用既有工具/目标/镜像，无生产源码或锁修改；Rust 1.85 Linux、MySQL/RM Linux 恢复、systemd 和生产长负载仍开放，未关闭完整 WP07 或 Phase 5–7。

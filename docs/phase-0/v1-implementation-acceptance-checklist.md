@@ -1,5 +1,7 @@
 # Seata-Rust V1 — Implementation Acceptance Checklist and Dependency Plan
 
+Linux 正常宿主增量（2026-11-30）：[原 TC、rbatis 与真实强杀重启](../phase-2/evidence/linux-rm-host-recovery/README.md)通过 Rust 1.99 的 Linux 提交/回滚两笔。正常功能宿主 SIGKILL 后复用原 Pending，改写 Undo 的原回调失败，原字节恢复后同分支完成；两次 SIGTERM 清理、监听关闭及原 Java parser 通过。生产 Rust 和默认实验提交门槛未改；Rust 1.85 Linux、Linux TLS 组合、systemd/独立主机、长负载及完整 WP07/后续阶段继续开放。
+
 Linux/MySQL 增量（2026-11-30）：[原字节摘要、独立进程及原分支回调](../phase-2/evidence/linux-mysql-recovery/README.md)通过 Rust 1.99 的实际 Linux/MySQL 96 passed / 7 ignored，另明确排除一个 Windows 子程序路径用例。改写恢复与回调保持可重试失败，原字节恢复后同分支完成并保留 Guard；生产 Rust 与默认实验门槛未改。双 Windows 目标回归/严格检查通过；Rust 1.85 Linux、原 Java TC 的 Linux 联合数据库现场、强杀宿主重启及完整 WP07/后续阶段仍开放。
 
 Linux 组件增量（2026-11-30）：[实际 GNU ELF 运行证据](../phase-2/evidence/linux-runtime/README.md)通过 Rust 1.99 的协议/传输/TM 29 个测试程序（232 passed / 12 ignored），另有真实 SIGINT/SIGTERM 各两次送达与原 Commit 排空。编译宿主仍为 Windows；Rust 1.85 Linux、MySQL/RM 恢复和完整 WP07/后续 Phase 5–7 继续开放。

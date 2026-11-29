@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[Linux 正常宿主强杀恢复](docs/phase-2/evidence/linux-rm-host-recovery/README.md)：Rust 1.99 的正常功能 RM 宿主、rbatis 生产者、原 Java TC 与 MySQL 实际 Linux 提交/回滚两笔通过。两次 SIGKILL 后原 Pending 重开，改写 Undo 被原 TC 回调拒绝，原字节恢复后同分支完成；两次 SIGTERM 清理及原 Java Undo parser 通过。生产实现与实验门槛未改；Rust 1.85 Linux 和完整生产门禁仍开放。
+
 [Linux/MySQL 摘要恢复](docs/phase-2/evidence/linux-mysql-recovery/README.md)：Rust 1.99 实际 Linux/MySQL 96 passed / 7 ignored；独立恢复进程拒绝合法等长 Undo 改写，恢复原字节后另一进程观察 Applied，原 RM 同分支回调完成并保留原 Guard。双 Windows 目标回归及严格检查通过，生产实现未改；Rust 1.85 Linux 与完整生产验收仍开放。
 
 [Linux 组件与真实信号验收](docs/phase-2/evidence/linux-runtime/README.md)：Rust 1.99 GNU ELF 在既有 Ubuntu 容器中实际运行，29 个协议/传输/TM 测试程序 232 passed / 12 ignored，另有 SIGINT、SIGTERM 重复信号与原事务排空两项通过。没有修改生产实现；Rust 1.85 Linux 和完整生产门禁继续开放。
