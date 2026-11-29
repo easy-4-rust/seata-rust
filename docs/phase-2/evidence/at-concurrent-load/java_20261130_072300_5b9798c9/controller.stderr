@@ -1,0 +1,37 @@
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\at_concurrent_java.py", line 106, in <module>
+    parser=argparse.ArgumentParser();parser.add_argument('--rust',choices=['1.99','1.85']);parser.add_argument('--concurrency',type=int,choices=[1,4,8]);parser.add_argument('--rounds',type=int,default=8);parser.add_argument('--minimum-active-seconds',type=int,default=0);args=parser.parse_args();run([args.rust] if args.rust else ['1.99','1.85'],[args.concurrency] if args.concurrency else [1,4,8],args.rounds,args.minimum_active_seconds)
+                                                                                                                                                                                                                                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\at_concurrent_java.py", line 81, in run
+    need(value.returncode==0,'Original Java AT load case failed: '+(value.stdout+value.stderr)[-2200:].decode(errors='replace'))
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\inventory_rebuilt.py", line 29, in need
+    raise ValueError(message)
+ValueError: Original Java AT load case failed: 
+running 1 test
+test original_java_tc_at_concurrent_load has been running for over 60 seconds
+test original_java_tc_at_concurrent_load ... FAILED
+
+failures:
+
+failures:
+    original_java_tc_at_concurrent_load
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 70.81s
+
+
+thread 'tokio-rt-worker' panicked at crates\seata_db_mysql\tests\live_at_load_java.rs:221:97:
+called `Result::unwrap()` on an `Err` value: UnknownOutcome { operation: Rollback, xid: Some(Xid { bytes: 36, .. }), source: UnknownOutcome { generation: ConnectionGeneration(2), request_id: 186, reason: ConnectionClosed }, recovery: Some(RecoveryToken { .. }) }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'tokio-rt-worker' panicked at crates\seata_db_mysql\tests\live_at_load_java.rs:221:97:
+called `Result::unwrap()` on an `Err` value: UnknownOutcome { operation: Rollback, xid: Some(Xid { bytes: 36, .. }), source: UnknownOutcome { generation: ConnectionGeneration(2), request_id: 193, reason: ConnectionClosed }, recovery: Some(RecoveryToken { .. }) }
+
+thread 'tokio-rt-worker' panicked at crates\seata_db_mysql\tests\live_at_load_java.rs:221:97:
+called `Result::unwrap()` on an `Err` value: UnknownOutcome { operation: Rollback, xid: Some(Xid { bytes: 36, .. }), source: UnknownOutcome { generation: ConnectionGeneration(2), request_id: 189, reason: ConnectionClosed }, recovery: Some(RecoveryToken { .. }) }
+
+thread 'tokio-rt-worker' panicked at crates\seata_db_mysql\tests\live_at_load_java.rs:221:97:
+called `Result::unwrap()` on an `Err` value: UnknownOutcome { operation: Rollback, xid: Some(Xid { bytes: 36, .. }), source: UnknownOutcome { generation: ConnectionGeneration(2), request_id: 190, reason: ConnectionClosed }, recovery: Some(RecoveryToken { .. }) }
+
+thread 'original_java_tc_at_concurrent_load' panicked at crates\seata_db_mysql\tests\live_at_load_java.rs:266:17:
+original branch terminal/TC cleanup
+

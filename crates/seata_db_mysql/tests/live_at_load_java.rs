@@ -63,9 +63,17 @@ fn registration() -> RegistrationIdentity {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 #[ignore = "requires owned original Java TC and MySQL; run at_concurrent_java.py"]
 async fn original_java_tc_at_concurrent_load() {
-    tokio::time::timeout(Duration::from_secs(180), run())
+    tokio::time::timeout(Duration::from_secs(load_rounds() as u64 * 10 + 180), run())
         .await
         .expect("bounded load run");
+}
+
+fn load_rounds() -> usize {
+    let rounds = std::env::var("SEATA_AT_LOAD_ROUNDS")
+        .map(|value| value.parse::<usize>().expect("numeric bounded load rounds"))
+        .unwrap_or(8);
+    assert!((8..=512).contains(&rounds), "load rounds must be 8..=512");
+    rounds
 }
 
 async fn run() {
@@ -74,7 +82,7 @@ async fn run() {
         .parse()
         .unwrap();
     assert!([1, 4, 8].contains(&concurrency));
-    let rounds = 8;
+    let rounds = load_rounds();
     let out = PathBuf::from(std::env::var("SEATA_AT_LOAD_OUT").unwrap());
     let mut admin = owned_mysql::admin().await;
     let database: String = sqlx::query_scalar("SELECT DATABASE()")
@@ -144,7 +152,8 @@ async fn run() {
         .unwrap();
     let store = FileBranchStore::open(
         out.join("branches.log"),
-        JournalOptions::new(256, 16777216, 65536, 32).unwrap(),
+        // 明确保留全部原身份；扩大本次夹具预算，不通过驱逐 Completed 来隐藏持续增长。
+        JournalOptions::new((concurrency * rounds).max(256), 16777216, 65536, 32).unwrap(),
     )
     .await
     .unwrap();

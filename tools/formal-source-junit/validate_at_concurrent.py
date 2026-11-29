@@ -1,11 +1,22 @@
 """Independent finite AT load verification; no performance SLA is inferred."""
-import argparse, copy, json, math, struct, zlib
+import argparse, copy, hashlib, json, math, struct, zipfile, zlib
 from pathlib import Path
 from inventory_rebuilt import ROOT, need, sha, save
-from validate_structured_logs import catalog, sources
+from validate_structured_logs import catalog
 from validate_tcc_joint_crash import frames
 from validate_xa_managed import string
 from xa_managed_java_faults import guard
+
+
+def executed_sources(folder):
+    rows=load(folder/'source-inputs.json')
+    with zipfile.ZipFile(folder/'source-inputs.zip') as archive:
+        need(set(archive.namelist())=={r['path'] for r in rows},'Source archive inventory differs')
+        for row in rows:
+            need(hashlib.sha256(archive.read(row['path'])).hexdigest()==row['sha256'],'Executed source archive drift')
+            # 控制器核对实际执行快照，不把后续轮数/输入收集修订套用到旧现场。
+            actual=folder/'at_concurrent_java.py' if row['path']=='tools/formal-source-junit/at_concurrent_java.py' else ROOT/row['path']
+            need(sha(actual)==row['sha256'],'Final product/helper source drift')
 
 
 def load(path):
@@ -41,10 +52,11 @@ def journal(data, transactions, resource):
     need(pos == len(data) and set(states) == set(identities) and set(states.values()) == {3}, 'Some branch not durably Completed')
 
 
-def case(folder, version, concurrency, changes=None):
+def case(folder, version, concurrency, changes=None, rounds=8):
     changes = changes or {}; prefix = version + '-c' + str(concurrency); root = folder/prefix
-    proof = changes.get('proof', load(root/'observations/result.json')); txs = proof['transactions']; count = concurrency*8
-    need(proof['status'] == 'AT_CONCURRENT_LOAD_VERIFIED' and proof['concurrency'] == concurrency and proof['rounds'] == 8 and proof['tc_remaining'] == [0,0,0] and proof['tm_closed'] is True, 'Load scope or cleanup changed')
+    need(8<=rounds<=512,'Invalid requested load rounds')
+    proof = changes.get('proof', load(root/'observations/result.json')); txs = proof['transactions']; count = concurrency*rounds
+    need(proof['status'] == 'AT_CONCURRENT_LOAD_VERIFIED' and proof['concurrency'] == concurrency and proof['rounds'] == rounds and proof['tc_remaining'] == [0,0,0] and proof['tm_closed'] is True, 'Load scope or cleanup changed')
     need(len(txs) == count and [t['id'] for t in txs] == list(range(1,count+1)), 'Missing/duplicate load transaction')
     need(len({t['xid'] for t in txs}) == len({t['branch_id'] for t in txs}) == count and all(t['branch_id'] > 0 and t['commit'] == (t['id'] % 2 == 0) for t in txs), 'Transaction identity/direction changed')
     for t in txs:
@@ -107,7 +119,7 @@ def case(folder, version, concurrency, changes=None):
         need(terminal, 'Original branch never received success')
         logs=changes.get('logs',(root/'tc-stdout.log').read_bytes())
         need((('Commit' if t['commit'] else 'Rollback')+' branch transaction successfully, xid = '+xid+' branchId = '+str(branch)).encode() in logs, 'Original TC did not confirm branch success')
-    for number in range(8):
+    for number in range(rounds):
         checkpoint = changes.get('round-'+str(number),load(root/('observations/round-'+str(number)+'.json')))
         expected = txs[number*concurrency:(number+1)*concurrency]
         need(checkpoint['round'] == number and checkpoint['concurrency'] == concurrency and len(checkpoint['identities']) == len(checkpoint['snapshots']) == concurrency, 'Actual overlap checkpoint missing')
@@ -134,11 +146,12 @@ def case(folder, version, concurrency, changes=None):
                 rollback_retrying=sum(t['observed_end_status']=='RollbackRetrying' for t in txs))
 
 
-def verify(folder, digest):
-    catalog(folder,digest); sources(folder); result = load(folder/'result.json')
-    need(result['status'] == 'ORIGINAL_JAVA_TC_AT_CONCURRENT_LOAD_VERIFIED' and result['Java_pin'] == guard.reg.PIN and result['Java_jar_sha256'] == guard.reg.JAR_SHA and result['rounds_per_level'] == 8 and result['whole_plan_complete'] is False and result['production_capacity_certified'] is False, 'Incorrect scope/pinned Java')
+def verify(folder, digest, expected_rounds=8):
+    catalog(folder,digest); executed_sources(folder); result = load(folder/'result.json')
+    need(8<=expected_rounds<=512,'Invalid expected load rounds')
+    need(result['status'] == 'ORIGINAL_JAVA_TC_AT_CONCURRENT_LOAD_VERIFIED' and result['Java_pin'] == guard.reg.PIN and result['Java_jar_sha256'] == guard.reg.JAR_SHA and result['rounds_per_level'] == expected_rounds and result['whole_plan_complete'] is False and result['production_capacity_certified'] is False, 'Incorrect scope/pinned Java')
     need(result['Rust_versions'] and set(result['Rust_versions']) <= {'1.99','1.85'} and result['concurrency_levels'] and set(result['concurrency_levels']) <= {1,4,8}, 'Invalid toolchain/load scope')
-    need(result['actual_global_transactions'] == 8*sum(result['concurrency_levels'])*len(result['Rust_versions']), 'Actual load count differs')
+    need(result['actual_global_transactions'] == expected_rounds*sum(result['concurrency_levels'])*len(result['Rust_versions']), 'Actual load count differs')
     need(all(r['exit_code'] == (1 if r['label']=='confirm-removed' else 0) for r in load(folder/'commands.json')) and load(folder/'cleanup.json')['owned_container_removed'] is True, 'Command failed/owned container remains')
     need((folder/'java-pin.stdout').read_text().strip() == guard.reg.PIN, 'Wrong original Java checkout')
     binding=load(folder/'auth-binding.json')
@@ -149,7 +162,7 @@ def verify(folder, digest):
     create=next(r['argv'] for r in load(folder/'commands.json') if r['label']=='create'); label=create[create.index('--label')+1]; key,value=label.split('=',1)
     mount=create[create.index('--mount')+1]; source=mount.split('source=',1)[1].split(',target=',1)[0]
     need(final[0]['Config']['Labels'][key]==value and any(m['Destination']=='/var/lib/mysql' and m['Source'].replace('\\','/').casefold()==source.casefold() for m in final[0]['Mounts']), 'Owned data mount/owner differs')
-    return [case(folder,v,c) for v in result['Rust_versions'] for c in result['concurrency_levels']]
+    return [case(folder,v,c,rounds=expected_rounds) for v in result['Rust_versions'] for c in result['concurrency_levels']]
 
 
 def weakenings(folder):

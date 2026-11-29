@@ -1,0 +1,272 @@
+¨€¨€¨€¨€¨€¨€¨€¨[¨€¨€¨€¨€¨€¨€¨€¨[ ¨€¨€¨€¨€¨€¨[ ¨€¨€¨€¨€¨€¨€¨€¨€¨[ ¨€¨€¨€¨€¨€¨[
+¨€¨€¨X¨T¨T¨T¨T¨a¨€¨€¨X¨T¨T¨T¨T¨a¨€¨€¨X¨T¨T¨€¨€¨[¨^¨T¨T¨€¨€¨X¨T¨T¨a¨€¨€¨X¨T¨T¨€¨€¨[
+¨€¨€¨€¨€¨€¨€¨€¨[¨€¨€¨€¨€¨€¨[  ¨€¨€¨€¨€¨€¨€¨€¨U   ¨€¨€¨U   ¨€¨€¨€¨€¨€¨€¨€¨U
+¨^¨T¨T¨T¨T¨€¨€¨U¨€¨€¨X¨T¨T¨a  ¨€¨€¨X¨T¨T¨€¨€¨U   ¨€¨€¨U   ¨€¨€¨X¨T¨T¨€¨€¨U
+¨€¨€¨€¨€¨€¨€¨€¨U¨€¨€¨€¨€¨€¨€¨€¨[¨€¨€¨U  ¨€¨€¨U   ¨€¨€¨U   ¨€¨€¨U  ¨€¨€¨U
+¨^¨T¨T¨T¨T¨T¨T¨a¨^¨T¨T¨T¨T¨T¨T¨a¨^¨T¨a  ¨^¨T¨a   ¨^¨T¨a   ¨^¨T¨a  ¨^¨T¨a
+
+
+07:32:08.541  INFO --- [                     main] [der$InnerEnhancedServiceLoader] [lExtensionDefinition]  [] : Ignore load compatible class io.seata.config.ExtConfigurationProvider, because is not assignable from origin type org.apache.seata.config.ExtConfigurationProvider
+07:32:08.605  INFO --- [                     main] [ta.config.ConfigurationFactory] [                load]  [] : load Configuration from :FileConfiguration$$EnhancerByCGLIB$$9e6bf6fd
+07:32:08.635  INFO --- [                     main] [seata.server.ServerApplication] [         logStarting]  [] : Starting ServerApplication v2.8.0-SNAPSHOT using Java 17.0.12 with PID 37004 (E:\workspaces\workspace-github-easy-4-rust\seata-java-phase09-oracle\server\target\seata-server.jar started by hnxyh in E:\codex-builds\seata-at-load-20261130_073148_da32d7bf\1.99-c1)
+07:32:08.635  INFO --- [                     main] [seata.server.ServerApplication] [ogStartupProfileInfo]  [] : No active profile set, falling back to 1 default profile: "default"
+07:32:09.834  WARN --- [                     main] [read.ThreadPoolExecutorFactory] [        loadOptional]  [] : Virtual thread pool SPI provider 'virtual' is not available on the classpath. Virtual threads cannot be used.
+07:32:09.860  INFO --- [                     main] [rver.lock.LockerManagerFactory] [                init]  [] : use lock store mode: db
+07:32:10.169  INFO --- [                     main] [seata.server.ServerApplication] [          logStarted]  [] : Started ServerApplication in 2.381 seconds (process running for 3.737)
+07:32:10.311 ERROR --- [                     main] [trics.exporter.ExporterFactory] [     getInstanceList]  [] : not support metrics exporter type: prometheus
+==> 
+org.apache.seata.common.loader.EnhancedServiceNotFoundException: not found service provider for : org.apache.seata.metrics.exporter.Exporter caused by java.lang.IllegalStateException: Extension instance(definition: org.apache.seata.common.loader.ExtensionDefinition@28fd7a91, class: interface org.apache.seata.metrics.exporter.Exporter)  could not be instantiated: null
+	at org.apache.seata.common.loader.EnhancedServiceLoader$InnerEnhancedServiceLoader.createNewExtension(EnhancedServiceLoader.java:505)
+	at org.apache.seata.common.loader.EnhancedServiceLoader$InnerEnhancedServiceLoader.getExtensionInstance(EnhancedServiceLoader.java:486)
+	at org.apache.seata.common.loader.EnhancedServiceLoader$InnerEnhancedServiceLoader.loadExtension(EnhancedServiceLoader.java:460)
+	at org.apache.seata.common.loader.EnhancedServiceLoader$InnerEnhancedServiceLoader.load(EnhancedServiceLoader.java:351)
+	at org.apache.seata.common.loader.EnhancedServiceLoader$InnerEnhancedServiceLoader.access$200(EnhancedServiceLoader.java:282)
+	at org.apache.seata.common.loader.EnhancedServiceLoader.load(EnhancedServiceLoader.java:122)
+	at org.apache.seata.common.loader.EnhancedServiceLoader.load(EnhancedServiceLoader.java:106)
+	at org.apache.seata.metrics.exporter.ExporterFactory.getInstanceList(ExporterFactory.java:51)
+	at org.apache.seata.server.metrics.MetricsManager.init(MetricsManager.java:57)
+	at org.apache.seata.server.Server.start(Server.java:78)
+	at org.apache.seata.server.ServerRunner.run(ServerRunner.java:62)
+	at org.springframework.boot.SpringApplication.lambda$callRunner$1(SpringApplication.java:792)
+	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82)
+	at org.springframework.util.function.ThrowingConsumer.accept(ThrowingConsumer.java:60)
+	at org.springframework.util.function.ThrowingConsumer$1.accept(ThrowingConsumer.java:86)
+	at org.springframework.boot.SpringApplication.callRunner(SpringApplication.java:800)
+	at org.springframework.boot.SpringApplication.callRunner(SpringApplication.java:791)
+	at org.springframework.boot.SpringApplication.lambda$callRunners$0(SpringApplication.java:776)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:183)
+	at java.base/java.util.stream.SortedOps$SizedRefSortingSink.end(SortedOps.java:357)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:510)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:150)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:173)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596)
+	at org.springframework.boot.SpringApplication.callRunners(SpringApplication.java:776)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:328)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1365)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1354)
+	at org.apache.seata.server.ServerApplication.main(ServerApplication.java:30)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:106)
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:64)
+	at org.springframework.boot.loader.launch.PropertiesLauncher.main(PropertiesLauncher.java:580)
+Caused by: java.lang.reflect.InvocationTargetException
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:480)
+	at org.apache.seata.common.loader.EnhancedServiceLoader$InnerEnhancedServiceLoader.initInstance(EnhancedServiceLoader.java:731)
+	at org.apache.seata.common.loader.EnhancedServiceLoader$InnerEnhancedServiceLoader.createNewExtension(EnhancedServiceLoader.java:501)
+	... 37 more
+Caused by: java.net.BindException: Address already in use: bind
+	at java.base/sun.nio.ch.Net.bind0(Native Method)
+	at java.base/sun.nio.ch.Net.bind(Net.java:555)
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.netBind(ServerSocketChannelImpl.java:337)
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.bind(ServerSocketChannelImpl.java:294)
+	at java.base/sun.nio.ch.ServerSocketAdaptor.bind(ServerSocketAdaptor.java:89)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl.<init>(ServerImpl.java:142)
+	at jdk.httpserver/sun.net.httpserver.HttpServerImpl.<init>(HttpServerImpl.java:50)
+	at jdk.httpserver/sun.net.httpserver.DefaultHttpServerProvider.createHttpServer(DefaultHttpServerProvider.java:35)
+	at jdk.httpserver/com.sun.net.httpserver.HttpServer.create(HttpServer.java:150)
+	at io.prometheus.client.exporter.HTTPServer.<init>(HTTPServer.java:396)
+	at org.apache.seata.metrics.exporter.prometheus.PrometheusExporter.<init>(PrometheusExporter.java:55)
+	... 44 more
+
+Caused by: java.lang.IllegalStateException: Extension instance(definition: org.apache.seata.common.loader.ExtensionDefinition@28fd7a91, class: interface org.apache.seata.metrics.exporter.Exporter)  could not be instantiated: null
+	at org.apache.seata.common.loader.EnhancedServiceLoader$InnerEnhancedServiceLoader.createNewExtension(EnhancedServiceLoader.java:505)
+	at org.apache.seata.common.loader.EnhancedServiceLoader$InnerEnhancedServiceLoader.getExtensionInstance(EnhancedServiceLoader.java:486)
+	at org.apache.seata.common.loader.EnhancedServiceLoader$InnerEnhancedServiceLoader.loadExtension(EnhancedServiceLoader.java:460)
+	at org.apache.seata.common.loader.EnhancedServiceLoader$InnerEnhancedServiceLoader.load(EnhancedServiceLoader.java:351)
+	at org.apache.seata.common.loader.EnhancedServiceLoader$InnerEnhancedServiceLoader.access$200(EnhancedServiceLoader.java:282)
+	at org.apache.seata.common.loader.EnhancedServiceLoader.load(EnhancedServiceLoader.java:122)
+	at org.apache.seata.common.loader.EnhancedServiceLoader.load(EnhancedServiceLoader.java:106)
+	at org.apache.seata.metrics.exporter.ExporterFactory.getInstanceList(ExporterFactory.java:51)
+	at org.apache.seata.server.metrics.MetricsManager.init(MetricsManager.java:57)
+	at org.apache.seata.server.Server.start(Server.java:78)
+	at org.apache.seata.server.ServerRunner.run(ServerRunner.java:62)
+	at org.springframework.boot.SpringApplication.lambda$callRunner$1(SpringApplication.java:792)
+	at org.springframework.util.function.ThrowingConsumer$1.acceptWithException(ThrowingConsumer.java:82)
+	at org.springframework.util.function.ThrowingConsumer.accept(ThrowingConsumer.java:60)
+	at org.springframework.util.function.ThrowingConsumer$1.accept(ThrowingConsumer.java:86)
+	at org.springframework.boot.SpringApplication.callRunner(SpringApplication.java:800)
+	at org.springframework.boot.SpringApplication.callRunner(SpringApplication.java:791)
+	at org.springframework.boot.SpringApplication.lambda$callRunners$0(SpringApplication.java:776)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:183)
+	at java.base/java.util.stream.SortedOps$SizedRefSortingSink.end(SortedOps.java:357)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:510)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateSequential(ForEachOps.java:150)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential(ForEachOps.java:173)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)
+	at java.base/java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596)
+	at org.springframework.boot.SpringApplication.callRunners(SpringApplication.java:776)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:328)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1365)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1354)
+	at org.apache.seata.server.ServerApplication.main(ServerApplication.java:30)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:106)
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:64)
+	at org.springframework.boot.loader.launch.PropertiesLauncher.main(PropertiesLauncher.java:580)
+Caused by: java.lang.reflect.InvocationTargetException
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:480)
+	at org.apache.seata.common.loader.EnhancedServiceLoader$InnerEnhancedServiceLoader.initInstance(EnhancedServiceLoader.java:731)
+	at org.apache.seata.common.loader.EnhancedServiceLoader$InnerEnhancedServiceLoader.createNewExtension(EnhancedServiceLoader.java:501)
+	... 37 common frames omitted
+Caused by: java.net.BindException: Address already in use: bind
+	at java.base/sun.nio.ch.Net.bind0(Native Method)
+	at java.base/sun.nio.ch.Net.bind(Net.java:555)
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.netBind(ServerSocketChannelImpl.java:337)
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.bind(ServerSocketChannelImpl.java:294)
+	at java.base/sun.nio.ch.ServerSocketAdaptor.bind(ServerSocketAdaptor.java:89)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl.<init>(ServerImpl.java:142)
+	at jdk.httpserver/sun.net.httpserver.HttpServerImpl.<init>(HttpServerImpl.java:50)
+	at jdk.httpserver/sun.net.httpserver.DefaultHttpServerProvider.createHttpServer(DefaultHttpServerProvider.java:35)
+	at jdk.httpserver/com.sun.net.httpserver.HttpServer.create(HttpServer.java:150)
+	at io.prometheus.client.exporter.HTTPServer.<init>(HTTPServer.java:396)
+	at org.apache.seata.metrics.exporter.prometheus.PrometheusExporter.<init>(PrometheusExporter.java:55)
+	... 44 common frames omitted
+ <==
+07:32:10.656  INFO --- [                     main] [a.server.session.SessionHolder] [                init]  [] : use session store mode: db
+07:32:10.861  INFO --- [                     main] [aba.druid.pool.DruidDataSource] [                init]  [] : {dataSource-1} inited
+07:32:11.026  INFO --- [                     main] [rpc.netty.NettyServerBootstrap] [               start]  [] : Server started, service listen port: 53553
+07:32:11.038  INFO --- [                     main] [ache.seata.server.ServerRunner] [                 run]  [] : 
+ you can visit seata console UI on namingserver. 
+ log path: E:/codex-builds/seata-at-load-20261130_073148_da32d7bf/1.99-c1/logs.
+07:32:11.038  INFO --- [                     main] [ache.seata.server.ServerRunner] [                 run]  [] : seata server started in 859 millSeconds
+07:32:38.845  INFO --- [rverHandlerThread_1_1_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='phase0-local-only'},channel:[id: 0x74aae33f, L:/127.0.0.1:53553 - R:/127.0.0.1:55319],client version:1.1.0
+07:32:38.847  INFO --- [ttyServerNIOWorker_1_2_48] [rocessor.server.RegTmProcessor] [      onRegTmMessage]  [] : TM register success,message:RegisterTMRequest{version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='phase0-local-only'},channel:[id: 0x7a8d9649, L:/127.0.0.1:53553 - R:/127.0.0.1:55320],client version:1.1.0,client protocol-version:null
+07:32:38.851  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='bounded-at-load', timeout=90000}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:38.889  INFO --- [rverHandlerThread_1_2_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [198.18.0.1:53553:4045082630854352897] : Begin new global transaction applicationId: phase0-auth,transactionServiceGroup: default_tx_group, transactionName: bounded-at-load,timeout:90000,xid:198.18.0.1:53553:4045082630854352897
+07:32:38.889  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='198.18.0.1:53553:4045082630854352897', extraData='null', resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:39.014  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='198.18.0.1:53553:4045082630854352897', branchType=AT, resourceId='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', lockKey='undo_work:1;undo_work:10001;undo_work:20001', applicationData='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:39.049  INFO --- [rverHandlerThread_1_3_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [198.18.0.1:53553:4045082630854352897] : Register branch successfully, xid = 198.18.0.1:53553:4045082630854352897, branchId = 4045082630854352900, resourceId = jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791 ,lockKeys = undo_work:1;undo_work:10001;undo_work:20001
+07:32:39.050  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=4045082630854352900, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:39.378  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchReportRequest{xid='198.18.0.1:53553:4045082630854352897', branchId=4045082630854352900, resourceId='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', status=PhaseOne_Done, applicationData='null', branchType=AT}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:39.390  INFO --- [rverHandlerThread_1_4_500] [erver.coordinator.AbstractCore] [        branchReport]  [198.18.0.1:53553:4045082630854352897] : Report branch status successfully, xid = 198.18.0.1:53553:4045082630854352897, branchId = 4045082630854352900
+07:32:39.390  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchReportResponse{resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:39.396  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalRollbackRequest{xid='198.18.0.1:53553:4045082630854352897', extraData='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:39.717  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRollbackResponse{xid='198.18.0.1:53553:4045082630854352897', branchId=4045082630854352900, branchStatus=PhaseTwo_Rollbacked, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:39.732  INFO --- [rverHandlerThread_1_5_500] [server.coordinator.DefaultCore] [a$doGlobalRollback$3]  [198.18.0.1:53553:4045082630854352897] : Rollback branch transaction successfully, xid = 198.18.0.1:53553:4045082630854352897 branchId = 4045082630854352900
+07:32:39.732  INFO --- [rverHandlerThread_1_5_500] [server.coordinator.DefaultCore] [    doGlobalRollback]  [198.18.0.1:53553:4045082630854352897] : Rollback global transaction successfully, xid = 198.18.0.1:53553:4045082630854352897.
+07:32:39.732  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalRollbackResponse{globalStatus=Rollbacked, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:40.448  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [    doGlobalRollback]  [198.18.0.1:53553:4045082630854352897] : Rollback global transaction successfully, xid = 198.18.0.1:53553:4045082630854352897.
+07:32:40.455  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='bounded-at-load', timeout=90000}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:40.463  INFO --- [rverHandlerThread_1_6_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [198.18.0.1:53553:4045082630854352905] : Begin new global transaction applicationId: phase0-auth,transactionServiceGroup: default_tx_group, transactionName: bounded-at-load,timeout:90000,xid:198.18.0.1:53553:4045082630854352905
+07:32:40.463  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='198.18.0.1:53553:4045082630854352905', extraData='null', resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:40.555  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='198.18.0.1:53553:4045082630854352905', branchType=AT, resourceId='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', lockKey='undo_work:10002;undo_work:2;undo_work:20002', applicationData='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:40.575  INFO --- [rverHandlerThread_1_7_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [198.18.0.1:53553:4045082630854352905] : Register branch successfully, xid = 198.18.0.1:53553:4045082630854352905, branchId = 4045082630854352907, resourceId = jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791 ,lockKeys = undo_work:10002;undo_work:2;undo_work:20002
+07:32:40.576  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=4045082630854352907, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:40.845  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchReportRequest{xid='198.18.0.1:53553:4045082630854352905', branchId=4045082630854352907, resourceId='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', status=PhaseOne_Done, applicationData='null', branchType=AT}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:40.852  INFO --- [rverHandlerThread_1_8_500] [erver.coordinator.AbstractCore] [        branchReport]  [198.18.0.1:53553:4045082630854352905] : Report branch status successfully, xid = 198.18.0.1:53553:4045082630854352905, branchId = 4045082630854352907
+07:32:40.852  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchReportResponse{resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:40.858  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalCommitRequest{xid='198.18.0.1:53553:4045082630854352905', extraData='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:40.872  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalCommitResponse{globalStatus=Committed, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:41.130  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchCommitResponse{xid='198.18.0.1:53553:4045082630854352905', branchId=4045082630854352907, branchStatus=PhaseTwo_Committed, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:41.140  INFO --- [      AsyncCommitting_1_1] [server.coordinator.DefaultCore] [bda$doGlobalCommit$1]  [198.18.0.1:53553:4045082630854352905] : Commit branch transaction successfully, xid = 198.18.0.1:53553:4045082630854352905 branchId = 4045082630854352907
+07:32:41.161  INFO --- [      AsyncCommitting_1_1] [server.coordinator.DefaultCore] [      doGlobalCommit]  [198.18.0.1:53553:4045082630854352905] : Committing global transaction is successfully done, xid = 198.18.0.1:53553:4045082630854352905.
+07:32:41.176  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='bounded-at-load', timeout=90000}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:41.182  INFO --- [verHandlerThread_1_10_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [198.18.0.1:53553:4045082630854352911] : Begin new global transaction applicationId: phase0-auth,transactionServiceGroup: default_tx_group, transactionName: bounded-at-load,timeout:90000,xid:198.18.0.1:53553:4045082630854352911
+07:32:41.183  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='198.18.0.1:53553:4045082630854352911', extraData='null', resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:41.285  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='198.18.0.1:53553:4045082630854352911', branchType=AT, resourceId='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', lockKey='undo_work:10003;undo_work:20003;undo_work:3', applicationData='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:41.303  INFO --- [verHandlerThread_1_11_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [198.18.0.1:53553:4045082630854352911] : Register branch successfully, xid = 198.18.0.1:53553:4045082630854352911, branchId = 4045082630854352913, resourceId = jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791 ,lockKeys = undo_work:10003;undo_work:20003;undo_work:3
+07:32:41.303  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=4045082630854352913, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:41.633  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchReportRequest{xid='198.18.0.1:53553:4045082630854352911', branchId=4045082630854352913, resourceId='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', status=PhaseOne_Done, applicationData='null', branchType=AT}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:41.640  INFO --- [verHandlerThread_1_12_500] [erver.coordinator.AbstractCore] [        branchReport]  [198.18.0.1:53553:4045082630854352911] : Report branch status successfully, xid = 198.18.0.1:53553:4045082630854352911, branchId = 4045082630854352913
+07:32:41.640  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchReportResponse{resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:41.645  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalRollbackRequest{xid='198.18.0.1:53553:4045082630854352911', extraData='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:41.977  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRollbackResponse{xid='198.18.0.1:53553:4045082630854352911', branchId=4045082630854352913, branchStatus=PhaseTwo_Rollbacked, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:41.988  INFO --- [verHandlerThread_1_13_500] [server.coordinator.DefaultCore] [a$doGlobalRollback$3]  [198.18.0.1:53553:4045082630854352911] : Rollback branch transaction successfully, xid = 198.18.0.1:53553:4045082630854352911 branchId = 4045082630854352913
+07:32:41.988  INFO --- [verHandlerThread_1_13_500] [server.coordinator.DefaultCore] [    doGlobalRollback]  [198.18.0.1:53553:4045082630854352911] : Rollback global transaction successfully, xid = 198.18.0.1:53553:4045082630854352911.
+07:32:41.988  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalRollbackResponse{globalStatus=Rollbacked, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:42.504  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [    doGlobalRollback]  [198.18.0.1:53553:4045082630854352911] : Rollback global transaction successfully, xid = 198.18.0.1:53553:4045082630854352911.
+07:32:42.510  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='bounded-at-load', timeout=90000}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:42.520  INFO --- [verHandlerThread_1_14_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [198.18.0.1:53553:4045082630854352918] : Begin new global transaction applicationId: phase0-auth,transactionServiceGroup: default_tx_group, transactionName: bounded-at-load,timeout:90000,xid:198.18.0.1:53553:4045082630854352918
+07:32:42.520  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='198.18.0.1:53553:4045082630854352918', extraData='null', resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:42.626  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='198.18.0.1:53553:4045082630854352918', branchType=AT, resourceId='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', lockKey='undo_work:10004;undo_work:20004;undo_work:4', applicationData='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:42.654  INFO --- [verHandlerThread_1_15_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [198.18.0.1:53553:4045082630854352918] : Register branch successfully, xid = 198.18.0.1:53553:4045082630854352918, branchId = 4045082630854352920, resourceId = jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791 ,lockKeys = undo_work:10004;undo_work:20004;undo_work:4
+07:32:42.654  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=4045082630854352920, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:42.975  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchReportRequest{xid='198.18.0.1:53553:4045082630854352918', branchId=4045082630854352920, resourceId='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', status=PhaseOne_Done, applicationData='null', branchType=AT}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:42.984  INFO --- [verHandlerThread_1_16_500] [erver.coordinator.AbstractCore] [        branchReport]  [198.18.0.1:53553:4045082630854352918] : Report branch status successfully, xid = 198.18.0.1:53553:4045082630854352918, branchId = 4045082630854352920
+07:32:42.985  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchReportResponse{resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:42.991  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalCommitRequest{xid='198.18.0.1:53553:4045082630854352918', extraData='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:43.005  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalCommitResponse{globalStatus=Committed, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:43.987  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchCommitResponse{xid='198.18.0.1:53553:4045082630854352918', branchId=4045082630854352920, branchStatus=PhaseTwo_CommitFailed_Retryable, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:43.987 ERROR --- [      AsyncCommitting_1_1] [server.coordinator.DefaultCore] [bda$doGlobalCommit$1]  [198.18.0.1:53553:4045082630854352918] : Committing branch transaction[4045082630854352920], status:PhaseTwo_CommitFailed_Retryable and will retry later
+07:32:45.088  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchCommitResponse{xid='198.18.0.1:53553:4045082630854352918', branchId=4045082630854352920, branchStatus=PhaseTwo_Committed, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:45.093  INFO --- [      AsyncCommitting_1_1] [server.coordinator.DefaultCore] [bda$doGlobalCommit$1]  [198.18.0.1:53553:4045082630854352918] : Commit branch transaction successfully, xid = 198.18.0.1:53553:4045082630854352918 branchId = 4045082630854352920
+07:32:45.105  INFO --- [      AsyncCommitting_1_1] [server.coordinator.DefaultCore] [      doGlobalCommit]  [198.18.0.1:53553:4045082630854352918] : Committing global transaction is successfully done, xid = 198.18.0.1:53553:4045082630854352918.
+07:32:45.115  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='bounded-at-load', timeout=90000}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:45.120  INFO --- [verHandlerThread_1_18_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [198.18.0.1:53553:4045082630854352926] : Begin new global transaction applicationId: phase0-auth,transactionServiceGroup: default_tx_group, transactionName: bounded-at-load,timeout:90000,xid:198.18.0.1:53553:4045082630854352926
+07:32:45.121  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='198.18.0.1:53553:4045082630854352926', extraData='null', resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:45.212  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='198.18.0.1:53553:4045082630854352926', branchType=AT, resourceId='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', lockKey='undo_work:10005;undo_work:20005;undo_work:5', applicationData='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:45.234  INFO --- [verHandlerThread_1_19_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [198.18.0.1:53553:4045082630854352926] : Register branch successfully, xid = 198.18.0.1:53553:4045082630854352926, branchId = 4045082630854352928, resourceId = jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791 ,lockKeys = undo_work:10005;undo_work:20005;undo_work:5
+07:32:45.234  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=4045082630854352928, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:45.490  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchReportRequest{xid='198.18.0.1:53553:4045082630854352926', branchId=4045082630854352928, resourceId='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', status=PhaseOne_Done, applicationData='null', branchType=AT}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:45.496  INFO --- [verHandlerThread_1_20_500] [erver.coordinator.AbstractCore] [        branchReport]  [198.18.0.1:53553:4045082630854352926] : Report branch status successfully, xid = 198.18.0.1:53553:4045082630854352926, branchId = 4045082630854352928
+07:32:45.497  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchReportResponse{resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:45.503  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalRollbackRequest{xid='198.18.0.1:53553:4045082630854352926', extraData='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:45.747  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRollbackResponse{xid='198.18.0.1:53553:4045082630854352926', branchId=4045082630854352928, branchStatus=PhaseTwo_Rollbacked, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:45.758  INFO --- [verHandlerThread_1_21_500] [server.coordinator.DefaultCore] [a$doGlobalRollback$3]  [198.18.0.1:53553:4045082630854352926] : Rollback branch transaction successfully, xid = 198.18.0.1:53553:4045082630854352926 branchId = 4045082630854352928
+07:32:45.758  INFO --- [verHandlerThread_1_21_500] [server.coordinator.DefaultCore] [    doGlobalRollback]  [198.18.0.1:53553:4045082630854352926] : Rollback global transaction successfully, xid = 198.18.0.1:53553:4045082630854352926.
+07:32:45.758  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalRollbackResponse{globalStatus=Rollbacked, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:46.579  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [    doGlobalRollback]  [198.18.0.1:53553:4045082630854352926] : Rollback global transaction successfully, xid = 198.18.0.1:53553:4045082630854352926.
+07:32:46.587  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='bounded-at-load', timeout=90000}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:46.596  INFO --- [verHandlerThread_1_22_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [198.18.0.1:53553:4045082630854352934] : Begin new global transaction applicationId: phase0-auth,transactionServiceGroup: default_tx_group, transactionName: bounded-at-load,timeout:90000,xid:198.18.0.1:53553:4045082630854352934
+07:32:46.596  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='198.18.0.1:53553:4045082630854352934', extraData='null', resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:46.692  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='198.18.0.1:53553:4045082630854352934', branchType=AT, resourceId='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', lockKey='undo_work:10006;undo_work:20006;undo_work:6', applicationData='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:46.717  INFO --- [verHandlerThread_1_23_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [198.18.0.1:53553:4045082630854352934] : Register branch successfully, xid = 198.18.0.1:53553:4045082630854352934, branchId = 4045082630854352936, resourceId = jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791 ,lockKeys = undo_work:10006;undo_work:20006;undo_work:6
+07:32:46.717  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=4045082630854352936, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:47.002  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchReportRequest{xid='198.18.0.1:53553:4045082630854352934', branchId=4045082630854352936, resourceId='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', status=PhaseOne_Done, applicationData='null', branchType=AT}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:47.010  INFO --- [verHandlerThread_1_24_500] [erver.coordinator.AbstractCore] [        branchReport]  [198.18.0.1:53553:4045082630854352934] : Report branch status successfully, xid = 198.18.0.1:53553:4045082630854352934, branchId = 4045082630854352936
+07:32:47.010  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchReportResponse{resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:47.016  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalCommitRequest{xid='198.18.0.1:53553:4045082630854352934', extraData='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:47.026  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalCommitResponse{globalStatus=Committed, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:48.112  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchCommitResponse{xid='198.18.0.1:53553:4045082630854352934', branchId=4045082630854352936, branchStatus=PhaseTwo_Committed, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:48.119  INFO --- [      AsyncCommitting_1_1] [server.coordinator.DefaultCore] [bda$doGlobalCommit$1]  [198.18.0.1:53553:4045082630854352934] : Commit branch transaction successfully, xid = 198.18.0.1:53553:4045082630854352934 branchId = 4045082630854352936
+07:32:48.138  INFO --- [      AsyncCommitting_1_1] [server.coordinator.DefaultCore] [      doGlobalCommit]  [198.18.0.1:53553:4045082630854352934] : Committing global transaction is successfully done, xid = 198.18.0.1:53553:4045082630854352934.
+07:32:48.147  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='bounded-at-load', timeout=90000}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:48.157  INFO --- [verHandlerThread_1_26_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [198.18.0.1:53553:4045082630854352941] : Begin new global transaction applicationId: phase0-auth,transactionServiceGroup: default_tx_group, transactionName: bounded-at-load,timeout:90000,xid:198.18.0.1:53553:4045082630854352941
+07:32:48.157  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='198.18.0.1:53553:4045082630854352941', extraData='null', resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:48.251  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='198.18.0.1:53553:4045082630854352941', branchType=AT, resourceId='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', lockKey='undo_work:10007;undo_work:20007;undo_work:7', applicationData='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:48.268  INFO --- [verHandlerThread_1_27_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [198.18.0.1:53553:4045082630854352941] : Register branch successfully, xid = 198.18.0.1:53553:4045082630854352941, branchId = 4045082630854352943, resourceId = jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791 ,lockKeys = undo_work:10007;undo_work:20007;undo_work:7
+07:32:48.268  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=4045082630854352943, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:48.533  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchReportRequest{xid='198.18.0.1:53553:4045082630854352941', branchId=4045082630854352943, resourceId='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', status=PhaseOne_Done, applicationData='null', branchType=AT}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:48.544  INFO --- [verHandlerThread_1_28_500] [erver.coordinator.AbstractCore] [        branchReport]  [198.18.0.1:53553:4045082630854352941] : Report branch status successfully, xid = 198.18.0.1:53553:4045082630854352941, branchId = 4045082630854352943
+07:32:48.544  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchReportResponse{resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:48.551  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalRollbackRequest{xid='198.18.0.1:53553:4045082630854352941', extraData='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:48.814  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRollbackResponse{xid='198.18.0.1:53553:4045082630854352941', branchId=4045082630854352943, branchStatus=PhaseTwo_Rollbacked, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:48.829  INFO --- [verHandlerThread_1_29_500] [server.coordinator.DefaultCore] [a$doGlobalRollback$3]  [198.18.0.1:53553:4045082630854352941] : Rollback branch transaction successfully, xid = 198.18.0.1:53553:4045082630854352941 branchId = 4045082630854352943
+07:32:48.829  INFO --- [verHandlerThread_1_29_500] [server.coordinator.DefaultCore] [    doGlobalRollback]  [198.18.0.1:53553:4045082630854352941] : Rollback global transaction successfully, xid = 198.18.0.1:53553:4045082630854352941.
+07:32:48.829  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalRollbackResponse{globalStatus=Rollbacked, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:49.671  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [    doGlobalRollback]  [198.18.0.1:53553:4045082630854352941] : Rollback global transaction successfully, xid = 198.18.0.1:53553:4045082630854352941.
+07:32:49.675  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='bounded-at-load', timeout=90000}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:49.683  INFO --- [verHandlerThread_1_30_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [198.18.0.1:53553:4045082630854352949] : Begin new global transaction applicationId: phase0-auth,transactionServiceGroup: default_tx_group, transactionName: bounded-at-load,timeout:90000,xid:198.18.0.1:53553:4045082630854352949
+07:32:49.683  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='198.18.0.1:53553:4045082630854352949', extraData='null', resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:49.824  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='198.18.0.1:53553:4045082630854352949', branchType=AT, resourceId='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', lockKey='undo_work:10008;undo_work:20008;undo_work:8', applicationData='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:49.844  INFO --- [verHandlerThread_1_31_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [198.18.0.1:53553:4045082630854352949] : Register branch successfully, xid = 198.18.0.1:53553:4045082630854352949, branchId = 4045082630854352951, resourceId = jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791 ,lockKeys = undo_work:10008;undo_work:20008;undo_work:8
+07:32:49.844  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=4045082630854352951, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:50.183  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchReportRequest{xid='198.18.0.1:53553:4045082630854352949', branchId=4045082630854352951, resourceId='jdbc:mysql://127.0.0.1:63999/undo_load_2bb75cf8d791', status=PhaseOne_Done, applicationData='null', branchType=AT}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:50.190  INFO --- [verHandlerThread_1_32_500] [erver.coordinator.AbstractCore] [        branchReport]  [198.18.0.1:53553:4045082630854352949] : Report branch status successfully, xid = 198.18.0.1:53553:4045082630854352949, branchId = 4045082630854352951
+07:32:50.191  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchReportResponse{resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:50.196  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalCommitRequest{xid='198.18.0.1:53553:4045082630854352949', extraData='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:50.213  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalCommitResponse{globalStatus=Committed, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:51.106  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchCommitResponse{xid='198.18.0.1:53553:4045082630854352949', branchId=4045082630854352951, branchStatus=PhaseTwo_Committed, resultCode=Success, msg='null'}, clientIp: 127.0.0.1, vgroup: default_tx_group
+07:32:51.113  INFO --- [      AsyncCommitting_1_1] [server.coordinator.DefaultCore] [bda$doGlobalCommit$1]  [198.18.0.1:53553:4045082630854352949] : Commit branch transaction successfully, xid = 198.18.0.1:53553:4045082630854352949 branchId = 4045082630854352951
+07:32:51.129  INFO --- [      AsyncCommitting_1_1] [server.coordinator.DefaultCore] [      doGlobalCommit]  [198.18.0.1:53553:4045082630854352949] : Committing global transaction is successfully done, xid = 198.18.0.1:53553:4045082630854352949.
+07:32:51.144  INFO --- [ttyServerNIOWorker_1_2_48] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 127.0.0.1:55320 to server channel inactive.
+07:32:51.144  INFO --- [ttyServerNIOWorker_1_1_48] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 127.0.0.1:55319 to server channel inactive.
+07:32:51.145  INFO --- [ttyServerNIOWorker_1_2_48] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x7a8d9649, L:/127.0.0.1:53553 ! R:/127.0.0.1:55320]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:127.0.0.1:55320', channel=[id: 0x7a8d9649, L:/127.0.0.1:53553 ! R:/127.0.0.1:55320], resourceSets=null}
+07:32:51.145  INFO --- [ttyServerNIOWorker_1_1_48] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x74aae33f, L:/127.0.0.1:53553 ! R:/127.0.0.1:55319]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:127.0.0.1:55319', channel=[id: 0x74aae33f, L:/127.0.0.1:53553 ! R:/127.0.0.1:55319], resourceSets=[]}

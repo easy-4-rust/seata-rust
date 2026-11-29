@@ -46,7 +46,9 @@ def identity(payload,at):
 
 
 class CallbackRule:
-    def __init__(self,mode,role='RM'):
+    def __init__(self,mode,role='RM',maximum_callbacks=256):
+        if not 1<=maximum_callbacks<=65536:raise ValueError('Invalid observer callback budget')
+        self.maximum_callbacks=maximum_callbacks
         if mode not in ['basic','duplicate','reconnect']:raise ValueError('Unknown RM proxy scenario')
         if role not in ['RM','TM'] or role=='TM' and mode!='basic':raise ValueError('TM observation must be passthrough')
         self.mode=mode;self.role=role;self.roles={};self.callbacks={};self.held={};self.duplicate_key=None
@@ -71,7 +73,7 @@ class CallbackRule:
             if direction=='c2s' and request_type==0 and kind==101:raise ValueError('TM must use its separate direct endpoint')
             key=(connection,request_id)
             if direction=='s2c' and request_type==0 and kind in [3,5]:
-                if len(self.callbacks)>=256 or connection not in self.roles:raise ValueError('Unregistered or over-budget callback session')
+                if len(self.callbacks)>=self.maximum_callbacks or connection not in self.roles:raise ValueError('Unregistered or over-budget callback session')
                 xid,branch,_=identity(payload,2)
                 original=self.callbacks.get(key)
                 if original and original['payload']!=payload:raise ValueError('Callback ID changed original identity/body')
@@ -103,12 +105,14 @@ class CallbackRule:
 
 
 class Sink:
-    def __init__(self,path):
+    def __init__(self,path,max_events=2048,max_raw_bytes=16*1024*1024):
+        if not 2<=max_events<=262144 or not MAX_FRAME<=max_raw_bytes<=128*1024*1024:raise ValueError('Invalid observer evidence budget')
+        self.max_events=max_events;self.max_raw_bytes=max_raw_bytes
         self.stream=Path(path).open('x',encoding='utf-8',newline='\n');self.lock=threading.Lock();self.rows=0;self.raw_bytes=0
     def emit(self,row):
         with self.lock:
             count=len(row.get('frame_hex',''))//2
-            if self.rows>=2048 or self.raw_bytes+count>16*1024*1024:raise ValueError('Observer evidence budget exceeded')
+            if self.rows>=self.max_events or self.raw_bytes+count>self.max_raw_bytes:raise ValueError('Observer evidence budget exceeded')
             # 本机Python3.12的monotonic只有15.625ms；高分辨率QPC避免把先后报文记成相同时刻。
             # Windows跨进程perf_counter依据 https://docs.python.org/3.12/library/time.html#time.perf_counter
             row=dict(time_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),monotonic_ns=time.perf_counter_ns(),index=self.rows,**row)
@@ -133,10 +137,12 @@ def expected_peer_reset(error,authorization):
 
 
 class ProxyServer:
-    def __init__(self,listen,upstream,mode,events,stop_file,role='RM',expected_peer_exit_file=None):
+    def __init__(self,listen,upstream,mode,events,stop_file,role='RM',expected_peer_exit_file=None,run_seconds=50,max_events=2048,max_raw_bytes=16*1024*1024,maximum_callbacks=256):
+        if not 1<=run_seconds<=7200:raise ValueError('Invalid owned proxy lifetime')
+        self.run_seconds=run_seconds
         self.expected_peer_exit_file=expected_peer_exit_file
         if expected_peer_exit_file is not None and Path(expected_peer_exit_file).resolve().drive.upper() not in ['D:','E:']:raise ValueError('Peer exit control escaped development drives')
-        self.upstream=upstream;self.rule=CallbackRule(mode,role);self.sink=Sink(events);self.stop_file=Path(stop_file)
+        self.upstream=upstream;self.rule=CallbackRule(mode,role,maximum_callbacks);self.sink=Sink(events,max_events,max_raw_bytes);self.stop_file=Path(stop_file)
         self.errors=[];self.sessions=[];self.sockets=[];self.lock=threading.Lock()
         self.listener=socket.socket();self.listener.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);self.listener.bind(('127.0.0.1',listen));self.listener.listen(8);self.listener.settimeout(.2)
         clock=time.get_clock_info('perf_counter')
@@ -182,7 +188,7 @@ class ProxyServer:
         start=time.monotonic();connections=0
         try:
             while not self.stop_file.exists():
-                if time.monotonic()-start>50:raise TimeoutError('Owned RM proxy run budget expired')
+                if time.monotonic()-start>self.run_seconds:raise TimeoutError('Owned RM proxy run budget expired')
                 try:client,_=self.listener.accept()
                 except socket.timeout:continue
                 connections+=1
@@ -208,4 +214,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--listen-port',type=int,required=True);parser.add_argument('--upstream-port',type=int,required=True)
     parser.add_argument('--mode',choices=['basic','duplicate','reconnect'],required=True);parser.add_argument('--events',type=Path,required=True);parser.add_argument('--stop-file',type=Path,required=True)
     parser.add_argument('--role',choices=['RM','TM'],default='RM');parser.add_argument('--expected-peer-exit-file',type=Path)
-    args=parser.parse_args();ProxyServer(args.listen_port,args.upstream_port,args.mode,args.events,args.stop_file,args.role,args.expected_peer_exit_file).serve()
+    parser.add_argument('--run-seconds',type=int,default=50);parser.add_argument('--maximum-events',type=int,default=2048);parser.add_argument('--maximum-raw-bytes',type=int,default=16*1024*1024);parser.add_argument('--maximum-callbacks',type=int,default=256)
+    args=parser.parse_args();ProxyServer(args.listen_port,args.upstream_port,args.mode,args.events,args.stop_file,args.role,args.expected_peer_exit_file,args.run_seconds,args.maximum_events,args.maximum_raw_bytes,args.maximum_callbacks).serve()

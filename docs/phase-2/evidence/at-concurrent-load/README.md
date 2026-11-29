@@ -1,5 +1,7 @@
 # 正式 AT 双 Rust 并发负载（选定有限矩阵已验证）
 
+2026-11-30 [持续负载调查](SUSTAINED_INVESTIGATION.md)：默认矩阵另 208 笔通过，持续 256 轮尝试未通过；保留 1.85 真实 10048 和 1.99 Rollback 未知，不能把既有有限矩阵视为持续运行资格。
+
 对应[并发负载契约](../../at-concurrent-load-contract.md)、原架构 Phase 3 和 WP07。使用原 Java TC commit `cba73e180fd8896a99df6415b859d275122feaa7`（JAR SHA-256 `aef2e8386c97deb78b45c6ad662ad601447def6f5c23537b7d5b1a314654c5d5`）、MySQL 8.4.13 固定镜像及正式 TM/RM/MySQL AT API。生产代码、迁移、依赖及默认功能开关未改变；有变化提交显式启用原实验特性。
 
 ```mermaid

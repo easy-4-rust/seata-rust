@@ -1,0 +1,41 @@
+{
+  "status": "FAILED_SUSTAINED_PROFILE",
+  "requested_rounds": 256,
+  "requested_transactions": 2048,
+  "last_observed_overlap_checkpoints": 105,
+  "mysql_general_log": {
+    "path": "E:\\codex-builds\\seata-at-load-20261130_072939_895a1119\\data\\mysql\\general_log.CSV",
+    "sha256": "125235dc88b2e42bca05c7469ac494a3e1c3621fd3f93b699a56a5a0c533806a",
+    "bytes": 175747045,
+    "rows": 740131,
+    "commands": {
+      "Quit": 18538,
+      "Query": 93799,
+      "Connect": 18542,
+      "Prepare": 256162,
+      "Execute": 343629,
+      "Close stmt": 9461
+    },
+    "distinct_connected_threads": 18542,
+    "query_verbs": {
+      "UPDATE": 4318,
+      "commit": 5159,
+      "SET": 28859,
+      "SELECT": 5159,
+      "select": 8325,
+      "--n--": 1,
+      "ALTER": 1,
+      "--": 8,
+      "insert": 4200,
+      "BEGIN": 15439,
+      "ROLLBACK": 10396,
+      "COMMIT": 5039,
+      "update": 3170,
+      "delete": 3724,
+      "INSERT": 1
+    }
+  },
+  "native_error": "\nthread 'tokio-rt-worker' (39196) panicked at crates\\seata_db_mysql\\tests\\live_at_load_java.rs:221:97:\ncalled `Result::unwrap()` on an `Err` value: UnknownOutcome { operation: Rollback, xid: Some(Xid { bytes: 36, .. }), source: UnknownOutcome { generation: ConnectionGeneration(2), request_id: 1675, reason: ConnectionClosed }, recovery: Some(RecoveryToken { .. }) }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+  "counted_as_success": false,
+  "confirmed_failure": "rollback unknown after connection closed; original cause still under investigation"
+}
