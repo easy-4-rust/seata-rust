@@ -1,0 +1,22 @@
+   Compiling seata-at v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_at)
+    Finished `test` profile [unoptimized] target(s) in 0.42s
+     Running tests\mysql_dml_selection.rs (E:/workspaces/workspace-github-easy-4-rust/.seata-target-nodebug\debug\deps\mysql_dml_selection-9146de72c10d293c.exe)
+
+running 1 test
+test unsafe_or_non_mysql_dml_tails_are_rejected ... FAILED
+
+failures:
+
+---- unsafe_or_non_mysql_dml_tails_are_rejected stdout ----
+
+thread 'unsafe_or_non_mysql_dml_tails_are_rejected' (44888) panicked at crates\seata_at\tests\mysql_dml_selection.rs:144:13:
+UPDATE accounts SET balance=1 ORDER BY CURRENT_USER,id LIMIT 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    unsafe_or_non_mysql_dml_tails_are_rejected
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p seata-at --test mysql_dml_selection`

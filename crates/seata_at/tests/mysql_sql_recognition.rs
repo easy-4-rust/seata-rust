@@ -75,7 +75,7 @@ fn rejects_entire_unsupported_statement_before_exposing_an_executable_plan() {
         "UPDATE accounts a SET b.balance=1",
         "UPDATE accounts JOIN other ON accounts.id=other.id SET balance=1",
         "DELETE accounts FROM accounts JOIN other ON accounts.id=other.id",
-        "DELETE FROM accounts ORDER BY id LIMIT 1",
+        "DELETE FROM accounts ORDER BY id LIMIT 1025",
         "UPDATE db.accounts SET balance=1",
         "UPDATE accounts SET balance=(SELECT balance FROM other)",
         "WITH x AS (SELECT 1) UPDATE accounts SET balance=1",

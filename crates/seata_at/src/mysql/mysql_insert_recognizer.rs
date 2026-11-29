@@ -89,6 +89,7 @@ impl MySqlInsertRecognizer {
             predicate_sql: None,
             insert_row_count: values.rows.len(),
             insert_rows,
+            dml_selection: None,
         })
     }
 }

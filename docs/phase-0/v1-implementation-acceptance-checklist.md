@@ -388,6 +388,8 @@ Configured-start follow-up: the formal optional JSON entry rejects unknown/dupli
 
 ## 5. V1 supported feature matrix
 
+2026-11-30 SQL 增量：单表 UPDATE/DELETE ORDER/LIMIT 的原选行、完整主键全序及成对镜像身份序已通过双版本原 Java/TC 64 笔现场。合法限定关键字列、复合主键、零匹配/错误绑定另有真实组件验证；各 921 passed / 430 ignored、四个排序/限行源码反例及严格检查见[证据](../phase-2/evidence/mysql-dml-selection/README.md)。这是明确矩阵扩充，完整 WP05/WP07 与后续阶段仍开放。
+
 | Capability | V1 decision | Acceptance |
 |---|---|---|
 | Native Seata V1 protocol | Required | Java/Go byte compatibility |

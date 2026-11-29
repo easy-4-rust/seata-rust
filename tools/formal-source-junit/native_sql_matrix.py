@@ -13,7 +13,7 @@ DATA = ROOT / 'crates/seata_db_mysql/tests/data/mysql_sql_matrix.json'
 NATIVE = 'native::original_java_tc_executes_initial_sql_matrix'
 
 
-def run(versions, directions, scalar_functions=False,case_expressions=False):
+def run(versions, directions, scalar_functions=False,case_expressions=False,dml_selection=False):
     stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S') + '_' + uuid.uuid4().hex[:8]
     data_path=ROOT/'crates/seata_db_mysql/tests/data/mysql_scalar_function_matrix.json' if scalar_functions else DATA
     oracle='SqlScalarFunctionOracle' if scalar_functions else 'SqlWriteLikeOracle'
@@ -28,6 +28,12 @@ def run(versions, directions, scalar_functions=False,case_expressions=False):
         classifier='case_expression_matrix_has_exact_bindings_and_rejections'
         out=ROOT/'docs/phase-2/evidence/mysql-case-expressions'/stamp
     work = Path('D:/codex-builds') / ('write-like-full-matrix-' + stamp)
+    if dml_selection:
+        need(not scalar_functions and not case_expressions,'select exactly one SQL matrix')
+        data_path=ROOT/'crates/seata_db_mysql/tests/data/mysql_dml_selection_matrix.json'
+        oracle='SqlDmlSelectionOracle';reference_prefix='dml-selection';matrix_kind='dml_selection'
+        classifier='dml_selection_matrix_has_exact_bindings_and_rejections'
+        out=ROOT/'docs/phase-2/evidence/mysql-dml-selection'/stamp
     out.mkdir(parents=True); work.mkdir(parents=True); print('INITIAL_SQL_MATRIX ' + str(out), flush=True)
     env = os.environ | dict(TEMP='D:/Temp', TMP='D:/Temp', PYTHONDONTWRITEBYTECODE='1', DOCKER_CONFIG='D:/Temp/seata-docker-config',
         CARGO_HOME=str(ROOT.parent / '.seata-cargo-cache'), CARGO_PROFILE_TEST_DEBUG='0', CARGO_PROFILE_DEV_DEBUG='0', CARGO_INCREMENTAL='0', CARGO_BUILD_JOBS='2')
@@ -57,6 +63,7 @@ def run(versions, directions, scalar_functions=False,case_expressions=False):
     inputs += sorted(p for p in (ROOT/'examples/mysql_rm_host').rglob('*') if p.is_file())
     if scalar_functions:inputs += [ROOT/'docs/phase-2/mysql-scalar-functions-contract.md',ROOT/'tools/formal-source-junit/SqlScalarFunctionOracle.java']
     if case_expressions:inputs += [ROOT/'docs/phase-2/mysql-case-expression-contract.md',ROOT/'tools/formal-source-junit/SqlCaseExpressionOracle.java']
+    if dml_selection:inputs += [ROOT/'docs/phase-2/mysql-dml-selection-contract.md',ROOT/'tools/formal-source-junit/SqlDmlSelectionOracle.java']
     inputs = list(dict.fromkeys(inputs))
     for p in inputs: put(out / 'source' / p.relative_to(ROOT), p.read_bytes())
     save(out / 'source-inputs.json', [dict(path=p.relative_to(ROOT).as_posix(), sha256=sha(p)) for p in inputs])
@@ -111,7 +118,7 @@ def run(versions, directions, scalar_functions=False,case_expressions=False):
             '-cp', jar, 'org.springframework.boot.loader.launch.PropertiesLauncher', '-h', '127.0.0.1']
         save(out / 'tc-command.json', dict(argv=list(map(str, tc_args)), sha256=sha(jar)))
         tc = support.spawn(tc_args, work, env, out, 'tc'); support.wait_owned(tc, tc_port, env)
-        jdbc_prefix='SEATA_SQLCASE_' if case_expressions else ('SEATA_SQLFUNC_' if scalar_functions else 'SEATA_SQLLIKE_')
+        jdbc_prefix='SEATA_SQLSELECT_' if dml_selection else ('SEATA_SQLCASE_' if case_expressions else ('SEATA_SQLFUNC_' if scalar_functions else 'SEATA_SQLLIKE_'))
         env[jdbc_prefix+'JDBC_URL'] = resource + '?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8'
         env[jdbc_prefix+'JDBC_PASSWORD'] = PASSWORD
         command('java-'+reference_prefix+'-reference', [reg.JAVA, '-XX:ActiveProcessorCount=2', '-Djava.io.tmpdir=D:/Temp', '-Duser.home=' + str(work),
@@ -170,5 +177,5 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(); parser.add_argument('--versions', nargs='+', choices=['1.99', '1.85'], default=['1.99', '1.85'])
     parser.add_argument('--directions', nargs='+', choices=['commit', 'rollback'], default=['commit', 'rollback'])
     group=parser.add_mutually_exclusive_group()
-    group.add_argument('--scalar-functions',action='store_true');group.add_argument('--case-expressions',action='store_true')
-    args = parser.parse_args(); run(args.versions, args.directions,args.scalar_functions,args.case_expressions)
+    group.add_argument('--scalar-functions',action='store_true');group.add_argument('--case-expressions',action='store_true');group.add_argument('--dml-selection',action='store_true')
+    args = parser.parse_args(); run(args.versions, args.directions,args.scalar_functions,args.case_expressions,args.dml_selection)

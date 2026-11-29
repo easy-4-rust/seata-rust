@@ -15,8 +15,13 @@ pub struct SqlRecognizer {
     pub(crate) predicate_sql: Option<String>,
     pub(crate) insert_row_count: usize,
     pub(crate) insert_rows: Vec<Vec<InsertValueTemplate>>,
+    pub(crate) dml_selection: Option<crate::MySqlDmlSelection>,
 }
 impl SqlRecognizer {
+    /// 无参数；返回原 DML 排序/限行选择，缺省沿既有全量镜像预算。
+    pub fn dml_selection(&self) -> Option<&crate::MySqlDmlSelection> {
+        self.dml_selection.as_ref()
+    }
     /// 无参数；按原行序/列序返回INSERT单元模板；非INSERT返回空切片。
     pub fn insert_rows(&self) -> &[Vec<InsertValueTemplate>] {
         &self.insert_rows

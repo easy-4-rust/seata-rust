@@ -1,0 +1,28 @@
+{
+  "version": "1.99",
+  "rejected": true,
+  "reason": "native-1.99: \nrunning 1 test\ntest ordered_selection_keeps_actual_rows_and_image_identity_order ... FAILED\n\nfailures:\n\nfailures:\n    ordered_selection_keeps_actual_rows_and_image_identity_order\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s\n\n\nthread 'ordered_selection_keeps_actual_rows_and_image_identity_order' (43348) panicked at crates\\seata_db_mysql\\tests\\live_dml_selection.rs:85:9:\nassertion `left == right` failed\n  left: [[1], [2]]\n right: [[4], [3]]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+  "actual_wrong_keys": [
+    [
+      1
+    ],
+    [
+      2
+    ]
+  ],
+  "required_keys": [
+    [
+      4
+    ],
+    [
+      3
+    ]
+  ],
+  "same_affected_rows": 2,
+  "packet": "docs/phase-2/evidence/mysql-dml-selection-component/20261130_010949_49bbaae6",
+  "binary": {
+    "path": "D:\\codex-builds\\dml-selection-mutant-20261130_010526_b96400f7\\target-1.99\\debug\\deps\\live_dml_selection-6b09e03e6b132dd6.exe",
+    "sha256": "06083d6f7a0d4ec2e837a302c6a9fe77a7b0a8badbe455179251ad60f148057a"
+  },
+  "mutation": "replace image ORDER BY with id ascending; original DML unchanged"
+}

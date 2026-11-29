@@ -15,9 +15,11 @@ impl SqlRecognizerFactory {
     pub fn recognize(sql: &str) -> Result<SqlRecognizer, SqlError> {
         let dialect = MySqlDialect {};
         let tokens = Self::checked_tokens(sql, &dialect)?;
+        let selection_start = crate::MySqlDmlSelection::split(&tokens);
+        let head = selection_start.map_or(tokens.as_slice(), |index| &tokens[..index]);
         let statements = Parser::new(&dialect)
             .with_recursion_limit(64)
-            .with_tokens(tokens.clone())
+            .with_tokens(head.to_vec())
             .parse_statements()
             .map_err(|_| SqlError::Malformed)?;
         if statements.len() != 1 {
@@ -33,7 +35,15 @@ impl SqlRecognizerFactory {
                 feature: "non INSERT/UPDATE/DELETE statement",
             }),
         }?;
-        Self::verify_ast_tokens(&tokens, &statements[0], &dialect)?;
+        Self::verify_ast_tokens(head, &statements[0], &dialect)?;
+        if let Some(index) = selection_start {
+            let qualifier = result.table_alias.as_deref().unwrap_or(&result.table_name);
+            result.dml_selection = Some(crate::MySqlDmlSelection::parse(
+                &tokens[index..],
+                qualifier,
+                &mut result.parameter_count,
+            )?);
+        }
         result.sql = sql.to_owned();
         Ok(result)
     }

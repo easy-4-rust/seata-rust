@@ -1,0 +1,169 @@
+{
+  "cases": [
+    {
+      "affected": 2,
+      "after_keys": [
+        [
+          4
+        ],
+        [
+          3
+        ]
+      ],
+      "before_keys": [
+        [
+          4
+        ],
+        [
+          3
+        ]
+      ],
+      "sql": "UPDATE dml_records SET v=-v WHERE v>=? ORDER BY v DESC,id DESC LIMIT ?"
+    },
+    {
+      "affected": 1,
+      "after_keys": [
+        [
+          2
+        ]
+      ],
+      "before_keys": [
+        [
+          2
+        ]
+      ],
+      "sql": "UPDATE dml_records SET v=? WHERE v=? ORDER BY id DESC LIMIT ?"
+    },
+    {
+      "affected": 2,
+      "after_keys": [],
+      "before_keys": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "sql": "DELETE FROM dml_records WHERE v=? ORDER BY v,id DESC LIMIT 2"
+    },
+    {
+      "affected": 1,
+      "after_keys": [],
+      "before_keys": [
+        [
+          4
+        ]
+      ],
+      "sql": "DELETE FROM dml_records AS d ORDER BY d.id DESC LIMIT 1"
+    },
+    {
+      "affected": 4,
+      "after_keys": [
+        [
+          4
+        ],
+        [
+          3
+        ],
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "before_keys": [
+        [
+          4
+        ],
+        [
+          3
+        ],
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "sql": "UPDATE dml_records SET v=v+1 ORDER BY id DESC"
+    },
+    {
+      "affected": 3,
+      "after_keys": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "before_keys": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "sql": "UPDATE dml_composite SET v=v+1 ORDER BY v DESC,tenant DESC,id DESC LIMIT 3"
+    }
+  ],
+  "final_composite": [
+    [
+      1,
+      1,
+      10
+    ],
+    [
+      1,
+      2,
+      10
+    ],
+    [
+      2,
+      1,
+      20
+    ],
+    [
+      2,
+      2,
+      20
+    ]
+  ],
+  "final_rows": [
+    [
+      1,
+      10
+    ],
+    [
+      2,
+      10
+    ],
+    [
+      3,
+      20
+    ],
+    [
+      4,
+      30
+    ]
+  ],
+  "persisted_undo": false,
+  "rejected_cases": 6,
+  "tc_globals": 0,
+  "zero_match_cases": 2
+}

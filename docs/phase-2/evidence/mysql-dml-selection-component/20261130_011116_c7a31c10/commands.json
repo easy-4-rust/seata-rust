@@ -1,0 +1,105 @@
+[
+  {
+    "label": "build-1.99",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\Cargo.toml",
+      "-p",
+      "seata-db-mysql",
+      "--test",
+      "live_dml_selection",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "dml-selection-20261130-011116-c7a31c10",
+      "--label",
+      "seata.fixture.owner=20261130_011116_c7a31c10",
+      "--mount",
+      "type=bind,source=D:/codex-builds/dml-selection-component-20261130_011116_c7a31c10/data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:52771:3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start",
+    "argv": [
+      "docker",
+      "start",
+      "3e7e295a96d58694a708d20c413cdd333c837a84741cfc4103737858485d7d71"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "ready",
+    "argv": [
+      "docker",
+      "exec",
+      "3e7e295a96d58694a708d20c413cdd333c837a84741cfc4103737858485d7d71",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-pseata-mysql-fixture-only",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "schema-1.99",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "3e7e295a96d58694a708d20c413cdd333c837a84741cfc4103737858485d7d71",
+      "mysql",
+      "-uroot",
+      "-N",
+      "-B",
+      "-e",
+      "DROP DATABASE IF EXISTS admission; CREATE DATABASE admission"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "native-1.99",
+    "argv": [
+      "D:\\codex-builds\\dml-selection-component-20261130_011116_c7a31c10\\dml-1.99.exe",
+      "ordered_selection_keeps_actual_rows_and_image_identity_order",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 101
+  },
+  {
+    "label": "stop",
+    "argv": [
+      "docker",
+      "stop",
+      "--time=15",
+      "3e7e295a96d58694a708d20c413cdd333c837a84741cfc4103737858485d7d71"
+    ],
+    "exit_code": 0
+  }
+]

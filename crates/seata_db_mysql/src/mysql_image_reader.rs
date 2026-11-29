@@ -1,6 +1,6 @@
 use crate::{cache::MySqlTableMetaReader, DbError};
 use bigdecimal::BigDecimal;
-use seata_at::{SqlRecognizer, SqlType};
+use seata_at::{MySqlDmlSelection, SqlRecognizer, SqlType};
 use seata_datasource::{
     ColumnMeta, ColumnType, DecimalValue, Field, FieldValue, ImageError, MySqlType,
     Row as ImageRow, TableMeta, TableRecords,
@@ -9,7 +9,7 @@ use sqlx::{
     mysql::{MySqlArguments, MySqlRow},
     Arguments, MySql, Row, Transaction, TypeInfo, ValueRef,
 };
-use std::str::FromStr;
+use std::{collections::HashMap, str::FromStr};
 
 /// 同事务长度预检、锁定与精确行构造；不执行业务SQL。
 /// 对应 Java: org.apache.seata.rm.datasource.sql.struct.TableRecords#buildRecords的MySQL读取路径（部分实现）。
@@ -38,6 +38,13 @@ impl MySqlImageReader {
             return Err(DbError::Input {
                 reason: "exact original parameter count required",
             });
+        }
+        if let Some(selection) = sql.dml_selection() {
+            selection
+                .limit_value(parameters)
+                .map_err(|_| DbError::Input {
+                    reason: "DML LIMIT requires an original integer within 0..1024",
+                })?;
         }
         let mut total = 0usize;
         for value in parameters {
@@ -70,6 +77,7 @@ impl MySqlImageReader {
             sql.predicate_sql(),
             predicate_parameters,
             sql.table_alias(),
+            sql.dml_selection(),
         )
         .await
     }
@@ -80,7 +88,7 @@ impl MySqlImageReader {
         predicate: Option<&str>,
         parameters: &[FieldValue],
     ) -> Result<TableRecords, DbError> {
-        Self::read_locked_with_alias(tx, table, predicate, parameters, None).await
+        Self::read_locked_with_alias(tx, table, predicate, parameters, None, None).await
     }
     async fn read_locked_with_alias(
         tx: &mut Transaction<'static, MySql>,
@@ -88,8 +96,9 @@ impl MySqlImageReader {
         predicate: Option<&str>,
         parameters: &[FieldValue],
         alias: Option<&str>,
+        selection: Option<&MySqlDmlSelection>,
     ) -> Result<TableRecords, DbError> {
-        let suffix = Self::suffix(table, predicate, alias)?;
+        let suffix = Self::suffix(table, predicate, alias, selection)?;
         let quoted = table
             .columns()
             .iter()
@@ -152,6 +161,14 @@ impl MySqlImageReader {
         Ok(records)
     }
     fn validate_columns(table: &TableMeta, sql: &SqlRecognizer) -> Result<(), DbError> {
+        if let Some(selection) = sql.dml_selection() {
+            selection
+                .validate_table(table)
+                .map_err(|_| DbError::Unsupported {
+                    feature:
+                        "DML order requires existing columns and complete primary key when limited",
+                })?;
+        }
         if table.columns().iter().any(|c| c.domain().is_none()) {
             return Err(DbError::Unsupported {
                 feature: "physical column domains required",
@@ -175,6 +192,7 @@ impl MySqlImageReader {
         table: &TableMeta,
         predicate: Option<&str>,
         alias: Option<&str>,
+        selection: Option<&MySqlDmlSelection>,
     ) -> Result<String, DbError> {
         if predicate.is_some_and(|value| value.len() > 1_048_576) {
             return Err(ImageError::Budget {
@@ -192,8 +210,12 @@ impl MySqlImageReader {
             .map(|column| TableMeta::quote_identifier(column.name()))
             .collect::<Result<Vec<_>, _>>()?
             .join(", ");
+        let selection = selection.map_or_else(
+            || format!("ORDER BY {keys} LIMIT 1025"),
+            MySqlDmlSelection::suffix_sql,
+        );
         Ok(format!(
-            " FROM {}{alias}{predicate} ORDER BY {keys} LIMIT 1025 FOR UPDATE",
+            " FROM {}{alias}{predicate} {selection} FOR UPDATE",
             TableMeta::quote_identifier(table.name())?
         ))
     }
@@ -440,6 +462,41 @@ impl MySqlImageReader {
         let predicate = vec![tuple; keys.len()].join(" OR ");
         let values: Vec<_> = keys.iter().flat_map(|key| key.iter().cloned()).collect();
         Self::read_locked(tx, table, Some(&predicate), &values).await
+    }
+    /// 参数为原选中主键序列；读取同一集合后仅按原身份重排，不重新计算原 WHERE/ORDER。
+    /// 对应 Java: UpdateExecutor#afterImage 的原主键定位；保持 Rust Undo 成对身份序约束。
+    pub(crate) async fn read_keys_in_original_order(
+        tx: &mut Transaction<'static, MySql>,
+        table: &TableMeta,
+        keys: &[Vec<FieldValue>],
+    ) -> Result<TableRecords, DbError> {
+        let records = Self::read_keys(tx, table, keys).await?;
+        let mut rows: HashMap<Vec<FieldValue>, &ImageRow> = records
+            .rows()
+            .iter()
+            .map(|row| {
+                (
+                    row.primary_keys()
+                        .map(|field| field.value().clone())
+                        .collect(),
+                    row,
+                )
+            })
+            .collect();
+        if rows.len() != records.rows().len() || rows.len() != keys.len() {
+            return Err(ImageError::Invalid {
+                reason: "selected DML after image identity set changed",
+            }
+            .into());
+        }
+        let mut ordered = TableRecords::new(table.clone());
+        for key in keys {
+            let row = rows.remove(key).ok_or(ImageError::Invalid {
+                reason: "selected DML after image identity missing",
+            })?;
+            ordered.add(row.clone())?;
+        }
+        Ok(ordered)
     }
     fn validate_keys(table: &TableMeta, keys: &[Vec<FieldValue>]) -> Result<(), DbError> {
         let columns: Vec<_> = table.primary_key_columns().collect();

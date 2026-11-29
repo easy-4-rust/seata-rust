@@ -19,7 +19,11 @@ impl UpdateExecutor {
         let before = MySqlImageReader::read(tx, database, sql, parameters).await?;
         let keys = MySqlImageReader::primary_values(&before)?;
         let result = StatementCallback::execute(tx, sql, parameters).await?;
-        let after = MySqlImageReader::read_keys(tx, before.table_meta(), &keys).await?;
+        let after = if sql.dml_selection().is_some() {
+            MySqlImageReader::read_keys_in_original_order(tx, before.table_meta(), &keys).await?
+        } else {
+            MySqlImageReader::read_keys(tx, before.table_meta(), &keys).await?
+        };
         Ok((result, SqlUndoLog::new(SqlType::Update, before, after)?))
     }
 }

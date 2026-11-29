@@ -54,6 +54,7 @@ impl MySqlUpdateRecognizer {
             predicate_sql,
             insert_row_count: 0,
             insert_rows: Vec::new(),
+            dml_selection: None,
         })
     }
 }
