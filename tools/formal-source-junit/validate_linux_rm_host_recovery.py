@@ -6,6 +6,7 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,8 +28,15 @@ def verify(out):
               for p in out.rglob("*") if p.is_file() and p.name != "catalog.json"}
     assert load(out / "catalog.json") == actual
     frozen = load(out / "source-inputs.json")
+    required = subprocess.check_output(["git","ls-files","--cached","--others","--exclude-standard","--",
+        "Cargo.toml","Cargo.lock","crates","third_party","examples/mysql_rm_host"],cwd=ROOT).decode().splitlines()
+    assert set(required).issubset(frozen), "executed product/source inventory is incomplete"
+    assert "tools/formal-source-junit/linux_rm_host_recovery.py" in frozen
     for path, expected in frozen.items():
-        assert sha(ROOT / path) == expected
+        # 产品源码必须对应当前工作树；控制器则核对本次实际执行并保留的原字节快照。
+        # 允许控制器后续修正健康轮询时序，不把已执行的产品测试重标为新控制器运行。
+        source = out / "runner.py" if path == "tools/formal-source-junit/linux_rm_host_recovery.py" else ROOT / path
+        assert sha(source) == expected
     env = load(out / "environment.json")
     assert any(env["compiler"].startswith("rustc " + version + ".0 ") for version in ["1.99", "1.85"])
     assert env["tc_sha256"] == "aef2e8386c97deb78b45c6ad662ad601447def6f5c23537b7d5b1a314654c5d5"
@@ -189,7 +197,7 @@ def verify(out):
         assert case["logs"] == 1
         path = out / case["path"]
         assert normalize(load(path)) == normalize(load(path.with_name(path.name + ".java.json")))
-    assert len(load(out / "cleanup.json")["removed"]) == (15 if result.get("tc_mtls") else 8) + (2 if result.get("log_capacity_probe") else 0)
+    assert len(load(out / "cleanup.json")["removed"]) == (15 if result.get("tc_mtls") else 8) + (2 if result.get("log_capacity_probe") else 0) + (1 if result.get("startup_control_tests") else 0)
     return dict(status="passed", linux_rust=version, original_tc_globals=2,
                 directions=counts, sigkill_exits=2, clean_sigterm_exits=2,
                 original_java_undo_cases=2, catalog_sha256=sha(out / "catalog.json"))

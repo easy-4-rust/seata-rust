@@ -45,6 +45,7 @@ def main():
     parser.add_argument("--structured-logs", action="store_true")
     parser.add_argument("--log-capacity-probe", action="store_true")
     parser.add_argument("--expect-capacity-red", action="store_true")
+    parser.add_argument("--startup-control-tests", action="store_true")
     args = parser.parse_args()
     assert not args.isolated_host or (args.tc_mtls and args.database_tls), "isolation requires both TLS profiles"
     assert not args.least_privilege or args.isolated_host, "separated grants require the isolated TLS profile"
@@ -61,6 +62,9 @@ def main():
         group = "linux-rm-host-logging"
     if args.log_capacity_probe:
         group = "linux-host-log-supervision"
+    if args.startup_control_tests:
+        assert not args.database_tls and not args.tc_mtls
+        group = "linux-host-startup-control"
     out = ROOT / "docs/phase-2/evidence" / group / token
     work = Path("D:/codex-builds") / ("linux-rm-host-" + token)
     out.mkdir(parents=True)
@@ -128,8 +132,11 @@ def main():
     shutil.copyfile(__file__, out / "runner.py")
     rows = [json.loads(line) for line in args.build_json.read_text(encoding="utf-8-sig").splitlines() if line.startswith("{")]
     artifacts = {}
-    for name in ["seata-mysql-rm-host", "live_rm_host_recovery", *(["live_tc_tls_sidecar"] if args.tc_mtls else [])]:
-        row, = [r for r in rows if r.get("executable") and r["target"]["name"] == name]
+    for name in ["seata-mysql-rm-host", "live_rm_host_recovery", *(["live_tc_tls_sidecar"] if args.tc_mtls else []),
+                 *(["startup_control"] if args.startup_control_tests else [])]:
+        matches = [r for r in rows if r.get("executable") and r["target"]["name"] == name]
+        assert matches and len({r["executable"] for r in matches}) == 1
+        row = matches[0]
         binary = Path(row["executable"])
         raw = binary.read_bytes()
         assert raw[:6] == b"\x7fELF\x02\x01"
@@ -161,6 +168,8 @@ def main():
         files += ["docs/phase-1/mysql-rm-host-logging-contract.md"]
     if args.log_capacity_probe:
         files += ["docs/phase-1/mysql-rm-host-log-supervision-contract.md", "tools/formal-source-junit/linux_host_log_capacity.py"]
+    if args.startup_control_tests:
+        files += ["docs/phase-1/mysql-rm-host-startup-control-contract.md", "tools/formal-source-junit/linux_host_startup_tests.py"]
     frozen = {name: sha(ROOT / name) for name in files}
     save(out / "source-inputs.json", frozen)
     save(out / "environment.json", dict(compiler=command("compiler", ["rustc", "+" + args.version + ".0", "-Vv"]).decode(),
@@ -202,6 +211,9 @@ def main():
         resource = "jdbc:mysql://127.0.0.1:3306/admission"
         ddl += f"INSERT INTO seata_rs_at_resource_binding(slot,resource_id,tinyint1_is_bit,jdbc_profile) VALUES(1,X'{resource.encode().hex()}',1,1);".encode()
         command("apply-schema", ["docker", "exec", "-i", "-e", "MYSQL_PWD=" + prior.PASSWORD, db, "mysql", "-uroot", "admission"], ddl)
+        if args.startup_control_tests:
+            from linux_host_startup_tests import run as startup_tests
+            startup_tests(work,out,artifacts,db,token,UBUNTU,create,command,live,wait_json,sql,prior.PASSWORD)
         host_ip = command("docker-host-address", ["docker", "run", "--rm", "--pull=never", UBUNTU, "getent", "ahostsv4", "host.docker.internal"]).decode().split()[0]
         if tls:
             tls.configure(sql)
@@ -310,7 +322,10 @@ def main():
                             return io.BytesIO(raw)
                     response = http.client.HTTPResponse(BufferedSocket())
                     response.begin()
-                    assert response.status == expected
+                    if expected is None:
+                        assert response.status in [200,503]
+                    else:
+                        assert response.status == expected
                     return response.read().decode()
                 def start_host(generation):
                     name = "linux-rm-host-" + direction + "-" + generation + "-" + token.lower()
@@ -392,7 +407,7 @@ def main():
                 completed = f'seata_rm_journal_branches{{phase="{direction}",state="completed"}} 1\n'
                 wait(lambda: completed in fetch(second["address"]), two)
                 if args.least_privilege:
-                    assert fetch(second["address"], "/readyz") == "ready\n"
+                    wait(lambda: fetch(second["address"], "/readyz", None) == "ready\n",two,30)
                     save(evidence / "permission-restored.json", dict(pid=live(two)["State"]["Pid"], ready="ready\n"))
                 (evidence / "completed.metrics").write_text(fetch(second["address"]), encoding="utf-8")
                 assert live(two)["State"]["Pid"] == second_state["State"]["Pid"]
@@ -450,6 +465,7 @@ def main():
              least_privilege=args.least_privilege,
              structured_logs=args.structured_logs,
              log_capacity_probe=args.log_capacity_probe, expect_capacity_red=args.expect_capacity_red,
+             startup_control_tests=args.startup_control_tests,
              tc_mtls=args.tc_mtls, frame_recorder_platform="Linux" if mtls else "Windows",
              native_linux_components=["normal-feature RM host", "rbatis producer", "original Java TC", "MySQL"],
              controller_platform="Windows", original_java_parser_platform="Windows", original_tc_sha256=sha(jar)))

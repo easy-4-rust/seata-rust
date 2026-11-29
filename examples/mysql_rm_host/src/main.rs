@@ -1,6 +1,6 @@
 //! 薄进程入口：解析、运行、结构化输出与退出码映射。
 use seata_mysql_rm_host::{
-    HostCommand, HostConfig, HostError, HostLog, MySqlRmHost, ProcessControl,
+    HostCommand, HostConfig, HostError, HostLog, HostStartupControl, MySqlRmHost, ProcessControl,
 };
 use std::{
     io::{self, Write},
@@ -38,10 +38,14 @@ fn main() -> ExitCode {
                 let mut config=HostConfig::load(&args)?;
                 let mut logging=config.start_process_logging().await?;
                 let result=async {
+                let startup_control=HostStartupControl::new();
+                let starting=MySqlRmHost::start_controlled(config,startup_control.clone());
+                tokio::pin!(starting);
                 let host=tokio::select! {biased;
-                    stop=control.wait()=>{stop?;return Err(runtime_error("startup_cancelled"));},
-                    failure=wait_log_failure(&mut logging)=>return Err(failure),
-                    host=MySqlRmHost::start(config)=>host?,
+                    stop=control.wait()=>{let cause=stop.err().unwrap_or_else(||runtime_error("startup_cancelled"));
+                        return Err(startup_control.cancel_and_wait(&mut starting,cause).await);},
+                    failure=wait_log_failure(&mut logging)=>return Err(startup_control.cancel_and_wait(&mut starting,failure).await),
+                    host=&mut starting=>host?,
                 };
                 let event=serde_json::json!({"schema_version":1,"event":"started","pid":std::process::id(),"address":host.local_addr().to_string()});
                 if let Err(error)=emit(&(event.to_string()+"\n")) {

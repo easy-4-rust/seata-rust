@@ -1,0 +1,34 @@
+   Compiling seata-mysql-rm-host v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\examples\mysql_rm_host)
+error[E0432]: unresolved import `seata_mysql_rm_host::HostStartupControl`
+ --> examples\mysql_rm_host\tests\startup_control.rs:3:60
+  |
+3 | use seata_mysql_rm_host::{HostCommand,HostConfig,HostError,HostStartupControl,MySqlRmHost};
+  |                                                            ^^^^^^^^^^^^^^^^^^ no `HostStartupControl` in the root
+
+error[E0599]: no associated function or constant named `start_controlled` found for struct `MySqlRmHost` in the current scope
+  --> examples\mysql_rm_host\tests\startup_control.rs:56:36
+   |
+56 |             let error=MySqlRmHost::start_controlled(config,control.clone()).await.err().unwrap();
+   |                                    ^^^^^^^^^^^^^^^^ associated function or constant not found in `MySqlRmHost`
+
+error[E0599]: no associated function or constant named `start_controlled` found for struct `MySqlRmHost` in the current scope
+  --> examples\mysql_rm_host\tests\startup_control.rs:61:48
+   |
+61 |             let task=tokio::spawn(MySqlRmHost::start_controlled(config,control.clone()));
+   |                                                ^^^^^^^^^^^^^^^^ associated function or constant not found in `MySqlRmHost`
+
+error[E0599]: no associated function or constant named `start_controlled` found for struct `MySqlRmHost` in the current scope
+  --> examples\mysql_rm_host\tests\startup_control.rs:75:48
+   |
+75 |             let task=tokio::spawn(MySqlRmHost::start_controlled(config,control.clone()));
+   |                                                ^^^^^^^^^^^^^^^^ associated function or constant not found in `MySqlRmHost`
+
+error[E0599]: no associated function or constant named `start_controlled` found for struct `MySqlRmHost` in the current scope
+  --> examples\mysql_rm_host\tests\startup_control.rs:91:32
+   |
+91 | ...   let error=MySqlRmHost::start_controlled(documents(&folder.join("reuse"),listener.local_addr().unwrap(),metrics),control).await...
+   |                              ^^^^^^^^^^^^^^^^ associated function or constant not found in `MySqlRmHost`
+
+Some errors have detailed explanations: E0432, E0599.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `seata-mysql-rm-host` (test "startup_control") due to 5 previous errors

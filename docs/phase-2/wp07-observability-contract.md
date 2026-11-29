@@ -1,5 +1,7 @@
 # WP07 可观测性实现契约（草案）
 
+2026-11-30 启动控制增量：[一次性控制与显式清理](../phase-1/mysql-rm-host-startup-control-contract.md)已通过双 Rust 真实 MySQL 的八项场景。测试 runtime 仍存活时，独立管理员核对运行账号连接 0、根观察连接 3，TCP 关闭和日志锁重开通过；原 TC 普通/TLS/日志故障监督回归共八笔通过。[现场](evidence/linux-host-startup-control/README.md)。启动中真实日志 I/O 故障专项、阻塞 I/O、轮转/采集与完整 WP07 仍开放。
+
 2026-11-30 正常宿主日志监督增量：[契约](../phase-1/mysql-rm-host-log-supervision-contract.md)与[真实红绿现场](evidence/linux-host-log-supervision/README.md)补齐运行期容量失败的自动关闭。旧版两进程在文件失败后仍 ready，修复后双 Rust 四个正常容量宿主无外部信号退出 1，Pending/Undo/业务保持，后继宿主完成原四笔事务。Windows 各 10 passed / 1 ignored、五个独立子进程场景、双平台严格检查及八项证据反例通过。启动中故障专项、阻塞 I/O、轮转/采集和完整 WP07 保持开放。
 
 2026-11-30 正常宿主接入增量：[显式文件日志契约](../phase-1/mysql-rm-host-logging-contract.md)复用本文件既有 subscriber、六计数和单文件 sink。双 Rust Linux 四笔原 TC 事务共 240 条正式日志与 0600/最终同步报告相符，另两笔关闭日志回归通过；Windows 宿主各 10 passed / 1 ignored 和双平台严格检查通过。[现场与未完成项](evidence/linux-rm-host-logging/README.md)。本增量不关闭实际宿主容量耗尽的进程监督、轮转留存、远程采集、长期负载或完整 WP07。
