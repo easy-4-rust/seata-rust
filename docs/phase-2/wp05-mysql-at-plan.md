@@ -225,3 +225,8 @@ MySQL TLS 和提交回调权限故障已在固定原 Java TC、MySQL 8.4.13 与 
 ### 有界标量函数增量
 
 [三函数契约](mysql-scalar-functions-contract.md)及[现场证据](evidence/mysql-scalar-functions/README.md)扩充旧“函数一律拒绝”的初期边界：仅 SET/WHERE 列上下文的裸 ABS/IFNULL/COALESCE，固定参数形状及预算。双版本新增 64 笔与原矩阵 192 笔原 TC 事务通过；完整函数/SQL、元数据与全部写入器、公开提交及生产门禁继续开放。
+
+
+### 有界 CASE 增量
+
+[CASE 契约](mysql-case-expression-contract.md)及[现场证据](evidence/mysql-case-expressions/README.md)扩充 SET/WHERE 的简单/搜索 CASE。双版本 64 笔原 TC 事务及原 Java 差分通过，保留原算符/深度/参数预算和所有分支校验。完整 SQL、写入器和生产门禁继续开放。

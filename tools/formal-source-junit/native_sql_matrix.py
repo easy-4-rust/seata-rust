@@ -13,12 +13,20 @@ DATA = ROOT / 'crates/seata_db_mysql/tests/data/mysql_sql_matrix.json'
 NATIVE = 'native::original_java_tc_executes_initial_sql_matrix'
 
 
-def run(versions, directions, scalar_functions=False):
+def run(versions, directions, scalar_functions=False,case_expressions=False):
     stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S') + '_' + uuid.uuid4().hex[:8]
     data_path=ROOT/'crates/seata_db_mysql/tests/data/mysql_scalar_function_matrix.json' if scalar_functions else DATA
     oracle='SqlScalarFunctionOracle' if scalar_functions else 'SqlWriteLikeOracle'
     reference_prefix='scalar-function' if scalar_functions else 'write-like'
     out = ROOT / ('docs/phase-2/evidence/mysql-scalar-functions' if scalar_functions else 'docs/phase-2/evidence/write-like-full-matrix') / stamp
+    matrix_kind='scalar_functions' if scalar_functions else 'initial'
+    classifier='scalar_function_matrix_has_exact_bindings_and_rejections' if scalar_functions else 'initial_sql_matrix_is_classified_without_broadening_unsupported_syntax'
+    if case_expressions:
+        need(not scalar_functions,'select exactly one bounded matrix')
+        data_path=ROOT/'crates/seata_db_mysql/tests/data/mysql_case_expression_matrix.json'
+        oracle='SqlCaseExpressionOracle';reference_prefix='case-expression';matrix_kind='case_expressions'
+        classifier='case_expression_matrix_has_exact_bindings_and_rejections'
+        out=ROOT/'docs/phase-2/evidence/mysql-case-expressions'/stamp
     work = Path('D:/codex-builds') / ('write-like-full-matrix-' + stamp)
     out.mkdir(parents=True); work.mkdir(parents=True); print('INITIAL_SQL_MATRIX ' + str(out), flush=True)
     env = os.environ | dict(TEMP='D:/Temp', TMP='D:/Temp', PYTHONDONTWRITEBYTECODE='1', DOCKER_CONFIG='D:/Temp/seata-docker-config',
@@ -48,6 +56,7 @@ def run(versions, directions, scalar_functions=False):
     inputs.append(template_path)
     inputs += sorted(p for p in (ROOT/'examples/mysql_rm_host').rglob('*') if p.is_file())
     if scalar_functions:inputs += [ROOT/'docs/phase-2/mysql-scalar-functions-contract.md',ROOT/'tools/formal-source-junit/SqlScalarFunctionOracle.java']
+    if case_expressions:inputs += [ROOT/'docs/phase-2/mysql-case-expression-contract.md',ROOT/'tools/formal-source-junit/SqlCaseExpressionOracle.java']
     inputs = list(dict.fromkeys(inputs))
     for p in inputs: put(out / 'source' / p.relative_to(ROOT), p.read_bytes())
     save(out / 'source-inputs.json', [dict(path=p.relative_to(ROOT).as_posix(), sha256=sha(p)) for p in inputs])
@@ -63,7 +72,7 @@ def run(versions, directions, scalar_functions=False):
         command('rustc-' + version, ['rustc', '+' + version + '.0', '--version'])
         args = ['cargo', '+' + version + '.0', 'test', '--manifest-path', ROOT / 'Cargo.toml', '--offline', '--locked', '-p', 'seata-db-mysql',
                 '--features', 'experimental_changed_commit', '--test', 'live_sql_matrix_java']
-        command('classify-' + version, [*args, 'scalar_function_matrix_has_exact_bindings_and_rejections' if scalar_functions else 'initial_sql_matrix_is_classified_without_broadening_unsupported_syntax', '--', '--exact'])
+        command('classify-' + version, [*args, classifier, '--', '--exact'])
         raw = command('build-' + version, [*args, '--no-run', '--message-format=json'], timeout=240)
         artifacts = [json.loads(line) for line in raw.splitlines() if line.startswith(b'{')]
         original, = [Path(r['executable']) for r in artifacts if r.get('executable') and r['target']['name'] == 'live_sql_matrix_java']
@@ -102,8 +111,9 @@ def run(versions, directions, scalar_functions=False):
             '-cp', jar, 'org.springframework.boot.loader.launch.PropertiesLauncher', '-h', '127.0.0.1']
         save(out / 'tc-command.json', dict(argv=list(map(str, tc_args)), sha256=sha(jar)))
         tc = support.spawn(tc_args, work, env, out, 'tc'); support.wait_owned(tc, tc_port, env)
-        env['SEATA_SQLFUNC_JDBC_URL' if scalar_functions else 'SEATA_SQLLIKE_JDBC_URL'] = resource + '?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8'
-        env['SEATA_SQLFUNC_JDBC_PASSWORD' if scalar_functions else 'SEATA_SQLLIKE_JDBC_PASSWORD'] = PASSWORD
+        jdbc_prefix='SEATA_SQLCASE_' if case_expressions else ('SEATA_SQLFUNC_' if scalar_functions else 'SEATA_SQLLIKE_')
+        env[jdbc_prefix+'JDBC_URL'] = resource + '?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8'
+        env[jdbc_prefix+'JDBC_PASSWORD'] = PASSWORD
         command('java-'+reference_prefix+'-reference', [reg.JAVA, '-XX:ActiveProcessorCount=2', '-Djava.io.tmpdir=D:/Temp', '-Duser.home=' + str(work),
             '-Xlog:class+load=info:file=' + (out / (reference_prefix+'-class-load.log')).as_posix(), '-cp', os.pathsep.join([str(classes), cp]),
             oracle, data_path, out / ('java-'+reference_prefix+'-reference.json')])
@@ -116,7 +126,7 @@ def run(versions, directions, scalar_functions=False):
                 save(folder / 'command.json', dict(argv=list(map(str, args)), sha256=binaries[version]['sha256']))
                 extra = dict(SEATA_SQL_MATRIX_OUT=str(folder), SEATA_SQL_MATRIX_DIRECTION=direction, SEATA_MYSQL_PORT=str(db_port), SEATA_MYSQL_DATABASE='admission',
                     SEATA_MYSQL_PASSWORD=PASSWORD, SEATA_RM_ENDPOINT='127.0.0.1:' + str(listener), SEATA_TM_ENDPOINT='127.0.0.1:' + str(listener))
-                extra['SEATA_SQL_MATRIX_KIND']='scalar_functions' if scalar_functions else 'initial'
+                extra['SEATA_SQL_MATRIX_KIND']=matrix_kind
                 client = support.spawn(args, ROOT, env | extra, folder, 'client')
                 for case in matrix['accepted']:
                     id = case['id']; prefix = label + '-' + id
@@ -147,8 +157,8 @@ def run(versions, directions, scalar_functions=False):
         command('java-oracle', oracle_args)
         need(len(json.loads((out / 'java-oracle.json').read_bytes())['cases']) == len(observations), 'Original Java parser coverage differs')
         for p in inputs: need(sha(p) == sha(out / 'source' / p.relative_to(ROOT)), 'Source drift during SQL matrix')
-        save(out / 'result.json', dict(status='passed', matrix_kind='scalar_functions' if scalar_functions else 'initial', versions=versions, directions=directions, accepted=len(matrix['accepted']), rejected=len(matrix['rejected']), execution_rejected=1,
-            globals=len(observations), mocks=False, tc_sha256=sha(jar), scope='approved SQL matrix including write LIKE; not all Java SQL or production admission'))
+        save(out / 'result.json', dict(status='passed', matrix_kind=matrix_kind, versions=versions, directions=directions, accepted=len(matrix['accepted']), rejected=len(matrix['rejected']), execution_rejected=1,
+            globals=len(observations), mocks=False, tc_sha256=sha(jar), scope='approved '+matrix_kind+' SQL matrix; not all Java SQL or production admission'))
     finally:
         if relay: relay.close()
         support.stop(client); support.stop(tc); command('stop-mysql', ['docker', 'stop', '--time=15', container], timeout=40)
@@ -159,5 +169,6 @@ def run(versions, directions, scalar_functions=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(); parser.add_argument('--versions', nargs='+', choices=['1.99', '1.85'], default=['1.99', '1.85'])
     parser.add_argument('--directions', nargs='+', choices=['commit', 'rollback'], default=['commit', 'rollback'])
-    parser.add_argument('--scalar-functions',action='store_true')
-    args = parser.parse_args(); run(args.versions, args.directions,args.scalar_functions)
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument('--scalar-functions',action='store_true');group.add_argument('--case-expressions',action='store_true')
+    args = parser.parse_args(); run(args.versions, args.directions,args.scalar_functions,args.case_expressions)

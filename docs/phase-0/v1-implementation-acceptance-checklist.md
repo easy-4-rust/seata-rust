@@ -475,3 +475,6 @@ RM host mTLS renewal/recovery follow-up: both Rust versions execute commit/rollb
 
 
 Bounded scalar function follow-up: formal SET/WHERE column expressions admit ABS, IFNULL and COALESCE with exact arity/modifier/context and existing depth/binding checks. Both Rust versions execute 64 new original TC globals with original Druid/JDBC/Undo comparison and 192 globals for the existing matrix; each has 899 passed / 424 ignored and strict affected-package Clippy. Actual missing-feature RED and isolated admission removal fail the same behavior tests. [Evidence](../phase-2/evidence/mysql-scalar-functions/README.md). Arbitrary functions/SQL, complete writer admission and overall production gates remain open.
+
+
+Bounded CASE follow-up: SET/WHERE supports simple/searched CASE with 1–16 arms, implicit NULL, ordered binding counts and full branch validation. Both Rust versions execute 64 original TC globals with original Druid/JDBC/Undo comparison, exact locks/checksums and compensation after predicate-changing updates. Each version passes 904 workspace tests (424 ignored), strict affected-package Clippy and isolated CASE-admission removal. [Evidence](../phase-2/evidence/mysql-case-expressions/README.md). Existing matrix classification regresses; prior native records are not relabeled as fresh execution. Full SQL/production gates remain open.

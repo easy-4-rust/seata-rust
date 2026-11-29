@@ -220,6 +220,38 @@ impl BaseMySqlRecognizer {
                     Self::expression(argument, parameters, depth + 1, qualifier)?;
                 }
             }
+            Expr::Case {
+                operand,
+                conditions,
+                results,
+                else_result,
+            } if qualifier.is_some() => {
+                if conditions.is_empty()
+                    || conditions.len() > 16
+                    || conditions.len() != results.len()
+                {
+                    return Err(SqlError::Budget {
+                        limit: "1..16 paired CASE arms",
+                    });
+                }
+                if let Some(operand) = operand {
+                    Self::expression(operand, parameters, depth + 1, qualifier)?;
+                }
+                // WHEN 与 THEN 按原 SQL 交错计数；即使分支不会求值也必须完整校验。
+                for (condition, result) in conditions.iter().zip(results) {
+                    Self::check_expression(
+                        condition,
+                        parameters,
+                        depth + 1,
+                        qualifier,
+                        operand.is_none(),
+                    )?;
+                    Self::expression(result, parameters, depth + 1, qualifier)?;
+                }
+                if let Some(result) = else_result {
+                    Self::expression(result, parameters, depth + 1, qualifier)?;
+                }
+            }
             Expr::IsNull(value) | Expr::IsNotNull(value) => child(value)?,
             Expr::Between {
                 expr, low, high, ..
@@ -243,7 +275,7 @@ impl BaseMySqlRecognizer {
         Ok(())
     }
     /// 参数为原 WHERE、累计绑定数及合法限定名；返回供读取或写入镜像共用的有界纯谓词。
-    /// LIKE 模式只接受既有标量/绑定；SET/VALUES 仍走禁止 LIKE 的 expression 检查。
+    /// LIKE 模式只接受既有标量/绑定；CASE 搜索条件可用 LIKE，其余 SET/VALUES 标量保持原限制。
     pub(crate) fn predicate(
         value: &Option<Expr>,
         parameters: &mut usize,

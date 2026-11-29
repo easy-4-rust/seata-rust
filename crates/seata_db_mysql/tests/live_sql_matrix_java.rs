@@ -11,6 +11,7 @@ fn matrix() -> serde_json::Value {
             include_str!("data/mysql_sql_matrix.json")
         }
         Ok("scalar_functions") => include_str!("data/mysql_scalar_function_matrix.json"),
+        Ok("case_expressions") => include_str!("data/mysql_case_expression_matrix.json"),
         _ => panic!("known compile-time SQL matrix selection required"),
     };
     serde_json::from_str(document).unwrap()
@@ -31,6 +32,35 @@ fn scalar_function_matrix_has_exact_bindings_and_rejections() {
         let plan = SqlRecognizerFactory::recognize(case["sql"].as_str().unwrap()).unwrap();
         assert_eq!(
             plan.parameter_count(),
+            case["params"].as_array().unwrap().len(),
+            "{}",
+            case["id"]
+        );
+    }
+    for case in data["rejected"].as_array().unwrap() {
+        assert!(
+            SqlRecognizerFactory::recognize(case.as_str().unwrap()).is_err(),
+            "{case}"
+        );
+    }
+}
+
+#[test]
+fn case_expression_matrix_has_exact_bindings_and_rejections() {
+    let data: serde_json::Value =
+        serde_json::from_str(include_str!("data/mysql_case_expression_matrix.json")).unwrap();
+    assert_eq!(data["accepted"].as_array().unwrap().len(), 16);
+    assert_eq!(data["rejected"].as_array().unwrap().len(), 26);
+    for case in data["accepted"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .chain(data["no_match"].as_array().unwrap())
+    {
+        assert_eq!(
+            SqlRecognizerFactory::recognize(case["sql"].as_str().unwrap())
+                .unwrap()
+                .parameter_count(),
             case["params"].as_array().unwrap().len(),
             "{}",
             case["id"]

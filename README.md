@@ -108,3 +108,6 @@ WP05推进[SQL parser core原对象迁移](docs/phase-2/evidence/sqlparser-index
 
 
 [有界 MySQL 标量函数](docs/phase-2/evidence/mysql-scalar-functions/README.md)新增 ABS、IFNULL、COALESCE 的 SET/WHERE 支持。双版本新增 64 笔原 TC 事务与原 Java Druid/JDBC/Undo 对照通过，原 48 项矩阵另回归 192 笔；各 899 passed / 424 ignored、严格 Clippy 与隔离准入移除反例通过。完整 SQL 和生产门禁继续开放。
+
+
+[有界 CASE 表达式](docs/phase-2/evidence/mysql-case-expressions/README.md)新增简单/搜索 CASE 的 SET/WHERE 支持，保持原绑定、预算、镜像、锁和 Undo/SHA。双 Rust 共 64 笔原 TC 提交/补偿与原 Java Druid/JDBC/Undo 对照通过；各 904 passed / 424 ignored、五包严格 Clippy 及隔离移除 CASE 反例通过。完整 SQL 和生产门禁继续。

@@ -70,3 +70,6 @@
 
 
 [MySQL 有界标量函数](../phase-2/evidence/mysql-scalar-functions/README.md)已在正式表达式验证器支持 ABS/IFNULL/COALESCE 的 SET/WHERE 列上下文，保持纯函数白名单、参数/深度预算与原镜像/事务/锁/Undo 门槛。双 Rust 新增 64 笔真实原 TC 事务与原 Java Druid/JDBC/Undo 对照，原矩阵另回归 192 笔通过；各 899 passed / 424 ignored、五包严格 Clippy、缺失功能 RED 与隔离移除准入反例通过。仅三函数有界增量，不计完整 SQL、全部写入器、生产总门禁或后续阶段完成。
+
+
+[有界 CASE](../phase-2/evidence/mysql-case-expressions/README.md)已实现 SET/WHERE 简单与搜索 CASE、1–16 分支、隐式 NULL、嵌套及既有函数/LIKE 条件。双版本 64 笔原 TC 事务证明绑定顺序、原 WHERE 失效后的主键镜像定位、原 Undo/SHA、锁和补偿；原 Java Druid/JDBC/Undo 对照通过。各 904 passed / 424 ignored、五包严格 Clippy 和最终源码的隔离准入移除反例通过；不关闭完整 SQL/全部写入器、生产门禁及后续阶段。

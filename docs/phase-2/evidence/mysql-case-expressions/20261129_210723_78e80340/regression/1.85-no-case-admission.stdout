@@ -1,0 +1,33 @@
+
+running 4 tests
+test case_supports_null_else_nesting_functions_and_like_conditions ... FAILED
+test case_retains_interleaved_parameter_positions_and_where_split ... FAILED
+test case_rejects_unsafe_unreachable_branches_and_constant_contexts ... ok
+test case_arms_depth_and_parameters_have_shared_budgets ... FAILED
+
+failures:
+
+---- case_supports_null_else_nesting_functions_and_like_conditions stdout ----
+
+thread 'case_supports_null_else_nesting_functions_and_like_conditions' panicked at crates\seata_at\tests\mysql_case_expressions.rs:27:9:
+UPDATE accounts SET v=CASE v WHEN NULL THEN 1 ELSE 2 END WHERE id=1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- case_retains_interleaved_parameter_positions_and_where_split stdout ----
+
+thread 'case_retains_interleaved_parameter_positions_and_where_split' panicked at crates\seata_at\tests\mysql_case_expressions.rs:8:53:
+called `Result::unwrap()` on an `Err` value: Unsupported { feature: "expression/function/subquery/variable" }
+
+---- case_arms_depth_and_parameters_have_shared_budgets stdout ----
+
+thread 'case_arms_depth_and_parameters_have_shared_budgets' panicked at crates\seata_at\tests\mysql_case_expressions.rs:68:14:
+called `Result::unwrap()` on an `Err` value: Unsupported { feature: "expression/function/subquery/variable" }
+
+
+failures:
+    case_arms_depth_and_parameters_have_shared_budgets
+    case_retains_interleaved_parameter_positions_and_where_split
+    case_supports_null_else_nesting_functions_and_like_conditions
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
