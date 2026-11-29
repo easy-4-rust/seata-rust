@@ -15,9 +15,12 @@ from java_writer_jdbc_profile_tc import ROOT, BASE, MIGRATIONS, IMAGE, PASSWORD,
 TOKEN = 'rm-host-local-test-token-1234567890'
 
 
-def run(versions,tc_tls=False):
+def run(versions,tc_tls=False,database_health=False):
     stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')+'_'+uuid.uuid4().hex[:8]
     out = ROOT/('docs/phase-2/evidence/mysql-rm-host-tls' if tc_tls else 'docs/phase-2/evidence/mysql-rm-host')/stamp
+    if database_health:
+        need(not tc_tls,'Health and TC TLS have separate acceptance matrices')
+        out=ROOT/'docs/phase-2/evidence/mysql-rm-host-health'/stamp
     work = Path('D:/codex-builds')/('mysql-rm-host-'+stamp)
     out.mkdir(parents=True); work.mkdir(parents=True)
     print('RM_HOST '+str(out), flush=True)
@@ -49,6 +52,7 @@ def run(versions,tc_tls=False):
         ROOT/'docs/phase-2/evidence/exact-temporal-rust-owner-java/20261128_133635_d5470cdb/application.yml',
         Path(reg.__file__),Path(support.__file__)]
     if tc_tls:files += [ROOT/'tools/formal-source-junit/rm_host_tls_frontend.py',ROOT/'docs/phase-1/mysql-rm-host-tls-contract.md']
+    if database_health:files += [ROOT/'tools/formal-source-junit/rm_host_database_health.py',ROOT/'docs/phase-1/mysql-rm-host-database-health-contract.md']
     for directory in ['crates','third_party','examples/mysql_rm_host']:
         files += [p for p in (ROOT/directory).rglob('*') if p.is_file()]
     frozen={p.relative_to(ROOT).as_posix():sha(p) for p in sorted(set(files))}
@@ -96,6 +100,9 @@ def run(versions,tc_tls=False):
             ddl+=(MIGRATIONS/name).read_bytes()+b'\n'
         ddl+=("INSERT INTO seata_rs_at_resource_binding(slot,resource_id,tinyint1_is_bit,jdbc_profile) VALUES(1,X'"+resource.encode().hex()+"',1,1)").encode()
         command('schema',['docker','exec','-i','-e','MYSQL_PWD='+PASSWORD,container,'mysql','-uroot','admission'],data=ddl)
+        if database_health:
+            import rm_host_database_health as health
+            health.configure(command,sql)
         config=re.sub(r'service-port: \d+','service-port: '+str(tc_port),template_path.read_text())
         config=re.sub(r'path: .*?/logs','path: '+work.as_posix()+'/logs',config)
         config=re.sub(r'jdbc:mysql://127\.0\.0\.1:\d+/admission',resource,config)
@@ -125,6 +132,7 @@ def run(versions,tc_tls=False):
                 metrics=dict(address='127.0.0.1:0',token_env='SEATA_HOST_TOKEN'))
             scenarios=['shutdown','eof','invalid','default_stdin','restart','binding','occupied','startup_timeout','reopen']
             if tc_tls:scenarios += ['wrong_san','wrong_root','wrong_client','missing_key','invalid_key','mismatched_key','oversized_root','empty_root','total_budget']
+            if database_health:scenarios += ['database_health']
             for scenario in scenarios:
                 case=folder/scenario;case.mkdir();doc=json.loads(json.dumps(client));host_doc=json.loads(json.dumps(settings));occupied=None
                 listener=port();relay=proxy.WireProxy(case,listener,tc_port);relay.start()
@@ -147,6 +155,7 @@ def run(versions,tc_tls=False):
                         tls['roots_der']=[str(material/'bounded-large.der')]*17
                     if scenario in ['wrong_san','wrong_root','wrong_client']:doc['startup_timeout_ms']=1500
                 if scenario=='binding':command(version+'-wrong-binding',sql+['UPDATE seata_rs_at_resource_binding SET jdbc_profile=2 WHERE slot=1'])
+                if scenario=='database_health':host_doc['database']['user']='health_host'
                 if scenario=='occupied':
                     occupied=socket.socket();occupied.bind(('127.0.0.1',0));occupied.listen();host_doc['metrics']['address']='127.0.0.1:'+str(occupied.getsockname()[1])
                 if scenario=='startup_timeout':doc['network']['endpoint']='127.0.0.1:'+str(port());doc['startup_timeout_ms']=100
@@ -179,6 +188,7 @@ def run(versions,tc_tls=False):
                 need(live==dict(status=200,body='live\n') and ready==dict(status=200,body='ready\n'),'Healthy endpoint differs')
                 need('seata_client_ready 1\n' in metrics['body'] and 'seata_client_accepting 1\n' in metrics['body'],'Readiness metrics differ')
                 need(unauthorized['status']==401 and TOKEN not in unauthorized['body'],'Authentication differs')
+                if scenario=='database_health':health.run(version,case,host,address,probe,command,sql,container)
                 if scenario=='default_stdin':
                     time.sleep(.2);need(host.poll() is None,'Default stdin closed process');host.kill();host.wait(timeout=10);expected='owned kill'
                 else:
@@ -199,7 +209,8 @@ def run(versions,tc_tls=False):
         need(all(sha(ROOT/name)==digest for name,digest in frozen.items()),'Runtime source drift')
         save(out/'observations.json',observations)
         save(out/'result.json',dict(status='passed',versions=versions,process_cases=len(observations),tc_sha256=sha(jar),mocks=False,
-            scope=('normal-feature RM host mutual TLS via authenticated loopback terminator to original TC; no plaintext fallback' if tc_tls else
+            scope=('normal-feature host database readiness across binding, permission and server restart; same process and original TC registration' if database_health else
+                'normal-feature RM host mutual TLS via authenticated loopback terminator to original TC; no plaintext fallback' if tc_tls else
                 'normal-feature RM host startup, binding admission, HTTP and shutdown with original TC; Pending recovery remains separate')))
     finally:
         if host and host.poll() is None:host.kill();host.wait(timeout=10)
@@ -213,4 +224,5 @@ def run(versions,tc_tls=False):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--versions',default='1.99,1.85');parser.add_argument('--tc-tls',action='store_true')
-    args=parser.parse_args();run(args.versions.split(','),args.tc_tls)
+    parser.add_argument('--database-health',action='store_true')
+    args=parser.parse_args();run(args.versions.split(','),args.tc_tls,args.database_health)

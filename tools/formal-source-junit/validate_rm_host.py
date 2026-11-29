@@ -15,8 +15,10 @@ def verify(out):
     need(names=={p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file() and p.name!='catalog.json'},'Catalog coverage differs')
     result=json.loads((out/'result.json').read_bytes())
     tls_mode=result['scope']=='normal-feature RM host mutual TLS via authenticated loopback terminator to original TC; no plaintext fallback'
+    health_mode=result['scope']=='normal-feature host database readiness across binding, permission and server restart; same process and original TC registration'
     expected_scope=result['scope'] if tls_mode else 'normal-feature RM host startup, binding admission, HTTP and shutdown with original TC; Pending recovery remains separate'
-    need(result==dict(status='passed',versions=['1.99','1.85'],process_cases=36 if tls_mode else 18,tc_sha256=reg.JAR_SHA,mocks=False,
+    if health_mode:expected_scope=result['scope']
+    need(result==dict(status='passed',versions=['1.99','1.85'],process_cases=20 if health_mode else 36 if tls_mode else 18,tc_sha256=reg.JAR_SHA,mocks=False,
         scope=expected_scope),'Scope differs')
     for name,digest in json.loads((out/'source-inputs.json').read_bytes()).items():need(sha(ROOT/name)==digest,'Executed source differs')
     for row in json.loads((out/'dependencies.json').read_bytes()):need(sha(Path(row['path']))==row['sha256'],'Java dependency differs')
@@ -30,6 +32,7 @@ def verify(out):
     handshake_failures={'wrong_san','wrong_root','wrong_client'}
     static_failures={'missing_key','invalid_key','mismatched_key','oversized_root','empty_root','total_budget'}
     if tls_mode:scenarios |= handshake_failures | static_failures
+    if health_mode:scenarios.add('database_health')
     need(len(observations)==result['process_cases'] and {(o['version'],o['scenario']) for o in observations}=={(v,s) for v in result['versions'] for s in scenarios},'Case coverage differs')
     decoder=module('rm_host_wire_audit',ROOT/'tools/java-go-at-shared-lock/wire.py')
     for row in observations:
@@ -48,6 +51,24 @@ def verify(out):
                 need(len(events)==1 and row['exit_code']==64 and json.loads((folder/'host.stderr').read_bytes())['stage']=='usage','Invalid control differs')
             elif row['scenario']=='default_stdin':need(len(events)==1 and row['exit_code']=='owned kill','Default stdin observation differs')
             else:need(events[-1]==dict(schema_version=1,event='stopped',clean=True) and row['exit_code']==0 and not (folder/'host.stderr').read_bytes(),'Clean shutdown differs')
+            if row['scenario']=='database_health':
+                version=row['version'];records=json.loads((folder/'database-health.json').read_bytes())
+                need([r['name'] for r in records]==['binding-failed','binding-restored','permission-failed','permission-restored','database-stopped','database-restarted'],'Health transition coverage differs')
+                for record in records:
+                    need(record['pid']==command['pid'] and record['samples'],'Health transition changed process')
+                    status=503 if record['name'].endswith('failed') or record['name']=='database-stopped' else 200
+                    for sample in record['samples']:need(sample['live']==dict(status=200,body='live\n'),'Health fault changed liveness')
+                    final=record['samples'][-1]
+                    need(final['ready']==dict(status=status,body='not ready\n' if status==503 else 'ready\n') and final['unauthorized']['status']==401,'Health HTTP transition differs')
+                    need('seata_client_ready '+('0' if status==503 else '1')+'\n' in final['metrics']['body'] and 'seata_client_accepting 1\n' in final['metrics']['body'],'Health metric transition differs')
+                for name,expected in [('binding',['2','Y']),('permission',['1','N'])]:
+                    need((out/(version+'-health-'+name+'-changed-facts.stdout')).read_text().splitlines()==expected,'Actual health fault differs')
+                    need((out/(version+'-health-'+name+'-restored-facts.stdout')).read_text().splitlines()==['1','Y'],'Actual health restore differs')
+                need((out/(version+'-health-stopped-fact.stdout')).read_bytes().strip()==b'false','No actual database outage')
+                original=(out/(version+'-health-original-instance.stdout')).read_bytes().strip()
+                need(original and original==(out/(version+'-health-restarted-instance.stdout')).read_bytes().strip(),'Physical instance changed on restart')
+                settings=json.loads((folder/'host.json').read_bytes())
+                need(settings['database']['user']=='health_host','Runtime grant test did not use isolated database account')
     for observation in observations:
         folder=out/observation['version']/observation['scenario'];proxy=json.loads((folder/'proxy-result.json').read_bytes())
         need(proxy['field_translation'] is False and proxy['fault_injection'] is False,'Proxy altered frames')

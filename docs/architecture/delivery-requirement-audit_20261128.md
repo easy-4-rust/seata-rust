@@ -76,3 +76,6 @@
 
 
 [数据库 TLS 组合恢复](../phase-2/evidence/mysql-rm-host-database-tls/README.md)已取得双版本四笔原 TC 事务、十项数据库身份拒绝和实际会话 TLS 1.3 证据。正常宿主以 X509 账号接管 Pending，拒绝 Undo 改写并在原字节恢复后保持同进程/分支完成；原 Java JDBC 验证数据库身份，原 parser/帧/锁/摘要/终态通过。各 904 passed / 425 ignored、严格 Clippy 通过。首轮观测误判保留并修正，不改产品连接池；生产账号最小权限、证书生命周期、Linux/长负载、完整 SQL/写入器与 Phase 5–7 继续。
+
+
+[有期限数据库就绪](../phase-2/evidence/mysql-rm-host-health/README.md)已将正常宿主的网络登记探针扩充为显式数据库绑定健康组合。实施前真实 RED 留存；双版本 20 个宿主场景验证绑定错误/撤权/数据库停止及恢复时同进程 503/200，live/认证不变，原 TC 登记不重复、零业务事务。当前源码另重跑四笔 X509/TLS Undo 接管；各 911 passed / 425 ignored、严格检查与双版本隔离移除门禁反例通过。默认库探针语义兼容、正常宿主业务 COMMIT 门禁不变。完整业务表权限、生产最小权限/长期负载/Linux、完整 SQL/写入器及 Phase 5–7 继续。

@@ -114,3 +114,6 @@ WP05推进[SQL parser core原对象迁移](docs/phase-2/evidence/sqlparser-index
 
 
 [RM host 数据库 TLS 恢复](docs/phase-2/evidence/mysql-rm-host-database-tls/README.md)通过双 Rust、提交/补偿四笔原 TC 事务与十项真实身份拒绝。MySQL 强制 TLS 1.3/X509，原 TC JDBC 校验数据库身份；原字节恢复后同 PID/分支完成。各 904 passed / 425 ignored、严格 Clippy 通过；完整生产和后续阶段继续。
+
+
+[宿主数据库就绪门禁](docs/phase-2/evidence/mysql-rm-host-health/README.md)现以有期限后台绑定采样组合原 TC 登记与排空状态；真实绑定错误、撤权和 MySQL 重启驱动同 PID 的 503/200，live 保持 200。双版本 20 个进程场景、四笔重跑 TLS 接管、各 911 passed / 425 ignored、严格检查和移除依赖门禁反例通过。完整生产门禁和后续阶段继续。

@@ -4,7 +4,11 @@ mod metrics_exporter;
 mod metrics_server_config;
 mod metrics_sources;
 #[cfg(feature = "client_readiness")]
+mod readiness_dependency;
+#[cfg(feature = "client_readiness")]
 mod readiness_monitor;
+#[cfg(feature = "client_readiness")]
+pub use readiness_dependency::ReadinessDependency;
 #[cfg(feature = "client_readiness")]
 pub use readiness_monitor::ReadinessMonitor;
 

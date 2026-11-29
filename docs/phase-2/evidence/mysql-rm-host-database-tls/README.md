@@ -15,3 +15,6 @@
 复验：`python -B tools/formal-source-junit/validate_rm_host_recovery.py --evidence <通过包>`；重跑：`native_rm_host_recovery.py --database-tls`；双版本回归：`rm_host_recovery_regression.py --evidence <通过包>`。历史包需对应提交源码；私钥和信任库仅在 D 盘夹具，Git 只保存公开证书。
 
 本轮验证数据库 TLS 组合恢复，TC 传输沿用原路径，不将独立历史 TC mTLS 现场冒充本轮新执行。生产最小权限、证书吊销/到期、Linux、长期负载、完整 SQL/写入器、WP05/WP07 与 Phase 5–7 仍开放。
+
+
+[数据库健康门禁后的当前源码回归](20261129_214723_d76b6ef4/result.json)重新运行双版本四笔原 TC 提交/补偿和十项身份拒绝，确认后台绑定采样没有改变 TLS/Pending/Undo 原字节恢复语义。全工作区与隔离反例证据见[健康门禁现场](../mysql-rm-host-health/README.md)。

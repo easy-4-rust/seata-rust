@@ -6,6 +6,7 @@ mod registration_resource;
 #[path = "../../seata_client/tests/support/mod.rs"]
 mod support;
 use seata_client::SeataClient;
+use seata_observability::ReadinessDependency;
 use seata_observability::{MetricsExporter, MetricsServerConfig, MetricsSources, ReadinessMonitor};
 use seata_protocol::{protocol::RegisterTMResponse, Message};
 use std::{net::SocketAddr, time::Duration};
@@ -32,6 +33,108 @@ async fn fetch(address: SocketAddr, path: &str, authorization: &str) -> String {
 }
 fn auth() -> String {
     format!("Authorization: Bearer {TOKEN}\r\n")
+}
+
+async fn registered_client() -> (SeataClient, tokio::net::TcpStream) {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let client = SeataClient::builder(
+        support::connection(listener.local_addr().unwrap()),
+        support::identity(),
+    )
+    .enable_tm()
+    .allow_plaintext()
+    .build()
+    .await
+    .unwrap();
+    let (mut socket, _) = listener.accept().await.unwrap();
+    let registration = support::peer::read(&mut socket).await;
+    support::peer::write(
+        &mut socket,
+        support::peer::reply(
+            registration.id,
+            Message::RegisterTMResponse(RegisterTMResponse {
+                identified: true,
+                wire_version: None,
+            }),
+        ),
+    )
+    .await;
+    client.wait_ready(Duration::from_secs(2)).await.unwrap();
+    (client, socket)
+}
+
+#[tokio::test]
+async fn dependencies_compose_recover_and_cannot_override_drain() {
+    let (client, _peer) = registered_client().await;
+    let database = ReadinessDependency::new();
+    let other = ReadinessDependency::new();
+    let monitor = ReadinessMonitor::new(client.readiness_sampler())
+        .with_dependency(database.clone())
+        .with_dependency(other.clone());
+    let server = exporter(MetricsSources::default().with_readiness(monitor.clone())).await;
+    let address = server.local_addr();
+    assert!(client.readiness().is_ready());
+    assert!(fetch(address, "/readyz", &auth())
+        .await
+        .starts_with("HTTP/1.1 503"));
+    assert!(database.mark_healthy_for(Duration::from_secs(30)));
+    assert!(fetch(address, "/readyz", &auth())
+        .await
+        .starts_with("HTTP/1.1 503"));
+    assert!(other.mark_healthy_for(Duration::from_secs(30)));
+    assert!(fetch(address, "/readyz", &auth())
+        .await
+        .starts_with("HTTP/1.1 200"));
+    database.clone().mark_unhealthy();
+    assert!(fetch(address, "/readyz", &auth())
+        .await
+        .starts_with("HTTP/1.1 503"));
+    assert!(fetch(address, "/livez", &auth())
+        .await
+        .starts_with("HTTP/1.1 200"));
+    assert!(fetch(address, "/metrics", &auth())
+        .await
+        .contains("seata_client_ready 0\n"));
+    assert!(database.mark_healthy_for(Duration::from_secs(30)));
+    assert!(fetch(address, "/readyz", &auth())
+        .await
+        .starts_with("HTTP/1.1 200"));
+    monitor.close();
+    assert!(database.mark_healthy_for(Duration::from_secs(30)));
+    assert!(fetch(address, "/readyz", &auth())
+        .await
+        .starts_with("HTTP/1.1 503"));
+    client.shutdown().await.unwrap();
+    server.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn expired_dependency_returns_503_while_client_stays_registered() {
+    let (client, _peer) = registered_client().await;
+    let dependency = ReadinessDependency::new();
+    let monitor =
+        ReadinessMonitor::new(client.readiness_sampler()).with_dependency(dependency.clone());
+    let server = exporter(MetricsSources::default().with_readiness(monitor)).await;
+    assert!(dependency.mark_healthy_for(Duration::from_secs(1)));
+    tokio::time::sleep(Duration::from_millis(1100)).await;
+    assert!(client.readiness().is_ready());
+    assert!(fetch(server.local_addr(), "/readyz", &auth())
+        .await
+        .starts_with("HTTP/1.1 503"));
+    assert!(fetch(server.local_addr(), "/livez", &auth())
+        .await
+        .starts_with("HTTP/1.1 200"));
+    assert!(dependency.mark_healthy_for(Duration::from_secs(30)));
+    assert!(fetch(server.local_addr(), "/readyz", &auth())
+        .await
+        .starts_with("HTTP/1.1 200"));
+    dependency.close();
+    assert!(!dependency.mark_healthy_for(Duration::from_secs(30)));
+    assert!(fetch(server.local_addr(), "/readyz", &auth())
+        .await
+        .starts_with("HTTP/1.1 503"));
+    client.shutdown().await.unwrap();
+    server.shutdown().await.unwrap();
 }
 async fn exporter(sources: MetricsSources) -> MetricsExporter {
     MetricsExporter::start(

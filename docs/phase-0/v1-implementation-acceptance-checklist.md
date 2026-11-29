@@ -481,3 +481,6 @@ Bounded CASE follow-up: SET/WHERE supports simple/searched CASE with 1–16 arms
 
 
 Database TLS host follow-up: both Rust versions completed four original TC globals (commit/rollback) and ten real host identity refusals. MySQL enforces TLS 1.3/X509, JDBC verifies its server, independent per-connection status records actual cipher, Pending/Undo rejection/byte restoration finishes on the same host PID and branch. Each workspace passes 904 tests (425 ignored), strict client/host/fixture Clippy and normal host feature isolation. [Evidence](../phase-2/evidence/mysql-rm-host-database-tls/README.md). Full WP05/WP07 and Phase 5–7 remain open.
+
+
+Database readiness follow-up: normal host combines TC registration/drain with fresh bounded database-binding observations. A real pre-change failure proves stale 200 under wrong binding; both versions pass 20 host scenarios with same-PID binding/grant/outage 503/200 and live/auth preservation. Current-source X509/TLS Pending/Undo restoration also passes four original TC globals. Each workspace passes 911 tests (425 ignored), strict checks, feature isolation and isolated dependency-gate removal (4 passed/2 failed). [Evidence](../phase-2/evidence/mysql-rm-host-health/README.md). Full SQL/writer/production and Phase 5–7 remain open.

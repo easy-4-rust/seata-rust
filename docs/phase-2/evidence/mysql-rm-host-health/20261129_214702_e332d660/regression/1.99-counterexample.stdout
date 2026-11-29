@@ -1,0 +1,30 @@
+
+running 6 tests
+test owner_shutdown_revokes_readiness_without_monitor_close ... ok
+test dependencies_compose_recover_and_cannot_override_drain ... FAILED
+test probes_authenticate_before_routing_and_missing_source_is_unready ... ok
+test resource_revision_revokes_http_readiness_until_new_ack ... ok
+test expired_dependency_returns_503_while_client_stays_registered ... FAILED
+test registration_and_irreversible_drain_control_http_readiness ... ok
+
+failures:
+
+---- dependencies_compose_recover_and_cannot_override_drain stdout ----
+
+thread 'dependencies_compose_recover_and_cannot_override_drain' (14944) panicked at crates\seata_observability\tests\client_health.rs:77:5:
+assertion failed: fetch(address, "/readyz", &auth()).await.starts_with("HTTP/1.1 503")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- expired_dependency_returns_503_while_client_stays_registered stdout ----
+
+thread 'expired_dependency_returns_503_while_client_stays_registered' (47264) panicked at crates\seata_observability\tests\client_health.rs:121:5:
+assertion failed: fetch(server.local_addr(), "/readyz",
+            &auth()).await.starts_with("HTTP/1.1 503")
+
+
+failures:
+    dependencies_compose_recover_and_cannot_override_drain
+    expired_dependency_returns_503_while_client_stays_registered
+
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.09s
+

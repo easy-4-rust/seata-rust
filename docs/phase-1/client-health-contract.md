@@ -10,3 +10,5 @@
 6. 导出固定、无标签的 `seata_client_ready` 与 `seata_client_accepting` 指标；未配置就绪来源不输出这些序列。关闭监听器后不再提供探针。
 
 验收使用真实 TCP/HTTP，覆盖登记前后、单向撤销、拥有者关闭、认证与没有就绪来源；双 Rust 1.85/1.99 测试及严格 Clippy。RM host 的原 Java TC 恢复与进程验收继续单独实施。
+
+显式依赖增量：`ReadinessMonitor::with_dependency` 增加有期限的采样条件。默认构造保持原登记语义；加入依赖时 `/readyz` 与固定指标还要求每项依赖新鲜成功。初始、失败、过期或采样锁损坏未就绪，`close` 始终不可逆。HTTP 不执行外部检查，`/livez` 语义不变。[数据库宿主契约](mysql-rm-host-database-health-contract.md)定义后台实际检查与现场验收。

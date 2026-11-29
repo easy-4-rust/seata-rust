@@ -2,6 +2,7 @@
 mod host_arguments;
 mod host_command;
 mod host_config;
+mod host_database_health;
 mod host_database_settings;
 mod host_database_tls_settings;
 mod host_error;

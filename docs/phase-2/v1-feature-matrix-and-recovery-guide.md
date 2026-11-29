@@ -150,3 +150,6 @@ UPDATE/DELETE 的有界 WHERE LIKE/NOT LIKE 已通过[完整当前 SQL 现场](e
 
 
 [宿主数据库 TLS 恢复](evidence/mysql-rm-host-database-tls/README.md)已完成双版本四笔原 TC 提交/补偿、十项实际身份拒绝与独立 TLS 1.3 会话核验；Undo 原字节恢复后同进程同分支完成。完整权限、证书生命周期、Linux/长期负载及生产总门禁继续。
+
+
+[数据库就绪](evidence/mysql-rm-host-health/README.md)：正常宿主 ready 现要求新鲜绑定检查，故障或过期返回 503，live 仍为 200；真实配置、撤权和数据库重启后同 PID 恢复。双版本 20 进程场景及当前源码四笔 TLS Undo 接管通过。此项不代表全部业务表权限或完整生产门禁。

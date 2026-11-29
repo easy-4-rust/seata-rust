@@ -1,4 +1,4 @@
-use crate::{HostConfig, HostError};
+use crate::{host_database_health::HostDatabaseHealth, HostConfig, HostError};
 use seata_client::SeataClient;
 use seata_db_mysql::{MySqlDataSource, MySqlDataSourceManager};
 use seata_observability::{MetricsExporter, MetricsSources, ReadinessMonitor};
@@ -12,6 +12,7 @@ pub struct MySqlRmHost {
     client: SeataClient,
     exporter: MetricsExporter,
     readiness: ReadinessMonitor,
+    database_health: HostDatabaseHealth,
 }
 impl MySqlRmHost {
     /// 参数为静态校验资产；返回全部角色登记与指标绑定完成的宿主，失败独立清理已有资源。
@@ -76,7 +77,9 @@ impl MySqlRmHost {
                 return Err(error);
             }
         };
-        let readiness = ReadinessMonitor::new(client.readiness_sampler());
+        let database_health = HostDatabaseHealth::start(source.clone(), config.profile).await;
+        let readiness = ReadinessMonitor::new(client.readiness_sampler())
+            .with_dependency(database_health.dependency());
         let mut sources = MetricsSources::new(
             client
                 .transaction_manager()
@@ -99,6 +102,7 @@ impl MySqlRmHost {
             Ok(exporter) => exporter,
             Err(_) => {
                 readiness.close();
+                database_health.shutdown().await;
                 let mut error = HostError::runtime("metrics_start");
                 error.client_cleanup_failed = client.shutdown().await.is_err();
                 error.database_cleanup_failed = source.close().await.is_err();
@@ -110,6 +114,7 @@ impl MySqlRmHost {
             client,
             exporter,
             readiness,
+            database_health,
         })
     }
     /// 无参数；返回实际探针地址，不包含令牌或业务身份。
@@ -119,6 +124,7 @@ impl MySqlRmHost {
     /// 消耗宿主；先撤销就绪，再独立关闭客户端、探针和数据库，不修改 Pending 的事务结论。
     pub async fn shutdown(self) -> Result<(), HostError> {
         self.readiness.close();
+        self.database_health.shutdown().await;
         let mut error = HostError::runtime("shutdown");
         error.client_cleanup_failed = self.client.shutdown().await.is_err();
         error.metrics_cleanup_failed = self.exporter.shutdown().await.is_err();

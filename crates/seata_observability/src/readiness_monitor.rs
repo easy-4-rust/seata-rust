@@ -10,6 +10,7 @@ use std::sync::{
 pub struct ReadinessMonitor {
     source: ClientReadinessSampler,
     accepting: Arc<AtomicBool>,
+    dependencies: Vec<crate::ReadinessDependency>,
 }
 
 impl ReadinessMonitor {
@@ -18,7 +19,14 @@ impl ReadinessMonitor {
         Self {
             source,
             accepting: Arc::new(AtomicBool::new(true)),
+            dependencies: Vec::new(),
         }
+    }
+
+    /// 参数为显式依赖采样；返回要求该依赖同时新鲜成功的监视器，既有关闭标志保持共享。
+    pub fn with_dependency(mut self, dependency: crate::ReadinessDependency) -> Self {
+        self.dependencies.push(dependency);
+        self
     }
 
     /// 无参数；单向撤销所有克隆的就绪资格，不关闭业务客户端或修改 Pending。
@@ -31,10 +39,15 @@ impl ReadinessMonitor {
         self.accepting.load(Ordering::Acquire)
     }
 
-    /// 无参数；返回登记采样有效且没有排空的诊断结果，不授予请求能力。
+    /// 无参数；返回登记及显式依赖采样有效且没有排空的结果，不授予请求能力。
     pub fn is_ready(&self) -> bool {
         // 先采样登记，再读取关闭标志，避免已观察到排空后继续发布该次就绪。
         let registered = self.source.snapshot().is_ready();
-        registered && self.is_accepting()
+        registered
+            && self
+                .dependencies
+                .iter()
+                .all(crate::ReadinessDependency::is_ready)
+            && self.is_accepting()
     }
 }
