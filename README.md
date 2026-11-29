@@ -20,6 +20,8 @@ Seata-Rust follows a staged strategy:
 
 ## Architecture & Roadmap
 
+正式 TM 提供[HTTP XID 传播](docs/phase-2/http-xid-propagation-guide.md)：使用原 Java `TX_XID`，拒绝重复身份，清理无事务请求的旧头，并通过异步作用域隔离 Participant。双 Rust 工具链的原 Java 拦截器双向回环 HTTP 及真实代码反例见[证据](docs/phase-2/evidence/http-xid-propagation/README.md)；框架自动配置与业务数据库全链路仍待集成验收。
+
 [Java/Rust 同全局事务联试](docs/phase-2/evidence/java-rust-same-global/README.md)已完成双版本 12 笔原 XID、20 个真实分支：同资源同一行和不同 schema 均通过提交、整体补偿及 Java 本地失败回滚。使用原 Java RM 与正式 Rust TM/RM/rbatis；生产 RPC、公开提交及完整 V1 门禁继续验收。
 
 MySQL AT 已补齐[单表 UPDATE/DELETE 排序限行](docs/phase-2/evidence/mysql-dml-selection/README.md)：前镜像保留原 ORDER/LIMIT，后镜像按选中原主键对齐。双版本 64 笔原 TC 提交/补偿、原 Java 参数化选行与 Undo 对照通过；完整 SQL、生产门禁和后续阶段继续开放。

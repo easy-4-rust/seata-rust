@@ -14,8 +14,9 @@ pub use api::{
     TransactionManager, TransactionManagerBuilder, TransactionalTemplate,
 };
 pub use api::{TransactionAdmission, TransactionPermit};
-pub use context::{RootContext, TransactionContext};
+pub use context::{HttpXidPropagation, RootContext, TransactionContext};
 pub use exception::AdmissionError;
+pub use exception::HttpPropagationError;
 pub use exception::TmError;
 pub use exception::TransactionError;
 pub use model::RecoveryToken;

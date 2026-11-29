@@ -1,5 +1,7 @@
 # 全计划当前状态核对（2026-11-28）
 
+2026-11-30 HTTP: 原架构 P0「跨 Rust/Java RPC 传播」新增正式 TM 的 HTTP AT 文本适配器、独立错误类型和[接入说明](../phase-2/http-xid-propagation-guide.md)。双版本真实 JDK HTTP 往返各四次，固定原 Java 拦截器执行绑定与清理；正式 TM 的 TCP 断言证明跨请求后仅保留 Participant。重复头、旧身份残留、无头继承外层身份三类真实代码反例各在双版本被运行断言拒绝。完整工作区各 927 passed / 432 ignored、TM 严格 Clippy 与默认功能测试通过，见[现场](../phase-2/evidence/http-xid-propagation/README.md)。本项没有执行新 TC/数据库事务，不能将独立 HTTP 与数据库现场拼接宣称业务全链路完成；框架自动配置、完整生产 RPC/写入器、WP05/WP07、公开 COMMIT 与 Phase 5–7 保持开放。
+
 2026-11-30 跨语言同全局补证：[原 Java 与正式 Rust 同 XID](../phase-2/evidence/java-rust-same-global/README.md)已通过双工具链 12 笔原全局事务、20 个真实分支。同资源同一行的连续修改、不同 schema 的两个资源、整体提交/逆序补偿及 Java 实际 1062 后的全局回滚均通过；原 Java 报告的空资源字段与状态码保持原语义。原包/内核 PID、独立 SQL、两类 Undo、Rust SHA/终态及八项离线证据反例通过。生产源码未变，目标 strict/default 检查通过；文件传递不代替生产 RPC 或全部写入器验收，完整 V1 与 Phase 5–7 仍开放。
 
 2026-11-30 排序限行增量：[单表 UPDATE/DELETE ORDER/LIMIT](../phase-2/evidence/mysql-dml-selection/README.md)已保留原选择、SET/WHERE/LIMIT 参数顺序、真实完整主键全序、零匹配和后镜像身份顺序。双 Rust 的 64 笔原 TC 提交/补偿、原 Java Druid 参数化选行/JDBC/Undo/SHA/锁/终态以及复合主键和限定关键字列组件通过；各 921 passed / 430 ignored。真实改变排序但影响行数仍为 2 的错误镜像与丢弃限行的无镜像保护共四项源码反例通过。没有关闭完整 SQL/源测试迁移、全部写入器、生产运维或 Phase 5–7；正常业务 COMMIT 门禁保持。

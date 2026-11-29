@@ -1,5 +1,7 @@
 # Seata-Rust V1 — Implementation Acceptance Checklist and Dependency Plan
 
+2026-11-30 HTTP: 正式 TM 已增加框架无关的 TX_XID 入站 Participant 作用域与出站替换/清理。原 Java HTTP 拦截器及 RootContext 双向实际 HTTP 已在 Rust 1.99/1.85 各四次通过；六项目标测试及双版本六次真实代码反例核对重复字段、旧身份、作用域泄漏和全局结束权限。完整工作区各 927 passed / 432 ignored，TM 严格 Clippy 和默认功能测试通过。[接入与验收边界](../phase-2/evidence/http-xid-propagation/README.md)。框架自动中间件、业务数据库全链路、完整 V1/WP05/WP07 与后续阶段继续开放。
+
 [Java/Rust 同一全局事务验收](../phase-2/evidence/java-rust-same-global/README.md)已通过 Rust 1.99/1.85 的 12 笔全局事务、20 个实际分支，覆盖同库同行及分库资源的提交、补偿与 Java 本地 1062 失败。Rust 使用实际 rbatis Executor；Java 原 RM 绑定 Rust Launcher 的 XID，同一行补偿先 Java 后 Rust。原 TC 帧、内核 TCP PID、双方 Undo、Rust SHA/见证及独立 SQL 核验通过；目标严格 Clippy、默认功能编译及八项离线证据反例通过。本次未修改生产事务代码，未重复全工作区测试；公开有变化 COMMIT、完整 V1/WP05/WP07 与 Phase 5–7 继续开放。
 
 [分离部署授权与回调撤权恢复](../phase-2/evidence/mysql-rm-host-privileges/README.md)已交付写入器、独立 RM 宿主及锁定元数据定义者的显式 SQL 模板。运行账号无需 ALL/PROCESS/TRIGGER/REFERENCES 或永久 DDL，绑定只读、Undo 不可改写、宿主摘要/见证和提交尝试表受限。固定原 TC/MySQL、实际 X509/TLS 1.3 的双 Rust 四笔事务、50 项真实权限拒绝及隐藏约束/原生 CRUD 通过；撤销次宿主 Undo DELETE 后实际 1142 且业务/Undo/终态不推进，恢复权限后同 PID 同分支完成。原 Java Undo、SHA、锁、逐连接内核 PID 与原回调核验通过；各 912 passed / 428 ignored、严格检查及十二项重算摘要后的证据反例通过。业务 DML 凭据仍属于信任域，全部写入器封闭、权限健康探针、证书生命周期/Linux/长负载、完整 WP05/WP07 与 Phase 5–7 保持开放。
