@@ -1,0 +1,54 @@
+warning: Patch `rbatis v4.9.11 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\third_party\rbatis)` was not used in the crate graph.
+Patch `rbatis-macro-driver v4.9.8 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\third_party\rbatis_macro_driver)` was not used in the crate graph.
+Patch `rbdc v4.9.11 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\third_party\rbdc)` was not used in the crate graph.
+Patch `scraper v0.27.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\third_party\scraper)` was not used in the crate graph.
+Patch `sqlx-mysql v0.8.6 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\third_party\sqlx_mysql)` was not used in the crate graph.
+Patch `time v0.3.45+seata.1 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\third_party\time)` was not used in the crate graph.
+Check that the patched package version and available features are compatible
+with the dependency requirements. If the patch has a different version from
+what is locked in the Cargo.lock file, run `cargo update` to use the new
+version. This may also occur with an optional dependency that is not enabled.
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling thiserror v2.0.21
+   Compiling serde v1.0.229
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_json v1.0.140
+   Compiling num-integer v0.1.47
+   Compiling inventory v0.3.21
+   Compiling ryu v1.0.23
+   Compiling log v0.4.27
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.19
+   Compiling sqlparser v0.52.0
+   Compiling seata-sqlparser v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_sqlparser)
+   Compiling num-bigint v0.4.8
+   Compiling seata-datasource v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_datasource)
+   Compiling base64 v0.22.1
+   Compiling seata-at v0.1.0 (D:\codex-builds\scalar-counterexample-20261129_204033_cb0ab6cc\workspace\crates\seata_at)
+warning: struct `MySqlScalarFunction` is never constructed
+ --> crates\seata_at\src\mysql\mysql_scalar_function.rs:6:19
+  |
+6 | pub(crate) struct MySqlScalarFunction;
+  |                   ^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` on by default
+
+warning: associated function `arguments` is never used
+ --> crates\seata_at\src\mysql\mysql_scalar_function.rs:9:19
+  |
+7 | impl MySqlScalarFunction {
+  | ------------------------ associated function in this implementation
+8 |     /// 参数为原函数 AST；返回按原顺序借用的参数表达式，任意未认证修饰均拒绝。
+9 |     pub(crate) fn arguments(function: &Function) -> Result<Vec<&Expr>, SqlError> {
+  |                   ^^^^^^^^^
+
+warning: `seata-at` (lib) generated 2 warnings
+    Finished `test` profile [unoptimized] target(s) in 9.52s
+     Running tests\mysql_scalar_functions.rs (D:\codex-builds\scalar-counterexample-20261129_204033_cb0ab6cc\target-1.85\debug\deps\mysql_scalar_functions-b5f5f72be13f000f.exe)
+error: test failed, to rerun pass `-p seata-at --test mysql_scalar_functions`

@@ -141,3 +141,6 @@ UPDATE/DELETE 的有界 WHERE LIKE/NOT LIKE 已通过[完整当前 SQL 现场](e
 启用 client 的 `config` 功能可从受限 JSON 构造已校验配置；mTLS 另需 `tls`。凭据与证书不放入文档，RM 目录/专属日志及停止证明信任域由应用注入。应用可先用 `tm_enabled()`、`rm_enabled()`、`requires_tls()` 选择资产，再 `builder().start().await` 等待原生登记；原 `SeataClient::builder(...).build()` 继续只建立本地拥有者。
 
 `readiness_sampler` 不保留文件锁或任务拥有权，可在原拥有者关闭后继续观察；资源目录修订未被原 TC 确认时不会算 ready。就绪只表示启用角色各至少一个当前登记连接，不代表数据库/业务健康，也不替代实际请求的当代校验。启动失败保留就绪与关闭两侧原因，取消/关闭不删除 Pending 或自动提交/回滚。完整用法见 [client README](../../crates/seata_client/README.md) 与[验收证据](evidence/client-configuration/README.md)。配置热加载、服务健康 HTTP 路由与完整部署运维仍开放。
+
+
+有界 SQL 增量：[ABS/IFNULL/COALESCE](evidence/mysql-scalar-functions/README.md)现已验证 SET/WHERE 的固定参数形状与双版本原 TC 提交/补偿。INSERT 常量函数、任意函数投影和其余函数不在该增量范围；完整 SQL 及生产准入状态保持开放。

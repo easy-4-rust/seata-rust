@@ -21,25 +21,28 @@ def verify(out, full):
         names.add(name); need(sha(out / name) == row['sha256'], 'Catalog member differs')
     need(names == {p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file() and p.name != 'catalog.json'}, 'Catalog coverage differs')
     result = json.loads((out / 'result.json').read_bytes()); versions, directions = result['versions'], result['directions']
+    scalar=result.get('matrix_kind','initial')=='scalar_functions'
+    accepted,rejected,no_match=(16,26,4) if scalar else (48,36,7)
+    reference_prefix='scalar-function' if scalar else 'write-like'
     if full: need(versions == ['1.99', '1.85'] and directions == ['commit', 'rollback'], 'Full matrix missing')
-    need(result['status'] == 'passed' and result['accepted'] == 48 and result['rejected'] == 36
-         and result['execution_rejected'] == 1 and result['globals'] == 48 * len(versions) * len(directions)
+    need(result['status'] == 'passed' and result['accepted'] == accepted and result['rejected'] == rejected
+         and result['execution_rejected'] == 1 and result['globals'] == accepted * len(versions) * len(directions)
          and result['mocks'] is False and result['tc_sha256'] == reg.JAR_SHA, 'Native scope/count differs')
     for row in json.loads((out / 'source-inputs.json').read_bytes()):
         need(sha(ROOT / row['path']) == row['sha256'] == sha(out / 'source' / row['path']), 'Executed source differs')
     for row in json.loads((out / 'dependencies.json').read_bytes()): need(sha(Path(row['path'])) == row['sha256'], 'Java dependency differs')
-    matrix = json.loads((ROOT / 'crates/seata_db_mysql/tests/data/mysql_sql_matrix.json').read_bytes())
-    cases = {c['id']: c for c in matrix['accepted']}; need(len(cases) == 48 and len(matrix['rejected']) == 36, 'Matrix asset differs')
-    reference = json.loads((out / 'java-write-like-reference.json').read_bytes())
-    need(reference['no_match'] == 7 and reference['collation'] == 'utf8mb4_0900_ai_ci', 'Original JDBC no-match/collation differs')
-    need(len(reference['cases']) == 20 and {r['id'] for r in reference['cases']} == {id for id in cases if id.startswith('like_')}, 'Original Druid LIKE coverage differs')
+    matrix = json.loads((ROOT / ('crates/seata_db_mysql/tests/data/mysql_scalar_function_matrix.json' if scalar else 'crates/seata_db_mysql/tests/data/mysql_sql_matrix.json')).read_bytes())
+    cases = {c['id']: c for c in matrix['accepted']}; need(len(cases) == accepted and len(matrix['rejected']) == rejected, 'Matrix asset differs')
+    reference = json.loads((out / ('java-'+reference_prefix+'-reference.json')).read_bytes())
+    need(reference['no_match'] == no_match and reference['collation'] == 'utf8mb4_0900_ai_ci', 'Original JDBC no-match/collation differs')
+    need(len(reference['cases']) == (16 if scalar else 20) and {r['id'] for r in reference['cases']} == {id for id in cases if id.startswith('func_' if scalar else 'like_')}, 'Original Druid coverage differs')
     for row in reference['cases']:
-        need(row['table'].replace('`','') == 'sql_matrix_records' and 'LIKE' in row['where'].upper() and row['rollback_restored'] is True
+        need(row['table'].replace('`','') == 'sql_matrix_records' and (scalar or 'LIKE' in row['where'].upper()) and row['rollback_restored'] is True
              and row['rows'] == cases[row['id']]['expected'] and row['affected'] > 0, 'Original Druid/JDBC result differs')
     for version in versions:
         for direction in directions:
             value = json.loads((out / (version+'-'+direction) / 'no-match.json').read_bytes())
-            need(value == dict(cases=7, affected_rows=0, undo_logs=0, rows=matrix['seed']), 'Rust zero-match image/Undo differs')
+            need(value == dict(cases=no_match, affected_rows=0, undo_logs=0, rows=matrix['seed']), 'Rust zero-match image/Undo differs')
     binaries = json.loads((out / 'rust-binaries.json').read_bytes()); commands = json.loads((out / 'commands.json').read_bytes())
     need(all(c['exit_code'] == 0 for c in commands), 'Native command failed')
     for version in versions:
@@ -147,7 +150,7 @@ def verify(out, full):
     for symbol, origin in [('org.apache.seata.rm.datasource.undo.parser.JacksonUndoLogParser', 'seata-rm-datasource-2.8.0-SNAPSHOT.jar'),
                             ('com.fasterxml.jackson.databind.ObjectMapper', 'jackson-databind-2.18.3.jar')]:
         need(any(' ' + symbol + ' source: ' in line and origin in line for line in lines), 'Original Java class origin differs')
-    like_lines = (out / 'write-like-class-load.log').read_text(encoding='utf-8').splitlines()
+    like_lines = (out / (reference_prefix+'-class-load.log')).read_text(encoding='utf-8').splitlines()
     for symbol, origin in [('org.apache.seata.sqlparser.druid.mysql.MySQLUpdateRecognizer', 'seata-sqlparser-druid-2.8.0-SNAPSHOT.jar'),
                            ('org.apache.seata.sqlparser.druid.mysql.MySQLDeleteRecognizer', 'seata-sqlparser-druid-2.8.0-SNAPSHOT.jar'),
                            ('com.mysql.cj.jdbc.Driver', 'mysql-connector-java-8.0.27.jar')]:

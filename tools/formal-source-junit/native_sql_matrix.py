@@ -13,9 +13,12 @@ DATA = ROOT / 'crates/seata_db_mysql/tests/data/mysql_sql_matrix.json'
 NATIVE = 'native::original_java_tc_executes_initial_sql_matrix'
 
 
-def run(versions, directions):
+def run(versions, directions, scalar_functions=False):
     stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S') + '_' + uuid.uuid4().hex[:8]
-    out = ROOT / 'docs/phase-2/evidence/write-like-full-matrix' / stamp
+    data_path=ROOT/'crates/seata_db_mysql/tests/data/mysql_scalar_function_matrix.json' if scalar_functions else DATA
+    oracle='SqlScalarFunctionOracle' if scalar_functions else 'SqlWriteLikeOracle'
+    reference_prefix='scalar-function' if scalar_functions else 'write-like'
+    out = ROOT / ('docs/phase-2/evidence/mysql-scalar-functions' if scalar_functions else 'docs/phase-2/evidence/write-like-full-matrix') / stamp
     work = Path('D:/codex-builds') / ('write-like-full-matrix-' + stamp)
     out.mkdir(parents=True); work.mkdir(parents=True); print('INITIAL_SQL_MATRIX ' + str(out), flush=True)
     env = os.environ | dict(TEMP='D:/Temp', TMP='D:/Temp', PYTHONDONTWRITEBYTECODE='1', DOCKER_CONFIG='D:/Temp/seata-docker-config',
@@ -43,13 +46,15 @@ def run(versions, directions):
         ROOT / 'tools/java-go-at-shared-lock/proxy.py', ROOT / 'tools/java-go-at-shared-lock/wire.py', ROOT / 'tools/go-java-v1-real-at/verify.py']
     template_path = ROOT / 'docs/phase-2/evidence/exact-temporal-rust-owner-java/20261128_133635_d5470cdb/application.yml'
     inputs.append(template_path)
+    inputs += sorted(p for p in (ROOT/'examples/mysql_rm_host').rglob('*') if p.is_file())
+    if scalar_functions:inputs += [ROOT/'docs/phase-2/mysql-scalar-functions-contract.md',ROOT/'tools/formal-source-junit/SqlScalarFunctionOracle.java']
     inputs = list(dict.fromkeys(inputs))
     for p in inputs: put(out / 'source' / p.relative_to(ROOT), p.read_bytes())
     save(out / 'source-inputs.json', [dict(path=p.relative_to(ROOT).as_posix(), sha256=sha(p)) for p in inputs])
     save(out / 'dependencies.json', [dict(path=str(p), sha256=sha(p)) for p in [jar, *jars]])
     classes = work / 'classes'; classes.mkdir(); cp = os.pathsep.join(map(str, jars))
     argfile = work / 'compile.args'; put(argfile, '\n'.join('"' + str(a).replace('\\', '/') + '"' for a in [
-        '-encoding', 'UTF-8', '-cp', cp, '-d', classes, ROOT / 'tools/formal-source-junit/SqlMatrixUndoOracle.java', ROOT / 'tools/formal-source-junit/SqlWriteLikeOracle.java']))
+        '-encoding', 'UTF-8', '-cp', cp, '-d', classes, ROOT / 'tools/formal-source-junit/SqlMatrixUndoOracle.java', ROOT / ('tools/formal-source-junit/'+oracle+'.java')]))
     command('compile-oracle', [reg.JAVA.with_name('javac.exe'), '@' + str(argfile)])
     for p in classes.rglob('*.class'): put(out / 'classes' / p.relative_to(classes), p.read_bytes())
     binaries = {}
@@ -58,7 +63,7 @@ def run(versions, directions):
         command('rustc-' + version, ['rustc', '+' + version + '.0', '--version'])
         args = ['cargo', '+' + version + '.0', 'test', '--manifest-path', ROOT / 'Cargo.toml', '--offline', '--locked', '-p', 'seata-db-mysql',
                 '--features', 'experimental_changed_commit', '--test', 'live_sql_matrix_java']
-        command('classify-' + version, [*args, 'initial_sql_matrix_is_classified_without_broadening_unsupported_syntax', '--', '--exact'])
+        command('classify-' + version, [*args, 'scalar_function_matrix_has_exact_bindings_and_rejections' if scalar_functions else 'initial_sql_matrix_is_classified_without_broadening_unsupported_syntax', '--', '--exact'])
         raw = command('build-' + version, [*args, '--no-run', '--message-format=json'], timeout=240)
         artifacts = [json.loads(line) for line in raw.splitlines() if line.startswith(b'{')]
         original, = [Path(r['executable']) for r in artifacts if r.get('executable') and r['target']['name'] == 'live_sql_matrix_java']
@@ -75,7 +80,7 @@ def run(versions, directions):
     counts = 'SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table),(SELECT COUNT(*) FROM undo_log WHERE log_status=0)'
     business = 'SELECT JSON_ARRAY(id,v,note) FROM sql_matrix_records ORDER BY id'
     tc = client = relay = None; observations = []
-    matrix = json.loads(DATA.read_bytes())
+    matrix = json.loads(data_path.read_bytes())
     try:
         command('start', ['docker', 'start', container]); command('ready', ['docker', 'exec', container, 'mysqladmin', '-h127.0.0.1', '-uroot', '-p' + PASSWORD, '--wait=60', 'ping'])
         ddl = b''.join(command(label + '-schema', ['git', '-C', reg.ORACLE, 'show', reg.PIN + ':' + path]) for label, path in [
@@ -97,11 +102,11 @@ def run(versions, directions):
             '-cp', jar, 'org.springframework.boot.loader.launch.PropertiesLauncher', '-h', '127.0.0.1']
         save(out / 'tc-command.json', dict(argv=list(map(str, tc_args)), sha256=sha(jar)))
         tc = support.spawn(tc_args, work, env, out, 'tc'); support.wait_owned(tc, tc_port, env)
-        env['SEATA_SQLLIKE_JDBC_URL'] = resource + '?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8'
-        env['SEATA_SQLLIKE_JDBC_PASSWORD'] = PASSWORD
-        command('java-write-like-reference', [reg.JAVA, '-XX:ActiveProcessorCount=2', '-Djava.io.tmpdir=D:/Temp', '-Duser.home=' + str(work),
-            '-Xlog:class+load=info:file=' + (out / 'write-like-class-load.log').as_posix(), '-cp', os.pathsep.join([str(classes), cp]),
-            'SqlWriteLikeOracle', DATA, out / 'java-write-like-reference.json'])
+        env['SEATA_SQLFUNC_JDBC_URL' if scalar_functions else 'SEATA_SQLLIKE_JDBC_URL'] = resource + '?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8'
+        env['SEATA_SQLFUNC_JDBC_PASSWORD' if scalar_functions else 'SEATA_SQLLIKE_JDBC_PASSWORD'] = PASSWORD
+        command('java-'+reference_prefix+'-reference', [reg.JAVA, '-XX:ActiveProcessorCount=2', '-Djava.io.tmpdir=D:/Temp', '-Duser.home=' + str(work),
+            '-Xlog:class+load=info:file=' + (out / (reference_prefix+'-class-load.log')).as_posix(), '-cp', os.pathsep.join([str(classes), cp]),
+            oracle, data_path, out / ('java-'+reference_prefix+'-reference.json')])
         proxy = module('sql_matrix_native_proxy', ROOT / 'tools/java-go-at-shared-lock/proxy.py')
         for version in versions:
             for direction in directions:
@@ -111,6 +116,7 @@ def run(versions, directions):
                 save(folder / 'command.json', dict(argv=list(map(str, args)), sha256=binaries[version]['sha256']))
                 extra = dict(SEATA_SQL_MATRIX_OUT=str(folder), SEATA_SQL_MATRIX_DIRECTION=direction, SEATA_MYSQL_PORT=str(db_port), SEATA_MYSQL_DATABASE='admission',
                     SEATA_MYSQL_PASSWORD=PASSWORD, SEATA_RM_ENDPOINT='127.0.0.1:' + str(listener), SEATA_TM_ENDPOINT='127.0.0.1:' + str(listener))
+                extra['SEATA_SQL_MATRIX_KIND']='scalar_functions' if scalar_functions else 'initial'
                 client = support.spawn(args, ROOT, env | extra, folder, 'client')
                 for case in matrix['accepted']:
                     id = case['id']; prefix = label + '-' + id
@@ -141,7 +147,7 @@ def run(versions, directions):
         command('java-oracle', oracle_args)
         need(len(json.loads((out / 'java-oracle.json').read_bytes())['cases']) == len(observations), 'Original Java parser coverage differs')
         for p in inputs: need(sha(p) == sha(out / 'source' / p.relative_to(ROOT)), 'Source drift during SQL matrix')
-        save(out / 'result.json', dict(status='passed', versions=versions, directions=directions, accepted=48, rejected=36, execution_rejected=1,
+        save(out / 'result.json', dict(status='passed', matrix_kind='scalar_functions' if scalar_functions else 'initial', versions=versions, directions=directions, accepted=len(matrix['accepted']), rejected=len(matrix['rejected']), execution_rejected=1,
             globals=len(observations), mocks=False, tc_sha256=sha(jar), scope='approved SQL matrix including write LIKE; not all Java SQL or production admission'))
     finally:
         if relay: relay.close()
@@ -153,4 +159,5 @@ def run(versions, directions):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(); parser.add_argument('--versions', nargs='+', choices=['1.99', '1.85'], default=['1.99', '1.85'])
     parser.add_argument('--directions', nargs='+', choices=['commit', 'rollback'], default=['commit', 'rollback'])
-    args = parser.parse_args(); run(args.versions, args.directions)
+    parser.add_argument('--scalar-functions',action='store_true')
+    args = parser.parse_args(); run(args.versions, args.directions,args.scalar_functions)

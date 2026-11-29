@@ -1,0 +1,26 @@
+
+running 3 tests
+test scalar_calls_preserve_sql_and_assignment_predicate_bindings ... FAILED
+test modifiers_unknown_functions_and_constant_contexts_remain_rejected ... ok
+test nested_functions_share_expression_and_placeholder_budgets ... FAILED
+
+failures:
+
+---- scalar_calls_preserve_sql_and_assignment_predicate_bindings stdout ----
+
+thread 'scalar_calls_preserve_sql_and_assignment_predicate_bindings' panicked at crates\seata_at\tests\mysql_scalar_functions.rs:8:51:
+called `Result::unwrap()` on an `Err` value: Unsupported { feature: "expression/function/subquery/variable" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- nested_functions_share_expression_and_placeholder_budgets stdout ----
+
+thread 'nested_functions_share_expression_and_placeholder_budgets' panicked at crates\seata_at\tests\mysql_scalar_functions.rs:37:86:
+called `Result::unwrap()` on an `Err` value: Unsupported { feature: "expression/function/subquery/variable" }
+
+
+failures:
+    nested_functions_share_expression_and_placeholder_budgets
+    scalar_calls_preserve_sql_and_assignment_predicate_bindings
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

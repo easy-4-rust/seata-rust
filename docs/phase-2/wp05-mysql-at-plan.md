@@ -220,3 +220,8 @@ MySQL TLS 和提交回调权限故障已在固定原 Java TC、MySQL 8.4.13 与 
 ## 写入 LIKE 当前验证
 
 [写入 LIKE 增量](mysql-write-like-contract.md)现已完成实现、双版本实际 RED/GREEN、同支持模式的原 Java Druid/JDBC 对照及完整当前 48 项 SQL 的 192 笔原 TC 提交/补偿。每组 7 项零匹配、原 Java Undo parser、SHA/锁/回调和双版本各 873 passed / 421 ignored、五包严格 Clippy 通过，见[封存现场](evidence/write-like-full-matrix/README.md)。其他 SQL/全部写入器及 WP05/WP07 总门禁继续实施。
+
+
+### 有界标量函数增量
+
+[三函数契约](mysql-scalar-functions-contract.md)及[现场证据](evidence/mysql-scalar-functions/README.md)扩充旧“函数一律拒绝”的初期边界：仅 SET/WHERE 列上下文的裸 ABS/IFNULL/COALESCE，固定参数形状及预算。双版本新增 64 笔与原矩阵 192 笔原 TC 事务通过；完整函数/SQL、元数据与全部写入器、公开提交及生产门禁继续开放。

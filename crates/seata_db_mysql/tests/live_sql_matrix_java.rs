@@ -6,7 +6,42 @@ use seata_at::SqlRecognizerFactory;
 mod owned_mysql;
 
 fn matrix() -> serde_json::Value {
-    serde_json::from_str(include_str!("data/mysql_sql_matrix.json")).unwrap()
+    let document = match std::env::var("SEATA_SQL_MATRIX_KIND").as_deref() {
+        Err(std::env::VarError::NotPresent) | Ok("initial") => {
+            include_str!("data/mysql_sql_matrix.json")
+        }
+        Ok("scalar_functions") => include_str!("data/mysql_scalar_function_matrix.json"),
+        _ => panic!("known compile-time SQL matrix selection required"),
+    };
+    serde_json::from_str(document).unwrap()
+}
+
+#[test]
+fn scalar_function_matrix_has_exact_bindings_and_rejections() {
+    let data: serde_json::Value =
+        serde_json::from_str(include_str!("data/mysql_scalar_function_matrix.json")).unwrap();
+    assert_eq!(data["accepted"].as_array().unwrap().len(), 16);
+    assert_eq!(data["rejected"].as_array().unwrap().len(), 26);
+    for case in data["accepted"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .chain(data["no_match"].as_array().unwrap())
+    {
+        let plan = SqlRecognizerFactory::recognize(case["sql"].as_str().unwrap()).unwrap();
+        assert_eq!(
+            plan.parameter_count(),
+            case["params"].as_array().unwrap().len(),
+            "{}",
+            case["id"]
+        );
+    }
+    for case in data["rejected"].as_array().unwrap() {
+        assert!(
+            SqlRecognizerFactory::recognize(case.as_str().unwrap()).is_err(),
+            "{case}"
+        );
+    }
 }
 
 #[test]
@@ -193,7 +228,7 @@ mod native {
             sqlx::raw_sql("DROP TABLE IF EXISTS sql_matrix_records; CREATE TABLE sql_matrix_records(id INT PRIMARY KEY,v INT NULL,note VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL) ENGINE=InnoDB; INSERT INTO sql_matrix_records VALUES(1,12,'one'),(2,20,'two'),(3,NULL,NULL),(4,40,'four')")
                 .execute(&mut admin).await.unwrap();
             assert_eq!(rows(&mut admin).await, data["seed"]);
-            if id == "insert_single" {
+            if id == data["accepted"][0]["id"].as_str().unwrap() {
                 for sql in data["execution_rejected"].as_array().unwrap() {
                     let mut forbidden = source.begin().await.unwrap();
                     let error = forbidden
@@ -231,7 +266,7 @@ mod native {
                 save(
                     &out,
                     "no-match.json",
-                    serde_json::json!({"cases":7,"affected_rows":0,"undo_logs":0,"rows":rows(&mut admin).await}),
+                    serde_json::json!({"cases":data["no_match"].as_array().unwrap().len(),"affected_rows":0,"undo_logs":0,"rows":rows(&mut admin).await}),
                 );
                 assert_eq!(rows(&mut admin).await, data["seed"]);
                 save(

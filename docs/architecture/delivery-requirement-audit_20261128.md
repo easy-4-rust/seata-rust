@@ -67,3 +67,6 @@
 
 
 [mTLS 下客户端换证恢复](../phase-2/evidence/mysql-rm-host-renewal/README.md)已取得双版本双方向四笔原 TC 事务。旧/新证书签于同一 CA，TC 信任摘要不变；真实 TLS 会话以后端端口映射到原生连接，证实首宿主用旧身份、接管者用新身份。持久 Pending、Undo 改写拒绝/原字节恢复、同 PID 同分支完成、原 Java parser 和原 TC 帧通过；各 895 passed / 424 ignored、client/host/TLS 夹具及明文生产者严格 Clippy 通过。该项是重启换证交接，证书到期/吊销、根迁移、热加载、数据库 TLS 与完整生产和后续阶段仍开放。
+
+
+[MySQL 有界标量函数](../phase-2/evidence/mysql-scalar-functions/README.md)已在正式表达式验证器支持 ABS/IFNULL/COALESCE 的 SET/WHERE 列上下文，保持纯函数白名单、参数/深度预算与原镜像/事务/锁/Undo 门槛。双 Rust 新增 64 笔真实原 TC 事务与原 Java Druid/JDBC/Undo 对照，原矩阵另回归 192 笔通过；各 899 passed / 424 ignored、五包严格 Clippy、缺失功能 RED 与隔离移除准入反例通过。仅三函数有界增量，不计完整 SQL、全部写入器、生产总门禁或后续阶段完成。

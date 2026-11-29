@@ -101,7 +101,7 @@ impl BaseMySqlRecognizer {
         }
     }
     /// 参数为原表达式、累计占位符数、深度和可选合法表前缀；返回支持/预算校验结果。
-    /// 成功时计数按原SQL遍历顺序增加；拒绝函数、子查询及未引用内建项。
+    /// 成功时计数按原SQL遍历顺序增加；列上下文只放行显式标量函数，其余函数/子查询拒绝。
     pub(crate) fn expression(
         value: &Expr,
         parameters: &mut usize,
@@ -211,6 +211,14 @@ impl BaseMySqlRecognizer {
                 }
                 child(expr)?;
                 Self::expression(pattern, parameters, depth + 1, None)?;
+            }
+            Expr::Function(function) if qualifier.is_some() => {
+                for argument in
+                    super::mysql_scalar_function::MySqlScalarFunction::arguments(function)?
+                {
+                    // 函数参数复用标量路径，不将 WHERE 的 LIKE 资格传入 SET 风格的参数。
+                    Self::expression(argument, parameters, depth + 1, qualifier)?;
+                }
             }
             Expr::IsNull(value) | Expr::IsNotNull(value) => child(value)?,
             Expr::Between {

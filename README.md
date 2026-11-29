@@ -105,3 +105,6 @@ WP05推进[SQL parser core原对象迁移](docs/phase-2/evidence/sqlparser-index
 
 
 [mTLS 换证接管与 Pending 恢复](docs/phase-2/evidence/mysql-rm-host-renewal/README.md)通过双 Rust、提交/回滚四笔原 TC 事务。生产者和首宿主使用旧证书，第二宿主使用同 CA 新证书/密钥，在同一 TC 信任边界恢复原 Pending；改写 Undo 拒绝、恢复原字节后同分支完成。各 895 passed / 424 ignored、严格 Clippy 通过。热加载、吊销和完整生产门禁继续。
+
+
+[有界 MySQL 标量函数](docs/phase-2/evidence/mysql-scalar-functions/README.md)新增 ABS、IFNULL、COALESCE 的 SET/WHERE 支持。双版本新增 64 笔原 TC 事务与原 Java Druid/JDBC/Undo 对照通过，原 48 项矩阵另回归 192 笔；各 899 passed / 424 ignored、严格 Clippy 与隔离准入移除反例通过。完整 SQL 和生产门禁继续开放。
