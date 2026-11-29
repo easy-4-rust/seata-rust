@@ -1,4 +1,4 @@
-//! 生成键计划只使用原回执；零/NULL 与批量拒绝在业务执行前分类。
+//! 生成键计划区分原回执与批量实际发现；零/NULL 和原模式在业务执行前分类。
 #![allow(clippy::unwrap_used)]
 use super::my_sql_insert_key_plan::MySqlInsertKeyPlan;
 use crate::MySqlStatementResult;

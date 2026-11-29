@@ -1,5 +1,7 @@
 # SeaORM MySQL AT
 
+原生批量的增量验收见 [批量契约](../../docs/phase-2/orm-batch-mysql-contract.md)。`native_seaorm_borrowed.py --batches` 覆盖 `insert_many.exec`、`exec_without_returning`、同一原事务分块回执及真实后续块失败回滚；不增加独立提交权限。
+
 将 SeaORM 1.1.19 的实体 DML 构建结果交给正式 `MySqlLocalTransaction`，保持原 SQL 与有序精确绑定。支持已验收的 `Entity::insert`、`Entity::update_many`、`Entity::delete_many` 构建器及 MySQL `Statement`；不内插参数。
 
 ```mermaid

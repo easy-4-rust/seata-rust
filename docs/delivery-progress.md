@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[原生 ORM 批量与分块回执验收](phase-2/evidence/rbatis-batches/README.md)已完成 rbatis `insert_batch` 和 SeaORM `insert_many.exec`/`exec_without_returning` 的双 Rust 1.99/1.85 原 TC 提交及补偿，共 56 笔。全部生成、混合显式键、首行缺省列、六行分三块、完整精确值、同分支三个 Undo/SHA/精确锁及原 Java parser 通过；真实第二块 1062 后原事务毒化并回滚、历史数量不变。分块原回执 101/115/129 与最后一行 136 分别核验，rbatis 聚合返回 129；原生零 Decimal 显示 `0` 单独记录，数据库和 Java Undo 的 scale 4 继续严格检查。各 912 passed / 428 ignored，四包严格 Clippy、默认功能及四次隔离原 ID 映射反例通过。完整 ORM/SQL/写入器、WP05/WP07 与 Phase 5–7 仍开放。
+
 目标：完成用户引用的 Seata-Rust 全部计划内容。本文仅汇总状态与证据入口，不替代规格、不缩减范围，不把测试探针计作生产组件。
 
 规格事实源：[架构与 Phase 0–7 路线](architecture/SEATA_RUST_ARCHITECTURE_PLAN.md)、[V1 WP-00–07 验收清单](phase-0/v1-implementation-acceptance-checklist.md)、[Phase 0 集成计划](phase-0/java-tc-live-integration-plan.md)、各 ADR。未初始化 Spec Kit/OpenSpec，普通 Markdown 计划不代表已安装或初始化对应体系。

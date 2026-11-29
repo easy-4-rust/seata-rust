@@ -13,15 +13,16 @@ DATA = ROOT / 'crates/seata_orm_rbatis/tests/data/entity_cases.json'
 NATIVE = 'native::original_java_tc_executes_rbatis_mysql'
 
 
-def run(versions, directions):
+def run(versions, directions, batches=False):
     stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S') + '_' + uuid.uuid4().hex[:8]
-    out = ROOT / 'docs/phase-2/evidence/rbatis-mysql' / stamp
+    out = ROOT / 'docs/phase-2/evidence' / ('rbatis-batches' if batches else 'rbatis-mysql') / stamp
     work = Path('D:/codex-builds') / ('rbatis-mysql-' + stamp)
     out.mkdir(parents=True); work.mkdir(parents=True); print('RBATIS_MYSQL ' + str(out), flush=True)
     env = os.environ | dict(TEMP='D:/Temp', TMP='D:/Temp', PYTHONDONTWRITEBYTECODE='1', DOCKER_CONFIG='D:/Temp/seata-docker-config',
         CARGO_HOME=str(ROOT.parent / '.seata-cargo-cache'), CARGO_PROFILE_TEST_DEBUG='0', CARGO_INCREMENTAL='0', CARGO_BUILD_JOBS='2')
     for key in ('JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS', '_JAVA_OPTIONS', 'RUSTC', 'RUSTDOC', 'SEATA_CONFIG_NAME', 'SEATA_ENV'): env.pop(key, None)
     commands = []
+    if batches: env['SEATA_ORM_BATCH_MODE'] = '1'
 
     def command(label, args, data=None, timeout=150):
         if (out / (label + '.stdout')).exists(): label += '-' + str(len(commands))
@@ -44,6 +45,7 @@ def run(versions, directions):
         ROOT / 'tools/java-go-at-shared-lock/proxy.py', ROOT / 'tools/java-go-at-shared-lock/wire.py', ROOT / 'tools/go-java-v1-real-at/verify.py']
     template_path = ROOT / 'docs/phase-2/evidence/exact-temporal-rust-owner-java/20261128_133635_d5470cdb/application.yml'
     inputs.append(template_path)
+    inputs += [ROOT / 'docs/phase-2/orm-batch-mysql-contract.md', ROOT / 'tools/formal-source-junit/orm_batch_audit.py']
     inputs = list(dict.fromkeys(inputs))
     for p in inputs: put(out / 'source' / p.relative_to(ROOT), p.read_bytes())
     save(out / 'source-inputs.json', [dict(path=p.relative_to(ROOT).as_posix(), sha256=sha(p)) for p in inputs])
@@ -76,9 +78,18 @@ def run(versions, directions):
     counts = 'SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table),(SELECT COUNT(*) FROM undo_log WHERE log_status=0)'
     business = 'SELECT JSON_ARRAY(CAST(id AS CHAR),v,note,CAST(amount AS CHAR),HEX(bytes),payload) FROM orm_items ORDER BY id'
     tc = client = relay = None; observations = []
-    matrix = json.loads(DATA.read_bytes())
+    matrix = json.loads((DATA.with_name('batch_entity_cases.json') if batches else DATA).read_bytes())
     try:
         command('start', ['docker', 'start', container]); command('ready', ['docker', 'exec', container, 'mysqladmin', '-h127.0.0.1', '-uroot', '-p' + PASSWORD, '--wait=60', 'ping'])
+        if batches:
+            for version in versions:
+                local = out / 'local' / version; local.mkdir(parents=True)
+                local_args = [binaries[version]['path'], 'native_batch_receipts_and_failure_are_real', '--ignored', '--exact', '--nocapture']
+                local_env = env | dict(SEATA_MYSQL_PORT=str(db_port), SEATA_MYSQL_DATABASE='admission', SEATA_MYSQL_PASSWORD=PASSWORD, SEATA_ORM_BATCH_LOCAL_OUT=str(local))
+                local_result = subprocess.run(local_args, cwd=ROOT, env=local_env, capture_output=True, timeout=120, creationflags=subprocess.CREATE_NO_WINDOW)
+                put(local / 'stdout.log', local_result.stdout); put(local / 'stderr.log', local_result.stderr)
+                save(local / 'command.json', dict(argv=local_args, sha256=binaries[version]['sha256'], exit_code=local_result.returncode))
+                need(local_result.returncode == 0, 'Native local batch test failed: ' + (local_result.stdout + local_result.stderr)[-3000:].decode(errors='replace'))
         ddl = b''.join(command(label + '-schema', ['git', '-C', reg.ORACLE, 'show', reg.PIN + ':' + path]) for label, path in [
             ('server', 'script/server/db/mysql.sql'), ('undo', 'script/client/at/db/mysql.sql')])
         for name in ['001_seata_rs_at_branch_v1.sql', '002_seata_rs_at_registration_origin.sql', '003_seata_rs_at_commit_decision.sql',
@@ -137,7 +148,7 @@ def run(versions, directions):
         command('java-oracle', oracle_args)
         need(len(json.loads((out / 'java-oracle.json').read_bytes())['cases']) == len(observations), 'Original Java parser coverage differs')
         for p in inputs: need(sha(p) == sha(out / 'source' / p.relative_to(ROOT)), 'Source drift during SQL matrix')
-        save(out / 'result.json', dict(status='passed', versions=versions, directions=directions, accepted=3, rejected=0, execution_rejected=0,
+        save(out / 'result.json', dict(status='passed', versions=versions, directions=directions, accepted=len(matrix['accepted']), batches=batches, rejected=0, execution_rejected=0,
             globals=len(observations), mocks=False, tc_sha256=sha(jar), scope='native rbatis owned Executor CRUD, exact receipts, bounded snapshot reads and original AT lifecycle; not full ORM or production admission'))
     except Exception as error:
         save(out / 'result.json',dict(status='incomplete_evidence',reason=str(error)))
@@ -152,5 +163,6 @@ def run(versions, directions):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(); parser.add_argument('--versions', nargs='+', choices=['1.99', '1.85'], default=['1.99', '1.85'])
+    parser.add_argument('--batches', action='store_true')
     parser.add_argument('--directions', nargs='+', choices=['commit', 'rollback'], default=['commit', 'rollback'])
-    args = parser.parse_args(); run(args.versions, args.directions)
+    args = parser.parse_args(); run(args.versions, args.directions, args.batches)

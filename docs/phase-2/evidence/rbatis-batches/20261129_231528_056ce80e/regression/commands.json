@@ -1,0 +1,314 @@
+[
+  {
+    "label": "create-counter-mysql",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "orm-batch-counter-20261129-231528-056ce80e",
+      "--label",
+      "seata.fixture.owner=20261129_231528_056ce80e",
+      "--mount",
+      "type=bind,source=D:/codex-builds/orm-batch-receipt-counterexample-20261129_231528_056ce80e/data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1::3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=admission",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902",
+      "--auto-increment-increment=7",
+      "--auto-increment-offset=3"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "target": null,
+    "exit_code": 0
+  },
+  {
+    "label": "start-counter-mysql",
+    "argv": [
+      "docker",
+      "start",
+      "c1da1958a672078c4ece28e2f8d8e5da8286ea3c63e7a5b69474348c642026ee"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "target": null,
+    "exit_code": 0
+  },
+  {
+    "label": "ready-counter-mysql",
+    "argv": [
+      "docker",
+      "exec",
+      "c1da1958a672078c4ece28e2f8d8e5da8286ea3c63e7a5b69474348c642026ee",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-pseata-mysql-fixture-only",
+      "--wait=60",
+      "ping"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "target": null,
+    "exit_code": 0
+  },
+  {
+    "label": "counter-port",
+    "argv": [
+      "docker",
+      "port",
+      "c1da1958a672078c4ece28e2f8d8e5da8286ea3c63e7a5b69474348c642026ee",
+      "3306/tcp"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "target": null,
+    "exit_code": 0
+  },
+  {
+    "label": "format",
+    "argv": [
+      "rustfmt",
+      "+1.85.0",
+      "--check",
+      "--edition",
+      "2021",
+      "--config",
+      "skip_children=true",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_db_mysql\\src\\mysql\\my_sql_insert_key_plan_tests.rs",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_orm_rbatis\\tests\\live_rbatis_mysql_java.rs",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_orm_rbatis\\tests\\support\\batch_item.rs",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_orm_rbatis\\tests\\support\\batch_cases.rs",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_orm_rbatis\\tests\\support\\batch_observer.rs",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_orm_rbatis\\tests\\support\\batch_capture.rs",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_orm_seaorm\\tests\\live_borrowed_mysql_java.rs",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_orm_seaorm\\tests\\support\\batch_cases.rs",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_orm_seaorm\\tests\\support\\batch_observer.rs"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "target": null,
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-workspace",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--offline",
+      "--locked",
+      "--workspace",
+      "--all-features"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "target": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-clippy",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "clippy",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-db-mysql",
+      "-p",
+      "seata-datasource",
+      "-p",
+      "seata-orm-seaorm",
+      "-p",
+      "seata-orm-rbatis",
+      "--all-targets",
+      "--all-features",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "target": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-orm-default",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-orm-seaorm",
+      "-p",
+      "seata-orm-rbatis"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "target": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-rbatis-receipt-counterexample",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--offline",
+      "-p",
+      "seata-orm-rbatis",
+      "--features",
+      "experimental_changed_commit",
+      "--test",
+      "live_rbatis_mysql_java",
+      "native_batch_receipts_and_failure_are_real",
+      "--",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "cwd": "D:\\codex-builds\\orm-batch-receipt-counterexample-20261129_231528_056ce80e\\workspace",
+    "target": "D:\\codex-builds\\orm-batch-receipt-counterexample-20261129_231528_056ce80e\\target-1.99",
+    "exit_code": 101
+  },
+  {
+    "label": "1.99-seaorm-receipt-counterexample",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--offline",
+      "-p",
+      "seata-orm-seaorm",
+      "--features",
+      "experimental_changed_commit,borrowed_connection",
+      "--test",
+      "live_borrowed_mysql_java",
+      "native_batch_receipts_and_failure_are_real",
+      "--",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "cwd": "D:\\codex-builds\\orm-batch-receipt-counterexample-20261129_231528_056ce80e\\workspace",
+    "target": "D:\\codex-builds\\orm-batch-receipt-counterexample-20261129_231528_056ce80e\\target-1.99",
+    "exit_code": 101
+  },
+  {
+    "label": "1.85-workspace",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--offline",
+      "--locked",
+      "--workspace",
+      "--all-features"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "target": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug-185",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-clippy",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "clippy",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-db-mysql",
+      "-p",
+      "seata-datasource",
+      "-p",
+      "seata-orm-seaorm",
+      "-p",
+      "seata-orm-rbatis",
+      "--all-targets",
+      "--all-features",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "target": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug-185",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-orm-default",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-orm-seaorm",
+      "-p",
+      "seata-orm-rbatis"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "target": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug-185",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-rbatis-receipt-counterexample",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--offline",
+      "-p",
+      "seata-orm-rbatis",
+      "--features",
+      "experimental_changed_commit",
+      "--test",
+      "live_rbatis_mysql_java",
+      "native_batch_receipts_and_failure_are_real",
+      "--",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "cwd": "D:\\codex-builds\\orm-batch-receipt-counterexample-20261129_231528_056ce80e\\workspace",
+    "target": "D:\\codex-builds\\orm-batch-receipt-counterexample-20261129_231528_056ce80e\\target-1.85",
+    "exit_code": 101
+  },
+  {
+    "label": "1.85-seaorm-receipt-counterexample",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--offline",
+      "-p",
+      "seata-orm-seaorm",
+      "--features",
+      "experimental_changed_commit,borrowed_connection",
+      "--test",
+      "live_borrowed_mysql_java",
+      "native_batch_receipts_and_failure_are_real",
+      "--",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "cwd": "D:\\codex-builds\\orm-batch-receipt-counterexample-20261129_231528_056ce80e\\workspace",
+    "target": "D:\\codex-builds\\orm-batch-receipt-counterexample-20261129_231528_056ce80e\\target-1.85",
+    "exit_code": 101
+  },
+  {
+    "label": "stop-counter-mysql",
+    "argv": [
+      "docker",
+      "stop",
+      "--time=15",
+      "c1da1958a672078c4ece28e2f8d8e5da8286ea3c63e7a5b69474348c642026ee"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "target": "D:\\codex-builds\\orm-batch-receipt-counterexample-20261129_231528_056ce80e\\target-1.85",
+    "exit_code": 0
+  }
+]

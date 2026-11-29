@@ -1,0 +1,31 @@
+{
+  "after_rollback_ids": [
+    1,
+    2
+  ],
+  "calls": [
+    {
+      "arguments": 10,
+      "last_insert_id": 101,
+      "ok": true,
+      "parameters": 10,
+      "rows": 2,
+      "sql": "INSERT INTO `orm_items` (`v`, `note`, `amount`, `bytes`, `payload`) VALUES (?, ?, ?, ?, ?), (?, ?, ?, ?, ?)"
+    },
+    {
+      "arguments": 12,
+      "ok": false,
+      "parameters": 12,
+      "sql": "INSERT INTO `orm_items` (`id`, `v`, `note`, `amount`, `bytes`, `payload`) VALUES (?, ?, ?, ?, ?, ?), (?, ?, ?, ?, ?, ?)"
+    }
+  ],
+  "mysql_errors": [
+    [
+      1062,
+      "23000",
+      0
+    ]
+  ],
+  "poisoned": true,
+  "uncommitted_visible_rows": 2
+}

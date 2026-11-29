@@ -1,6 +1,9 @@
 //! 首期 SQL 支持矩阵：正式准备、原子 checksum、原 TC 提交及补偿。
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 #[cfg(feature = "experimental_changed_commit")]
+#[path = "support/batch_cases.rs"]
+mod batch_cases;
+#[cfg(feature = "experimental_changed_commit")]
 #[path = "support/entity.rs"]
 mod entity_cases;
 #[cfg(feature = "experimental_changed_commit")]
@@ -11,18 +14,76 @@ mod owned_mysql;
 mod rbatis_read_checks;
 #[cfg(feature = "experimental_changed_commit")]
 fn matrix() -> serde_json::Value {
+    if std::env::var_os("SEATA_ORM_BATCH_MODE").is_some() {
+        return serde_json::from_str(include_str!("data/batch_entity_cases.json")).unwrap();
+    }
     serde_json::from_str(include_str!("data/entity_cases.json")).unwrap()
 }
 #[cfg(feature = "experimental_changed_commit")]
 #[tokio::test]
 async fn rbatis_generated_writes_are_classified_without_interpolating_bindings() {
-    let data = matrix();
-    assert_eq!(data["accepted"].as_array().unwrap().len(), 3);
+    let data: serde_json::Value =
+        serde_json::from_str(include_str!("data/batch_entity_cases.json")).unwrap();
+    assert_eq!(data["accepted"].as_array().unwrap().len(), 7);
     for case in data["accepted"].as_array().unwrap() {
-        let plan = entity_cases::plan(case["id"].as_str().unwrap()).await;
-        assert_eq!(plan.recognizer().table_name(), "orm_items");
-        assert!(!plan.recognizer().sql().contains("new ?"));
+        let id = case["id"].as_str().unwrap();
+        let plans = if id.starts_with("batch_") {
+            batch_cases::plans(id).await
+        } else {
+            vec![entity_cases::plan(id).await]
+        };
+        assert_eq!(
+            plans.len(),
+            case["statements"].as_u64().unwrap_or(1) as usize
+        );
+        for plan in plans {
+            assert_eq!(plan.recognizer().table_name(), "orm_items");
+            assert!(!plan.recognizer().sql().contains("new ?"));
+        }
     }
+}
+#[cfg(feature = "experimental_changed_commit")]
+#[tokio::test]
+#[ignore = "requires owned MySQL step 7/offset 3; native_rbatis_mysql.py --batches"]
+async fn native_batch_receipts_and_failure_are_real() {
+    let out = std::path::PathBuf::from(std::env::var("SEATA_ORM_BATCH_LOCAL_OUT").unwrap());
+    std::fs::create_dir_all(&out).unwrap();
+    let mut admin = owned_mysql::admin().await;
+    batch_cases::setup(&mut admin).await;
+    let source = seata_db_mysql::MySqlDataSource::connect(
+        owned_mysql::options(None)
+            .operation_timeout(std::time::Duration::from_secs(15))
+            .unwrap(),
+    )
+    .await
+    .unwrap();
+    let executor = batch_cases::BatchObserver::new(seata_orm_rbatis::RbatisMySqlExecutor::new(
+        source.begin().await.unwrap(),
+    ));
+    let (affected, model) = batch_cases::apply("batch_generated", &executor).await;
+    assert_eq!(affected, 3);
+    let data: serde_json::Value =
+        serde_json::from_str(include_str!("data/batch_entity_cases.json")).unwrap();
+    let expected = data["accepted"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["id"] == "batch_generated")
+        .unwrap();
+    assert_eq!(model["model_rows"], expected["native_expected"]);
+    executor
+        .into_inner()
+        .into_transaction()
+        .rollback()
+        .await
+        .unwrap();
+    std::fs::write(
+        out.join("batch-local.json"),
+        serde_json::to_vec_pretty(&model).unwrap(),
+    )
+    .unwrap();
+    batch_cases::failure(&source, &mut admin, &out).await;
+    source.close().await.unwrap();
 }
 #[cfg(feature = "experimental_changed_commit")]
 mod native {
@@ -156,6 +217,24 @@ mod native {
             .build()
             .unwrap();
         super::rbatis_read_checks::run(&source, &mut admin, &out).await;
+        if std::env::var_os("SEATA_ORM_BATCH_MODE").is_some() {
+            let history_before:(i64,i64)=sqlx::query_as("SELECT (SELECT COUNT(*) FROM seata_rs_at_branch_v1),(SELECT COUNT(*) FROM undo_log)").fetch_one(&mut admin).await.unwrap();
+            super::batch_cases::failure(&source, &mut admin, &out).await;
+            let history_after:(i64,i64)=sqlx::query_as("SELECT (SELECT COUNT(*) FROM seata_rs_at_branch_v1),(SELECT COUNT(*) FROM undo_log)").fetch_one(&mut admin).await.unwrap();
+            assert_eq!(history_before, history_after);
+            save(
+                &out,
+                "batch-failure-history.json",
+                serde_json::json!([history_before, history_after]),
+            );
+            let counts:(i64,i64,i64,i64)=sqlx::query_as("SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table),(SELECT COUNT(*) FROM undo_log WHERE log_status=0)").fetch_one(&mut admin).await.unwrap();
+            assert_eq!(counts, (0, 0, 0, 0));
+            save(
+                &out,
+                "batch-failure-controls.json",
+                serde_json::json!(counts),
+            );
+        }
         let data = matrix();
         for case in data["accepted"].as_array().unwrap() {
             let id = case["id"].as_str().unwrap();
@@ -165,7 +244,14 @@ mod native {
             let mut global = tm.begin(&cfg).await.unwrap();
             let xid = global.xid().clone();
             let executor = RbatisMySqlExecutor::new(source.begin().await.unwrap());
-            let (affected, model) = entity_cases::apply(id, &executor).await;
+            let (affected, model, executor) = if id.starts_with("batch_") {
+                let observed = crate::batch_cases::BatchObserver::new(executor);
+                let (affected, model) = crate::batch_cases::apply(id, &observed).await;
+                (affected, model, observed.into_inner())
+            } else {
+                let (affected, model) = entity_cases::apply(id, &executor).await;
+                (affected, model, executor)
+            };
             let local = executor.into_transaction();
             assert_eq!(
                 rows(&mut admin).await,

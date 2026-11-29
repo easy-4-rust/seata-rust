@@ -24,15 +24,17 @@ def verify(out, full):
         names.add(name); need(sha(out / name) == row['sha256'], 'Catalog member differs')
     need(names == {p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file() and p.name != 'catalog.json'}, 'Catalog coverage differs')
     result = json.loads((out / 'result.json').read_bytes()); versions, directions = result['versions'], result['directions']
+    batches = result.get('batches', False); accepted = 7 if batches else 3
     if full: need(versions == ['1.99', '1.85'] and directions == ['commit', 'rollback'], 'Full matrix missing')
-    need(result['status'] == 'passed' and result['accepted'] == 3 and result['rejected'] == 0
-         and result['execution_rejected'] == 0 and result['globals'] == 3 * len(versions) * len(directions)
+    need(result['status'] == 'passed' and result['accepted'] == accepted and result['rejected'] == 0
+         and result['execution_rejected'] == 0 and result['globals'] == accepted * len(versions) * len(directions)
          and result['mocks'] is False and result['tc_sha256'] == reg.JAR_SHA, 'Native scope/count differs')
     for row in json.loads((out / 'source-inputs.json').read_bytes()):
         need(sha(ROOT / row['path']) == row['sha256'] == sha(out / 'source' / row['path']), 'Executed source differs')
     for row in json.loads((out / 'dependencies.json').read_bytes()): need(sha(Path(row['path'])) == row['sha256'], 'Java dependency differs')
-    matrix = json.loads((ROOT / 'crates/seata_orm_seaorm/tests/data/borrowed_entity_cases.json').read_bytes())
-    cases = {c['id']: c for c in matrix['accepted']}; need(len(cases) == 3 and len(matrix['rejected']) == 0, 'Matrix asset differs')
+    data = ROOT / 'crates/seata_orm_seaorm/tests/data/borrowed_entity_cases.json'
+    matrix = json.loads((data.with_name('batch_entity_cases.json') if batches else data).read_bytes())
+    cases = {c['id']: c for c in matrix['accepted']}; need(len(cases) == accepted and len(matrix['rejected']) == 0, 'Matrix asset differs')
     binaries = json.loads((out / 'rust-binaries.json').read_bytes()); commands = json.loads((out / 'commands.json').read_bytes())
     need(all(c['exit_code'] == 0 for c in commands), 'Native command failed')
     for version in versions:
@@ -67,7 +69,10 @@ def verify(out, full):
     xids = set(); completed = set()
     for observation in observations:
         version, direction, id = observation['version'], observation['direction'], observation['id']
-        need(observation['phase']['affected_rows'] == 1 and observation['phase']['native_model']['read_own_ids'] == [int(row[0]) for row in cases[id]['expected']], 'Native model/read-your-writes differs')
+        need(observation['phase']['affected_rows'] == cases[id].get('affected', 1) and observation['phase']['native_model']['read_own_ids'] == [int(row[0]) for row in cases[id]['expected']], 'Native model/read-your-writes differs')
+        if cases[id].get('batch'):
+            from orm_batch_audit import model
+            model(observation['phase']['native_model'], cases[id], 'seaorm')
         case = cases[id]; label = version + '-' + direction; prefix = label + '-' + id; folder = out / label
         phase = json.loads((folder / (id + '.held.json')).read_bytes()); xid, branch = phase['xid'], phase['branch_id']
         need(phase == observation['phase'] and xid not in xids and phase['checksum_persisted'] is True, 'Phase identity differs'); xids.add(xid)
@@ -78,7 +83,13 @@ def verify(out, full):
         need(rows == case['expected'] == phase['phase_one'], 'Independent phase one differs')
         before = {r[0]: r for r in matrix['seed']}; after = {r[0]: r for r in case['expected']}
         changed = {k for k in before.keys() | after.keys() if before.get(k) != after.get(k)}
-        lock = phase['lock']; need(lock.startswith('orm_items:') and set(lock.split(':', 1)[1].split(',')) == changed, 'Exact lock keys differ')
+        lock = phase['lock']; groups = lock.split(';')
+        need(len(groups) == case.get('statements', 1) and all(g.startswith('orm_items:') for g in groups), 'Original statement lock groups differ')
+        lock_keys = [key for group in groups for key in group.split(':', 1)[1].split(',')]
+        need(set(lock_keys) == changed and len(lock_keys) == len(changed), 'Exact lock key union differs')
+        if len(groups) > 1:
+            keys = sorted(changed, key=int)
+            need([g.split(':', 1)[1].split(',') for g in groups] == [keys[i:i+2] for i in range(0, len(keys), 2)], 'Original chunk lock order differs')
         tc_rows = [line.split('\t') for line in (out / (prefix + '-tc.stdout')).read_text(encoding='utf-8').splitlines()]
         need(tc_rows[0] == [xid, str(branch), phase['resource'], '2'] and len(tc_rows) == len(changed) + 1
              and all(r[:3] == [xid, str(branch), 'orm_items'] for r in tc_rows[1:])
@@ -87,22 +98,25 @@ def verify(out, full):
         raw = (out / (prefix + '-undo.stdout')).read_text(encoding='utf-8').strip().split('\t')
         need(bytes.fromhex(raw[0]) == undo and raw[1].lower() == digest and raw[2:] == ['1', '1'], 'Atomic Undo SHA differs')
         graph = json.loads(undo, parse_float=Decimal); logs = graph['sqlUndoLogs'][1]
-        need(graph['xid'] == xid and graph['branchId'] == branch and len(logs) == 1, 'Original Undo identity differs')
-        log = logs[0]; kind = {'entity_insert':'INSERT','entity_update':'UPDATE','entity_delete':'DELETE'}[id]
-        need(log['sqlType'] == kind and log['tableName'] == 'orm_items', 'Original SQL Undo kind differs')
-        for image, expected in [('beforeImage', [] if kind == 'INSERT' else [before[k] for k in sorted(changed)]),
-                                ('afterImage', [] if kind == 'DELETE' else [after[k] for k in sorted(changed)])]:
-            decoded = []
-            for row in normalize(log[image])['rows']:
-                fields = {f['name']: f for f in row['fields']}
-                need(set(fields) == {'id','v','note','amount','bytes','payload'} and fields['id']['type'] == -5 and fields['v']['type'] == 4
-                     and fields['note']['type'] == 12 and fields['amount']['type'] == 3 and fields['bytes']['type'] == -3
-                     and fields['payload']['type'] == -1 and fields['id']['keyType'] == 'PRIMARY_KEY', 'Original ORM JDBC field model differs')
-                amount = fields['amount']['value']; blob = fields['bytes']['value']; payload = fields['payload']['value']
-                need(amount[0] == 'java.math.BigDecimal' and isinstance(amount[1], Decimal) and amount[1].as_tuple().exponent == -4
-                     and blob[0] == '[B' and isinstance(payload, str), 'Lossless typed ORM field differs')
-                decoded.append([str(fields['id']['value'][1]),fields['v']['value'],fields['note']['value']] + [format(amount[1], 'f'), base64.b64decode(blob[1], validate=True).hex().upper(), json.loads(payload, parse_float=Decimal)])
-            need(sorted(decoded, key=lambda r: r[0]) == expected, 'Original full ORM before/after values differ')
+        need(graph['xid'] == xid and graph['branchId'] == branch and len(logs) == case.get('statements', 1), 'Original Undo identity differs')
+        kind = 'INSERT' if case.get('batch') else {'entity_insert':'INSERT','entity_update':'UPDATE','entity_delete':'DELETE'}[id]
+        for log_index, log in enumerate(logs):
+            need(log['sqlType'] == kind and log['tableName'] == 'orm_items', 'Original SQL Undo kind differs')
+            keys = sorted(changed, key=int) if case.get('batch') else sorted(changed)
+            if len(logs) > 1: keys = keys[log_index*2:log_index*2+2]
+            for image, expected in [('beforeImage', [] if kind == 'INSERT' else [before[k] for k in keys]),
+                                    ('afterImage', [] if kind == 'DELETE' else [after[k] for k in keys])]:
+                decoded = []
+                for row in normalize(log[image])['rows']:
+                    fields = {f['name']: f for f in row['fields']}
+                    need(set(fields) == {'id','v','note','amount','bytes','payload'} and fields['id']['type'] == -5 and fields['v']['type'] == 4
+                         and fields['note']['type'] == 12 and fields['amount']['type'] == 3 and fields['bytes']['type'] == -3
+                         and fields['payload']['type'] == -1 and fields['id']['keyType'] == 'PRIMARY_KEY', 'Original ORM JDBC field model differs')
+                    amount = fields['amount']['value']; blob = fields['bytes']['value']; payload = fields['payload']['value']
+                    need(amount[0] == 'java.math.BigDecimal' and isinstance(amount[1], Decimal) and amount[1].as_tuple().exponent == -4
+                         and blob[0] == '[B' and isinstance(payload, str), 'Lossless typed ORM field differs')
+                    decoded.append([str(fields['id']['value'][1]),fields['v']['value'],fields['note']['value']] + [format(amount[1], 'f'), base64.b64decode(blob[1], validate=True).hex().upper(), json.loads(payload, parse_float=Decimal)])
+                need(sorted(decoded, key=lambda r: int(r[0]) if case.get('batch') else r[0]) == expected, 'Original full ORM before/after values differ')
         java_path = folder / (id + '.undo.json.java.json')
         need(normalize(graph) == normalize(json.loads(java_path.read_bytes(), parse_float=Decimal)), 'Java parser changed semantic fields')
         java_graph = normalize(json.loads(java_path.read_bytes(), parse_float=Decimal))
@@ -113,7 +127,7 @@ def verify(out, full):
                     need(amount[0] == 'java.math.BigDecimal' and isinstance(amount[1], Decimal)
                          and amount[1].as_tuple().exponent == -4, 'Original Java lost DECIMAL scale/precision')
         java_observation, = [r for r in oracle['cases'] if r['path'] == label + '/' + id + '.undo.json']
-        need(java_observation['xid'] == xid and java_observation['branch_id'] == branch and java_observation['logs'] == 1, 'Original Java read differs')
+        need(java_observation['xid'] == xid and java_observation['branch_id'] == branch and java_observation['logs'] == case.get('statements', 1), 'Original Java read differs')
         terminal = [c for c in commands if c['label'].startswith(prefix + '-terminal')]
         need(terminal and (out / (terminal[-1]['label'] + '.stdout')).read_bytes().strip() == b'0\t0\t0\t0', 'TC/normal Undo remains')
         final = [json.loads(line) for line in (out / (prefix + '-final.stdout')).read_text(encoding='utf-8').splitlines()]
@@ -147,6 +161,9 @@ def verify(out, full):
             replies = [v for r, v in frames if r['direction'] == 'sdk-to-tc' and v['code'] == reply_code and v['connection'] == request['connection'] and v['id'] == request['id']]
             need(len(replies) == 1 and request['branch_id'] == branch and replies[0]['xid'] == xid and replies[0]['branch_id'] == branch
                  and replies[0]['result'] == 1 and replies[0]['status'] == status, 'Original callback pairing/status differs')
+    if batches:
+        from orm_batch_audit import audit
+        audit(out, versions, directions, cases, binaries, 'seaorm')
     lines = (out / 'oracle-class-load.log').read_text(encoding='utf-8').splitlines()
     oracle_command, = [c for c in commands if c['label'] == 'java-oracle']
     classes = Path(oracle_command['argv'][oracle_command['argv'].index('-cp') + 1].split(';')[0])

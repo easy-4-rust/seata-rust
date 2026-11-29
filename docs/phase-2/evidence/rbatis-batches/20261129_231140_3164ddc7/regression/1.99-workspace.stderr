@@ -1,0 +1,29 @@
+   Compiling seata-orm-seaorm v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_orm_seaorm)
+   Compiling seata-client v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_client)
+   Compiling seata-orm-rbatis v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_orm_rbatis)
+error[E0433]: cannot find `batch_cases` in the crate root
+  --> crates\seata_client\tests\..\..\seata_orm_rbatis\tests\support\entity.rs:45:50
+   |
+45 |         id if id.starts_with("batch_") => crate::batch_cases::write(id, executor).await,
+   |                                                  ^^^^^^^^^^^ could not find `batch_cases` in the crate root
+
+error[E0425]: cannot find function `plan` in module `entity_cases`
+  --> crates\seata_client\tests\live_client_mysql_java.rs:25:34
+   |
+25 |         let plan = entity_cases::plan(case["id"].as_str().unwrap()).await;
+   |                                  ^^^^
+   |
+  ::: crates\seata_client\tests\..\..\seata_orm_rbatis\tests\support\entity.rs:94:1
+   |
+94 | pub async fn plans(id: &str) -> Vec<RbatisMySqlStatement> {
+   | --------------------------------------------------------- similarly named function `plans` defined here
+   |
+help: a function with a similar name exists
+   |
+25 |         let plan = entity_cases::plans(case["id"].as_str().unwrap()).await;
+   |                                      +
+
+Some errors have detailed explanations: E0425, E0433.
+For more information about an error, try `rustc --explain E0425`.
+error: could not compile `seata-client` (test "live_client_mysql_java") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
