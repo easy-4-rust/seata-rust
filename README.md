@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[宿主首次等待前信号修复与双 Rust Linux 联试](docs/phase-2/evidence/host-early-signals/README.md)：真实旧版 SIGINT 丢失已复现；Unix 构造时注册后，Rust 1.99/1.85 的四个 Linux 信号用例通过，取消等待后可继续接收。两版另完成 mTLS/数据库 TLS 原 TC 提交与回滚共四笔，改写 Undo 拒绝、恢复原字节同分支成功。Windows 宿主各 8 项及双平台严格检查通过，六项重算摘要反例拒绝。以下既有记录保留历史范围；其中“Rust 1.85 Linux 未验证”已由本次选定组合更新，完整生产、长期负载及 WP07/Phase 5–7 仍开放。
+
 [Linux TC mTLS 与续期恢复](docs/phase-2/evidence/linux-tc-mtls/README.md)：Linux 测试侧车终止 TLS 1.3，校验客户端证书与叶指纹；正常宿主强杀后使用续期身份继续原 Pending，原 TC 提交/回滚两笔通过。五种 TC 身份拒绝、MySQL TLS/X509、原始帧与字节计数通过，另四笔普通/数据库 TLS 回归通过。侧车为验收夹具，Rust 1.85 Linux 与完整生产验收继续开放。
 
 [Linux MySQL TLS 与宿主恢复](docs/phase-2/evidence/linux-rm-host-database-tls/README.md)：Rust 1.99 的 TLS 1.3/X509 提交与回滚两笔通过，五种真实错误配置均在数据库连接阶段拒绝。两代宿主的实际 cipher、强杀后同分支 Undo 恢复、SIGTERM 及连接释放核验通过，同版普通路径两笔回归通过。生产实现未改；Rust 1.85 Linux、TC mTLS 与完整生产验收仍开放。

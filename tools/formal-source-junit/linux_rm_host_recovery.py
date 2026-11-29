@@ -39,6 +39,7 @@ def main():
     parser.add_argument("--build-log", type=Path, required=True)
     parser.add_argument("--database-tls", action="store_true")
     parser.add_argument("--tc-mtls", action="store_true")
+    parser.add_argument("--version", choices=["1.99", "1.85"], default="1.99")
     args = parser.parse_args()
     token = time.strftime("%Y%m%d_%H%M%S_") + uuid.uuid4().hex[:8]
     group = "linux-tc-mtls" if args.tc_mtls else ("linux-rm-host-database-tls" if args.database_tls else "linux-rm-host-recovery")
@@ -112,8 +113,11 @@ def main():
     for name in ["seata-mysql-rm-host", "live_rm_host_recovery", *(["live_tc_tls_sidecar"] if args.tc_mtls else [])]:
         row, = [r for r in rows if r.get("executable") and r["target"]["name"] == name]
         binary = Path(row["executable"])
-        assert binary.read_bytes()[:6] == b"\x7fELF\x02\x01"
-        artifacts[name] = dict(path=str(binary), sha256=sha(binary))
+        raw = binary.read_bytes()
+        assert raw[:6] == b"\x7fELF\x02\x01"
+        markers = sorted(set(value.decode() for value in re.findall(rb"rustc version[^\x00\n]*", raw)))
+        assert len(markers) == 1 and markers[0].startswith("rustc version " + args.version + ".0 ")
+        artifacts[name] = dict(path=str(binary), sha256=sha(binary), compiler_marker=markers[0])
     split = next(i for i, row in enumerate(rows) if row.get("reason") == "build-finished")
     host_db, = [r for r in rows[:split] if r.get("reason") == "compiler-artifact" and r["target"]["name"] == "sqlx_mysql"]
     # The host's seata-db-mysql graph must be built without the writer-only feature.
@@ -131,9 +135,12 @@ def main():
                   "crates/seata_transport/tests/live_tc_tls_sidecar.rs", "crates/seata_transport/tests/support/tc_tls_sidecar.rs"]
     frozen = {name: sha(ROOT / name) for name in files}
     save(out / "source-inputs.json", frozen)
-    save(out / "environment.json", dict(compiler=command("compiler", ["rustc", "+stable", "-Vv"]).decode(),
+    save(out / "environment.json", dict(compiler=command("compiler", ["rustc", "+" + args.version + ".0", "-Vv"]).decode(),
          source_commit=command("commit", ["git", "rev-parse", "HEAD"]).decode().strip(),
          images=dict(mysql=MYSQL, ubuntu=UBUNTU, jre=JRE), tc_sha256=sha(jar)))
+    if args.version == "1.85":
+        component = ROOT.parent / ".seata-linux-185-inputs/verified-component.json"
+        shutil.copyfile(component, out / "stdlib-component.json")
     tc_port = prior.port()
     db = "linux-rm-db-" + token.lower()
     tc = "linux-rm-tc-" + token.lower()
@@ -355,7 +362,7 @@ def main():
         command("java-oracle", [prior.reg.JAVA, "-Duser.timezone=UTC", "-Djava.io.tmpdir=D:/Temp", "-cp", str(classes) + os.pathsep + cp, "SqlMatrixUndoOracle", out])
         assert len(json.loads((out / "java-oracle.json").read_bytes())["cases"]) == 2
         assert frozen == {name: sha(ROOT / name) for name in frozen}
-        save(out / "result.json", dict(status="passed", versions=["1.99"], directions=["commit", "rollback"], globals=2,
+        save(out / "result.json", dict(status="passed", versions=[args.version], directions=["commit", "rollback"], globals=2,
              database_tls=args.database_tls,
              tc_mtls=args.tc_mtls, frame_recorder_platform="Linux" if mtls else "Windows",
              native_linux_components=["normal-feature RM host", "rbatis producer", "original Java TC", "MySQL"],

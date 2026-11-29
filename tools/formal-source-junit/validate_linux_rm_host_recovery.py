@@ -30,17 +30,30 @@ def verify(out):
     for path, expected in frozen.items():
         assert sha(ROOT / path) == expected
     env = load(out / "environment.json")
-    assert env["compiler"].startswith("rustc 1.99.0 ")
+    assert any(env["compiler"].startswith("rustc " + version + ".0 ") for version in ["1.99", "1.85"])
     assert env["tc_sha256"] == "aef2e8386c97deb78b45c6ad662ad601447def6f5c23537b7d5b1a314654c5d5"
     assert "os.name = Linux" in (out / "linux-java-runtime.stderr").read_text(encoding="utf-8")
     assert (out / "linux-kernel.stdout").read_text().startswith("Linux ")
     result = load(out / "result.json")
     assert result["status"] == "passed" and result["globals"] == 2
-    assert result["versions"] == ["1.99"] and result["directions"] == ["commit", "rollback"]
+    assert result["versions"] in [["1.99"], ["1.85"]] and result["directions"] == ["commit", "rollback"]
+    version = result["versions"][0]
+    assert env["compiler"].startswith("rustc " + version + ".0 ")
     assert result["controller_platform"] == result["original_java_parser_platform"] == "Windows"
     artifacts = load(out / "artifacts.json")
     for artifact in artifacts.values():
         assert sha(Path(artifact["path"])) == artifact["sha256"]
+        assert artifact["compiler_marker"].startswith("rustc version " + version + ".0 ")
+        markers = {m.decode() for m in re.findall(rb"rustc version[^\x00\n]*", Path(artifact["path"]).read_bytes())}
+        assert markers == {artifact["compiler_marker"]}
+    if version == "1.85":
+        component = load(out / "stdlib-component.json")
+        assert component["manifest_sha256"] == "009e8b5ff43f12bf644b5e5b9fd89f96453072062a450c623882f64e85405da5"
+        assert component["component_sha256"] == "285e105d25ebdf501341238d4c0594ecdda50ec9078f45095f793a736b1f1ac2"
+        assert component["compiler_version"].startswith("1.85.0 (4d91de4e4")
+        sysroot = Path(component["sysroot"])
+        assert sysroot.drive.upper() in {"D:", "E:"}
+        assert component["files"] == {str(p.relative_to(sysroot)).replace("\\", "/"): sha(p) for p in sysroot.rglob("*") if p.is_file()}
     rows = [json.loads(line) for line in (out / "build.jsonl").read_text(encoding="utf-8-sig").splitlines() if line.startswith("{")]
     split = next(i for i, r in enumerate(rows) if r.get("reason") == "build-finished")
     db, = [r for r in rows[:split] if r.get("reason") == "compiler-artifact" and r["target"]["name"] == "seata_db_mysql"]
@@ -172,7 +185,7 @@ def verify(out):
         path = out / case["path"]
         assert normalize(load(path)) == normalize(load(path.with_name(path.name + ".java.json")))
     assert len(load(out / "cleanup.json")["removed"]) == (15 if result.get("tc_mtls") else 8)
-    return dict(status="passed", linux_rust="1.99", original_tc_globals=2,
+    return dict(status="passed", linux_rust=version, original_tc_globals=2,
                 directions=counts, sigkill_exits=2, clean_sigterm_exits=2,
                 original_java_undo_cases=2, catalog_sha256=sha(out / "catalog.json"))
 

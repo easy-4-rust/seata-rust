@@ -1,5 +1,9 @@
 # Linux TC mTLS、客户端续期与原 Pending 恢复
 
+当前现场更新：[Rust 1.99](20261130_051037_ed0633b2/result.json)、[Rust 1.85](20261130_051037_4026a300/result.json)均使用首次等待前信号修复后的正常宿主，实际 Linux 各两笔提交/回滚。各 10 个认证会话、65 次拒绝、五种 TC 身份拒绝及五种数据库拒绝通过；Undo 改写回调失败分别 5/1、8/1 次，原字节恢复后各同分支成功。各两次 SIGKILL 137、两次 SIGTERM 0，Java parser 各两例。独立核验在各 audit/independent-validation-current.json；其中 catalog_sha256 指添加最终审计文件前的输入目录摘要，最终目录摘要见 host-early-signals/audit/final-catalogs.json。Windows 检查明确共享一次执行记录，不重复计数。
+
+本次唯一生产修复、真实 SIGINT 红绿测试和 Rust 1.85 隔离 GNU 标准库见 [首次等待前信号证据](../host-early-signals/README.md)。下面为上一轮 Rust 1.99 历史现场，不再表示当前仅有单版本证据。侧车仍是验收夹具，完整生产门禁继续开放。
+
 对应 [WP07 增量契约](../../linux-tc-mtls-contract.md)。本轮仅修改测试夹具、运行器和核验器；生产 TM/RM、协议、宿主实现、依赖锁和默认实验提交门槛未改。
 
 最终现场：[20261130_043856_ac7675cd](20261130_043856_ac7675cd/result.json)。Rust 1.99 的正常 RM 宿主、rbatis 生产者、mTLS 测试侧车、固定原 Java TC 及 MySQL 均实际运行于 Linux。Windows 负责控制和原 Java Undo parser。固定原 TC 保留现有协议入口，mTLS 由同网络命名空间内的 Linux 测试侧车终止，后端固定连接 `127.0.0.1:8091`；此模式没有发布 TC 明文宿主端口。

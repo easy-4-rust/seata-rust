@@ -1,5 +1,7 @@
 # Seata-Rust V1 — Implementation Acceptance Checklist and Dependency Plan
 
+[宿主首次等待前信号修复与双 Rust Linux 联试](../phase-2/evidence/host-early-signals/README.md)：真实旧版 SIGINT 丢失已复现；Unix 构造时注册后，Rust 1.99/1.85 的四个 Linux 信号用例通过，取消等待后可继续接收。两版另完成 mTLS/数据库 TLS 原 TC 提交与回滚共四笔，改写 Undo 拒绝、恢复原字节同分支成功。Windows 宿主各 8 项及双平台严格检查通过，六项重算摘要反例拒绝。以下既有记录保留历史范围；其中“Rust 1.85 Linux 未验证”已由本次选定组合更新，完整生产、长期负载及 WP07/Phase 5–7 仍开放。
+
 Linux TC mTLS 增量（2026-11-30）：[Linux 终止侧车、续期与原 Pending](../phase-2/evidence/linux-tc-mtls/README.md)通过原 TC 提交/回滚两笔，另四笔普通/数据库 TLS 回归。五种 TC 身份拒绝、MySQL TLS/X509、原帧字节计数及原字节恢复后同分支完成独立核验通过；双 Windows Rust 目标测试/严格检查通过。侧车为验收夹具，生产发布/运维、Rust 1.85 Linux、完整证书撤销轮换与完整 WP07/后续阶段保持开放。
 
 Linux 数据库 TLS 增量（2026-11-30）：[TLS 1.3/X509 与正常宿主强杀恢复](../phase-2/evidence/linux-rm-host-database-tls/README.md)通过 Rust 1.99 的原 TC 提交/回滚两笔、五种真实身份/凭据拒绝，普通路径另两笔回归。实际宿主会话、同分支 Undo 恢复、SIGTERM 和连接释放独立核验通过；生产源码与默认实验门槛未改。Rust 1.85 Linux、TC mTLS/最小权限 Linux 组合、证书轮换及完整 WP07/后续阶段仍开放。
