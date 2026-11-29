@@ -453,7 +453,7 @@ V1 不需要自己实现 TC 的全局锁、持久化、恢复等功能，因为�
 
 AT 优先，是因为它能充分验证数据库代理、事务传播、Undo Log 和全局锁之间的协作关系。Go 官方 v2.1.0 已经覆盖四种事务模式，后续可作为能力对照基准，不要求 Rust 第一版就实现全部功能。
 
-2026-11-30 HTTP 传播增量：正式 TM 的 `HttpXidPropagation` 已提供原 Java TX_XID 的入站 Participant 作用域与出站替换/清理，见[接入说明](../phase-2/http-xid-propagation-guide.md)及[固定原拦截器双向 HTTP 证据](../phase-2/evidence/http-xid-propagation/README.md)。测试明确覆盖上下文清理与权限降级；框架自动中间件、认证和数据库业务完整链路仍保持独立验收，不据此勾选全部 V1 DoD。
+2026-11-30 HTTP 传播增量：正式 TM 的 `HttpXidPropagation` 已提供原 Java TX_XID 的入站 Participant 作用域与出站替换/清理，见[接入说明](../phase-2/http-xid-propagation-guide.md)及[固定原拦截器双向 HTTP 证据](../phase-2/evidence/http-xid-propagation/README.md)。新增[HTTP 与双方数据库串联](../phase-2/evidence/java-rust-http-global/README.md)已在双版本完成 16 笔原全局事务、28 个真实分支；Java 仅从 HTTP 接收身份，四次完整成功响应丢失后原 TC 补偿双方。框架自动中间件、认证/TLS、完整写入器与生产部署仍保持独立门禁，不据此勾选全部 V1 DoD。
 
 ### 5.3 第一版核心 Crates
 

@@ -1,5 +1,7 @@
 # 全计划当前状态核对（2026-11-28）
 
+2026-11-30 HTTP 数据库串联：[正式 API 与原 Java HTTP/RM 现场](../phase-2/evidence/java-rust-http-global/README.md)已通过双 Rust 的 16 笔事务、28 个分支。Java 不从文件或启动配置取得身份；实际 HTTP 请求的 TX_XID 绑定原 RootContext，原 DataSourceProxy/RM 参与同一原 TC XID。四次两个本地分支均已提交而原 200 被截留后，Rust 收到零字节、不重发业务，原 TC 补偿双方。HTTP/TC 内核 PID、原字节/Undo/Java parser、SHA/终态/独立 SQL 及八项离线证据反例通过；目标 strict/default 通过。生产代码未变，全工作区未重复，继承 45feb1c6c 的 927/432 基线。完整生产 RPC/部署、全部写入器、公开 COMMIT 与后续阶段保持开放。
+
 2026-11-30 HTTP: 原架构 P0「跨 Rust/Java RPC 传播」新增正式 TM 的 HTTP AT 文本适配器、独立错误类型和[接入说明](../phase-2/http-xid-propagation-guide.md)。双版本真实 JDK HTTP 往返各四次，固定原 Java 拦截器执行绑定与清理；正式 TM 的 TCP 断言证明跨请求后仅保留 Participant。重复头、旧身份残留、无头继承外层身份三类真实代码反例各在双版本被运行断言拒绝。完整工作区各 927 passed / 432 ignored、TM 严格 Clippy 与默认功能测试通过，见[现场](../phase-2/evidence/http-xid-propagation/README.md)。本项没有执行新 TC/数据库事务，不能将独立 HTTP 与数据库现场拼接宣称业务全链路完成；框架自动配置、完整生产 RPC/写入器、WP05/WP07、公开 COMMIT 与 Phase 5–7 保持开放。
 
 2026-11-30 跨语言同全局补证：[原 Java 与正式 Rust 同 XID](../phase-2/evidence/java-rust-same-global/README.md)已通过双工具链 12 笔原全局事务、20 个真实分支。同资源同一行的连续修改、不同 schema 的两个资源、整体提交/逆序补偿及 Java 实际 1062 后的全局回滚均通过；原 Java 报告的空资源字段与状态码保持原语义。原包/内核 PID、独立 SQL、两类 Undo、Rust SHA/终态及八项离线证据反例通过。生产源码未变，目标 strict/default 检查通过；文件传递不代替生产 RPC 或全部写入器验收，完整 V1 与 Phase 5–7 仍开放。

@@ -1,0 +1,537 @@
+{
+  "seed": [
+    [
+      1,
+      12,
+      "one"
+    ],
+    [
+      2,
+      20,
+      "two"
+    ],
+    [
+      3,
+      null,
+      null
+    ],
+    [
+      4,
+      40,
+      "four"
+    ]
+  ],
+  "accepted": [
+    {
+      "id": "case_searched_order",
+      "sql": "UPDATE sql_matrix_records SET v=CASE WHEN id=? THEN ? WHEN id=? THEN ? ELSE ? END WHERE id IN (?,?,?)",
+      "params": [
+        1,
+        101,
+        2,
+        202,
+        303,
+        1,
+        2,
+        4
+      ],
+      "expected": [
+        [
+          1,
+          101,
+          "one"
+        ],
+        [
+          2,
+          202,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          303,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "case_simple_order",
+      "sql": "UPDATE sql_matrix_records SET v=CASE note WHEN ? THEN ? WHEN ? THEN ? ELSE ? END WHERE id IN (1,2,3)",
+      "params": [
+        "one",
+        31,
+        "two",
+        32,
+        33
+      ],
+      "expected": [
+        [
+          1,
+          31,
+          "one"
+        ],
+        [
+          2,
+          32,
+          "two"
+        ],
+        [
+          3,
+          33,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "case_no_else",
+      "sql": "UPDATE sql_matrix_records SET v=CASE WHEN id=1 THEN 12 END WHERE id=2",
+      "params": [],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          null,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "case_searched_null",
+      "sql": "UPDATE sql_matrix_records SET v=CASE WHEN v IS NULL THEN 9 ELSE v+1 END WHERE id=3",
+      "params": [],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          9,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "case_simple_null",
+      "sql": "UPDATE sql_matrix_records SET v=CASE v WHEN NULL THEN 7 ELSE 8 END WHERE id=3",
+      "params": [],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          8,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "case_nested",
+      "sql": "UPDATE sql_matrix_records SET v=CASE WHEN id=1 THEN CASE v WHEN 12 THEN 71 ELSE 72 END ELSE 73 END WHERE id=1",
+      "params": [],
+      "expected": [
+        [
+          1,
+          71,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "case_functions",
+      "sql": "UPDATE sql_matrix_records SET v=COALESCE(CASE WHEN v IS NULL THEN ABS(?) END,IFNULL(v,?)) WHERE id=3",
+      "params": [
+        -7,
+        4
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          7,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "case_like",
+      "sql": "UPDATE sql_matrix_records SET note=CASE WHEN note LIKE ? THEN ? ELSE ? END WHERE id=4",
+      "params": [
+        "f%",
+        "four+",
+        "other"
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four+"
+        ]
+      ]
+    },
+    {
+      "id": "case_alias",
+      "sql": "UPDATE sql_matrix_records r SET r.v=CASE r.id WHEN ? THEN ? ELSE ? END WHERE r.note=?",
+      "params": [
+        2,
+        82,
+        83,
+        "two"
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          82,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "case_changed_where",
+      "sql": "UPDATE sql_matrix_records SET v=CASE WHEN v=12 THEN 99 ELSE v END WHERE CASE WHEN v=12 THEN 1 ELSE 0 END=1",
+      "params": [],
+      "expected": [
+        [
+          1,
+          99,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "case_delete_searched",
+      "sql": "DELETE FROM sql_matrix_records WHERE CASE WHEN id BETWEEN ? AND ? THEN ? ELSE ? END=?",
+      "params": [
+        2,
+        3,
+        1,
+        0,
+        1
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "case_delete_simple",
+      "sql": "DELETE FROM sql_matrix_records WHERE CASE note WHEN ? THEN ? ELSE ? END=?",
+      "params": [
+        "four",
+        1,
+        0,
+        1
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "case_where_implicit_null",
+      "sql": "UPDATE sql_matrix_records SET note='empty' WHERE CASE WHEN v IS NULL THEN 1 END=1",
+      "params": [],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          "empty"
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "case_text",
+      "sql": "UPDATE sql_matrix_records SET note=CASE id WHEN 3 THEN NULL ELSE 'def' END WHERE id=2",
+      "params": [],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "def"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "case_operand_binding",
+      "sql": "UPDATE sql_matrix_records SET v=CASE IFNULL(v,?) WHEN ? THEN ? ELSE ? END WHERE id=3",
+      "params": [
+        5,
+        5,
+        91,
+        92
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          91,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "case_sixteen",
+      "sql": "UPDATE sql_matrix_records SET v=CASE id WHEN 1 THEN 11 WHEN 2 THEN 22 WHEN 3 THEN 33 WHEN 4 THEN 44 WHEN 5 THEN 55 WHEN 6 THEN 66 WHEN 7 THEN 77 WHEN 8 THEN 88 WHEN 9 THEN 99 WHEN 10 THEN 110 WHEN 11 THEN 121 WHEN 12 THEN 132 WHEN 13 THEN 143 WHEN 14 THEN 154 WHEN 15 THEN 165 WHEN 16 THEN 176 ELSE 0 END WHERE id=4",
+      "params": [],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          44,
+          "four"
+        ]
+      ]
+    }
+  ],
+  "rejected": [
+    "UPDATE sql_matrix_records SET v=CASE WHEN FALSE THEN SLEEP(1) ELSE 2 END",
+    "UPDATE sql_matrix_records SET v=CASE WHEN TRUE THEN 2 ELSE RAND() END",
+    "UPDATE sql_matrix_records SET v=CASE id WHEN 1 THEN 2 ELSE @v END",
+    "UPDATE sql_matrix_records SET v=CASE WHEN TRUE THEN 2 ELSE (SELECT 1) END",
+    "UPDATE sql_matrix_records SET v=CASE WHEN other.id=1 THEN 2 ELSE 3 END",
+    "UPDATE sql_matrix_records SET v=CASE WHEN id=1 THEN other.v ELSE 3 END",
+    "UPDATE sql_matrix_records SET v=CASE WHEN TRUE THEN note LIKE ? ELSE 0 END",
+    "UPDATE sql_matrix_records SET v=CASE (SELECT 1) WHEN 1 THEN 2 END",
+    "UPDATE sql_matrix_records SET v=CASE WHEN @v THEN 1 END",
+    "UPDATE sql_matrix_records SET v=CASE WHEN EXISTS(SELECT 1) THEN 1 END",
+    "UPDATE sql_matrix_records SET v=CASE id WHEN SLEEP(1) THEN 2 END",
+    "UPDATE sql_matrix_records SET v=CASE WHEN TRUE THEN NOW() ELSE 1 END",
+    "UPDATE sql_matrix_records SET v=CASE END",
+    "UPDATE sql_matrix_records SET v=CASE WHEN TRUE THEN END",
+    "UPDATE sql_matrix_records SET v=CASE WHEN THEN 1 END",
+    "UPDATE sql_matrix_records SET v=CASE id WHEN 1 2 END",
+    "UPDATE sql_matrix_records SET v=CASE WHEN TRUE THEN 1 ELSE 2 ELSE 3 END",
+    "UPDATE sql_matrix_records SET v=CASE WHEN id=1 THEN 2 WHEN id=1 THEN 2 WHEN id=1 THEN 2 WHEN id=1 THEN 2 WHEN id=1 THEN 2 WHEN id=1 THEN 2 WHEN id=1 THEN 2 WHEN id=1 THEN 2 WHEN id=1 THEN 2 WHEN id=1 THEN 2 WHEN id=1 THEN 2 WHEN id=1 THEN 2 WHEN id=1 THEN 2 WHEN id=1 THEN 2 WHEN id=1 THEN 2 WHEN id=1 THEN 2 WHEN id=1 THEN 2 ELSE 0 END",
+    "UPDATE sql_matrix_records SET v=CASE WHEN TRUE THEN COALESCE(v,SLEEP(1)) ELSE 2 END",
+    "UPDATE sql_matrix_records SET v=CASE WHEN id=1 THEN udf(v) ELSE 2 END",
+    "UPDATE sql_matrix_records SET v=CASE WHEN TRUE THEN ABS(DISTINCT v) ELSE 0 END",
+    "UPDATE sql_matrix_records SET v=CASE WHEN TRUE THEN ABS(*) ELSE 0 END",
+    "INSERT INTO sql_matrix_records(id,v) VALUES(5,CASE WHEN TRUE THEN 1 ELSE 2 END)",
+    "UPDATE sql_matrix_records SET v=1 WHERE id IN (CASE WHEN TRUE THEN 1 ELSE 2 END)",
+    "UPDATE sql_matrix_records SET v=1 WHERE note LIKE CASE WHEN TRUE THEN ? ELSE ? END",
+    "SELECT CASE WHEN TRUE THEN v ELSE 0 END FROM sql_matrix_records"
+  ],
+  "execution_rejected": [
+    "UPDATE sql_matrix_records SET id=CASE WHEN id=1 THEN 9 ELSE id END WHERE id=1"
+  ],
+  "no_match": [
+    {
+      "sql": "UPDATE sql_matrix_records SET v=999 WHERE CASE WHEN id<0 THEN 1 ELSE 0 END=1",
+      "params": []
+    },
+    {
+      "sql": "DELETE FROM sql_matrix_records WHERE CASE v WHEN NULL THEN 1 ELSE 0 END=1",
+      "params": []
+    },
+    {
+      "sql": "UPDATE sql_matrix_records SET v=999 WHERE CASE WHEN note LIKE ? THEN 1 END=1",
+      "params": [
+        "missing%"
+      ]
+    },
+    {
+      "sql": "DELETE FROM sql_matrix_records WHERE CASE WHEN v IS NULL THEN NULL ELSE NULL END=1",
+      "params": []
+    }
+  ]
+}

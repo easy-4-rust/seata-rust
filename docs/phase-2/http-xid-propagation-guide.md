@@ -34,4 +34,4 @@ HttpXidPropagation::inject(&mut headers)?;
 
 `X-TX-XID` 是 Java 日志 MDC 的键，不能替代传播键。部分代理默认过滤带下划线的头，部署时需核对原 `TX_XID` 是否到达服务端；不要另造别名让两端读到不同身份。远端收到 XID 只代表事务关联，不授予 Launcher 能力。
 
-本组件没有创建 Axum/Tonic 自动中间件，也没有更改全局事务期限、重试策略或默认关闭的有变化 COMMIT。其回环 HTTP 原 Java 互通测试与数据库同 XID 联试是两组独立证据；尚不能合称生产 RPC 与数据库全链路完成。
+本组件没有创建 Axum/Tonic 自动中间件，也没有更改全局事务期限、重试策略或默认关闭的有变化 COMMIT。早期回环 HTTP 互通与文件传递的数据库同 XID 联试是两组独立证据；新增[实际 HTTP 与数据库串联现场](evidence/java-rust-http-global/README.md)已由双版本完成 16 笔全局事务、28 个真实分支和四次原 200 响应丢失补偿。该所测配置的串联不代替框架自动配置、认证/TLS 或完整生产部署验收。
