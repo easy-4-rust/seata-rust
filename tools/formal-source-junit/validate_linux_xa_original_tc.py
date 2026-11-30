@@ -167,7 +167,10 @@ def verify(out):
             need(states==[1,3],'Original journal Pending/Completed differs')
             cases.append(label)
     cleanup=load(out/'cleanup.json')
-    need(len(cleanup)==2+int(bool(result.get('database_faults')))+result['globals']+result.get('normal_host_containers',0)+result.get('binding_containers',0) and all(r['verified_owner']==result['owner'] for r in cleanup),'Owned container cleanup differs')
+    need(len(cleanup)==2+int(bool(result.get('database_faults')))+result['globals']+result.get('normal_host_containers',0)+result.get('binding_containers',0)+result.get('tls_refusal_containers',0) and all(r['verified_owner']==result['owner'] for r in cleanup),'Owned container cleanup differs')
+    if result.get('database_tls'):
+        from validate_linux_xa_database_tls import database_tls
+        database_tls(out)
     print(json.dumps(dict(status='verified',globals=len(cases),scope=('GNU/Linux XA explicit test TC retry overlay' if result.get('tc_retry_guard') else 'GNU/Linux original TC XA selected normal/fault modes')+'; production remains open')))
 
 

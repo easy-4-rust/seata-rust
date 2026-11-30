@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[正常 XA 宿主数据库 TLS](phase-4/evidence/xa-linux-normal-host-database-tls/README.md)：双 GNU 原 TC 八笔事务覆盖 TLS 1.3/X509 正常提交/回滚及宿主 SIGKILL 同日志接管；原路径同源另八笔回归通过。双版本十次实际身份/凭据拒绝均无 TC 连接或分支日志，独立数据库记录的 626 个宿主连接均为 TLSv1.3，退出后会话归零；五十八项重算摘要证据削弱拒绝。两现场五十八个自有容器清理复查通过，并修正历史补充清理查询的 XA owner 标签。GNU 严格检查通过，完整工作区/Windows 本轮未重跑，生产 Rust/依赖/默认门禁保持；TC mTLS/XA、最小授权、证书生命周期、原 TC 数据库故障和完整全计划继续开放。
+
 [正常 MySQL RM 宿主 XA](phase-4/evidence/xa-linux-normal-host/README.md)：新增显式模式/feature 与原 XA 管理器接入，默认 AT 保持。双 GNU 原 TC 八笔正常/宿主 SIGKILL 同日志接管事务及 Windows 默认 AT 四笔 Undo 改写拒绝/原字节恢复回归通过；每版两项数据库测试覆盖五表、配置拒绝及真实锁等待取消，二十八个只读绑定连接经独立日志关联。四十四项语义削弱拒绝，双版工作区各 951 项（含文档）、宿主 XA 各 18 项及相关严格检查通过。早期现场和缺 PROCESS 测试授权的失败保留，自有容器已清理。完整 XA TLS/最小授权、原 TC 数据库故障、生产与全计划继续开放。
 
 [Linux XA 数据库故障与显式 TC 测试补丁](phase-4/evidence/xa-linux-database-retry-guard/README.md)：原版已复现共享数据库异常后 Rollbacking 调度停排，业务分支已回滚但全局行仍为 4；独立失败验证保持原版门禁未通过。可审查补丁仅以显式只读 overlay 加载，真实原字节码目标失败、补丁六项调度/锁语义通过；双 GNU 十二笔正常/优雅重启/SIGKILL 双方向通过完整物理/帧/环境核验，五十一项重算摘要后的证据削弱拒绝，四个自有上下文实际清理复核通过。未改原 JAR、Rust、依赖或公开默认，未启用生产补丁；无补丁原 TC、完整 XA/Phase 4、WP05/WP07 与后续全计划门禁继续开放。

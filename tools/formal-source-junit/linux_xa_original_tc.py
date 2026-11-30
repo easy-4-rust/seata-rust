@@ -38,6 +38,7 @@ def main():
     parser.add_argument('--callback-faults', action='store_true')
     parser.add_argument('--database-faults', action='store_true')
     parser.add_argument('--tc-retry-guard',type=Path)
+    parser.add_argument('--database-tls',action='store_true')
     parser.add_argument('--rm-host-build-199',type=Path)
     parser.add_argument('--rm-host-build-185',type=Path)
     parser.add_argument('--typed-end-trace', action='store_true')
@@ -45,6 +46,7 @@ def main():
     parser.add_argument('--work-root', type=Path, default=Path('E:/codex-builds'))
     args = parser.parse_args()
     normal_host=bool(args.rm_host_build_199)
+    assert not args.database_tls or normal_host
     assert bool(args.rm_host_build_199)==bool(args.rm_host_build_185)
     assert not normal_host or (args.typed_end_trace and args.tm_request_timeout_ms==15000 and not any([args.red,args.callback_faults,args.database_faults,args.tc_retry_guard]))
     assert args.red or args.build_185, 'Both compiler versions required'
@@ -58,7 +60,7 @@ def main():
     token = time.strftime('%Y%m%d_%H%M%S_')+uuid.uuid4().hex[:8]
     assert args.work_root.resolve() in [Path('D:/codex-builds').resolve(),Path('E:/codex-builds').resolve()]
     work = args.work_root/('linux-xa-'+token)
-    out = ROOT/'docs/phase-4/evidence'/('xa-linux-normal-host' if normal_host else ('xa-linux-database-retry-guard' if args.tc_retry_guard else ('xa-linux-database-faults' if args.database_faults else ('xa-linux-typed-end' if args.typed_end_trace else ('xa-linux-callback-faults' if args.callback_faults else 'xa-linux')))))/token
+    out = ROOT/'docs/phase-4/evidence'/('xa-linux-normal-host-database-tls' if args.database_tls else 'xa-linux-normal-host' if normal_host else ('xa-linux-database-retry-guard' if args.tc_retry_guard else ('xa-linux-database-faults' if args.database_faults else ('xa-linux-typed-end' if args.typed_end_trace else ('xa-linux-callback-faults' if args.callback_faults else 'xa-linux')))))/token
     for folder in [out, work/'runtime/tmp', work/'data', work/'artifacts']:
         folder.mkdir(parents=True)
     env = os.environ | dict(TEMP=str(work/'runtime/tmp'), TMP=str(work/'runtime/tmp'),
@@ -68,8 +70,8 @@ def main():
     relay = None
     host_session=None
 
-    def command(label, argv, data=None, expected=0, timeout=120):
-        value = subprocess.run(list(map(str, argv)), cwd=ROOT, env=env, input=data,
+    def command(label, argv, data=None, expected=0, timeout=120, extra_env=None):
+        value = subprocess.run(list(map(str, argv)), cwd=ROOT, env=env | (extra_env or {}), input=data,
             capture_output=True, timeout=timeout)
         (out/(label+'.stdout')).write_bytes(value.stdout)
         (out/(label+'.stderr')).write_bytes(value.stderr)
@@ -165,6 +167,8 @@ def main():
         source_paths += ['tools/formal-source-junit/linux_xa_database_fault.py','tools/formal-source-junit/linux_xa_database_fault_controls.py','tools/formal-source-junit/test_xa_database_fault_guard.py','tools/formal-source-junit/validate_linux_xa_database_fault.py','tools/formal-source-junit/validate_linux_xa_environment.py','docs/phase-4/linux-xa-database-faults-contract.md']
     if args.tc_retry_guard:
         source_paths += ['tools/formal-source-junit/tc_retry_guard_overlay.py','tools/formal-source-junit/linux_xa_tc_retry_guard_controls.py','tools/formal-source-junit/validate_tc_retry_guard_failure.py','compatibility/seata-java/tc-retry-guard/session_holder_retry.patch','compatibility/seata-java/tc-retry-guard/src/test/java/io/seatarust/compat/tc/TcRetryGuardActor.java']
+    if args.database_tls:
+        source_paths += ['tools/formal-source-junit/linux_xa_database_tls.py','tools/formal-source-junit/validate_linux_xa_database_tls.py','tools/formal-source-junit/linux_rm_host_mysql_tls.py','docs/phase-4/mysql-rm-host-xa-database-tls-contract.md']
     inputs = {name:sha(ROOT/name) for name in sorted(set(source_paths))}
     save(out/'source-inputs.json',inputs)
     with zipfile.ZipFile(out/'source.zip','w',compression=zipfile.ZIP_DEFLATED) as archive:
@@ -174,6 +178,11 @@ def main():
     tc_port = prior.port()
     anchor='xa-linux-network-'+token.lower()
     namespace=db
+    tls=None
+    if args.database_tls:
+        from linux_xa_database_tls import XaDatabaseTls
+        tls=XaDatabaseTls(ROOT,work,out,command,prior,token,UBUNTU,save,create,inspect,wait)
+        tls.prepare()
     try:
         if args.database_faults:
             create(anchor,UBUNTU,['-p',f'127.0.0.1:{tc_port}:8091','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--user','65532:65532','--entrypoint','sleep'],['infinity'])
@@ -181,7 +190,7 @@ def main():
             save(out/'network-anchor.json',inspect(anchor))
         create(db,MYSQL,['--mount',f'type=bind,source={work/"data"},target=/var/lib/mysql',
             *(['--network','container:'+anchor] if args.database_faults else ['-p',f'127.0.0.1:{tc_port}:8091']),'-e','MYSQL_ROOT_PASSWORD='+prior.PASSWORD,
-            '-e','MYSQL_ROOT_HOST=%','-e','MYSQL_DATABASE=admission'],[])
+            '-e','MYSQL_ROOT_HOST=%','-e','MYSQL_DATABASE=admission',*(tls.mount() if tls else [])],tls.server_options() if tls else [])
         sql_base = ['docker','exec','-e','MYSQL_PWD='+prior.PASSWORD,db,'mysql',
             '--default-character-set=utf8mb4','-h127.0.0.1','-uroot','-r','-N','-B','admission','-e']
         def sql(label, statement):
@@ -198,8 +207,10 @@ def main():
         command('apply-schema',['docker','exec','-i','-e','MYSQL_PWD='+prior.PASSWORD,db,'mysql','-uroot','admission'],ddl)
         template = ROOT/'docs/phase-2/evidence/exact-temporal-rust-owner-java/20261128_133635_d5470cdb/application.yml'
         config = re.sub(r'service-port: \d+','service-port: 8091',template.read_text())
+        if tls:tls.configure(lambda label,query:sql(label,query).decode().strip())
         config = re.sub(r'path: .*?/logs','path: /runtime/logs',config)
         config = re.sub(r'jdbc:mysql://127\.0\.0\.1:\d+/admission','jdbc:mysql://127.0.0.1:3306/admission',config)
+        if tls:config=config.replace('useSSL=false','useSSL=true&sslMode=VERIFY_IDENTITY&trustCertificateKeyStoreType=PKCS12&trustCertificateKeyStoreUrl=file:/runtime/mysql-tls/trust.p12&trustCertificateKeyStorePassword='+prior.PASSWORD)
         (work/'runtime/application.yml').write_text(config,encoding='utf-8')
         (out/'application.yml').write_text(config,encoding='utf-8')
         create(tc,JRE,['--network','container:'+namespace,'--mount',f'type=bind,source={work/"runtime"},target=/runtime',
@@ -212,11 +223,13 @@ def main():
         save(out/'tc-started.json',inspect(tc))
         host_ip = command('docker-host-ip',['docker','run','--rm','--pull=never',UBUNTU,'getent','ahostsv4','host.docker.internal']).stdout.decode().split()[0]
         for version in artifacts:
+            if tls:tls.refusals(version,db,sql,host_ip)
             if normal_host:
                 folder=work/('binding-'+version);folder.mkdir();name='xa-binding-'+version.replace('.','-')+'-'+token.lower()
                 sql('binding-'+version+'-log-start',"SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON")
                 create(name,UBUNTU,['--network','container:'+namespace,'--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--user','65532:65532',
                     '--mount',f'type=bind,source={work/"artifacts"},target=/artifacts,readonly','--mount',f'type=bind,source={folder},target=/seata-owned-runtime/xa',
+                    *(tls.client_options() if tls else []),
                     '-e','SEATA_XA_OUT=/seata-owned-runtime/xa','-e','SEATA_XA_CANCEL_USER=xa_cancel_'+token[-8:]+'_'+version.replace('.',''),'-e','SEATA_MYSQL_PORT=3306','-e','SEATA_MYSQL_DATABASE=admission','-e','SEATA_MYSQL_PASSWORD='+prior.PASSWORD],
                     ['/artifacts/binding-'+version,'--ignored','--test-threads=1','--nocapture'])
                 save(out/('binding-'+version+'-started.json'),inspect(name))
@@ -237,12 +250,14 @@ def main():
                     tm_port=prior.port();assert tm_port!=relay_port
                     relay=XaFaultRelay(evidence,case,relay_port,tm_port,tc_port,mode,env)
                 relay.start()
+                if tls:sql(label+'-tls-observer-reset','TRUNCATE TABLE admission.host_tls_sessions')
                 sql(label+'-general-log-start',"SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON")
                 name = 'xa-linux-client-'+label.replace('.','-')+'-'+token.lower()
                 test = 'original_java_tc_'+('commits' if direction=='commit' else 'rolls_back')+'_managed_xa_original_branch'
                 create(name,UBUNTU,['--network','container:'+namespace,'--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
                     '--user','65532:65532','--mount',f'type=bind,source={work/"artifacts"},target=/artifacts,readonly',
                     '--mount',f'type=bind,source={case},target=/seata-owned-runtime/xa',
+                    *(tls.client_options() if tls else []),
                     '-e','SEATA_XA_OUT=/seata-owned-runtime/xa',
                     *([] if mode in ['restart','crash'] else ['-e','SEATA_XA_PREPARED_HANDSHAKE=1']),
                     '-e','SEATA_MYSQL_PORT=3306','-e','SEATA_MYSQL_DATABASE=admission','-e','SEATA_MYSQL_PASSWORD='+prior.PASSWORD,
@@ -282,7 +297,7 @@ def main():
                     else:
                         if normal_host:
                             from linux_xa_normal_host import NormalXaHost
-                            host_session=NormalXaHost(ROOT,evidence,case,version,mode,db,UBUNTU,namespace,host_ip,relay_port,token,command,inspect,create,wait,sql,save,env,prior.PASSWORD)
+                            host_session=NormalXaHost(ROOT,evidence,case,version,mode,db,UBUNTU,namespace,host_ip,relay_port,token,command,inspect,create,wait,sql,save,env,prior.PASSWORD,database_tls=tls)
                             host_session.prepare(checkpoint)
                         (case/'proof/platform-prepared.resume').write_bytes(b'resume-original-branch\n')
                         if host_session:host_session.recover()
@@ -294,6 +309,7 @@ def main():
                 else:assert b'test result: ok. 1 passed;' in logs.stdout
                 if host_session:
                     host_session.finish();host_session=None
+                if tls:tls.sessions(sql,label)
                 shutil.copytree(case,evidence/'observations')
                 sql(label+'-business','SELECT id,v FROM xa_managed ORDER BY id')
                 sql(label+'-control','SELECT HEX(xid),branch_id,phase,completed FROM seata_rs_xa_branch_v1')
@@ -316,7 +332,7 @@ def main():
         for name,digest in inputs.items():assert sha(ROOT/name)==digest,('source drift',name)
         save(out/'result.json',dict(status='expected_old_path_rejection' if args.red else 'passed',
             versions=list(artifacts),directions=['commit'] if args.red else ['commit','rollback'],
-            globals=0 if args.red else len(artifacts)*2*len(modes),work=str(work),owner=token,modes=modes,normal_host=normal_host,normal_host_containers=sum(name.startswith('xa-normal-host-') for name,image in containers),binding_containers=2 if normal_host else 0,database_faults=args.database_faults,tc_retry_guard=bool(args.tc_retry_guard),unmodified_TC_gate_passed=False,typed_end_trace=args.typed_end_trace,tm_request_timeout_ms=args.tm_request_timeout_ms,whole_plan_complete=False))
+            globals=0 if args.red else len(artifacts)*2*len(modes),work=str(work),owner=token,modes=modes,normal_host=normal_host,normal_host_containers=sum(name.startswith('xa-normal-host-') for name,image in containers),binding_containers=2 if normal_host else 0,database_tls=bool(tls),tls_refusal_containers=10 if tls else 0,database_faults=args.database_faults,tc_retry_guard=bool(args.tc_retry_guard),unmodified_TC_gate_passed=False,typed_end_trace=args.typed_end_trace,tm_request_timeout_ms=args.tm_request_timeout_ms,whole_plan_complete=False))
     finally:
         failure=sys.exc_info()[1]
         if host_session:

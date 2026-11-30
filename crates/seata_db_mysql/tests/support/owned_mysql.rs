@@ -23,16 +23,28 @@ pub fn options(port: Option<u16>) -> MySqlOptions {
 
 /// 参数为自有库端口和夹具用户凭据；返回保持原资源身份的连接配置。
 pub fn options_for_user(port: Option<u16>, user: String, password: String) -> MySqlOptions {
-    MySqlOptions::new(
+    let options = MySqlOptions::new(
         "127.0.0.1".into(),
         port.unwrap_or_else(|| std::env::var("SEATA_MYSQL_PORT").unwrap().parse().unwrap()),
         user,
         password,
         std::env::var("SEATA_MYSQL_DATABASE").unwrap(),
     )
-    .unwrap()
-    .with_insecure_loopback_tls()
-    .unwrap()
+    .unwrap();
+    if let Some(folder) = std::env::var_os("SEATA_JAVA_MYSQL_TLS") {
+        // 显式 TLS 联试复用原身份校验与同一资源；不允许用明文测试策略掩盖身份失败。
+        let folder = std::path::PathBuf::from(folder);
+        options
+            .with_tls_ca_pem(std::fs::read(folder.join("ca.pem")).unwrap())
+            .unwrap()
+            .with_tls_client_identity_pem(
+                std::fs::read(folder.join("client.pem")).unwrap(),
+                std::fs::read(folder.join("client.key.pem")).unwrap(),
+            )
+            .unwrap()
+    } else {
+        options.with_insecure_loopback_tls().unwrap()
+    }
 }
 pub async fn admin() -> sqlx::MySqlConnection {
     admin_at(std::env::var("SEATA_MYSQL_PORT").unwrap().parse().unwrap()).await
