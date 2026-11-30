@@ -19,7 +19,7 @@ def verify(out):
     for row in json.loads((out / 'dependencies.json').read_bytes()): need(sha(Path(row['path'])) == row['sha256'], 'Original dependency differs')
     upstream = json.loads((ROOT / 'third_party/sqlx_mysql/upstream-manifest.json').read_bytes())
     changed = {r['path']: r['sha256'] for r in upstream['modified']}
-    need(set(changed) == {'Cargo.toml','src/connection/auth.rs','src/lib.rs'} and upstream['crate_sha256'] == 'aa003f0038df784eb8fecbbac13affe3da23b45194bd57dba231c8f48199c526', 'Driver provenance differs')
+    need(set(changed) == {'Cargo.toml','src/connection/auth.rs','src/lib.rs','src/connection/mod.rs','src/connection/establish.rs'} and upstream['crate_sha256'] == 'aa003f0038df784eb8fecbbac13affe3da23b45194bd57dba231c8f48199c526', 'Driver provenance differs')
     for row in upstream['members']: need(sha(ROOT / 'third_party/sqlx_mysql' / row['path']) == changed.get(row['path'], row['sha256']), 'Unexpected upstream code edit')
     audit = json.loads((out / 'cargo-audit.stdout').read_bytes())
     need(audit['settings']['ignore'] == [] and {v['advisory']['id'] for v in audit['vulnerabilities']['list']} == {'RUSTSEC-2026-0459','RUSTSEC-2026-0009'}, 'Audit remediation/remaining findings differ')

@@ -234,7 +234,7 @@ impl RmBranchStore {
             .await
             .map_err(|error| DbError::driver("current RM recovery metadata rollback", error))?;
         connection
-            .close()
+            .close_with_peer_eof()
             .await
             .map_err(|error| DbError::driver("current RM recovery metadata close", error))?;
         Ok(physical)

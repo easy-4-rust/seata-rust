@@ -17,7 +17,7 @@ impl CurrentTableConstraints {
         let mut connection = Self::connect_current(transaction, options, database, table).await?;
         let (has_trigger, has_foreign_key) = Self::read(&mut connection, database, table).await?;
         connection
-            .close()
+            .close_with_peer_eof()
             .await
             .map_err(|error| DbError::driver("current constraints close", error))?;
         if has_trigger {

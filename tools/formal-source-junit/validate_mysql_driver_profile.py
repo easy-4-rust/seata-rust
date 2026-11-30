@@ -17,7 +17,7 @@ def verify(out,regression=True):
     for relative in ['third_party/sqlx_mysql/src/connection/auth.rs','third_party/sqlx_mysql/Cargo.toml']:
         need(subprocess.check_output(['git','show',BASELINE+':'+relative],cwd=ROOT)==(ROOT/relative).read_bytes(),'Authentication implementation/dependencies changed')
     upstream=read(ROOT/'third_party/sqlx_mysql/upstream-manifest.json');changed={r['path']:r['sha256'] for r in upstream['modified']}
-    need(set(changed)=={'Cargo.toml','src/connection/auth.rs','src/lib.rs'} and upstream['crate_sha256']=='aa003f0038df784eb8fecbbac13affe3da23b45194bd57dba231c8f48199c526','Maintained driver provenance differs')
+    need(set(changed)=={'Cargo.toml','src/connection/auth.rs','src/lib.rs','src/connection/mod.rs','src/connection/establish.rs'} and upstream['crate_sha256']=='aa003f0038df784eb8fecbbac13affe3da23b45194bd57dba231c8f48199c526','Maintained driver provenance differs')
     for row in upstream['members']:need(sha(ROOT/'third_party/sqlx_mysql'/row['path'])==changed.get(row['path'],row['sha256']),'Unexpected maintained driver source edit')
     before=subprocess.check_output(['git','show',BASELINE+':third_party/sqlx_mysql/src/lib.rs'],cwd=ROOT).decode().replace('\r\n','\n')
     current=(ROOT/'third_party/sqlx_mysql/src/lib.rs').read_text(encoding='utf-8');insert='/// Seata 维护认证配置的兼容性版本；供 SDK 构建门禁使用，不是来源签名。\n/// 对应 Java: 无直接对象；Rust SQLx 维护副本的显式集成标识。\npub const '+MARKER+': u32 = 1;\n\n'

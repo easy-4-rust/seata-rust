@@ -92,14 +92,22 @@ def verify(out):
             error = base.load(out / ("tc-" + scenario + "-logs.stderr"))
             assert error["stage"] == "client_start" and error["exit_code"] == 1
             assert not any(error[key] for key in ["client_cleanup_failed", "database_cleanup_failed", "metrics_cleanup_failed"])
+    windows_counts = {}
     for version in ["1.99.0", "1.85.0"]:
         logs = (out / f"windows-{version}-tests.log").read_text(encoding="utf-8-sig")
-        assert sorted(re.findall(r"test result: ok\. (\d+) passed; 0 failed; (\d+) ignored;", logs)) == [("0", "2"), ("9", "3")]
+        counts = sorted(re.findall(r"test result: ok\. (\d+) passed; 0 failed; (\d+) ignored;", logs))
+        # 保留旧整合测试包，同时识别已拆分的当前宿主测试；不能把旧数量写成新运行结果。
+        assert counts in [[("0", "2"), ("9", "3")],
+                          sorted([("3", "0"), ("0", "0"), ("6", "0"), ("1", "1"),
+                                  ("0", "0"), ("0", "1"), ("0", "0")])]
+        assert "test result: FAILED" not in logs
+        windows_counts[version] = dict(passed=sum(int(p) for p, _ in counts),
+                                      ignored=sum(int(i) for _, i in counts))
         assert "Finished" in (out / f"windows-{version}-clippy.stderr.log").read_text(encoding="utf-8-sig")
     assert not [p for p in out.rglob("*") if p.is_file() and (".key." in p.name or p.suffix in [".p12", ".pem"])]
     result.update(tc_mtls="Linux TLS1.3 required client identity", certificate_renewal=True,
                   authenticated_sessions=total_accepted, rejected_connections=total_rejected,
-                  tc_real_refusal_scenarios=5, windows_each_passed=9, windows_each_ignored=5)
+                  tc_real_refusal_scenarios=5, windows_tests=windows_counts)
     return result
 
 

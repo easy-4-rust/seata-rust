@@ -1,0 +1,9 @@
+GRANT USAGE ON *.* TO `host_tls_writer`@`%`
+GRANT CREATE TEMPORARY TABLES ON `admission`.* TO `host_tls_writer`@`%`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `admission`.`rm_host_records` TO `host_tls_writer`@`%`
+GRANT SELECT, INSERT, UPDATE (`commit_authorized`, `commit_terminal`, `first_phase_committed`, `modified_at`, `phase`, `terminal`, `undo_sha256`) ON `admission`.`seata_rs_at_branch_v1` TO `host_tls_writer`@`%`
+GRANT SELECT, INSERT, UPDATE (`modified_at`, `report_started`) ON `admission`.`seata_rs_at_commit_attempt` TO `host_tls_writer`@`%`
+GRANT SELECT ON `admission`.`seata_rs_at_resource_binding` TO `host_tls_writer`@`%`
+GRANT SELECT, INSERT, DELETE ON `admission`.`undo_log` TO `host_tls_writer`@`%`
+GRANT EXECUTE ON PROCEDURE `admission`.`host_tls_observe` TO `host_tls_writer`@`%`
+GRANT EXECUTE ON PROCEDURE `admission`.`seata_rs_at_constraint_flags_v1` TO `host_tls_writer`@`%`

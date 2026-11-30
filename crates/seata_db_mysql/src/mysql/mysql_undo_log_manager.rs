@@ -607,7 +607,7 @@ impl MySqlUndoLogManager {
             .await
             .map_err(|error| DbError::driver("current Undo metadata rollback", error))?;
         connection
-            .close()
+            .close_with_peer_eof()
             .await
             .map_err(|error| DbError::driver("current Undo metadata close", error))?;
         Ok(())

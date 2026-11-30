@@ -155,7 +155,7 @@ def main():
     db_rows = [r for r in rows[:split] if r.get("reason") == "compiler-artifact" and r["target"]["name"] == "seata_db_mysql"]
     assert len(db_rows) == 1 and "experimental_changed_commit" not in db_rows[0]["features"]
     save(out / "artifacts.json", artifacts)
-    files = command("source-inventory", ["git", "ls-files", "--", "Cargo.toml", "Cargo.lock", "crates", "third_party", "examples/mysql_rm_host"]).decode().splitlines()
+    files = command("source-inventory", ["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", "Cargo.toml", "Cargo.lock", "crates", "third_party", "examples/mysql_rm_host"]).decode().splitlines()
     files += [str(Path(__file__).relative_to(ROOT)).replace("\\", "/"),
               "tools/formal-source-junit/rm_host_recovery_proxy.py", "tools/java-go-at-shared-lock/proxy.py",
               "tools/java-go-at-shared-lock/wire.py", "tools/formal-source-junit/SqlMatrixUndoOracle.java"]

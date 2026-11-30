@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[自有 MySQL 会话关闭修复与持续负载](docs/phase-2/evidence/mysql-metadata-peer-close/README.md)：双 Rust 1.99/1.85 同进程各 256 轮、8 并发，共 4096 笔原 Java TC 事务通过；默认 208 笔、16 项关闭场景及四项 COMMIT ACK 丢失恢复通过。仅显式启用的空闲自有连接采用对端流 EOF 关闭，保留默认/活动/未知路径及原 Java Undo、SHA 原子事务。rbatis 已集成在 `seata-orm-rbatis`；完整生产及后续阶段仍开放。
+
 [持续负载调查](docs/phase-2/evidence/at-concurrent-load/SUSTAINED_INVESTIGATION.md)：双版本默认短矩阵 208 笔通过，256 轮持续尝试未通过，保留实际元数据连接 10048 与另一版本 Rollback 未知。已补齐有界运行、OS 采样及夹具预算，继续定位生产端口压力；不把短矩阵或测试工具交付视为持续门禁完成。
 
 [正常宿主一次性启动控制](docs/phase-2/evidence/linux-host-startup-control/README.md)：保留原 start 接口，增加阶段关闭检查和同 Future 的 cancel_and_wait；主进程停止/日志失败等待实际初始化清理。双 Rust 真实 MySQL 八场景及运行中外部连接核对通过，另原 TC 普通/TLS/日志监督回归八笔通过。Windows 各 10 passed / 2 ignored、双平台严格检查及八项证据反例通过。修正验收器重新授权后过早断言 ready 的时序；生产源码严格核对当前输入，控制器保留实际执行快照。启动中日志 I/O 专项、阻塞 I/O、轮转采集、长期负载及完整 WP05–07/Phase 5–7 保持开放。

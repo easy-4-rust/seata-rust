@@ -1,5 +1,7 @@
 # Seata-Rust V1 — Implementation Acceptance Checklist and Dependency Plan
 
+[自有 MySQL 会话关闭与持续负载](../phase-2/evidence/mysql-metadata-peer-close/README.md)：显式启用的空闲自有连接等待原 COM_QUIT 的对端流 EOF，默认、活动、未知和硬关闭路径保留。双 Rust 16 项组件场景及四项 ACK 丢失恢复通过；同进程每版 256 轮、8 并发共 4096 笔原 TC 事务及默认 208 笔通过。各版实际事务活动超过 827 秒；组件八项与默认 120 项证据削弱拒绝。上次失败现场保留，不关闭长期容量、完整 WP05–07 或后续阶段。
+
 [持续负载调查](../phase-2/evidence/at-concurrent-load/SUSTAINED_INVESTIGATION.md)：默认双版本 208 笔原 TC 事务及 120 项证据削弱通过；显式 256 轮持续尝试未通过。1.85 新元数据连接实际 10048，1.99 原 Rollback 连接关闭后未知，分别保留并继续定位。新增有界运行/OS 采样、代理预算和 panic 清理；不关闭长期容量、WP07 或后续阶段。
 
 [ready 前真实日志 I/O 故障](../phase-2/evidence/linux-host-startup-io/README.md)：双 Rust 1.99/1.85 四笔原 TC 提交/回滚通过；实际内核 EFBIG 27 的首次观察先于原 TM 回复释放，未发布 started、无外部信号退出 1，原 Pending/Undo 保持且后继宿主完成同一分支。仅 Io 增加脱敏字段；旧版两笔诊断缺失对照、八项证据反例、Windows 各 10 passed / 2 ignored 和双平台严格 Clippy 通过。无限阻塞 I/O、轮转采集、长期负载及完整 WP05–07/Phase 5–7 保持开放。

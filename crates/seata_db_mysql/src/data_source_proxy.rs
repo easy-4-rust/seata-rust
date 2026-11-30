@@ -366,7 +366,7 @@ impl MySqlDataSource {
                     if let Some(expected) = identity.get() {
                         let (uuid, schema): (String, String) =
                             sqlx::query_as("SELECT @@server_uuid,DATABASE()")
-                                .fetch_one(connection)
+                                .fetch_one(&mut *connection)
                                 .await?;
                         if uuid.as_str() != expected.as_ref() || schema != database {
                             return Err(sqlx::Error::Protocol(
@@ -374,6 +374,8 @@ impl MySqlDataSource {
                             ));
                         }
                     }
+                    // 仅成功初始化的自有物理会话启用空闲关闭优化；取消和未知路径不复用。
+                    connection.enable_peer_eof_close();
                     Ok(())
                 })
             });

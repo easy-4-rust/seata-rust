@@ -11,6 +11,7 @@ def run():
     env=os.environ|dict(TEMP='D:/Temp',TMP='D:/Temp',CARGO_HOME=str(ROOT.parent/'.seata-cargo-cache'),CARGO_PROFILE_DEV_DEBUG='0',CARGO_PROFILE_TEST_DEBUG='0',CARGO_INCREMENTAL='0',CARGO_BUILD_JOBS='2',PYTHONDONTWRITEBYTECODE='1')
     for key in ['RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER','RUSTC','RUSTDOC','RUSTFLAGS','CARGO_ENCODED_RUSTFLAGS','CARGO_BUILD_TARGET']:env.pop(key,None)
     inputs=[ROOT/'docs/phase-2/mysql-driver-profile-contract.md',ROOT/'crates/seata_db_mysql/src/mysql_options.rs',ROOT/'third_party/sqlx_mysql/src/lib.rs',ROOT/'third_party/sqlx_mysql/src/connection/auth.rs',ROOT/'third_party/sqlx_mysql/Cargo.toml',ROOT/'third_party/sqlx_mysql/upstream-manifest.json',ROOT/'Cargo.toml',ROOT/'Cargo.lock',Path(__file__)]
+    inputs += [ROOT/'third_party/sqlx_mysql/src/connection/mod.rs',ROOT/'third_party/sqlx_mysql/src/connection/establish.rs',ROOT/'third_party/sqlx_mysql/peer-close.patch']
     frozen={p.relative_to(ROOT).as_posix():sha(p) for p in inputs};save(out/'source-inputs.json',frozen)
     for name in frozen:put(out/'source'/name,(ROOT/name).read_bytes())
     patches=tomllib.loads((ROOT/'Cargo.toml').read_text())['patch']['crates-io'];commands=[];observations=[]
@@ -25,7 +26,7 @@ def run():
                 app=work/(version+'-'+mode);(app/'src').mkdir(parents=True);local={name:dict(path=(ROOT/entry['path']).as_posix()) for name,entry in patches.items()}
                 if mode=='missing':del local['sqlx-mysql']
                 if mode=='incompatible':
-                    driver=work/(version+'-wrong-driver');shutil.copytree(ROOT/'third_party/sqlx_mysql',driver);source=driver/'src/lib.rs';raw=source.read_text()
+                    driver=work/(version+'-wrong-driver');shutil.copytree(ROOT/'third_party/sqlx_mysql',driver);source=driver/'src/lib.rs';raw=source.read_text(encoding='utf-8')
                     before='pub const '+MARKER+': u32 = 1;';need(raw.count(before)==1,'Wrong-profile fixture cannot find real marker');source.write_text(raw.replace(before,'pub const '+MARKER+': u32 = 2;'),encoding='utf-8');local['sqlx-mysql']=dict(path=driver.as_posix());put(out/(version+'-incompatible-driver.rs'),source.read_bytes())
                 manifest='[package]\nname="mysql-profile-consumer"\nversion="0.0.0"\nedition="2021"\nrust-version="1.85"\n[workspace]\nresolver="2"\n[dependencies]\nseata-db-mysql={path='+json.dumps((ROOT/'crates/seata_db_mysql').as_posix())+'}\n[features]\nexpanded=["seata-db-mysql/experimental_changed_commit","seata-db-mysql/xa","seata-db-mysql/tcc"]\n[patch.crates-io]\n'+'\n'.join(json.dumps(name)+'={path='+json.dumps(entry['path'])+'}' for name,entry in local.items())+'\n'
                 put(app/'Cargo.toml',manifest);put(out/(version+'-'+mode+'-Cargo.toml'),manifest);put(app/'Cargo.lock',(ROOT/'Cargo.lock').read_bytes());put(app/'src/main.rs','fn main() { let _ = std::mem::size_of::<seata_db_mysql::MySqlOptions>(); }\n')
