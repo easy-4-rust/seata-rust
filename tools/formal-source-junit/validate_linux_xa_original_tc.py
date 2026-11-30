@@ -32,6 +32,7 @@ def verify(out):
     need(modes in [['normal'],['normal','duplicate','reconnect']],'GNU XA fault modes differ')
     need(result['status']=='passed' and result['versions']==['1.99','1.85'] and result['directions']==['commit','rollback'] and result['globals']==4*len(modes) and result['whole_plan_complete'] is False,'GNU XA scope differs')
     inputs = load(out/'source-inputs.json')
+    need(('tools/formal-source-junit/validate_linux_xa_end_trace.py' in inputs)==bool(result.get('typed_end_trace')), 'Typed End trace selection differs')
     with zipfile.ZipFile(out/'source.zip') as archive:
         need(set(archive.namelist())==set(inputs),'Source archive coverage differs')
         for name,digest in inputs.items():
@@ -60,7 +61,7 @@ def verify(out):
             need(proof['business']==expected_rows,'XA terminal proof differs')
             expected='Committed' if commit else 'Rollbacked'
             if mode=='normal':need(proof['global_status']==expected,'XA terminal proof differs')
-            else:need(proof['mode']==mode and proof['expected_tc_terminal']==expected and proof['initial_global_status'] in [None,expected] and proof['client_end_requests']==1 and proof['finished_inferred_as_success'] is False,'Unknown initial XA end was treated as terminal success')
+            else:need(proof['mode']==mode and proof['expected_tc_terminal']==expected and (result.get('typed_end_trace') or proof['initial_global_status'] in [None,expected]) and proof['client_end_requests']==1 and proof['finished_inferred_as_success'] is False,'Unknown initial XA end was treated as terminal success')
             state=load(case/'client-started.json');ended=load(case/'client-ended.json')
             need(state['State']['Running'] and state['State']['Pid']>0 and ended['State']['ExitCode']==0 and not ended['State']['Running'],'Actual GNU process did not complete')
             need(state['Config']['User']=='65532:65532' and state['HostConfig']['ReadonlyRootfs'] and state['HostConfig']['CapDrop']==['ALL'] and 'no-new-privileges' in state['HostConfig']['SecurityOpt'],'GNU process isolation differs')
@@ -120,9 +121,17 @@ def verify(out):
             if mode=='normal':
                 end_reply=only(8 if commit else 10)
                 need(end_reply['result']==1 and end_reply['error']==0 and end_reply['status']==(9 if commit else 11) and end_reply['id']==end['id'] and end_reply['connection']==end['connection'],'Original global end differs')
-            else:
+            elif not result.get('typed_end_trace'):
                 end_replies=[r for r in frames if r['code']==(8 if commit else 10)]
                 need(len(end_replies)<=1 and all(r['id']==end['id'] and r['connection']==end['connection'] for r in end_replies),'Unknown original global reply correlation differs')
+            if result.get('typed_end_trace'):
+                from validate_linux_xa_end_trace import verify_case
+                need('SEATA_XA_TM_REQUEST_TIMEOUT_MS='+str(result['tm_request_timeout_ms']) in state['Config']['Env'],'Actual client TM timeout differs')
+                need(result['tm_request_timeout_ms'] in [5000,15000,30000],'Typed TM budget unsupported')
+                verify_case(case,frames,'Commit' if commit else 'Rollback',xid,result['tm_request_timeout_ms'])
+                trace=load(case/'observations/proof/original-java-xa-end-result.json')['observation']
+                initial=proof['global_status'] if mode=='normal' else proof['initial_global_status']
+                need(initial==(trace['status'] if trace['kind']=='observed' else None),'Typed observation and original initial status disagree')
             native=[]
             for line in fact('native-commands').decode().splitlines():
                 _,argument=line.split('\t',1)

@@ -1,0 +1,21 @@
+test_response_before_end_cannot_poison_the_new_call (test_xa_typed_end_causality.EndCausalityTests.test_response_before_end_cannot_poison_the_new_call) ... ERROR
+
+======================================================================
+ERROR: test_response_before_end_cannot_poison_the_new_call (test_xa_typed_end_causality.EndCausalityTests.test_response_before_end_cannot_poison_the_new_call)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools/formal-source-junit\test_xa_typed_end_causality.py", line 32, in test_response_before_end_cannot_poison_the_new_call
+    self.assertEqual(self.run_trace([self.frame(8,90),self.frame(9,100),self.frame(10,110)]),'observed')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools/formal-source-junit\test_xa_typed_end_causality.py", line 24, in run_trace
+    return verify_case(case,frames,'Rollback','original:xid',5000)
+Expected archived verifier rejection reproduced; SHA256 c0ab42aa9f43d5caa87944abfe16805bef06d576436a9234e8a7b45ce7dadca4
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "archived-before-causality.py", line 30, in verify_case
+  File "archived-before-causality.py", line 6, in need
+ValueError: Typed end response correlation differs
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (errors=1)

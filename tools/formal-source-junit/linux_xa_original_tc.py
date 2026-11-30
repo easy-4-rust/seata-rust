@@ -35,15 +35,19 @@ def main():
     parser.add_argument('--build-185', type=Path)
     parser.add_argument('--red', action='store_true')
     parser.add_argument('--callback-faults', action='store_true')
+    parser.add_argument('--typed-end-trace', action='store_true')
+    parser.add_argument('--tm-request-timeout-ms',type=int,choices=[5000,15000,30000],default=15000)
     parser.add_argument('--work-root', type=Path, default=Path('E:/codex-builds'))
     args = parser.parse_args()
     assert args.red or args.build_185, 'Both compiler versions required'
     assert not(args.red and args.callback_faults)
+    assert not args.typed_end_trace or args.callback_faults
+    assert args.tm_request_timeout_ms==15000 or args.typed_end_trace
     modes=['normal','duplicate','reconnect'] if args.callback_faults else ['normal']
     token = time.strftime('%Y%m%d_%H%M%S_')+uuid.uuid4().hex[:8]
     assert args.work_root.resolve() in [Path('D:/codex-builds').resolve(),Path('E:/codex-builds').resolve()]
     work = args.work_root/('linux-xa-'+token)
-    out = ROOT/'docs/phase-4/evidence'/('xa-linux-callback-faults' if args.callback_faults else 'xa-linux')/token
+    out = ROOT/'docs/phase-4/evidence'/('xa-linux-typed-end' if args.typed_end_trace else ('xa-linux-callback-faults' if args.callback_faults else 'xa-linux'))/token
     for folder in [out, work/'runtime/tmp', work/'data', work/'artifacts']:
         folder.mkdir(parents=True)
     env = os.environ | dict(TEMP=str(work/'runtime/tmp'), TMP=str(work/'runtime/tmp'),
@@ -112,6 +116,8 @@ def main():
         'docs/phase-4/linux-xa-original-tc-contract.md']
     if args.callback_faults:
         source_paths += ['tools/formal-source-junit/linux_xa_fault_relay.py','tools/formal-source-junit/validate_linux_xa_callback_faults.py','tools/formal-rm-java/rm_proxy.py','docs/phase-4/linux-xa-callback-faults-contract.md']
+    if args.typed_end_trace:
+        source_paths += ['tools/formal-source-junit/validate_linux_xa_end_trace.py','tools/formal-source-junit/validate_linux_xa_typed_matrix.py','tools/formal-source-junit/linux_xa_typed_end_controls.py','tools/formal-source-junit/test_xa_typed_end_causality.py','docs/phase-4/linux-xa-typed-end-contract.md']
     inputs = {name:sha(ROOT/name) for name in sorted(set(source_paths))}
     save(out/'source-inputs.json',inputs)
     with zipfile.ZipFile(out/'source.zip','w',compression=zipfile.ZIP_DEFLATED) as archive:
@@ -174,7 +180,8 @@ def main():
                     '-e','SEATA_MYSQL_PORT=3306','-e','SEATA_MYSQL_DATABASE=admission','-e','SEATA_MYSQL_PASSWORD='+prior.PASSWORD,
                     '-e',f'SEATA_RM_ENDPOINT={host_ip}:{relay_port}','-e',f'SEATA_TM_ENDPOINT={host_ip}:{tm_port}',
                     *(['-e','SEATA_XA_JAVA_FAULT='+mode] if mode!='normal' else []),
-                    *(['-e','SEATA_XA_NATIVE_IDLE=1'] if args.callback_faults else [])],
+                    *(['-e','SEATA_XA_NATIVE_IDLE=1'] if args.callback_faults else []),
+                    *(['-e','SEATA_XA_TM_REQUEST_TIMEOUT_MS='+str(args.tm_request_timeout_ms)] if args.typed_end_trace else [])],
                     ['/artifacts/client-'+version,test,'--ignored','--exact','--nocapture'])
                 save(evidence/'client-started.json',inspect(name))
                 if not args.red:
@@ -226,7 +233,7 @@ def main():
         for name,digest in inputs.items():assert sha(ROOT/name)==digest,('source drift',name)
         save(out/'result.json',dict(status='expected_old_path_rejection' if args.red else 'passed',
             versions=list(artifacts),directions=['commit'] if args.red else ['commit','rollback'],
-            globals=0 if args.red else len(artifacts)*2*len(modes),work=str(work),owner=token,modes=modes,whole_plan_complete=False))
+            globals=0 if args.red else len(artifacts)*2*len(modes),work=str(work),owner=token,modes=modes,typed_end_trace=args.typed_end_trace,tm_request_timeout_ms=args.tm_request_timeout_ms,whole_plan_complete=False))
     finally:
         relay_error=None
         if relay:
