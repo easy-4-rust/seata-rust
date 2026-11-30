@@ -74,6 +74,13 @@ impl MySqlXaResourceManager {
             operation: "XA deployment binding",
         })?
     }
+    /// 参数为 100ms..30s 的整体期限；返回当前绑定、直接恢复授权及固定二阶段控制权限检查结果。
+    /// 只准备固定 DML 并回滚/退休租约；不执行准备语句、原生 XA 或业务 COMMIT，也不授权结束方向。
+    /// 对应 Java: DataSourceProxyXA 部署检查职责的 Rust 显式健康扩展。
+    pub async fn verify_rm_access(&self, duration: std::time::Duration) -> Result<(), DbError> {
+        crate::mysql_xa_rm_access_probe::MySqlXaRmAccessProbe::verify(&self.native.source, duration)
+            .await
+    }
     /// 参数为正式 RM、原 XID 与原可选应用数据；单次登记获得真实编号并持久防重放记录后开始 XA。
     /// 不发送 PhaseOne_Done；未知登记不合成编号，任何控制 COMMIT 未确认均不开始原生分支。
     pub async fn register_and_start(

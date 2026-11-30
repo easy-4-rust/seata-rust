@@ -18,5 +18,6 @@ pub(crate) struct HostSettings {
     pub(crate) tc_tls: Option<HostTlsSettings>,
     pub(crate) registration_extra_data_env: Option<String>,
     pub(crate) owner_stop_scope_env: Option<String>,
+    pub(crate) xa_permissions: Option<crate::host_xa_access_settings::HostXaAccessSettings>,
     pub(crate) at_permissions: Option<crate::host_at_access_settings::HostAtAccessSettings>,
 }

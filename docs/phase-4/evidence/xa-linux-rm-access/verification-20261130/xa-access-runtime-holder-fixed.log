@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_xa_original_tc.py", line 395, in main
+    if host_session:host_session.recover()
+                    ^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_xa_normal_host.py", line 120, in recover
+    if fault:fault.verify_and_restore()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_xa_access_fault.py", line 39, in verify_and_restore
+    h.wait(denied,name,25)
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_xa_original_tc.py", line 107, in wait
+    assert time.monotonic()<deadline, ('owned XA wait timeout',name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('owned XA wait timeout', 'xa-normal-host-1-99-recover-commit-2-20261130_195710_9d1fc07e')
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_xa_original_tc.py", line 463, in <module>
+    main()
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_xa_original_tc.py", line 457, in main
+    raise RuntimeError('Owned fault proxy did not complete; owned containers cleaned')
+RuntimeError: Owned fault proxy did not complete; owned containers cleaned

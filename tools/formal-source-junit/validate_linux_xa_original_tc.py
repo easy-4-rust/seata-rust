@@ -123,8 +123,10 @@ def verify(out):
                         need(mode=='recover','Unanswered normal XA callback');continue
                     reply,=matched
                     need(callback['xid']==reply['xid']==xid and callback['branch_id']==reply['branch_id']==branch and callback['branch_type']==3 and callback['resource']==resource and callback['application_data']=='','Original callback identity differs')
-                    need(reply['result']==1 and reply['error']==0 and reply['status']==(5 if commit else 8)
-                        and registration['sequence']<callback['sequence']<reply['sequence'],'Original callback completion differs')
+                    success=reply['result']==1 and reply['error']==0 and reply['status']==(5 if commit else 8)
+                    retry=result.get('xa_access') and mode=='recover' and reply['result']==0 and reply['error']==0 and reply['status']==(6 if commit else 9) and reply.get('message')=='resource action not confirmed'
+                    need((success or retry) and registration['sequence']<callback['sequence']<reply['sequence'],'Original callback completion differs')
+                need(any(r['result']==1 and r['status']==(5 if commit else 8) for r in replies),'Original callback never completed')
             else:
                 from validate_linux_xa_callback_faults import callbacks
                 callbacks(out,case,frames,summaries,events,mode,commit,xid,branch,resource)
@@ -169,7 +171,10 @@ def verify(out):
             need(states==[1,3],'Original journal Pending/Completed differs')
             cases.append(label)
     cleanup=load(out/'cleanup.json')
-    need(len(cleanup)==2+int(bool(result.get('database_faults')))+result['globals']+result.get('normal_host_containers',0)+result.get('binding_containers',0)+result.get('tls_refusal_containers',0)+result.get('tc_mtls_containers',0)+result.get('tc_refusal_containers',0)+result.get('permission_containers',0) and all(r['verified_owner']==result['owner'] for r in cleanup),'Owned container cleanup differs')
+    need(len(cleanup)==2+int(bool(result.get('database_faults')))+result['globals']+result.get('normal_host_containers',0)+result.get('binding_containers',0)+result.get('tls_refusal_containers',0)+result.get('tc_mtls_containers',0)+result.get('tc_refusal_containers',0)+result.get('permission_containers',0)+result.get('access_containers',0) and all(r['verified_owner']==result['owner'] for r in cleanup),'Owned container cleanup differs')
+    if result.get('xa_access'):
+        from validate_linux_xa_access import access
+        access(out)
     if result.get('least_privilege'):
         from validate_linux_xa_privileges import privileges
         privileges(out)

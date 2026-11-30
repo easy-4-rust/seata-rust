@@ -21,14 +21,15 @@ impl HostDatabaseHealth {
         profile: Option<MySqlJdbcProfile>,
         mode: HostTransactionMode,
         access: Option<(MySqlAtAccessPlan, Duration)>,
+        xa_access: Option<Duration>,
     ) -> Self {
         let dependency = ReadinessDependency::new();
-        Self::check(&source, profile, mode, &access, &dependency).await;
+        Self::check(&source, profile, mode, &access, xa_access, &dependency).await;
         let state = dependency.clone();
         let worker = tokio::spawn(async move {
             loop {
                 sleep(Duration::from_secs(1)).await;
-                Self::check(&source, profile, mode, &access, &state).await;
+                Self::check(&source, profile, mode, &access, xa_access, &state).await;
             }
         });
         Self {
@@ -42,16 +43,21 @@ impl HostDatabaseHealth {
         profile: Option<MySqlJdbcProfile>,
         mode: HostTransactionMode,
         access: &Option<(MySqlAtAccessPlan, Duration)>,
+        xa_access: Option<Duration>,
         state: &ReadinessDependency,
     ) {
         let duration = access
             .as_ref()
             .map(|(_, duration)| *duration)
+            .or(xa_access)
             .unwrap_or(Duration::from_secs(2));
         let check = async {
             match (mode, profile, access) {
                 (HostTransactionMode::At, Some(profile), Some((plan, _))) => {
                     source.verify_at_rm_access(profile, plan).await
+                }
+                (HostTransactionMode::Xa, _, _) if xa_access.is_some() => {
+                    Self::verify_xa_access(source, xa_access.unwrap_or(duration)).await
                 }
                 _ => Self::verify_binding(source, profile, mode).await,
             }
@@ -91,6 +97,26 @@ impl HostDatabaseHealth {
                     })
                 }
             }
+        }
+    }
+
+    /// 参数为原数据源与显式权限期限；检查固定 XA 二阶段访问，不发起原生结束。
+    pub(crate) async fn verify_xa_access(
+        source: &MySqlDataSource,
+        duration: Duration,
+    ) -> Result<(), seata_db_mysql::DbError> {
+        #[cfg(feature = "xa")]
+        {
+            seata_db_mysql::MySqlXaResourceManager::new(source.clone())?
+                .verify_rm_access(duration)
+                .await
+        }
+        #[cfg(not(feature = "xa"))]
+        {
+            let _ = (source, duration);
+            Err(seata_db_mysql::DbError::Unsupported {
+                feature: "XA host feature disabled",
+            })
         }
     }
 

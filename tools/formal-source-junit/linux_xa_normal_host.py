@@ -8,10 +8,11 @@ TOKEN='xa-normal-host-probe-token-1234567890'
 
 
 class NormalXaHost:
-    def __init__(self,root,out,case,version,mode,db,image,namespace,host_ip,relay_port,owner,command,inspect,create,wait,sql,save,env,password,database_tls=None,tc_mtls=None):
+    def __init__(self,root,out,case,version,mode,db,image,namespace,host_ip,relay_port,owner,command,inspect,create,wait,sql,save,env,password,database_tls=None,tc_mtls=None,xa_access=False):
         self.out,self.case,self.version,self.mode=out,case,version,mode
         self.db,self.image,self.namespace,self.owner=db,image,namespace,owner
         self.command,self.inspect,self.create,self.wait,self.sql,self.save=command,inspect,create,wait,sql,save
+        self.xa_access=xa_access
         self.tc_mtls=tc_mtls
         self.database_tls=database_tls
         self.hosts=[];self.blocker=None;self.env=env;self.password=password;self.probes=[]
@@ -28,6 +29,8 @@ class NormalXaHost:
                 maximum_connections=4,acquire_timeout_ms=2000,operation_timeout_ms=5000,no_auto_value_on_zero=False,tls=dict(mode='insecure_loopback')),
             journal=dict(path='/journal/branches.log',max_branches=32,max_file_bytes=1048576,max_record_bytes=65536,max_leases=32),
             metrics=dict(address='127.0.0.1:0',token_env='SEATA_HOST_TOKEN')))
+        if self.xa_access:
+            value=json.loads((config/'host.json').read_bytes());value['xa_permissions']={'check_timeout_ms':2000};save(config/'host.json',value)
         self.config=config
         if self.database_tls:
             document=json.loads((config/'host.json').read_bytes())
@@ -109,7 +112,12 @@ class NormalXaHost:
         ended=self.inspect(self.hosts[0]);assert not ended['State']['Running'] and ended['State']['ExitCode']==137
         self.save(self.out/'host-killed.json',ended)
         self.start()
+        fault=None
+        if self.xa_access:
+            from linux_xa_access_fault import XaAccessFault
+            fault=XaAccessFault(self);fault.revoke()
         self.release()
+        if fault:fault.verify_and_restore()
 
     def release(self):
         if self.blocker is not None:

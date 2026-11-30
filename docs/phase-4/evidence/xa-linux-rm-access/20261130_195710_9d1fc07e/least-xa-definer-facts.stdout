@@ -1,0 +1,22 @@
+host_tls_one	%	X509	N
+host_tls_two	%	X509	N
+xa_metadata	%		Y
+xa_tls_writer	%	X509	N
+GRANT REFERENCES ON *.* TO `xa_metadata`@`%`
+GRANT TRIGGER ON `admission`.* TO `xa_metadata`@`%`
+GRANT EXECUTE ON PROCEDURE `admission`.`seata_rs_at_constraint_flags_v1` TO `xa_metadata`@`%`
+seata_rs_at_constraint_flags_v1	ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION	CREATE DEFINER=`xa_metadata`@`%` PROCEDURE `seata_rs_at_constraint_flags_v1`(IN p_table VARCHAR(64) CHARACTER SET utf8mb4)
+    READS SQL DATA
+BEGIN
+    SHOW GRANTS FOR CURRENT_USER();
+    SELECT CAST(
+        EXISTS (
+            SELECT 1 FROM information_schema.TRIGGERS
+            WHERE TRIGGER_SCHEMA=DATABASE() AND EVENT_OBJECT_TABLE=p_table
+        ) + 2 * EXISTS (
+            SELECT 1 FROM information_schema.REFERENTIAL_CONSTRAINTS
+            WHERE (CONSTRAINT_SCHEMA=DATABASE() AND TABLE_NAME=p_table)
+               OR (UNIQUE_CONSTRAINT_SCHEMA=DATABASE() AND REFERENCED_TABLE_NAME=p_table)
+        ) AS SIGNED
+    ) AS seata_constraint_flags;
+END	latin1	latin1_swedish_ci	utf8mb4_0900_ai_ci

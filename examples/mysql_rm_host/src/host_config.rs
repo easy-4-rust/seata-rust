@@ -30,6 +30,7 @@ pub struct HostConfig {
     pub(crate) tls: Option<TlsClientConfig>,
     pub(crate) extra_data: Option<String>,
     pub(crate) owner_stop_scope: Option<[u8; 32]>,
+    pub(crate) xa_permissions: Option<Duration>,
     pub(crate) at_permissions: Option<(seata_db_mysql::MySqlAtAccessPlan, Duration)>,
 }
 impl HostConfig {
@@ -58,6 +59,17 @@ impl HostConfig {
         {
             return Err(HostError::config("xa_at_configuration"));
         }
+        let xa_permissions = settings
+            .xa_permissions
+            .map(|access| {
+                if settings.transaction_mode != crate::HostTransactionMode::Xa
+                    || !(100..=30_000).contains(&access.check_timeout_ms)
+                {
+                    return Err(HostError::config("xa_permissions"));
+                }
+                Ok(Duration::from_millis(access.check_timeout_ms))
+            })
+            .transpose()?;
         if let Some(logging) = &settings.structured_logs {
             logging.validate()?;
         }
@@ -224,6 +236,7 @@ impl HostConfig {
             extra_data,
             owner_stop_scope,
             at_permissions,
+            xa_permissions,
         })
     }
     /// 无参数；显式创建新日志文件并安装本进程订阅器，返回必须在业务关闭后 finish 的控制器。

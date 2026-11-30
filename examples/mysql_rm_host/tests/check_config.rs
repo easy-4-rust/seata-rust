@@ -300,3 +300,47 @@ fn check_config_parses_tc_identity_instead_of_only_checking_paths() {
     assert_eq!(snapshot(base), before);
     no_connections(&listeners);
 }
+
+#[test]
+fn xa_access_settings_are_mode_bound_and_budgeted_without_io() {
+    let (client, host, listeners) = documents();
+    let base = host.parent().unwrap();
+    let original: serde_json::Value = serde_json::from_slice(&fs::read(&host).unwrap()).unwrap();
+    for timeout in [0, 99, 30_001] {
+        let mut config = original.clone();
+        config["transaction_mode"] = "xa".into();
+        config["database"]
+            .as_object_mut()
+            .unwrap()
+            .remove("jdbc_profile");
+        config["xa_permissions"] = serde_json::json!({"check_timeout_ms":timeout});
+        fs::write(&host, serde_json::to_vec(&config).unwrap()).unwrap();
+        let before = snapshot(base);
+        let out = execute(&client, &host, &["--check-config"], true);
+        assert_eq!(out.status.code(), Some(78));
+        let stage =
+            serde_json::from_slice::<serde_json::Value>(&out.stderr).unwrap()["stage"].clone();
+        assert_eq!(
+            stage,
+            if cfg!(feature = "xa") {
+                "xa_permissions"
+            } else {
+                "transaction_mode"
+            }
+        );
+        assert_eq!(snapshot(base), before);
+        no_connections(&listeners);
+    }
+    let mut config = original;
+    config["xa_permissions"] = serde_json::json!({"check_timeout_ms":2000});
+    fs::write(&host, serde_json::to_vec(&config).unwrap()).unwrap();
+    let before = snapshot(base);
+    let out = execute(&client, &host, &["--check-config"], true);
+    assert_eq!(out.status.code(), Some(78));
+    assert_eq!(
+        serde_json::from_slice::<serde_json::Value>(&out.stderr).unwrap()["stage"],
+        "xa_permissions"
+    );
+    assert_eq!(snapshot(base), before);
+    no_connections(&listeners);
+}

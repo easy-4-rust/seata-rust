@@ -1,0 +1,33 @@
+{
+  "before": {
+    "name": "xa_recover",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "xa-linux-db-20261130_200751_4ae194b5",
+      "mysql",
+      "--ssl-mode=VERIFY_IDENTITY",
+      "--ssl-ca=/seata-tls/ca.pem",
+      "--ssl-cert=/seata-tls/client.pem",
+      "--ssl-key=/seata-tls/client.key.pem",
+      "-h127.0.0.1",
+      "-uxa_tls_writer",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "XA RECOVER"
+    ],
+    "expected_allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1401 (XAE03) at line 1: XAER_RMERR: Fatal error occurred in the transaction branch - check your data for consistency\n"
+  },
+  "granted_exit_code": 0,
+  "granted_stdout": "",
+  "after_exit_code": 1,
+  "after_stderr": "ERROR 1401 (XAE03) at line 1: XAER_RMERR: Fatal error occurred in the transaction branch - check your data for consistency\n"
+}

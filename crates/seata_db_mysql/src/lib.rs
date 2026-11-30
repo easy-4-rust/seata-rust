@@ -201,6 +201,8 @@ mod mysql_xa_enlist_error;
 
 #[cfg(feature = "xa")]
 mod mysql_xa_resource_manager;
+#[cfg(feature = "xa")]
+mod mysql_xa_rm_access_probe;
 
 #[cfg(feature = "xa")]
 mod mysql_xa_enlisted_transaction;

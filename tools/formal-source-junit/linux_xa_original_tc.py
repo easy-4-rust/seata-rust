@@ -38,6 +38,8 @@ def main():
     parser.add_argument('--callback-faults', action='store_true')
     parser.add_argument('--database-faults', action='store_true')
     parser.add_argument('--tc-retry-guard',type=Path)
+    parser.add_argument('--xa-access',action='store_true')
+    parser.add_argument('--access-probe-only',action='store_true')
     parser.add_argument('--least-privilege',action='store_true')
     parser.add_argument('--database-tls',action='store_true')
     parser.add_argument('--tc-mtls-build-199',type=Path)
@@ -53,6 +55,8 @@ def main():
     assert tc_mtls==bool(args.tc_mtls_build_185)
     assert not tc_mtls or (normal_host and args.database_tls)
     assert not args.least_privilege or tc_mtls
+    assert not args.access_probe_only or args.least_privilege
+    assert not args.xa_access or (args.least_privilege and not args.access_probe_only)
     assert not args.database_tls or normal_host
     assert bool(args.rm_host_build_199)==bool(args.rm_host_build_185)
     assert not normal_host or (args.typed_end_trace and args.tm_request_timeout_ms==15000 and not any([args.red,args.callback_faults,args.database_faults,args.tc_retry_guard]))
@@ -67,7 +71,7 @@ def main():
     token = time.strftime('%Y%m%d_%H%M%S_')+uuid.uuid4().hex[:8]
     assert args.work_root.resolve() in [Path('D:/codex-builds').resolve(),Path('E:/codex-builds').resolve()]
     work = args.work_root/('linux-xa-'+token)
-    out = ROOT/'docs/phase-4/evidence'/('xa-linux-normal-host-privileges' if args.least_privilege else 'xa-linux-normal-host-tc-mtls' if tc_mtls else 'xa-linux-normal-host-database-tls' if args.database_tls else 'xa-linux-normal-host' if normal_host else ('xa-linux-database-retry-guard' if args.tc_retry_guard else ('xa-linux-database-faults' if args.database_faults else ('xa-linux-typed-end' if args.typed_end_trace else ('xa-linux-callback-faults' if args.callback_faults else 'xa-linux')))))/token
+    out = ROOT/'docs/phase-4/evidence'/('xa-linux-rm-access' if args.xa_access else 'xa-linux-access-probe-red' if args.access_probe_only else 'xa-linux-normal-host-privileges' if args.least_privilege else 'xa-linux-normal-host-tc-mtls' if tc_mtls else 'xa-linux-normal-host-database-tls' if args.database_tls else 'xa-linux-normal-host' if normal_host else ('xa-linux-database-retry-guard' if args.tc_retry_guard else ('xa-linux-database-faults' if args.database_faults else ('xa-linux-typed-end' if args.typed_end_trace else ('xa-linux-callback-faults' if args.callback_faults else 'xa-linux')))))/token
     for folder in [out, work/'runtime/tmp', work/'data', work/'artifacts']:
         folder.mkdir(parents=True)
     env = os.environ | dict(TEMP=str(work/'runtime/tmp'), TMP=str(work/'runtime/tmp'),
@@ -151,10 +155,18 @@ def main():
         permissions={}
         for version,manifest in [('1.99',args.build_199),('1.85',args.build_185)]:
             rows=[json.loads(line) for line in manifest.read_bytes().splitlines() if line.startswith(b'{')]
-            row,=[row for row in rows if row.get('executable') and row['target']['name']=='live_xa_permissions']
+            row,=[row for row in rows if row.get('executable') and row['target']['name']==('live_xa_access' if args.access_probe_only else 'live_xa_permissions')]
             target=work/'artifacts'/('permissions-'+version);shutil.copyfile(row['executable'],target)
             permissions[version]=dict(path=str(target),sha256=sha(target),compiler_artifact=row)
         save(out/'permission-artifacts.json',permissions)
+    if args.xa_access:
+        accesses={}
+        for version,manifest in [('1.99',args.build_199),('1.85',args.build_185)]:
+            rows=[json.loads(line) for line in manifest.read_bytes().splitlines() if line.startswith(b'{')]
+            row,=[row for row in rows if row.get('executable') and row['target']['name']=='live_xa_access']
+            target=work/'artifacts'/('access-'+version);shutil.copyfile(row['executable'],target)
+            accesses[version]=dict(path=str(target),sha256=sha(target),compiler_artifact=row)
+        save(out/'access-artifacts.json',accesses)
     jar = prior.reg.ORACLE/'server/target/seata-server.jar'
     assert sha(jar)==prior.reg.JAR_SHA
     assert command('java-pin',['git','-C',prior.reg.ORACLE,'rev-parse','HEAD']).stdout.decode().strip()==prior.reg.PIN
@@ -197,9 +209,11 @@ def main():
     if tc_mtls:
         source_paths += ['tools/formal-source-junit/linux_xa_tc_mtls.py','tools/formal-source-junit/validate_linux_xa_tc_mtls.py','tools/formal-source-junit/linux_tc_mtls.py','docs/phase-4/mysql-rm-host-xa-tc-mtls-contract.md']
     if args.least_privilege:
-        source_paths += ['tools/formal-source-junit/linux_xa_privileges.py','tools/formal-source-junit/validate_linux_xa_privileges.py','deploy/mysql/xa_writer_grants.sql.in','deploy/mysql/xa_rm_grants.sql.in','deploy/mysql/at_metadata_grants.sql.in','deploy/mysql/README_XA.md','docs/phase-4/mysql-rm-host-xa-privileges-contract.md']
+        source_paths += ['tools/formal-source-junit/linux_xa_privileges.py','tools/formal-source-junit/validate_linux_xa_privileges.py','deploy/mysql/xa_writer_grants.sql.in','deploy/mysql/xa_rm_grants.sql.in','deploy/mysql/at_metadata_grants.sql.in','deploy/mysql/README_XA.md','docs/phase-4/mysql-rm-host-xa-privileges-contract.md','docs/phase-4/mysql-rm-host-xa-access-contract.md']
     if args.least_privilege:
         command('original-undo-cleanup-codec-source',['git','-C',prior.reg.ORACLE,'show',prior.reg.PIN+':serializer/seata-serializer-seata/src/main/java/org/apache/seata/serializer/seata/protocol/transaction/UndoLogDeleteRequestCodec.java'])
+    if args.xa_access:
+        source_paths += ['tools/formal-source-junit/linux_xa_access_fault.py','tools/formal-source-junit/validate_linux_xa_access.py']
     inputs = {name:sha(ROOT/name) for name in sorted(set(source_paths))}
     save(out/'source-inputs.json',inputs)
     with zipfile.ZipFile(out/'source.zip','w',compression=zipfile.ZIP_DEFLATED) as archive:
@@ -282,17 +296,36 @@ def main():
                 sql('binding-'+version+'-commands',"SELECT thread_id,command_type,argument FROM mysql.general_log WHERE thread_id IN (SELECT thread_id FROM mysql.general_log WHERE argument='SELECT @@server_uuid,DATABASE(),CAST(@@session.xa_detach_on_prepare AS SIGNED)') ORDER BY event_time,thread_id")
             if privileges:
                 privileges.configure(version)
+                if args.xa_access:
+                    from linux_xa_access_fault import setup_history
+                    setup_history(version,sql)
                 folder=work/('permissions-'+version);folder.mkdir();name='xa-permissions-'+version.replace('.','-')+'-'+token.lower()
                 sql('permissions-'+version+'-log-start',"SET GLOBAL general_log=OFF; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON")
                 create(name,UBUNTU,['--network','container:'+namespace,'--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--user','65532:65532',
                     '--mount',f'type=bind,source={work/"artifacts"},target=/artifacts,readonly','--mount',f'type=bind,source={folder},target=/seata-owned-runtime/xa',
                     *tls.client_options(),*privileges.client_options(),'-e','SEATA_XA_OUT=/seata-owned-runtime/xa','-e','SEATA_MYSQL_PORT=3306','-e','SEATA_MYSQL_DATABASE=admission','-e','SEATA_MYSQL_PASSWORD='+prior.PASSWORD],
-                    ['/artifacts/permissions-'+version,'--ignored','--exact','restricted_roles_preserve_crud_and_reject_hidden_constraints','--nocapture'])
+                    ['/artifacts/permissions-'+version,'--ignored','--exact',('revoked_phase_update_is_rejected_without_writing_rows' if args.access_probe_only else 'restricted_roles_preserve_crud_and_reject_hidden_constraints'),'--nocapture'])
                 save(out/('permissions-'+version+'-started.json'),inspect(name));wait(lambda:not inspect(name)['State']['Running'],db,90)
                 ended=inspect(name);save(out/('permissions-'+version+'-ended.json'),ended);logs=command('permissions-'+version+'-logs',['docker','logs',name])
-                assert ended['State']['ExitCode']==0 and b'test result: ok. 1 passed;' in logs.stdout,('permissions',version,logs.stdout[-1500:],logs.stderr[-1500:])
+                if args.access_probe_only:
+                    assert ended['State']['ExitCode']==101 and b'missing phase UPDATE passed the access check' in logs.stderr,('access red',version,logs.stdout[-1500:],logs.stderr[-1500:])
+                else:
+                    assert ended['State']['ExitCode']==0 and b'test result: ok. 1 passed;' in logs.stdout,('permissions',version,logs.stdout[-1500:],logs.stderr[-1500:])
                 shutil.copytree(folder,out/('permissions-'+version+'-observations'))
                 sql('permissions-'+version+'-commands',"SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id")
+            if args.xa_access:
+                folder=work/('access-'+version);folder.mkdir();name='xa-access-'+version.replace('.','-')+'-'+token.lower()
+                sql('access-'+version+'-log-start',"SET GLOBAL general_log=OFF; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON")
+                create(name,UBUNTU,['--network','container:'+namespace,'--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--user','65532:65532',
+                    '--mount',f'type=bind,source={work/"artifacts"},target=/artifacts,readonly','--mount',f'type=bind,source={folder},target=/seata-owned-runtime/xa',
+                    *tls.client_options(),*privileges.client_options(),'-e','SEATA_XA_OUT=/seata-owned-runtime/xa','-e','SEATA_MYSQL_PORT=3306','-e','SEATA_MYSQL_DATABASE=admission','-e','SEATA_MYSQL_PASSWORD='+prior.PASSWORD],
+                    ['/artifacts/access-'+version,'--ignored','--test-threads=1','--nocapture'])
+                save(out/('access-'+version+'-started.json'),inspect(name));wait(lambda:not inspect(name)['State']['Running'],db,120)
+                ended=inspect(name);save(out/('access-'+version+'-ended.json'),ended);logs=command('access-'+version+'-logs',['docker','logs',name])
+                assert ended['State']['ExitCode']==0 and b'test result: ok. 2 passed;' in logs.stdout,('access',version,logs.stdout[-2000:],logs.stderr[-2000:])
+                shutil.copytree(folder,out/('access-'+version+'-observations'))
+                sql('access-'+version+'-commands',"SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id")
+            if args.access_probe_only:continue
             for mode,direction in itertools.product(modes,(['commit'] if args.red else ['commit','rollback'])):
                 label = version+'-'+(mode+'-' if mode!='normal' else '')+direction
                 case = work/label;case.mkdir()
@@ -356,7 +389,7 @@ def main():
                     else:
                         if normal_host:
                             from linux_xa_normal_host import NormalXaHost
-                            host_session=NormalXaHost(ROOT,evidence,case,version,mode,db,UBUNTU,namespace,host_ip,relay_port,token,command,inspect,create,wait,sql,save,env,prior.PASSWORD,database_tls=tls,tc_mtls=relay if mtls else None)
+                            host_session=NormalXaHost(ROOT,evidence,case,version,mode,db,UBUNTU,namespace,host_ip,relay_port,token,command,inspect,create,wait,sql,save,env,prior.PASSWORD,database_tls=tls,tc_mtls=relay if mtls else None,xa_access=args.xa_access)
                             host_session.prepare(checkpoint)
                         (case/'proof/platform-prepared.resume').write_bytes(b'resume-original-branch\n')
                         if host_session:host_session.recover()
@@ -391,9 +424,9 @@ def main():
                 relay.close();relay=None
         command('tc-final-logs',['docker','logs',tc])
         for name,digest in inputs.items():assert sha(ROOT/name)==digest,('source drift',name)
-        save(out/'result.json',dict(status='expected_old_path_rejection' if args.red else 'passed',
-            versions=list(artifacts),directions=['commit'] if args.red else ['commit','rollback'],
-            globals=0 if args.red else len(artifacts)*2*len(modes),work=str(work),owner=token,modes=modes,normal_host=normal_host,normal_host_containers=sum(name.startswith('xa-normal-host-') for name,image in containers),binding_containers=2 if normal_host else 0,least_privilege=bool(privileges),permission_containers=2 if privileges else 0,tc_mtls=bool(mtls),tc_mtls_containers=8 if mtls else 0,tc_refusal_containers=10 if mtls else 0,database_tls=bool(tls),tls_refusal_containers=10 if tls else 0,database_faults=args.database_faults,tc_retry_guard=bool(args.tc_retry_guard),unmodified_TC_gate_passed=False,typed_end_trace=args.typed_end_trace,tm_request_timeout_ms=args.tm_request_timeout_ms,whole_plan_complete=False))
+        save(out/'result.json',dict(status='expected_access_probe_failure' if args.access_probe_only else 'expected_old_path_rejection' if args.red else 'passed',
+            versions=list(artifacts),directions=[] if args.access_probe_only else ['commit'] if args.red else ['commit','rollback'],
+            globals=0 if args.red or args.access_probe_only else len(artifacts)*2*len(modes),work=str(work),owner=token,modes=[] if args.access_probe_only else modes,normal_host=normal_host,normal_host_containers=sum(name.startswith('xa-normal-host-') for name,image in containers),binding_containers=2 if normal_host else 0,xa_access=args.xa_access,access_containers=2 if args.xa_access else 0,least_privilege=bool(privileges),permission_containers=2 if privileges else 0,tc_mtls=bool(mtls),tc_mtls_containers=sum(name.startswith('xa-tc-mtls-') for name,image in containers),tc_refusal_containers=sum(name.startswith('xa-tc-refusal-') for name,image in containers),database_tls=bool(tls),tls_refusal_containers=10 if tls else 0,database_faults=args.database_faults,tc_retry_guard=bool(args.tc_retry_guard),unmodified_TC_gate_passed=False,typed_end_trace=args.typed_end_trace,tm_request_timeout_ms=args.tm_request_timeout_ms,whole_plan_complete=False))
     finally:
         failure=sys.exc_info()[1]
         if host_session:

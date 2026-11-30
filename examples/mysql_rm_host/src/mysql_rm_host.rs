@@ -69,6 +69,19 @@ impl MySqlRmHost {
         if control.is_closed() {
             return Err(cancel_source(source).await);
         }
+        if let Some(duration) = config.xa_permissions {
+            if HostDatabaseHealth::verify_xa_access(&source, duration)
+                .await
+                .is_err()
+            {
+                let mut error = HostError::runtime("database_permissions");
+                error.database_cleanup_failed = source.close().await.is_err();
+                return Err(error);
+            }
+        }
+        if control.is_closed() {
+            return Err(cancel_source(source).await);
+        }
         let catalog =
             ResourceCatalog::new(1, 32767).map_err(|_| HostError::runtime("resource_catalog"));
         let catalog = match catalog {
@@ -160,6 +173,7 @@ impl MySqlRmHost {
             config.profile,
             config.transaction_mode,
             config.at_permissions,
+            config.xa_permissions,
         )
         .await;
         if control.is_closed() {

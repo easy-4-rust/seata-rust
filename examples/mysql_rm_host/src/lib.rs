@@ -1,6 +1,7 @@
 //! 显式配置的 MySQL RM 进程宿主；复用正式事务引擎，不提供业务 DML。
 mod host_arguments;
 mod host_at_access_settings;
+mod host_xa_access_settings;
 mod host_command;
 mod host_config;
 mod host_database_health;
