@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[双 GNU / Linux 原 TC XA](phase-4/evidence/xa-linux/README.md)补齐四笔正常提交/回滚；Prepared 屏障下独立核对原三分量、不可见业务、原 TC 登记/零 AT 锁、014–018 五表及物理绑定，原帧、单次原生结束和 CRC 日志共同证明终态。Windows 原路径另四笔通过；十四项重算摘要反例、双版各五个组件测试及相应严格检查通过。只改测试路径/屏障与工具，生产 Rust/协议/迁移/默认门禁保持；三个早期/诊断现场分开保留，完整工作区未重跑。Linux XA 故障/权限/TLS、完整 Phase 4、AT 和后续计划继续。
+
 [MySQL 字符串函数](phase-2/evidence/mysql-string-functions/README.md)已补齐有界拼接、大小写、字符/字节长度、修剪、替换与反转，原绑定次序、镜像及 Undo/SHA 保持。原 Java Druid/JDBC 十六项对照与双 Rust 原 TC 64 笔提交/补偿通过；首次观察器字符集失败保留，显式 UTF-8 后完成。完整默认工作区各 949 passed / 282 ignored，双平台四包严格检查、GNU 34 项及八个编译源码/八项证据反例通过；GNU 不计数据库事务。未新增依赖、修改原 Undo 或打开默认 COMMIT，完整 SQL/写入器、生产及后续计划继续开放。
 
 [宿主部署前静态检查](phase-2/evidence/host-preflight/README.md)新增 `--check-config`，复用正常加载器，在运行资源创建前返回固定静态事件；不连接数据库/TC、不占用探针或修改日志。旧实现两个目标行为 RED，最终 Windows 两版宿主包各 15 passed / 3 ignored，GNU 两版隔离容器各 4 passed，四组严格检查通过。覆盖配置/凭据/数据库 TLS 身份和 TC DER 拒绝及零副作用；本轮没有远端事务、证书握手或完整工作区重跑，不关闭生产/写入器及后续计划门禁。

@@ -1,0 +1,209 @@
+"""Actual GNU XA client, unmodified original TC and MySQL in owned Linux containers."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import time
+import uuid
+import zipfile
+import native_rm_host_recovery as prior
+from rm_host_recovery_proxy import RecoveryWireProxy
+
+ROOT = prior.ROOT
+MYSQL = prior.IMAGE
+UBUNTU = 'sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b'
+JRE = 'sha256:541b08fc7f494edf14e436ff6bfb55767e4a115c87bfc547b8c5de957b58737f'
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def save(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--build-199', type=Path, required=True)
+    parser.add_argument('--build-185', type=Path)
+    parser.add_argument('--red', action='store_true')
+    parser.add_argument('--work-root', type=Path, default=Path('E:/codex-builds'))
+    args = parser.parse_args()
+    assert args.red or args.build_185, 'Both compiler versions required'
+    token = time.strftime('%Y%m%d_%H%M%S_')+uuid.uuid4().hex[:8]
+    assert args.work_root.resolve() in [Path('D:/codex-builds').resolve(),Path('E:/codex-builds').resolve()]
+    work = args.work_root/('linux-xa-'+token)
+    out = ROOT/'docs/phase-4/evidence/xa-linux'/token
+    for folder in [out, work/'runtime/tmp', work/'data', work/'artifacts']:
+        folder.mkdir(parents=True)
+    env = os.environ | dict(TEMP=str(work/'runtime/tmp'), TMP=str(work/'runtime/tmp'),
+        DOCKER_CONFIG='D:/Temp/seata-docker-config', PYTHONDONTWRITEBYTECODE='1')
+    commands = []
+    containers = []
+    relay = None
+
+    def command(label, argv, data=None, expected=0, timeout=120):
+        value = subprocess.run(list(map(str, argv)), cwd=ROOT, env=env, input=data,
+            capture_output=True, timeout=timeout)
+        (out/(label+'.stdout')).write_bytes(value.stdout)
+        (out/(label+'.stderr')).write_bytes(value.stderr)
+        commands.append(dict(label=label, argv=list(map(str, argv)), exit_code=value.returncode))
+        save(out/'commands.json', commands)
+        if expected is not None:
+            assert value.returncode == expected, (label, (value.stdout+value.stderr)[-2500:])
+        return value
+
+    def inspect(name):
+        return json.loads(command('inspect-'+str(len(commands)), ['docker','inspect',name]).stdout)[0]
+
+    def create(name, image, options, argv):
+        command('create-'+name, ['docker','create','--pull=never','--name',name,
+            '--label','seata.xa-linux.owner='+token,*options,image,*argv])
+        containers.append((name,image))
+        command('start-'+name, ['docker','start',name])
+
+    def wait(predicate, name, seconds=90):
+        deadline = time.monotonic()+seconds
+        while not predicate():
+            assert time.monotonic()<deadline, ('owned XA wait timeout',name)
+            assert inspect(name)['State']['Running'], ('owned process exited',name)
+            time.sleep(.15)
+
+    artifacts = {}
+    for version, manifest in [('1.99',args.build_199),('1.85',args.build_185)]:
+        if manifest is None:
+            continue
+        rows = [json.loads(line) for line in manifest.read_bytes().splitlines() if line.startswith(b'{')]
+        matches = [r for r in rows if r.get('executable') and r['target']['name']=='live_xa_java']
+        assert len(matches)==1
+        binary = Path(matches[0]['executable'])
+        assert binary.read_bytes()[:4]==b'\x7fELF'
+        target = work/'artifacts'/('client-'+version)
+        shutil.copyfile(binary,target)
+        artifacts[version] = dict(path=str(target),sha256=sha(target),compiler_artifact=matches[0])
+        shutil.copyfile(manifest,out/('build-'+version+'.jsonl'))
+        compiler=command('rustc-'+version,['rustc','+'+version+'.0','--version','--verbose']).stdout
+        assert ('rustc '+version+'.0').encode() in compiler
+    save(out/'artifacts.json',artifacts)
+    jar = prior.reg.ORACLE/'server/target/seata-server.jar'
+    assert sha(jar)==prior.reg.JAR_SHA
+    assert command('java-pin',['git','-C',prior.reg.ORACLE,'rev-parse','HEAD']).stdout.decode().strip()==prior.reg.PIN
+    driver = prior.BASE/'dependencies.json'
+    dependencies = json.loads(driver.read_bytes())
+    driver_row, = [r for r in dependencies if Path(r['path']).name=='mysql-connector-java-8.0.27.jar']
+    driver = Path(driver_row['path']);assert sha(driver)==driver_row['sha256']
+    save(out/'java-dependencies.json',[dict(path=str(jar),sha256=sha(jar)),dict(path=str(driver),sha256=sha(driver))])
+    source_paths = command('git-source-inventory',['git','ls-files','--','Cargo.toml','Cargo.lock','crates','third_party']).stdout.decode().splitlines()
+    source_paths += ['tools/formal-source-junit/linux_xa_original_tc.py','tools/formal-source-junit/validate_linux_xa_original_tc.py',
+        'tools/formal-source-junit/rm_host_recovery_proxy.py','tools/java-go-at-shared-lock/proxy.py','tools/java-go-at-shared-lock/wire.py',
+        'docs/phase-4/linux-xa-original-tc-contract.md']
+    inputs = {name:sha(ROOT/name) for name in sorted(set(source_paths))}
+    save(out/'source-inputs.json',inputs)
+    with zipfile.ZipFile(out/'source.zip','w',compression=zipfile.ZIP_DEFLATED) as archive:
+        for name in inputs:archive.writestr(name,(ROOT/name).read_bytes())
+    db = 'xa-linux-db-'+token.lower()
+    tc = 'xa-linux-tc-'+token.lower()
+    tc_port = prior.port()
+    try:
+        create(db,MYSQL,['--mount',f'type=bind,source={work/"data"},target=/var/lib/mysql',
+            '-p',f'127.0.0.1:{tc_port}:8091','-e','MYSQL_ROOT_PASSWORD='+prior.PASSWORD,
+            '-e','MYSQL_ROOT_HOST=%','-e','MYSQL_DATABASE=admission'],[])
+        sql_base = ['docker','exec','-e','MYSQL_PWD='+prior.PASSWORD,db,'mysql',
+            '--default-character-set=utf8mb4','-h127.0.0.1','-uroot','-r','-N','-B','admission','-e']
+        def sql(label, statement):
+            return command(label,sql_base+[statement]).stdout
+        auxiliary = " UNION ALL ".join(
+            f"SELECT '{tag}',HEX(xid),branch_id,phase,completed,HEX(resource_id),schema_version,application_data IS NULL,BINARY server_uuid=BINARY @@server_uuid FROM {table}"
+            for tag,table in [('014','seata_rs_xa_branch_v1'),('015','seata_rs_xa_commit_witness_v1'),
+                ('016','seata_rs_xa_prepare_evidence_v1'),('017','seata_rs_xa_guard_enrollment_v1'),('018','seata_rs_xa_session_guard_v1')]) + " ORDER BY 1"
+        def ready():
+            return subprocess.run(sql_base+['SELECT VERSION()'],env=env,capture_output=True,timeout=10).returncode==0
+        wait(ready,db,120)
+        save(out/'mysql-started.json',inspect(db))
+        ddl = command('original-server-schema',['git','-C',prior.reg.ORACLE,'show',prior.reg.PIN+':script/server/db/mysql.sql']).stdout
+        command('apply-schema',['docker','exec','-i','-e','MYSQL_PWD='+prior.PASSWORD,db,'mysql','-uroot','admission'],ddl)
+        template = ROOT/'docs/phase-2/evidence/exact-temporal-rust-owner-java/20261128_133635_d5470cdb/application.yml'
+        config = re.sub(r'service-port: \d+','service-port: 8091',template.read_text())
+        config = re.sub(r'path: .*?/logs','path: /runtime/logs',config)
+        config = re.sub(r'jdbc:mysql://127\.0\.0\.1:\d+/admission','jdbc:mysql://127.0.0.1:3306/admission',config)
+        (work/'runtime/application.yml').write_text(config,encoding='utf-8')
+        (out/'application.yml').write_text(config,encoding='utf-8')
+        create(tc,JRE,['--network','container:'+db,'--mount',f'type=bind,source={work/"runtime"},target=/runtime',
+            '--mount',f'type=bind,source={jar},target=/seata-server.jar,readonly',
+            '--mount',f'type=bind,source={driver},target=/mysql-driver.jar,readonly','--entrypoint','java'],
+            ['-XX:ActiveProcessorCount=2','-Xmx512m','-Duser.timezone=UTC','-Djava.io.tmpdir=/runtime/tmp',
+             '-Duser.home=/runtime','-Dspring.config.location=file:/runtime/application.yml','-Dloader.path=/mysql-driver.jar',
+             '-cp','/seata-server.jar','org.springframework.boot.loader.launch.PropertiesLauncher','-h','127.0.0.1'])
+        wait(lambda:b'service listen port: 8091' in command('tc-startup-'+str(len(commands)),['docker','logs',tc]).stdout,tc)
+        save(out/'tc-started.json',inspect(tc))
+        host_ip = command('docker-host-ip',['docker','run','--rm','--pull=never',UBUNTU,'getent','ahostsv4','host.docker.internal']).stdout.decode().split()[0]
+        for version in artifacts:
+            for direction in (['commit'] if args.red else ['commit','rollback']):
+                label = version+'-'+direction
+                case = work/label;case.mkdir()
+                evidence = out/label;evidence.mkdir()
+                relay_port = prior.port();relay = RecoveryWireProxy(evidence,relay_port,tc_port);relay.start()
+                sql(label+'-general-log-start',"SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON")
+                name = 'xa-linux-client-'+label.replace('.','-')+'-'+token.lower()
+                test = 'original_java_tc_'+('commits' if direction=='commit' else 'rolls_back')+'_managed_xa_original_branch'
+                create(name,UBUNTU,['--network','container:'+db,'--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
+                    '--user','65532:65532','--mount',f'type=bind,source={work/"artifacts"},target=/artifacts,readonly',
+                    '--mount',f'type=bind,source={case},target=/seata-owned-runtime/xa',
+                    '-e','SEATA_XA_OUT=/seata-owned-runtime/xa','-e','SEATA_XA_PREPARED_HANDSHAKE=1',
+                    '-e','SEATA_MYSQL_PORT=3306','-e','SEATA_MYSQL_DATABASE=admission','-e','SEATA_MYSQL_PASSWORD='+prior.PASSWORD,
+                    '-e',f'SEATA_RM_ENDPOINT={host_ip}:{relay_port}','-e',f'SEATA_TM_ENDPOINT={host_ip}:{relay_port}'],
+                    ['/artifacts/client-'+version,test,'--ignored','--exact','--nocapture'])
+                save(evidence/'client-started.json',inspect(name))
+                if not args.red:
+                    wait(lambda:(case/'proof/platform-prepared.ready').is_file(),name)
+                    checkpoint = json.loads((case/'proof/platform-prepared.json').read_bytes())
+                    save(evidence/'checkpoint.json',checkpoint)
+                    sql(label+'-prepared', 'XA RECOVER CONVERT XID')
+                    sql(label+'-held-business','SELECT id,v FROM xa_managed ORDER BY id')
+                    sql(label+'-held-branch','SELECT xid,branch_id,branch_type,status,resource_id FROM branch_table')
+                    sql(label+'-held-locks','SELECT COUNT(*) FROM lock_table')
+                    sql(label+'-held-control','SELECT HEX(xid),branch_id,phase,completed FROM seata_rs_xa_branch_v1')
+                    sql(label+'-held-auxiliary',auxiliary)
+                    (case/'proof/platform-prepared.resume').write_bytes(b'resume-original-branch\n')
+                wait(lambda:not inspect(name)['State']['Running'],db,90)
+                ended = inspect(name);save(evidence/'client-ended.json',ended)
+                logs = command(label+'-client-logs',['docker','logs',name])
+                assert ended['State']['ExitCode']==(101 if args.red else 0),(label,logs.stdout[-1500:],logs.stderr[-1500:])
+                if args.red:assert b'out.is_absolute()' in logs.stderr+logs.stdout
+                else:assert b'test result: ok. 1 passed;' in logs.stdout
+                shutil.copytree(case,evidence/'observations')
+                sql(label+'-business','SELECT id,v FROM xa_managed ORDER BY id')
+                sql(label+'-control','SELECT HEX(xid),branch_id,phase,completed FROM seata_rs_xa_branch_v1')
+                sql(label+'-witness','SELECT HEX(xid),branch_id,phase,completed FROM seata_rs_xa_commit_witness_v1')
+                sql(label+'-auxiliary',auxiliary)
+                sql(label+'-prepared-after','XA RECOVER CONVERT XID')
+                sql(label+'-tc-after','SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table)')
+                sql(label+'-native-commands',"SELECT command_type,argument FROM mysql.general_log WHERE command_type='Query' AND argument LIKE 'XA %' ORDER BY event_time,thread_id")
+                relay.close();relay=None
+        command('tc-final-logs',['docker','logs',tc])
+        for name,digest in inputs.items():assert sha(ROOT/name)==digest,('source drift',name)
+        save(out/'result.json',dict(status='expected_old_path_rejection' if args.red else 'passed',
+            versions=list(artifacts),directions=['commit'] if args.red else ['commit','rollback'],
+            globals=0 if args.red else len(artifacts)*2,work=str(work),owner=token,whole_plan_complete=False))
+    finally:
+        if relay:relay.close()
+        cleanup=[]
+        for name,image in reversed(containers):
+            state=inspect(name)
+            assert state['Config']['Labels']['seata.xa-linux.owner']==token and state['Image']==image
+            command('stop-'+name,['docker','stop','--time=10',name],timeout=30)
+            command('remove-'+name,['docker','rm',name])
+            cleanup.append(dict(name=name,image=image,verified_owner=token))
+        save(out/'cleanup.json',cleanup)
+    save(out/'catalog.json',{p.relative_to(out).as_posix():sha(p) for p in sorted(out.rglob('*')) if p.is_file() and p.name!='catalog.json'})
+    print(out,flush=True)
+
+
+if __name__=='__main__':
+    main()

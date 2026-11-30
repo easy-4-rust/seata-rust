@@ -96,12 +96,16 @@ pub fn registration(java: bool) -> RegistrationIdentity {
     )
     .unwrap()
 }
-/// 参数为固定证据名；返回仅位于 D/E 的自有输出目录，禁止写开发工作区外其他盘。
+/// 参数为固定证据名；Windows 限 D/E，Linux 限控制器绑定 D/E 的专属 XA 挂载。
 pub fn folder(name: &str) -> PathBuf {
     let out = PathBuf::from(std::env::var_os("SEATA_XA_OUT").unwrap());
     assert!(
         out.is_absolute()
-            && (out.to_string_lossy().starts_with("D:") || out.to_string_lossy().starts_with("E:"))
+            && if cfg!(windows) {
+                out.to_string_lossy().starts_with("D:") || out.to_string_lossy().starts_with("E:")
+            } else {
+                out == std::path::Path::new("/seata-owned-runtime/xa")
+            }
     );
     let path = out.join(name);
     std::fs::create_dir_all(&path).unwrap();

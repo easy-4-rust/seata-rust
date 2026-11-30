@@ -116,3 +116,8 @@ Rollback 在无 Prepared、也没有既有 Prepared 回滚证明时，只能对�
 双 Rust 与 Commit/Rollback 覆盖两种数据库退出方式；原 TC 原终态回包、分支/全局源日志、业务/控制终态、Prepared 与 TC 清理联合核对，退出前后三段独立 SQL 和 general_log 保留真实命令序列。客户端未收到明确初次全局响应时仍保持未知语义。该验收仅针对同实例同数据目录恢复，不代替数据丢失、主从切换、实例 UUID 改变、权限或生产拓扑验收。
 
 最终证据见 [数据库恢复验收](../phase-4/evidence/xa-managed/DATABASE_RECOVERY.md) 和 [machine ledger](../phase-4/mysql-xa-java-database-recovery.json)：双版本八次实际数据库退出/重启，合计九个原 TC 回调（其中一个原分支出现自然并发重试），没有原生结束重放；112 项语义证据削弱被拒绝。四项正常原 TC 事务、双版本工作区各 785 passed / 372 ignored 及严格检查通过。完整 XA、AT/TCC 和总计划继续开放。
+
+
+## GNU / Linux 正常原 TC 链路
+
+双 Rust 的 GNU 客户端、固定原 Java TC 和 MySQL 已在 Linux 容器完成正常提交/回滚四笔，Windows 同源另四笔对照通过。实际 Prepared 屏障、五张 XA 协议表的独立物理身份/版本核对、原 V1 帧、单次原生结束及 CRC 日志共同验收，十四项重算摘要证据削弱拒绝。见[Linux XA 证据](../phase-4/evidence/xa-linux/README.md)与[增量契约](../phase-4/linux-xa-original-tc-contract.md)。仅修正测试平台路径并加入外部核验屏障，生产引擎/公共 API/迁移/默认特性不改；Linux 故障、TLS/权限、生产拓扑和完整 XA/总计划门禁仍开放。

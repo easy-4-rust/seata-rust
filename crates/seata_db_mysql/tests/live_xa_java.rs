@@ -69,6 +69,37 @@ async fn run(rollback: bool) {
     let prepared = local.prepare().await.unwrap();
     assert_eq!(prepared.identity(), &identity);
     assert!(fixture::business(&mut admin).await.is_empty());
+    if let Some(enabled) = std::env::var_os("SEATA_XA_PREPARED_HANDSHAKE") {
+        assert_eq!(enabled, "1");
+        assert!(
+            !database_restart,
+            "independent platform checkpoint cannot replace database restart control"
+        );
+        // 真实 Prepare 后停在原作用域，由外部独立 SQL 核对三分量和 TC 登记再释放。
+        fixture::record(
+            "platform-prepared",
+            serde_json::json!({
+            "xid":xid.as_str(), "branch_id":identity.branch_id().to_string(),
+            "resource_id":adapter.key().resource_id(), "branch_type":3,
+            "phase":if rollback {"Rollback"} else {"Commit"}}),
+        );
+        let proof = fixture::folder("proof");
+        std::fs::write(
+            proof.join("platform-prepared.ready"),
+            b"prepared-original-branch\n",
+        )
+        .unwrap();
+        let resumed = proof.join("platform-prepared.resume");
+        let deadline = tokio::time::Instant::now() + Duration::from_secs(120);
+        while !resumed.exists() {
+            assert!(
+                tokio::time::Instant::now() < deadline,
+                "owned platform checkpoint not resumed"
+            );
+            tokio::time::sleep(Duration::from_millis(25)).await;
+        }
+        assert_eq!(std::fs::read(resumed).unwrap(), b"resume-original-branch\n");
+    }
     if database_restart {
         // 只暂停已真实 Prepare 的原事务；外部运行器核对自有容器后重启同一实例。
         fixture::record(
