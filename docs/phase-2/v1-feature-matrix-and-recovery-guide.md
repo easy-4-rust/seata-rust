@@ -1,5 +1,7 @@
 # Seata-Rust V1 能力矩阵与恢复操作指南（预发布，2026-11-26）
 
+[rbatis 分页并发与 GNU 验收](evidence/rbatis-native-pagination/SEQUENCE.md)：两版 Windows 在独立 MySQL 观察者确认真实元数据锁等待后重叠调用，第二次立即拒绝，解锁后首次完成也不能恢复已拒绝序列，原事务仍可读/回滚。原工作区、隔离副本和 GNU 的数据库测试各六项通过，八个编译故障程序及八项重算摘要证据反例拒绝；受影响 crate 各 8 passed / 5 ignored，双平台严格检查通过。生产 Rust/依赖未改，前次十二笔原 TC 证据重核，本次没有新增 TC 事务。完整 HTML/自定义模板/插件、GNU 原 TC 全链路及完整 WP05–07/后续计划继续开放。
+
 2026-11-30 当前增量：[显式权限健康](evidence/mysql-rm-host-access-health/README.md)、[DML 排序限行](evidence/mysql-dml-selection/README.md)及[Java/Rust 同全局事务](evidence/java-rust-same-global/README.md)分别取得固定现场。最后一项实际复用同一原 Begin XID，覆盖双版本 12 笔事务和 20 个分支；不同 XID 的竞争证据不再被混同为这项验证。生产 RPC 接入及公开 COMMIT、完整写入器和生产总门禁仍开放。
 
 [分离部署授权与回调撤权恢复](evidence/mysql-rm-host-privileges/README.md)已交付写入器、独立 RM 宿主及锁定元数据定义者的显式 SQL 模板。运行账号无需 ALL/PROCESS/TRIGGER/REFERENCES 或永久 DDL，绑定只读、Undo 不可改写、宿主摘要/见证和提交尝试表受限。固定原 TC/MySQL、实际 X509/TLS 1.3 的双 Rust 四笔事务、50 项真实权限拒绝及隐藏约束/原生 CRUD 通过；撤销次宿主 Undo DELETE 后实际 1142 且业务/Undo/终态不推进，恢复权限后同 PID 同分支完成。原 Java Undo、SHA、锁、逐连接内核 PID 与原回调核验通过；各 912 passed / 428 ignored、严格检查及十二项重算摘要后的证据反例通过。业务 DML 凭据仍属于信任域，全部写入器封闭、权限健康探针、证书生命周期/Linux/长负载、完整 WP05/WP07 与 Phase 5–7 保持开放。
