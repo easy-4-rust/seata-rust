@@ -35,3 +35,6 @@ pub use mysql_select_recognizer::MySqlSelectRecognizer;
 
 mod my_sql_count_recognizer;
 pub use my_sql_count_recognizer::MySqlCountRecognizer;
+mod my_sql_page_source;
+mod my_sql_page_template;
+pub use my_sql_page_template::MySqlPageTemplate;

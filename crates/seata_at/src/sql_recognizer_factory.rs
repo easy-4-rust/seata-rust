@@ -97,7 +97,17 @@ impl SqlRecognizerFactory {
         statement: &Statement,
         dialect: &MySqlDialect,
     ) -> Result<(), SqlError> {
-        let canonical = Tokenizer::new(dialect, &statement.to_string())
+        Self::verify_rendered_tokens(original, statement, &statement.to_string(), dialect)
+    }
+    /// 参数为原词法、原 AST、由该 AST 生成的显式表示和方言；返回完整 token 保真结果。
+    /// 仅供密封模板计划验证 MySQL 逗号分页，不提供外部 SQL 执行入口。
+    pub(crate) fn verify_rendered_tokens(
+        original: &[Token],
+        statement: &Statement,
+        rendered: &str,
+        dialect: &MySqlDialect,
+    ) -> Result<(), SqlError> {
+        let canonical = Tokenizer::new(dialect, rendered)
             .tokenize()
             .map_err(|_| SqlError::Malformed)?;
         let mut canonical: Vec<_> = canonical

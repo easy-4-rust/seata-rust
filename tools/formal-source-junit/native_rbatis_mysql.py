@@ -13,10 +13,11 @@ DATA = ROOT / 'crates/seata_orm_rbatis/tests/data/entity_cases.json'
 NATIVE = 'native::original_java_tc_executes_rbatis_mysql'
 
 
-def run(versions, directions, batches=False, pages=False):
+def run(versions, directions, batches=False, pages=False, html_pages=False):
+    pages = pages or html_pages
     stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S') + '_' + uuid.uuid4().hex[:8]
     need(not (batches and pages), 'Choose one native ORM acceptance matrix')
-    out = ROOT / 'docs/phase-2/evidence' / ('rbatis-native-pagination' if pages else 'rbatis-batches' if batches else 'rbatis-mysql') / stamp
+    out = ROOT / 'docs/phase-2/evidence' / ('rbatis-html-pagination' if html_pages else 'rbatis-native-pagination' if pages else 'rbatis-batches' if batches else 'rbatis-mysql') / stamp
     work = Path('D:/codex-builds') / ('rbatis-mysql-' + stamp)
     out.mkdir(parents=True); work.mkdir(parents=True); print('RBATIS_MYSQL ' + str(out), flush=True)
     env = os.environ | dict(TEMP='D:/Temp', TMP='D:/Temp', PYTHONDONTWRITEBYTECODE='1', DOCKER_CONFIG='D:/Temp/seata-docker-config',
@@ -25,6 +26,7 @@ def run(versions, directions, batches=False, pages=False):
     commands = []
     if batches: env['SEATA_ORM_BATCH_MODE'] = '1'
     if pages: env['SEATA_RBATIS_NATIVE_PAGE'] = '1'
+    if html_pages: env['SEATA_RBATIS_HTML_PAGE'] = '1'
 
     def command(label, args, data=None, timeout=150):
         if (out / (label + '.stdout')).exists(): label += '-' + str(len(commands))
@@ -150,7 +152,7 @@ def run(versions, directions, batches=False, pages=False):
         command('java-oracle', oracle_args)
         need(len(json.loads((out / 'java-oracle.json').read_bytes())['cases']) == len(observations), 'Original Java parser coverage differs')
         for p in inputs: need(sha(p) == sha(out / 'source' / p.relative_to(ROOT)), 'Source drift during SQL matrix')
-        save(out / 'result.json', dict(status='passed', versions=versions, directions=directions, accepted=len(matrix['accepted']), batches=batches, pages=pages, rejected=0, execution_rejected=0,
+        save(out / 'result.json', dict(status='passed', versions=versions, directions=directions, accepted=len(matrix['accepted']), batches=batches, pages=pages, html_pages=html_pages, rejected=0, execution_rejected=0,
             globals=len(observations), mocks=False, tc_sha256=sha(jar), scope='native rbatis owned Executor CRUD, exact receipts, bounded snapshot reads and original AT lifecycle; not full ORM or production admission'))
     except Exception as error:
         save(out / 'result.json',dict(status='incomplete_evidence',reason=str(error)))
@@ -172,5 +174,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(); parser.add_argument('--versions', nargs='+', choices=['1.99', '1.85'], default=['1.99', '1.85'])
     parser.add_argument('--batches', action='store_true')
     parser.add_argument('--pages', action='store_true')
+    parser.add_argument('--html-pages', action='store_true')
     parser.add_argument('--directions', nargs='+', choices=['commit', 'rollback'], default=['commit', 'rollback'])
-    args = parser.parse_args(); run(args.versions, args.directions, args.batches, args.pages)
+    args = parser.parse_args(); run(args.versions, args.directions, args.batches, args.pages, args.html_pages)

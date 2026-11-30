@@ -1,6 +1,6 @@
 # seata-orm-rbatis
 
-原生分页正在通过 `RbatisMySqlPageExecutor` 验收：消费原执行器及有界 `PageRequest`，将 `page_request()` 传给 `pysql_select_page!`，完成后以 `into_executor()` 交还同一个执行器。视图仅允许一次 count→select 或无统计的 select；不建池、不接受用户插件，重写后再次执行正式 SQL 准入。构造失败或丢弃视图沿用原事务关闭/回滚语义。当前完整原 TC、取消/并发、SDK 搬迁与回归验收仍在进行，不能视为全部分页接口已经完成。
+原生分页通过 `RbatisMySqlPageExecutor` 消费原执行器及有界 `PageRequest`，将 `page_request()` 传给原生分页宏，完成后以 `into_executor()` 交还同一个执行器。视图仅允许一次 count→select 或无统计的 select；不建池、不接受用户插件。自有 PageIntercept 只接收原生标记，SQL 由密封 AST 模板计划规范化，再通过原 SELECT/COUNT 准入；支持 HTML 自动分页和手写 COUNT(1)/逗号分页模板。构造失败或丢弃视图沿用原事务关闭/回滚语义。选定模板的验证范围见[HTML 分页证据](../../docs/phase-2/evidence/rbatis-html-pagination/README.md)，先前的[真实并发与 GNU 证据](../../docs/phase-2/evidence/rbatis-native-pagination/SEQUENCE.md)保留历史实现范围；完整模板、用户插件和整个 ORM 生态继续验收。
 
 原生批量的增量验收见 [批量契约](../../docs/phase-2/orm-batch-mysql-contract.md)。`native_rbatis_mysql.py --batches` 覆盖 `insert_batch` 的生成键、混合键、缺省列、分块原回执与真实后续块失败回滚；分块返回 ID 沿用 rbatis 最后一块原回执语义。
 

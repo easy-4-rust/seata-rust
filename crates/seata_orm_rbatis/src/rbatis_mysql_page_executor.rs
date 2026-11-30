@@ -6,13 +6,12 @@ use crate::{
 use futures_core::future::BoxFuture;
 use rbatis::{
     executor::{Executor, RBatisRef},
-    intercept::{Intercept, ResultType},
     plugin::intercept_page::PageIntercept,
     rbdc::db::ExecResult,
     Error, PageRequest, RBatis,
 };
 use rbs::Value;
-use seata_at::MySqlSelectRecognizer;
+use seata_at::MySqlPageTemplate;
 use std::{
     fmt,
     sync::{
@@ -21,7 +20,7 @@ use std::{
     },
 };
 
-/// 一次原生分页宏的独占事务视图，只运行自有 PageIntercept 并再次验证重写 SQL。
+/// 一次原生分页宏的独占事务视图，自有 PageIntercept 只接收标记，SQL 由密封 AST 计划处理。
 /// 对应 Java: 无直接对象；Rust rbatis 原生分页扩展。
 pub struct RbatisMySqlPageExecutor {
     executor: RbatisMySqlExecutor,
@@ -119,21 +118,33 @@ impl Executor for RbatisMySqlPageExecutor {
         })();
         let prepared = match input {
             Ok((request, counting, operation)) => {
-                let original = MySqlSelectRecognizer::recognize(sql);
-                let values = match original {
-                    Ok(plan) => RbatisMySqlBindings::convert(values, plan.parameter_count())
-                        .map_err(|e| Error::from(e.to_string()))
-                        .and_then(|values| {
-                            plan.validate_binding_bounds(&values)
-                                .map_err(|e| Error::from(e.to_string()))?;
-                            Ok(values)
-                        }),
+                let original = MySqlPageTemplate::recognize(
+                    sql,
+                    (request.page_no - 1) * request.page_size,
+                    request.page_size,
+                    counting,
+                );
+                let plan = match original {
+                    Ok(template) => {
+                        RbatisMySqlBindings::convert(values, template.parameter_count())
+                            .map_err(|e| Error::from(e.to_string()))
+                            .and_then(|values| {
+                                template
+                                    .bind(values)
+                                    .map_err(|e| Error::from(e.to_string()))
+                            })
+                            .and_then(|values| {
+                                RbatisMySqlReadPlan::recognize(template.sql())
+                                    .map_err(|e| Error::from(e.to_string()))
+                                    .map(|plan| (plan, values))
+                            })
+                    }
                     Err(error) => {
                         RbatisMySqlBindings::discard(values);
                         Err(Error::from(error.to_string()))
                     }
                 };
-                Ok((request, counting, operation, values))
+                Ok((operation, plan))
             }
             Err(error) => {
                 RbatisMySqlBindings::discard(values);
@@ -141,56 +152,9 @@ impl Executor for RbatisMySqlPageExecutor {
                 Err(error)
             }
         };
-        let mut sql = if matches!(&prepared, Ok((_, _, _, Ok(_)))) {
-            sql.to_owned()
-        } else {
-            String::new()
-        };
         Box::pin(async move {
-            let (request, counting, mut operation, values) = prepared?;
-            let mut values = values?;
-            let original_sql = sql.clone();
-            let offset = (request.page_no - 1) * request.page_size;
-            let size = request.page_size;
-            // 原插件只删除尾部参数；使用有界浅层占位值，原精确 FieldValue 不进入插件。
-            let private = PageIntercept::new();
-            if counting {
-                private.count_ids.insert(self.id(), request);
-            } else {
-                private.select_ids.insert(self.id(), request);
-            }
-            let mut placeholders = vec![Value::Null; values.len()];
-            let mut result = Ok(Value::Null);
-            private
-                .before(
-                    self.id(),
-                    self,
-                    &mut sql,
-                    &mut placeholders,
-                    ResultType::Query(&mut result),
-                )
-                .await?;
-            if placeholders.len() > values.len() {
-                return Err(Error::from("pagination arguments changed"));
-            }
-            values.truncate(placeholders.len());
-            if counting {
-                // 原插件生成固定 COUNT(1)；改用等价内建 COUNT(*)，之后仍通过正式 COUNT AST 准入。
-                let prefix = "select count(1) as count";
-                if !sql.starts_with(prefix) {
-                    return Err(Error::from("pagination count rewrite rejected"));
-                }
-                sql.replace_range(..prefix.len(), "select count(*) as count");
-            } else if sql != original_sql {
-                // 只规范化原插件亲自追加的 MySQL 逗号分页，原输入和原有 LIMIT 不做字符串改写。
-                let appended = format!(" limit {offset},{size} ");
-                if sql.strip_prefix(&original_sql) != Some(appended.as_str()) {
-                    return Err(Error::from("pagination select rewrite rejected"));
-                }
-                sql = format!("{original_sql} LIMIT {size} OFFSET {offset}");
-            }
-            let plan =
-                RbatisMySqlReadPlan::recognize(&sql).map_err(|e| Error::from(e.to_string()))?;
+            let (mut operation, plan) = prepared?;
+            let (plan, values) = plan?;
             let rows = self.executor.query_plan(plan, values).await?;
             self.admission()?;
             operation.finish()?;
