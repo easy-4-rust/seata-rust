@@ -2,12 +2,13 @@ use crate::{my_sql_page_source::MySqlPageSource, SqlError, SqlRecognizerFactory}
 use seata_datasource::FieldValue;
 use sqlparser::{
     ast::{
-        Expr, FunctionArg, FunctionArgExpr, FunctionArguments, SelectItem, SetExpr, Statement,
-        Value,
+        Expr, FunctionArg, FunctionArgExpr, FunctionArguments, Query, SelectItem, SetExpr,
+        Statement, TableFactor, Value,
     },
     dialect::MySqlDialect,
+    keywords::Keyword,
     parser::Parser,
-    tokenizer::Token,
+    tokenizer::{Token, Tokenizer},
 };
 use std::fmt;
 /// 原生 ORM 分页模板的密封等价计划：保留完整 token、占位符顺序与原只读边界。
@@ -50,12 +51,15 @@ impl MySqlPageTemplate {
                 feature: "page template query",
             });
         };
+        let pagination = Self::pagination_query(query);
         let reorder = comma
-            && query.limit.as_ref().is_some_and(Self::placeholder)
-            && query
-                .offset
-                .as_ref()
-                .is_some_and(|value| Self::placeholder(&value.value));
+            && pagination.is_some_and(|query| {
+                query.limit.as_ref().is_some_and(Self::placeholder)
+                    && query
+                        .offset
+                        .as_ref()
+                        .is_some_and(|value| Self::placeholder(&value.value))
+            });
         let SetExpr::Select(select) = query.body.as_mut() else {
             return Err(SqlError::Unsupported {
                 feature: "page template set operation",
@@ -148,6 +152,32 @@ impl MySqlPageTemplate {
     fn placeholder(expr: &Expr) -> bool {
         matches!(expr,Expr::Value(value) if matches!(value,Value::Placeholder(text) if text=="?"))
     }
+    fn pagination_query(query: &Query) -> Option<&Query> {
+        if query.limit.is_some() && query.offset.is_some() {
+            return Some(query);
+        }
+        if query.limit.is_some() || query.offset.is_some() {
+            return None;
+        }
+        let SetExpr::Select(select) = query.body.as_ref() else {
+            return None;
+        };
+        let [table] = select.from.as_slice() else {
+            return None;
+        };
+        if !table.joins.is_empty() {
+            return None;
+        }
+        let TableFactor::Derived {
+            lateral: false,
+            subquery,
+            alias: Some(_),
+        } = &table.relation
+        else {
+            return None;
+        };
+        (subquery.limit.is_some() && subquery.offset.is_some()).then_some(subquery.as_ref())
+    }
     fn verify_original(
         tokens: &[Token],
         statement: &Statement,
@@ -162,9 +192,7 @@ impl MySqlPageTemplate {
             });
         };
         let (Some(limit), Some(offset)) = (&query.limit, &query.offset) else {
-            return Err(SqlError::Unsupported {
-                feature: "page template token fidelity",
-            });
+            return Self::verify_derived_comma(tokens, statement, query, dialect);
         };
         let mut prefix = statement.clone();
         if let Statement::Query(query) = &mut prefix {
@@ -174,6 +202,71 @@ impl MySqlPageTemplate {
         let rendered = format!("{prefix} LIMIT {}, {limit}", offset.value);
         SqlRecognizerFactory::verify_rendered_tokens(tokens, statement, &rendered, dialect)?;
         Ok(true)
+    }
+    fn verify_derived_comma(
+        tokens: &[Token],
+        statement: &Statement,
+        query: &Query,
+        dialect: &MySqlDialect,
+    ) -> Result<bool, SqlError> {
+        let invalid = || SqlError::Unsupported {
+            feature: "page template token fidelity",
+        };
+        if query.limit.is_some() || query.offset.is_some() {
+            return Err(invalid());
+        }
+        let inner = Self::pagination_query(query).ok_or_else(invalid)?;
+        let (Some(limit), Some(offset)) = (&inner.limit, &inner.offset) else {
+            return Err(invalid());
+        };
+        let offset_tokens = Tokenizer::new(dialect, &offset.value.to_string())
+            .tokenize()
+            .map_err(|_| SqlError::Malformed)?;
+        let limit_tokens = Tokenizer::new(dialect, &limit.to_string())
+            .tokenize()
+            .map_err(|_| SqlError::Malformed)?;
+        let [offset_token] = offset_tokens.as_slice() else {
+            return Err(invalid());
+        };
+        let [limit_token] = limit_tokens.as_slice() else {
+            return Err(invalid());
+        };
+        let mut depth = 0_usize;
+        for (index, token) in tokens.iter().enumerate() {
+            match token {
+                Token::LParen => depth += 1,
+                Token::RParen => depth = depth.saturating_sub(1),
+                Token::Word(word)
+                    if depth == 1
+                        && word.quote_style.is_none()
+                        && word.keyword == Keyword::LIMIT =>
+                {
+                    if tokens.get(index + 1) != Some(offset_token)
+                        || tokens.get(index + 2) != Some(&Token::Comma)
+                        || tokens.get(index + 3) != Some(limit_token)
+                    {
+                        continue;
+                    }
+                    // 只改已核对 AST 对应的内层分页词法，字面量中的括号/关键词始终是单个 token。
+                    let mut normalized = tokens.to_vec();
+                    let mut offset_keyword = Tokenizer::new(dialect, "OFFSET")
+                        .tokenize()
+                        .map_err(|_| SqlError::Malformed)?;
+                    let offset_keyword = offset_keyword.pop().ok_or(SqlError::Malformed)?;
+                    normalized.splice(
+                        index + 1..index + 4,
+                        [limit_token.clone(), offset_keyword, offset_token.clone()],
+                    );
+                    if SqlRecognizerFactory::verify_ast_tokens(&normalized, statement, dialect)
+                        .is_ok()
+                    {
+                        return Ok(true);
+                    }
+                }
+                _ => {}
+            }
+        }
+        Err(invalid())
     }
     /// 无参数；返回经原只读识别器再次核验的最终 SQL，不包含业务绑定值。
     pub fn sql(&self) -> &str {

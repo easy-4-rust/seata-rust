@@ -137,3 +137,53 @@ fn derived_count_keeps_its_inner_pagination_and_exact_arity() {
     );
     assert!(plan.bind(vec![]).is_err());
 }
+
+#[test]
+fn derived_comma_count_preserves_inner_window_and_mysql_binding_order() {
+    let sql="SELECT COUNT(1) FROM (SELECT id FROM items WHERE id>=? ORDER BY id LIMIT ?,?) AS page_rows";
+    assert!(MySqlCountRecognizer::recognize("SELECT COUNT(*) FROM (SELECT id FROM items WHERE id>=? ORDER BY id LIMIT ?,?) AS page_rows").is_err());
+    let plan = MySqlPageTemplate::recognize(sql, 2, 1, true).unwrap();
+    assert!(plan.sql().contains("LIMIT ? OFFSET ?"));
+    assert_eq!(
+        plan.bind(vec![
+            FieldValue::Unsigned(1),
+            FieldValue::Unsigned(2048),
+            FieldValue::Unsigned(1)
+        ])
+        .unwrap(),
+        [
+            FieldValue::Unsigned(1),
+            FieldValue::Unsigned(1),
+            FieldValue::Unsigned(2048)
+        ]
+    );
+    assert!(plan
+        .bind(vec![
+            FieldValue::Unsigned(1),
+            FieldValue::Unsigned(2048),
+            FieldValue::Unsigned(1025)
+        ])
+        .is_err());
+}
+
+#[test]
+fn derived_comma_fidelity_does_not_rewrite_literal_parentheses_or_expand_shapes() {
+    let plan=MySqlPageTemplate::recognize("SELECT COUNT(1) FROM (SELECT id FROM items WHERE note='literal limit ?,?) from x' AND id>=? ORDER BY id LIMIT ?,?) AS page_rows",2,1,true).unwrap();
+    assert!(plan.sql().contains("'literal limit ?,?) from x'"));
+    assert_eq!(
+        plan.bind(vec![
+            FieldValue::Unsigned(1),
+            FieldValue::Unsigned(2),
+            FieldValue::Unsigned(1)
+        ])
+        .unwrap(),
+        [
+            FieldValue::Unsigned(1),
+            FieldValue::Unsigned(1),
+            FieldValue::Unsigned(2)
+        ]
+    );
+    for sql in ["SELECT COUNT(1) FROM (SELECT id FROM items LIMIT ?,?) AS page_rows WHERE id>0","SELECT COUNT(1) FROM (SELECT id FROM (SELECT id FROM items LIMIT ?,?) AS inner_rows) AS page_rows","SELECT COUNT(note) FROM (SELECT note FROM items LIMIT ?,?) AS page_rows","SELECT COUNT(1) FROM (SELECT ALL id FROM items LIMIT ?,?) AS page_rows"] {
+        assert!(MySqlPageTemplate::recognize(sql,0,1,true).is_err(),"{sql}");
+    }
+}
