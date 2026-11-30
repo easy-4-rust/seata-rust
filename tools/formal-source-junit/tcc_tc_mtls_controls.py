@@ -13,10 +13,12 @@ from verify_tcc_host import wire
 def save(path,value):path.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
 
 
-def run(out):
-    baseline=verify(out);root=Path('D:/codex-builds')/('tcc-tc-mtls-controls-'+uuid.uuid4().hex[:12]);root.mkdir()
+def run(out,verifier=None):
+    check=verifier or verify
+    baseline=check(out);root=Path('D:/codex-builds')/('tcc-tc-mtls-controls-'+uuid.uuid4().hex[:12]);root.mkdir()
     result=subprocess.run(['compact','/C','/I','/Q',str(root)],capture_output=True);assert result.returncode==0
-    normal='199-commit-normal';recovery='199-commit-recover'
+    result=json.loads((out/'result.json').read_bytes());direction=result['directions'][0]
+    normal='199-'+direction+'-normal';recovery='199-'+direction+'-recover'
     def document(folder,path,mutate):
         p=folder/path;v=json.loads(p.read_bytes());mutate(v);save(p,v)
     def downgrade(v):next(r for r in v if r['event']=='connected')['tls']='TLS1.2'
@@ -40,17 +42,17 @@ def run(out):
            ('refusal-created-branch-state',lambda p:(p/(normal+'/tc-refusals/wrong_root/journal.bin')).write_bytes(b'SRMJNL01BAD'),'TC refusal crossed TCC registration/journal boundary'),
            ('refusal-forwarded-native',forwarded,'Rejected TC TLS connection forwarded native data'),
            ('other-private-material-in-actor',lambda p:document(p,normal+'/host-container-started.json',actor),'TCC actor received other TC private credentials'),
-           ('begin-replayed',lambda p:document(p,normal+'/proxy-events.json',replay),'Global/branch replay observed')]
+           ('begin-replayed',lambda p:document(p,normal+'/proxy-events.json',replay),'Begin/register/End replayed' if result.get('report_fault') else 'Global/branch replay observed')]
     results=[]
     for name,mutate,reason in cases:
         target=root/name;shutil.copytree(out,target);mutate(target)
         save(target/'catalog.json',[dict(path=p.relative_to(target).as_posix(),sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in sorted(target.rglob('*')) if p.is_file() and p.name!='catalog.json'])
-        try:verify(target)
+        try:check(target)
         except ValueError as error:
             if str(error)!=reason:raise RuntimeError(name+': '+str(error)) from error
         else:raise RuntimeError('Corrupt TCC TC mTLS evidence accepted')
         results.append(dict(name=name,rejected=True,reason=reason,catalog_recomputed=True))
     original=database_controls.verify
-    try:database_controls.verify=verify;database=database_controls.run(out)
+    try:database_controls.verify=check;database=database_controls.run(out)
     finally:database_controls.verify=original
     value=dict(baseline=baseline,retained_work=str(root),controls=results,tc_rejected=len(results),security=database,rejected=len(results)+database['rejected']);save(root/'result.json',value);return value

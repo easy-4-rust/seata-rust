@@ -3,6 +3,8 @@
 #![allow(clippy::unwrap_used)]
 #[path = "support/tc_tls_sidecar.rs"]
 mod sidecar;
+#[path = "support/tcc_report_fault.rs"]
+mod tcc_report_fault;
 
 #[tokio::test]
 #[ignore = "owned Linux TC TLS controller supplies material, output and stop file"]

@@ -37,14 +37,14 @@ def save(path, value):
 
 
 def main(versions, directions, modes, context_report=None, report_lost=False, fault=None, work_root=Path("E:/codex-builds"), secure=False, tc_mtls=False):
-    need(not tc_mtls or (secure and not fault and not report_lost),'TC mTLS baseline requires database security without report faults')
+    need(not tc_mtls or secure,'TC mTLS requires database security')
     need(not secure or context_report in ['delayed','immediate'],'Secure TCC requires explicit report policy')
     report_fault = fault or ('report_lost' if report_lost else None)
     need(report_fault in [None,'report_lost','report_cancel','report_reject'], 'Unknown report fault')
     report_lost = bool(report_fault)
     need(not report_lost or (context_report in ['delayed','immediate'] and directions == ['rollback']), 'Report faults require context-report rollback matrix')
     token = time.strftime('%Y%m%d_%H%M%S_') + uuid.uuid4().hex[:8]
-    out = ROOT / 'docs/phase-4/evidence' / ('mysql-rm-host-tcc-tc-mtls' if tc_mtls else 'mysql-rm-host-tcc-security-faults' if secure and report_fault else 'mysql-rm-host-tcc-security' if secure else 'mysql-rm-host-tcc-report-reject' if report_fault == 'report_reject' else 'mysql-rm-host-tcc-report-faults' if fault else 'mysql-rm-host-tcc-report-loss' if report_lost else 'mysql-rm-host-tcc-dynamic' if context_report else 'mysql-rm-host-tcc-linux') / token
+    out = ROOT / 'docs/phase-4/evidence' / ('mysql-rm-host-tcc-tc-mtls-faults' if tc_mtls and report_fault else 'mysql-rm-host-tcc-tc-mtls' if tc_mtls else 'mysql-rm-host-tcc-security-faults' if secure and report_fault else 'mysql-rm-host-tcc-security' if secure else 'mysql-rm-host-tcc-report-reject' if report_fault == 'report_reject' else 'mysql-rm-host-tcc-report-faults' if fault else 'mysql-rm-host-tcc-report-loss' if report_lost else 'mysql-rm-host-tcc-dynamic' if context_report else 'mysql-rm-host-tcc-linux') / token
     work_root=Path(work_root).resolve()
     need(work_root.drive.upper() in ['D:','E:'],'Runtime work root must stay on development drives')
     work = work_root / (('linux-tcc-dynamic-' if context_report else 'linux-tcc-') + token)
@@ -148,6 +148,8 @@ def main(versions, directions, modes, context_report=None, report_lost=False, fa
         sources += [ROOT / path for path in ['tools/formal-source-junit/linux_tcc_security.py','tools/formal-source-junit/tcc_security_grants.py','tools/formal-source-junit/linux_rm_host_mysql_tls.py','deploy/mysql/tcc_writer_grants.sql.in','deploy/mysql/tcc_rm_grants.sql.in','deploy/mysql/at_metadata_grants.sql.in','docs/phase-4/mysql-rm-host-tcc-security-contract.md','tools/formal-source-junit/verify_linux_tcc_security.py','tools/formal-source-junit/tcc_security_controls.py','tools/formal-source-junit/tcc_security_matrix.py','tools/formal-source-junit/tcc_report_reject_matrix.py']]
     if secure and report_fault:
         sources += [ROOT/path for path in ['docs/phase-4/mysql-rm-host-tcc-security-faults-contract.md','tools/formal-source-junit/tcc_security_fault_controls.py','tools/formal-source-junit/tcc_security_fault_matrix.py']]
+    if tc_mtls and report_fault:
+        sources += [ROOT/'docs/phase-4/mysql-rm-host-tcc-tc-mtls-faults-contract.md']
     if tc_mtls:
         sources += [ROOT/path for path in ['docs/phase-4/mysql-rm-host-tcc-tc-mtls-contract.md','tools/formal-source-junit/linux_tcc_tc_mtls.py','tools/formal-source-junit/linux_tc_mtls.py','tools/formal-source-junit/verify_linux_tcc_tc_mtls.py','tools/formal-source-junit/tcc_tc_mtls_controls.py','tools/formal-source-junit/tcc_tc_mtls_matrix.py','tools/formal-source-junit/test_tcc_tls_readiness.py']]
     sources=list(dict.fromkeys(sources))
@@ -173,13 +175,16 @@ def main(versions, directions, modes, context_report=None, report_lost=False, fa
             artifacts[label + '-' + version] = dict(path=str(path), sha256=sha(path), compiler_artifact=matches[0])
     if tc_mtls:
         for version in versions:
-            manifest=Path('E:/codex-builds/xa-host-tc-mtls-preparation-20261130')/('sidecar-'+version+'.jsonl')
+            manifest=Path('E:/codex-builds/tcc-tc-mtls-fault-preparation-20261201')/('sidecar-'+version+'.jsonl')
             raw=manifest.read_bytes();text=raw.decode('utf-16' if raw.startswith(b'\xff\xfe') else 'utf-8')
             rows=[json.loads(line) for line in text.splitlines() if line.startswith('{')]
             matched=[r for r in rows if r.get('executable') and r['target']['name']=='live_tc_tls_sidecar'];need(len(matched)==1,'Unique TLS sidecar executable missing')
             original=Path(matched[0]['executable']);path=work/'artifacts'/('sidecar-'+version);shutil.copyfile(original,path)
             artifacts['sidecar-'+version]=dict(path=str(path),sha256=sha(path),compiler_artifact=matched[0])
             (out/('sidecar-build-'+version+'.jsonl')).write_text(text,encoding='utf-8')
+            units=[r for r in rows if r.get('executable') and r['target']['name']=='native_tcc_report_fault'];need(len(units)==1,'Unique report-fault component executable missing')
+            unit=work/'artifacts'/('fault-unit-'+version);shutil.copyfile(units[0]['executable'],unit)
+            artifacts['fault-unit-'+version]=dict(path=str(unit),sha256=sha(unit),compiler_artifact=units[0])
     save(out / 'artifacts.json', artifacts)
     try:
         jar = reg.ORACLE / 'server/target/seata-server.jar'
@@ -276,18 +281,27 @@ def main(versions, directions, modes, context_report=None, report_lost=False, fa
             command(version + '-component-logging-stop', mysql + ['SET GLOBAL general_log=OFF'])
             command(version + '-component-queries', mysql + ['SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id'])
             command(version + '-component-physical', mysql + ['SELECT (SELECT COUNT(*) FROM seata_rs_tcc_fence_v1),(SELECT COUNT(*) FROM seata_rs_tcc_context_v1),(SELECT COUNT(*) FROM tcc_managed)'])
+            if tc_mtls:
+                fault_components=[]
+                for test in ['lost_response_requires_matching_original_request_and_acknowledgement','cancellation_holds_real_success_until_external_release','clear_rejection_gates_request_and_preserves_original_response']:
+                    folder=work/('fault-component-'+version+'-'+str(len(fault_components)));folder.mkdir()
+                    name='tcc-fault-unit-'+version+'-'+str(len(fault_components))+'-'+token[-8:]
+                    started=actor(name,'fault-unit-'+version,folder,{},test,False);stopped=stop_result(name)
+                    logs=command('fault-component-result-'+name,['docker','logs',name]);need(b'test result: ok. 1 passed;' in logs.stdout,'GNU report-fault unit component skipped')
+                    fault_components.append(dict(test=test,name=name,started=started,stopped=stopped))
+                save(out/(version+'-report-fault-components.json'),fault_components)
             for direction in directions:
                 for mode in modes:
                     label = '-'.join([version, direction, mode])
                     case, evidence = work / label, out / label
                     case.mkdir(); evidence.mkdir()
                     listener = port()
-                    tls_session=mtls.session(case,evidence,version,database) if mtls else None
+                    tls_session=mtls.session(case,evidence,version,database,report_fault) if mtls else None
                     if tls_session:tls_session.start()
-                    if report_fault == 'report_reject':
+                    if not tls_session and report_fault == 'report_reject':
                         from tcc_report_gate_proxy import TccReportGateProxy
                         relay = TccReportGateProxy(evidence,listener,tc_port,case/'report-request-held.json',case/'release-report-request')
-                    elif report_lost:
+                    elif not tls_session and report_lost:
                         from tcc_report_loss_proxy import TccReportLossProxy
                         relay = TccReportLossProxy(evidence, listener, tc_port, mode=report_fault, hold_file=case/'report-held.json', release_file=case/'release-report')
                     elif not tls_session:
@@ -324,8 +338,10 @@ def main(versions, directions, modes, context_report=None, report_lost=False, fa
                         denied=command(label+'-tc-write-denied',tc_probe_argv,expected=None)
                         need(denied.returncode!=0 and b'ERROR 1142' in denied.stderr,'Original TC account update not denied')
                         (case/'release-report-request').write_bytes(b'revoked-update')
-                        wait_file(evidence/'report-response-observed.json',producer)
-                        response=json.loads((evidence/'report-response-observed.json').read_bytes())
+                        response_path=(case if tls_session else evidence)/'report-response-observed.json'
+                        wait_file(response_path,producer)
+                        if tls_session:shutil.copyfile(response_path,evidence/'report-response-observed.json')
+                        response=json.loads(response_path.read_bytes())
                         need(response['result']==0,'Original TC did not clearly reject report')
                         command(label+'-tc-account-sessions',mysql+["SELECT PROCESSLIST_ID,PROCESSLIST_USER FROM performance_schema.threads WHERE PROCESSLIST_USER='"+tc_account+"' ORDER BY PROCESSLIST_ID"])
                         command(label+'-tc-data-after-reject',mysql+['SELECT HEX(xid),branch_id,branch_type,status,HEX(application_data) FROM branch_table ORDER BY branch_id'])

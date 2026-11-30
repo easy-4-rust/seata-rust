@@ -42,12 +42,12 @@ class TccTcMtls(LinuxTcMtls):
             options += ['--mount',f'type=bind,source={self.clients["other"]},target=/seata-tc-other,readonly']
         return options
 
-    def session(self,case,out,version,db):return TccTcMtlsSession(self,case,out,version,db)
+    def session(self,case,out,version,db,fault=None):return TccTcMtlsSession(self,case,out,version,db,fault)
 
 
 class TccTcMtlsSession:
-    def __init__(self,owner,case,out,version,db):
-        self.owner,self.case,self.out,self.version,self.db=owner,case,out,version,db
+    def __init__(self,owner,case,out,version,db,fault=None):
+        self.owner,self.case,self.out,self.version,self.db,self.fault=owner,case,out,version,db,fault
         self.events_dir=case/'tc-tls';self.events_dir.mkdir();self.name='tcc-tc-mtls-'+case.name+'-'+owner.token[-8:]
 
     def events(self):
@@ -59,7 +59,9 @@ class TccTcMtlsSession:
 
     def start(self):
         o=self.owner
-        state=o.create(self.name,o.ubuntu,['--network','container:'+self.db,'--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--user','65532:65532','--mount',f'type=bind,source={o.work/"artifacts"},target=/artifacts,readonly','--mount',f'type=bind,source={o.listener},target=/seata-tc-tls,readonly','--mount',f'type=bind,source={self.events_dir},target=/tls-events','-e','SEATA_TLS_MATERIAL=/seata-tc-tls','-e','SEATA_TLS_OUT=/tls-events','-e','SEATA_TLS_BACKEND=127.0.0.1:8091'],['/artifacts/sidecar-'+self.version,'--exact','owned_tc_tls_sidecar','--ignored','--nocapture'])
+        fault_options=[]
+        if self.fault:fault_options=['--mount',f'type=bind,source={self.case},target=/seata-owned-runtime','-e','SEATA_TCC_REPORT_FAULT='+self.fault,'-e','SEATA_TCC_REPORT_CONTROL_DIR=/seata-owned-runtime']
+        state=o.create(self.name,o.ubuntu,[*fault_options,'--network','container:'+self.db,'--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--user','65532:65532','--mount',f'type=bind,source={o.work/"artifacts"},target=/artifacts,readonly','--mount',f'type=bind,source={o.listener},target=/seata-tc-tls,readonly','--mount',f'type=bind,source={self.events_dir},target=/tls-events','-e','SEATA_TLS_MATERIAL=/seata-tc-tls','-e','SEATA_TLS_OUT=/tls-events','-e','SEATA_TLS_BACKEND=127.0.0.1:8091'],['/artifacts/sidecar-'+self.version,'--exact','owned_tc_tls_sidecar','--ignored','--nocapture'])
         ready=ready_json(self.events_dir/'ready.json',lambda:o.inspect(self.name)['State']['Running'],20)
         assert ready['client_auth_required'] and ready['backend']=='127.0.0.1:8091'
         self.endpoint=ready['address'];o.save(self.out/'tc-tls-ready.json',ready);o.save(self.out/'tc-tls-running.json',state)
@@ -97,4 +99,10 @@ class TccTcMtlsSession:
     def close(self):
         o=self.owner;(self.events_dir/'stop').write_bytes(b'owned TLS shutdown and worker drain\n');ended=o.stop(self.name);o.save(self.out/'tc-tls-ended.json',ended)
         events=self.events();assert events[-1]['event']=='stopped' and events[-1]['active_handlers']==0
-        o.save(self.out/'proxy-events.json',events);o.save(self.out/'proxy-result.json',dict(connections=events[-1]['connections'],errors=[],field_translation=False,fault_injection=False,platform='Linux',backend='127.0.0.1:8091'))
+        o.save(self.out/'proxy-events.json',events)
+        result=dict(connections=events[-1]['connections'],errors=[],field_translation=False,fault_injection=False,platform='Linux',backend='127.0.0.1:8091')
+        if self.fault:
+            stats=json.loads((self.events_dir/'fault-result.json').read_bytes());assert stats['fault']==self.fault
+            o.save(self.out/'tc-report-fault-statistics.json',stats)
+            result.update(stats,fault_injection=self.fault in ['report_lost','report_cancel'],synthetic_responses=0,request_gating=self.fault=='report_reject')
+        o.save(self.out/'proxy-result.json',result)
