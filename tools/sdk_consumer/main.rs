@@ -1,6 +1,6 @@
 //! 独立消费者：默认运行上下文；MySQL 探针仅在显式提供测试环境时连接。
 use seata_db_mysql::{MySqlDataSource, MySqlOptions};
-use seata_orm_rbatis::RbatisMySqlExecutor;
+use seata_orm_rbatis::{RbatisMySqlExecutor, RbatisMySqlPageExecutor};
 use seata_tm::{GlobalTransactionRole, HttpXidPropagation, RootContext};
 use std::error::Error;
 
@@ -15,6 +15,8 @@ fn original_connection<T: sea_orm::ConnectionTrait>() -> &'static str {
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
     assert!(original_executor::<RbatisMySqlExecutor>().contains("RbatisMySqlExecutor"));
+    assert!(original_executor::<RbatisMySqlPageExecutor>().contains("RbatisMySqlPageExecutor"));
+    println!("SDK_CONSUMER_RBATIS_PAGE_TYPE_OK");
     #[cfg(feature = "borrowed_connection")]
     assert!(
         original_connection::<seata_orm_seaorm::SeaOrmMySqlConnection<'_>>()

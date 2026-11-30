@@ -1,5 +1,7 @@
 # seata-orm-rbatis
 
+原生分页正在通过 `RbatisMySqlPageExecutor` 验收：消费原执行器及有界 `PageRequest`，将 `page_request()` 传给 `pysql_select_page!`，完成后以 `into_executor()` 交还同一个执行器。视图仅允许一次 count→select 或无统计的 select；不建池、不接受用户插件，重写后再次执行正式 SQL 准入。构造失败或丢弃视图沿用原事务关闭/回滚语义。当前完整原 TC、取消/并发、SDK 搬迁与回归验收仍在进行，不能视为全部分页接口已经完成。
+
 原生批量的增量验收见 [批量契约](../../docs/phase-2/orm-batch-mysql-contract.md)。`native_rbatis_mysql.py --batches` 覆盖 `insert_batch` 的生成键、混合键、缺省列、分块原回执与真实后续块失败回滚；分块返回 ID 沿用 rbatis 最后一块原回执语义。
 
 正式 rbatis `Executor` 适配，独占持有同一个 MySQL AT 本地事务。`RbatisMySqlExecutor::new(local)` 接收原事务，原生 CRUD 和 SQL 宏执行后，通过 `into_transaction()` 交还原事务，继续原 manager.prepare_transaction/锁/提交授权/回调/恢复流程。没有独立 COMMIT、Clone 或原始连接访问入口；未交还即 Drop 沿用原事务回滚/关闭语义。

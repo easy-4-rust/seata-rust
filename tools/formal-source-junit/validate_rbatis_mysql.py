@@ -71,6 +71,10 @@ def verify(out, full):
     xids = set(); completed = set()
     for observation in observations:
         version, direction, id = observation['version'], observation['direction'], observation['id']
+        if result.get('pages',False):
+            page=json.loads((out/(version+'-'+direction)/(id+'.pagination.json')).read_bytes())
+            need(page['total']==len(cases[id]['expected']) and page['ids']==[int(row[0]) for row in cases[id]['expected'][:1]]
+                 and page['executor_before']==page['executor_after'] and page['page_no']==page['page_size']==1,'Native pagination/original transaction differs')
         need(observation['phase']['affected_rows'] == cases[id].get('affected', 1) and observation['phase']['native_model']['read_own_ids'] == [int(row[0]) for row in cases[id]['expected']], 'Native model/read-your-writes differs')
         if not cases[id].get('batch'):
             need(observation['phase']['native_model']['native_count']==len(cases[id]['expected']) and observation['phase']['native_model']['receipt_last_insert_id']==(101 if id=='entity_insert' else 0), 'Native rbatis COUNT/original receipt differs')

@@ -49,6 +49,22 @@ impl RbatisMySqlExecutor {
         }
         Ok(())
     }
+    /// 参数为已认证读取计划和精确绑定；返回原事务的有界结果，仍执行原配置准入。
+    pub(crate) async fn query_plan(
+        &self,
+        plan: RbatisMySqlReadPlan,
+        values: Vec<seata_datasource::FieldValue>,
+    ) -> Result<Value, Error> {
+        let mut transaction = self.transaction.lock().await;
+        self.admission().map_err(|e| Error::from(e.to_string()))?;
+        plan.validate(&values)
+            .map_err(|e| Error::from(e.to_string()))?;
+        let rows = plan
+            .execute(&mut transaction, &values)
+            .await
+            .map_err(|e| Error::from(e.to_string()))?;
+        RbatisMySqlRows::convert(rows).map_err(|e| Error::from(e.to_string()))
+    }
 }
 impl RBatisRef for RbatisMySqlExecutor {
     fn rb_ref(&self) -> &RBatis {
@@ -94,13 +110,7 @@ impl Executor for RbatisMySqlExecutor {
         })();
         Box::pin(async move {
             let (plan, values) = plan.map_err(|e| Error::from(e.to_string()))?;
-            let mut transaction = self.transaction.lock().await;
-            self.admission().map_err(|e| Error::from(e.to_string()))?;
-            let rows = plan
-                .execute(&mut transaction, &values)
-                .await
-                .map_err(|e| Error::from(e.to_string()))?;
-            RbatisMySqlRows::convert(rows).map_err(|e| Error::from(e.to_string()))
+            self.query_plan(plan, values).await
         })
     }
 }

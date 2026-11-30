@@ -13,9 +13,10 @@ DATA = ROOT / 'crates/seata_orm_rbatis/tests/data/entity_cases.json'
 NATIVE = 'native::original_java_tc_executes_rbatis_mysql'
 
 
-def run(versions, directions, batches=False):
+def run(versions, directions, batches=False, pages=False):
     stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S') + '_' + uuid.uuid4().hex[:8]
-    out = ROOT / 'docs/phase-2/evidence' / ('rbatis-batches' if batches else 'rbatis-mysql') / stamp
+    need(not (batches and pages), 'Choose one native ORM acceptance matrix')
+    out = ROOT / 'docs/phase-2/evidence' / ('rbatis-native-pagination' if pages else 'rbatis-batches' if batches else 'rbatis-mysql') / stamp
     work = Path('D:/codex-builds') / ('rbatis-mysql-' + stamp)
     out.mkdir(parents=True); work.mkdir(parents=True); print('RBATIS_MYSQL ' + str(out), flush=True)
     env = os.environ | dict(TEMP='D:/Temp', TMP='D:/Temp', PYTHONDONTWRITEBYTECODE='1', DOCKER_CONFIG='D:/Temp/seata-docker-config',
@@ -23,6 +24,7 @@ def run(versions, directions, batches=False):
     for key in ('JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS', '_JAVA_OPTIONS', 'RUSTC', 'RUSTDOC', 'SEATA_CONFIG_NAME', 'SEATA_ENV'): env.pop(key, None)
     commands = []
     if batches: env['SEATA_ORM_BATCH_MODE'] = '1'
+    if pages: env['SEATA_RBATIS_NATIVE_PAGE'] = '1'
 
     def command(label, args, data=None, timeout=150):
         if (out / (label + '.stdout')).exists(): label += '-' + str(len(commands))
@@ -148,14 +150,19 @@ def run(versions, directions, batches=False):
         command('java-oracle', oracle_args)
         need(len(json.loads((out / 'java-oracle.json').read_bytes())['cases']) == len(observations), 'Original Java parser coverage differs')
         for p in inputs: need(sha(p) == sha(out / 'source' / p.relative_to(ROOT)), 'Source drift during SQL matrix')
-        save(out / 'result.json', dict(status='passed', versions=versions, directions=directions, accepted=len(matrix['accepted']), batches=batches, rejected=0, execution_rejected=0,
+        save(out / 'result.json', dict(status='passed', versions=versions, directions=directions, accepted=len(matrix['accepted']), batches=batches, pages=pages, rejected=0, execution_rejected=0,
             globals=len(observations), mocks=False, tc_sha256=sha(jar), scope='native rbatis owned Executor CRUD, exact receipts, bounded snapshot reads and original AT lifecycle; not full ORM or production admission'))
     except Exception as error:
         save(out / 'result.json',dict(status='incomplete_evidence',reason=str(error)))
         raise
     finally:
         if relay: relay.close()
-        support.stop(client); support.stop(tc); command('stop-mysql', ['docker', 'stop', '--time=15', container], timeout=40)
+        support.stop(client); support.stop(tc)
+        if pages:
+            owned=json.loads(command('inspect-owned-mysql',['docker','inspect',container]))[0]
+            need(owned['Config']['Labels']['seata.fixture.owner']==stamp and owned['Image']==IMAGE,'Owned pagination MySQL identity differs')
+        command('stop-mysql', ['docker', 'stop', '--time=15', container], timeout=40)
+        if pages: command('remove-owned-mysql',['docker','rm',container])
         save(out / 'catalog.json',dict(members=[dict(path=p.relative_to(out).as_posix(),sha256=sha(p)) for p in sorted(out.rglob('*')) if p.is_file() and p.name!='catalog.json']))
     save(out / 'catalog.json', dict(members=[dict(path=p.relative_to(out).as_posix(), sha256=sha(p)) for p in sorted(out.rglob('*')) if p.is_file() and p.name != 'catalog.json']))
     print('RBATIS_MYSQL_PASS ' + str(out), flush=True)
@@ -164,5 +171,6 @@ def run(versions, directions, batches=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(); parser.add_argument('--versions', nargs='+', choices=['1.99', '1.85'], default=['1.99', '1.85'])
     parser.add_argument('--batches', action='store_true')
+    parser.add_argument('--pages', action='store_true')
     parser.add_argument('--directions', nargs='+', choices=['commit', 'rollback'], default=['commit', 'rollback'])
-    args = parser.parse_args(); run(args.versions, args.directions, args.batches)
+    args = parser.parse_args(); run(args.versions, args.directions, args.batches, args.pages)

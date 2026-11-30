@@ -10,6 +10,9 @@ mod entity_cases;
 #[path = "support/owned_mysql.rs"]
 mod owned_mysql;
 #[cfg(feature = "experimental_changed_commit")]
+#[path = "support/page_checks.rs"]
+mod page_checks;
+#[cfg(feature = "experimental_changed_commit")]
 #[path = "support/read_checks.rs"]
 mod rbatis_read_checks;
 #[cfg(feature = "experimental_changed_commit")]
@@ -251,6 +254,11 @@ mod native {
             } else {
                 let (affected, model) = entity_cases::apply(id, &executor).await;
                 (affected, model, executor)
+            };
+            let executor = if std::env::var_os("SEATA_RBATIS_NATIVE_PAGE").is_some() {
+                super::page_checks::run(executor, &case["expected"], &out, id).await
+            } else {
+                executor
             };
             let local = executor.into_transaction();
             assert_eq!(
