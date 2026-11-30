@@ -228,6 +228,8 @@ mod mysql_xa_session_fence;
 mod mysql_xa_early_rollback;
 
 #[cfg(feature = "tcc")]
+mod mysql_tcc_binding_probe;
+#[cfg(feature = "tcc")]
 mod mysql_tcc_resource_manager;
 #[cfg(feature = "tcc")]
 mod mysql_tcc_try_error;

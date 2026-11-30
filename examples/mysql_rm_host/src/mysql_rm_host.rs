@@ -1,9 +1,10 @@
+use crate::host_resources::HostResources;
 use crate::{host_database_health::HostDatabaseHealth, HostConfig, HostError};
 use seata_client::SeataClient;
-use seata_db_mysql::{MySqlDataSource, MySqlDataSourceManager};
+use seata_db_mysql::MySqlDataSource;
 use seata_observability::{MetricsExporter, MetricsSources, ReadinessMonitor};
 use seata_rm::{FileBranchStore, ResourceCatalog};
-use std::{net::SocketAddr, sync::Arc};
+use std::net::SocketAddr;
 
 /// 拥有真实 MySQL、持久 RM、登记客户端及回环探针的进程资源。
 /// 对应 Java: 客户端资源管理器与服务容器生命周期职责；Rust 宿主扩展。
@@ -25,8 +26,32 @@ impl MySqlRmHost {
         config: HostConfig,
         control: crate::HostStartupControl,
     ) -> Result<Self, HostError> {
+        Self::start_with_resources(config, control, HostResources::Default).await
+    }
+    /// 参数为专用 TCC 配置和完整业务绑定；返回登记全部原动作且绑定健康的宿主。
+    #[cfg(feature = "tcc")]
+    pub async fn start_tcc(
+        config: HostConfig,
+        actions: Vec<crate::HostTccAction>,
+    ) -> Result<Self, HostError> {
+        Self::start_tcc_controlled(config, actions, crate::HostStartupControl::new()).await
+    }
+    /// 参数为专用 TCC 配置、真实动作集合及一次性控制器；所有失败保留原关闭/取消清理语义。
+    #[cfg(feature = "tcc")]
+    pub async fn start_tcc_controlled(
+        config: HostConfig,
+        actions: Vec<crate::HostTccAction>,
+        control: crate::HostStartupControl,
+    ) -> Result<Self, HostError> {
+        Self::start_with_resources(config, control, HostResources::Tcc(actions)).await
+    }
+    async fn start_with_resources(
+        config: HostConfig,
+        control: crate::HostStartupControl,
+        resources: HostResources,
+    ) -> Result<Self, HostError> {
         control.claim()?;
-        match Self::start_owned(config, &control).await {
+        match Self::start_owned(config, &control, resources).await {
             Ok(host) => {
                 if control.finish() {
                     Ok(host)
@@ -48,19 +73,26 @@ impl MySqlRmHost {
     async fn start_owned(
         config: HostConfig,
         control: &crate::HostStartupControl,
+        resources: HostResources,
     ) -> Result<Self, HostError> {
         if control.is_closed() {
             return Err(HostError::runtime("startup_cancelled"));
         }
+        let tcc_context = resources.validate(config.transaction_mode)?;
         let source = MySqlDataSource::connect(config.database)
             .await
             .map_err(|_| HostError::runtime("database_connect"))?;
         if control.is_closed() {
             return Err(cancel_source(source).await);
         }
-        if HostDatabaseHealth::verify_binding(&source, config.profile, config.transaction_mode)
-            .await
-            .is_err()
+        if HostDatabaseHealth::verify_binding(
+            &source,
+            config.profile,
+            config.transaction_mode,
+            tcc_context,
+        )
+        .await
+        .is_err()
         {
             let mut error = HostError::runtime("database_binding");
             error.database_cleanup_failed = source.close().await.is_err();
@@ -82,8 +114,8 @@ impl MySqlRmHost {
         if control.is_closed() {
             return Err(cancel_source(source).await);
         }
-        let catalog =
-            ResourceCatalog::new(1, 32767).map_err(|_| HostError::runtime("resource_catalog"));
+        let catalog = ResourceCatalog::new(resources.capacity(), 32767)
+            .map_err(|_| HostError::runtime("resource_catalog"));
         let catalog = match catalog {
             Ok(catalog) => catalog,
             Err(mut error) => {
@@ -91,35 +123,16 @@ impl MySqlRmHost {
                 return Err(error);
             }
         };
-        let resource: Result<Arc<dyn seata_rm::BranchResource>, seata_db_mysql::DbError> =
-            match config.transaction_mode {
-                crate::HostTransactionMode::At => match config.profile {
-                    Some(profile) => MySqlDataSourceManager::new(source.clone(), profile)
-                        .map(|manager| Arc::new(manager) as Arc<dyn seata_rm::BranchResource>),
-                    None => Err(seata_db_mysql::DbError::Invalid {
-                        reason: "AT host requires JDBC profile",
-                    }),
-                },
-                crate::HostTransactionMode::Xa => {
-                    #[cfg(feature = "xa")]
-                    {
-                        seata_db_mysql::MySqlXaResourceManager::new(source.clone())
-                            .map(|manager| Arc::new(manager) as Arc<dyn seata_rm::BranchResource>)
-                    }
-                    #[cfg(not(feature = "xa"))]
-                    {
-                        Err(seata_db_mysql::DbError::Unsupported {
-                            feature: "XA host feature disabled",
-                        })
-                    }
-                }
-            };
-        let registration = resource
+        let registration = resources
+            .build(&source, config.transaction_mode, config.profile)
             .map_err(|_| HostError::runtime("resource_manager"))
-            .and_then(|manager| {
-                catalog
-                    .register(manager)
-                    .map_err(|_| HostError::runtime("resource_catalog"))
+            .and_then(|managers| {
+                for manager in managers {
+                    catalog
+                        .register(manager)
+                        .map_err(|_| HostError::runtime("resource_catalog"))?;
+                }
+                Ok(())
             });
         if let Err(mut error) = registration {
             drop(catalog);
@@ -174,6 +187,7 @@ impl MySqlRmHost {
             config.transaction_mode,
             config.at_permissions,
             config.xa_permissions,
+            tcc_context,
         )
         .await;
         if control.is_closed() {

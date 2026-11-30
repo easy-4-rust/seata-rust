@@ -9,9 +9,12 @@ repository.workspace = true
 publish = false
 
 [features]
+tcc = ["dep:seata-tcc", "dep:seata-protocol", "seata-db-mysql/tcc"]
 xa = ["seata-db-mysql/xa"]
 
 [dependencies]
+seata-tcc = { path = "../../crates/seata_tcc", optional = true }
+seata-protocol = { path = "../../crates/seata_protocol", optional = true }
 seata-client = { path = "../../crates/seata_client", features = ["config", "tls"] }
 seata-at = { path = "../../crates/seata_at" }
 seata-db-mysql = { path = "../../crates/seata_db_mysql" }
@@ -27,4 +30,6 @@ tracing.workspace = true
 workspace = true
 
 [dev-dependencies]
+seata-datasource = { path = "../../crates/seata_datasource" }
+seata-tm = { path = "../../crates/seata_tm" }
 sqlx = { version = "=0.8.6", default-features = false, features = ["mysql", "runtime-tokio"] }

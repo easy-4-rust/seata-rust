@@ -23,6 +23,14 @@ pub struct MySqlDataSource {
     phase_one_metrics: crate::MySqlPhaseOneMetricsSampler,
 }
 impl MySqlDataSource {
+    /// 参数为是否要求动态上下文表；在原期限内只读核对 TCC Fence/可选上下文及原数据库绑定。
+    /// 不调用业务动作、不报告或提交；失败/取消及成功退出均回滚并退休原连接。
+    /// 对应 Java: TCCResource 初始化职责；Rust 宿主部署健康扩展。
+    #[cfg(feature = "tcc")]
+    pub async fn verify_tcc_binding(&self, context_reporting: bool) -> Result<(), DbError> {
+        crate::mysql_tcc_binding_probe::MySqlTccBindingProbe::verify(self, context_reporting).await
+    }
+
     /// 参数为显式 JDBC 配置及业务清单；只准备固定 DML 检查权限并验证 AT 元数据，整体回滚。
     /// 不执行准备的业务语句、不登记分支或写入 Undo；失败/取消关闭租约，调用受原操作期限约束。
     /// 对应 Java: 无直接对象；Rust 独立 RM 宿主的显式部署健康扩展。

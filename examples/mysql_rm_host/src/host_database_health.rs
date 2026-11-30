@@ -22,14 +22,33 @@ impl HostDatabaseHealth {
         mode: HostTransactionMode,
         access: Option<(MySqlAtAccessPlan, Duration)>,
         xa_access: Option<Duration>,
+        tcc_context: Option<bool>,
     ) -> Self {
         let dependency = ReadinessDependency::new();
-        Self::check(&source, profile, mode, &access, xa_access, &dependency).await;
+        Self::check(
+            &source,
+            profile,
+            mode,
+            &access,
+            xa_access,
+            tcc_context,
+            &dependency,
+        )
+        .await;
         let state = dependency.clone();
         let worker = tokio::spawn(async move {
             loop {
                 sleep(Duration::from_secs(1)).await;
-                Self::check(&source, profile, mode, &access, xa_access, &state).await;
+                Self::check(
+                    &source,
+                    profile,
+                    mode,
+                    &access,
+                    xa_access,
+                    tcc_context,
+                    &state,
+                )
+                .await;
             }
         });
         Self {
@@ -44,6 +63,7 @@ impl HostDatabaseHealth {
         mode: HostTransactionMode,
         access: &Option<(MySqlAtAccessPlan, Duration)>,
         xa_access: Option<Duration>,
+        tcc_context: Option<bool>,
         state: &ReadinessDependency,
     ) {
         let duration = access
@@ -59,7 +79,7 @@ impl HostDatabaseHealth {
                 (HostTransactionMode::Xa, _, _) if xa_access.is_some() => {
                     Self::verify_xa_access(source, xa_access.unwrap_or(duration)).await
                 }
-                _ => Self::verify_binding(source, profile, mode).await,
+                _ => Self::verify_binding(source, profile, mode, tcc_context).await,
             }
         };
         let started = tokio::time::Instant::now();
@@ -75,6 +95,7 @@ impl HostDatabaseHealth {
         source: &MySqlDataSource,
         profile: Option<MySqlJdbcProfile>,
         mode: HostTransactionMode,
+        tcc_context: Option<bool>,
     ) -> Result<(), seata_db_mysql::DbError> {
         match mode {
             HostTransactionMode::At => match profile {
@@ -83,6 +104,22 @@ impl HostDatabaseHealth {
                     reason: "AT host requires JDBC profile",
                 }),
             },
+            HostTransactionMode::Tcc => {
+                #[cfg(feature = "tcc")]
+                {
+                    let required = tcc_context.ok_or(seata_db_mysql::DbError::Invalid {
+                        reason: "TCC business binding schema required",
+                    })?;
+                    source.verify_tcc_binding(required).await
+                }
+                #[cfg(not(feature = "tcc"))]
+                {
+                    let _ = tcc_context;
+                    Err(seata_db_mysql::DbError::Unsupported {
+                        feature: "TCC host feature disabled",
+                    })
+                }
+            }
             HostTransactionMode::Xa => {
                 #[cfg(feature = "xa")]
                 {

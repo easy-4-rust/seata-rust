@@ -28,3 +28,27 @@ Windows Ctrl-C/Ctrl-Break 与 Unix SIGINT/SIGTERM 请求有序停止：先撤销
 受控父进程可显式传入 `--stdin-shutdown` 后发送 `shutdown\n`、CRLF 或关闭 stdin；其他行拒绝。默认不读取 stdin。业务 Pending 保留，停止不重发业务全局结束。需要结构化日志及显式轮转时按[日志轮转指南](../../docs/phase-2/mysql-rm-host-log-rotation-guide.md)配置，轮转目录与分支日志分别管理。
 
 Windows 双 Rust 与原 TC 运行证据按[宿主契约](../../docs/phase-1/mysql-rm-host-contract.md)验收。Linux 已有[原 TC 强杀/重启](../../docs/phase-2/evidence/linux-rm-host-recovery/README.md)、[数据库 TLS](../../docs/phase-2/evidence/linux-rm-host-database-tls/README.md)、[分离授权及撤权恢复](../../docs/phase-2/evidence/linux-rm-host-privileges/README.md)和[日志轮转](../../docs/phase-2/evidence/linux-host-log-rotation/README.md)的选定现场；各包的平台、工具链和范围以原记录为准。这些不替代完整生产部署、全部写入器封闭、证书生命周期、长期负载及 WP07 总验收。
+
+## 显式嵌入 TCC 业务动作
+
+启用 `tcc` feature 后，应用可通过 `HostConfig::load_tcc`、`HostTccAction` 和 `MySqlRmHost::start_tcc` 绑定真实业务实现。默认命令行和 `HostConfig::load` 会拒绝 TCC 配置；TCC 需要应用提供动作对象，不能仅凭 JSON 启动。程序化入口沿用正常宿主的登记、分支日志、关闭控制与认证探针。
+
+配置设置 `transaction_mode: "tcc"`，省略 `database.jdbc_profile`、`at_permissions` 和 `xa_permissions`，数据库连接池至少两个槽。提前部署 019 Fence；任一动作启用 `with_context_reporting()` 时，还须部署 020 上下文表。宿主只核对结构，不创建或自动迁移表，也不调用 Try 检查业务权限。
+
+下面的 `static_action` 和 `reporting_action` 是应用已实现的真实 `Arc<dyn TccBusinessAction>`，`args` 来自正常显式配置参数：
+
+```rust
+let config = HostConfig::load_tcc(&args)?;
+let actions = vec![
+    HostTccAction::new("reserve_order".into(), static_action)?,
+    HostTccAction::new("reserve_inventory".into(), reporting_action)?
+        .with_context_reporting(),
+];
+let host = MySqlRmHost::start_tcc(config, actions).await?;
+// 应用等待其正常停止事件后，完成资源关闭。
+host.shutdown().await?;
+```
+
+动作集合为 1–16 个，名字按 UTF-8 字节计最多 512；精确名称不得为空、重复或包含广告分隔符逗号。每个动作的 Try/Confirm/Cancel 使用传入的 `TccTransaction` 执行业务 DML，不自行打开连接或提交事务。静态与上下文报告模式、动作名、实现语义、数据库和日志归属须与原登记保持一致；不得清空终态 Fence 以允许迟到 Try。
+
+周期 readiness 同样核对 019/必要的 020；结构损坏或检查超时会失去就绪，恢复后可重新就绪。TCC 不输出 AT 专用 Undo/阶段一指标。见 [TCC 宿主契约](../../docs/phase-4/mysql-rm-host-tcc-contract.md)、[部署检查证据](../../docs/phase-4/evidence/mysql-rm-host-tcc-binding/README.md)和[原 TC 运行证据](../../docs/phase-4/evidence/mysql-rm-host-tcc-runtime/README.md)。Linux 及完整生产门禁仍待验证。

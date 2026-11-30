@@ -9,4 +9,6 @@ pub enum HostTransactionMode {
     At,
     /// 原生 XA 两阶段资源，必须显式启用宿主 xa 功能。
     Xa,
+    /// 显式绑定真实业务动作的 TCC 模式，只由嵌入式 TCC 启动入口接收。
+    Tcc,
 }

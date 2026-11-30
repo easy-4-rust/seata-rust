@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[正常 TCC 宿主显式业务绑定](docs/phase-4/evidence/mysql-rm-host-tcc-runtime/README.md)：新增有界真实动作集合、专用配置加载与启动入口，复用正式 Fence/上下文协议、日志和关闭控制；默认 CLI 明确拒绝无业务对象的 TCC 配置。Windows 双 Rust 原 TC 八笔全局事务、十六分支、四次 Pending 强杀接管及三十二次 schema readiness 切换通过；十一项重算摘要的语义篡改拒绝。[部署检查](docs/phase-4/evidence/mysql-rm-host-tcc-binding/README.md)另核对六类结构损坏、真实取消/超时退休、六十二个只读探测会话及十四项证据反例。双版全功能工作区各 977 passed / 458 ignored，相关严格 Clippy 与默认宿主各 19 passed / 3 ignored 通过。早期夹具失败保留；Linux TCC、AT/XA 实际事务回归、最小授权/TLS/负载和完整 WP05/WP07/Phase4、Phase5–7 保持开放。
+
 [MySQL 数值及 NULLIF 表达式](docs/phase-2/evidence/mysql-numeric-functions/README.md)新增有界 CEIL/CEILING/FLOOR/SIGN/ROUND/TRUNCATE/NULLIF 的 SET/WHERE 支持。双 Rust 原 TC 64 笔提交/补偿、原 Java Druid/JDBC/Undo 对照通过；各 941 passed / 281 ignored、双平台四包严格检查及 GNU 28 项通过，八个源码反例和八项证据反例拒绝。默认有变化 COMMIT、完整 SQL/写入器及全计划门禁继续开放。
 
 [单层派生 COUNT 逗号分页](docs/phase-2/evidence/rbatis-derived-pagination/README.md)已补齐：保留派生结果集的内层窗口，正确重排原 offset/count 占位符，字符串中的括号/关键词不参与词法匹配。双 Rust 原 TC 十二笔事务中的四十八次模板调用、Windows/隔离基线/GNU 各十次数据库测试通过，十八项编译源码反例和八项证据反例拒绝。完整默认工作区各 937 passed / 281 ignored、双平台严格检查与搬迁 SDK 四配置通过；SDK 数据库事务数为零。新 TC 夹具工作目录使用 E 盘，原 D 盘现场保留。未改普通 COUNT 边界、依赖、默认 COMMIT 或 Undo/SHA 格式；完整模板/插件、GNU 原 TC、WP05–07 及后续全计划继续。

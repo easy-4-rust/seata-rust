@@ -36,6 +36,15 @@ pub struct HostConfig {
 impl HostConfig {
     /// 参数为已解析绝对文档路径；返回完全静态校验资产，错误仅带固定阶段。
     pub fn load(args: &HostArguments) -> Result<Self, HostError> {
+        Self::load_inner(args, false)
+    }
+    /// 参数为部署文档路径；返回仅允许程序化 TCC 绑定的静态配置，不访问数据库/TC 或日志。
+    /// 不证明业务对象已经安装；必须交给 start_tcc 或 start_tcc_controlled。
+    #[cfg(feature = "tcc")]
+    pub fn load_tcc(args: &HostArguments) -> Result<Self, HostError> {
+        Self::load_inner(args, true)
+    }
+    fn load_inner(args: &HostArguments, allow_tcc: bool) -> Result<Self, HostError> {
         let client = ClientConfig::from_json(&read_bounded(&args.client_config)?)
             .map_err(|_| HostError::config("client_document"))?;
         if !client.rm_enabled() {
@@ -45,6 +54,25 @@ impl HostConfig {
             .map_err(|_| HostError::config("host_document"))?;
         if settings.schema_version != 1 {
             return Err(HostError::config("host_schema"));
+        }
+        if settings.transaction_mode == crate::HostTransactionMode::Tcc {
+            if !cfg!(feature = "tcc") {
+                return Err(HostError::config("transaction_mode"));
+            }
+            if !allow_tcc {
+                return Err(HostError::config("tcc_embedding_required"));
+            }
+            if settings.database.maximum_connections < 2 {
+                return Err(HostError::config("database_configuration"));
+            }
+            if settings.database.jdbc_profile.is_some()
+                || settings.at_permissions.is_some()
+                || settings.xa_permissions.is_some()
+            {
+                return Err(HostError::config("tcc_cross_mode_configuration"));
+            }
+        } else if allow_tcc {
+            return Err(HostError::config("transaction_mode"));
         }
         if settings.transaction_mode == crate::HostTransactionMode::Xa && !cfg!(feature = "xa") {
             return Err(HostError::config("transaction_mode"));
@@ -100,7 +128,7 @@ impl HostConfig {
                 )
                 .ok_or_else(|| HostError::config("jdbc_profile"))?,
             ),
-            crate::HostTransactionMode::Xa => None,
+            crate::HostTransactionMode::Xa | crate::HostTransactionMode::Tcc => None,
         };
         let journal_path = settings.journal.path;
         if !journal_path.is_absolute() || !journal_path.parent().is_some_and(Path::is_dir) {
