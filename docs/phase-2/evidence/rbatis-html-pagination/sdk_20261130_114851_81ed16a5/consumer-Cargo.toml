@@ -1,0 +1,41 @@
+[package]
+name = "seata-sdk-consumer"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[workspace]
+resolver = "2"
+
+[features]
+default = []
+borrowed_connection = ["seata-orm-seaorm/borrowed_connection"]
+experimental_changed_commit = ["seata-db-mysql/experimental_changed_commit", "seata-orm-rbatis/experimental_changed_commit", "seata-orm-seaorm/experimental_changed_commit"]
+
+config = ["seata-client/config"]
+tls = ["seata-client/tls", "seata-db-mysql/transport_tls"]
+xa = ["seata-db-mysql/xa"]
+tcc = ["seata-db-mysql/tcc"]
+application_signals = ["seata-tm/application_signals"]
+
+axum = ["dep:seata-axum"]
+[dependencies]
+seata-client = { path = "../sdk/crates/seata_client" }
+seata-tm = { path = "../sdk/crates/seata_tm" }
+seata-db-mysql = { path = "../sdk/crates/seata_db_mysql" }
+seata-orm-rbatis = { path = "../sdk/crates/seata_orm_rbatis" }
+seata-orm-seaorm = { path = "../sdk/crates/seata_orm_seaorm" }
+seata-axum = { path = "../sdk/crates/seata_axum", optional = true }
+rbatis = "=4.9.11"
+rbs = "=4.8.4"
+sea-orm = { version = "=1.1.19", default-features = false }
+tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros"] }
+
+[patch.crates-io]
+"rbatis" = { path = "../sdk/third_party/rbatis" }
+"rbatis-macro-driver" = { path = "../sdk/third_party/rbatis_macro_driver" }
+"rbdc" = { path = "../sdk/third_party/rbdc" }
+"scraper" = { path = "../sdk/third_party/scraper" }
+"sqlx-mysql" = { path = "../sdk/third_party/sqlx_mysql" }
+"time" = { path = "../sdk/third_party/time" }

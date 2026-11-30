@@ -1,0 +1,2275 @@
+[
+  {
+    "label": "1.99.0-baseline-build",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--manifest-path",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\Cargo.toml",
+      "--offline",
+      "-p",
+      "seata-orm-rbatis",
+      "--test",
+      "live_page_sequence",
+      "--test",
+      "live_native_pagination",
+      "--test",
+      "live_html_pagination",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-baseline-build",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--manifest-path",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\Cargo.toml",
+      "--offline",
+      "-p",
+      "seata-orm-rbatis",
+      "--test",
+      "live_page_sequence",
+      "--test",
+      "live_native_pagination",
+      "--test",
+      "live_html_pagination",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "create-mysql",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "seata-sequence-20261130-113855-11cd48e9",
+      "--label",
+      "seata.fixture.owner=20261130_113855_11cd48e9",
+      "--mount",
+      "type=bind,source=E:/codex-builds/seata-page-sequence-20261130_113855_11cd48e9/mysql,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:54796:3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=page_sequence_fixture",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "start-mysql",
+    "argv": [
+      "docker",
+      "start",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "ready-mysql",
+    "argv": [
+      "docker",
+      "exec",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-ppage_sequence_fixture",
+      "--wait=60",
+      "ping"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-native-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_345f43967c55"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-native",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.99.0-baseline-live_native_pagination.exe",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-native-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_345f43967c55.orm_page_items"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-sequence-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_ddb5fc203f91"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-sequence",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.99.0-baseline-live_page_sequence.exe",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-sequence-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_ddb5fc203f91.orm_page_sequence"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-html-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_f6386c76efdb"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-html",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.99.0-baseline-live_html_pagination.exe",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-html-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_f6386c76efdb.orm_html_pages"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-native-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_900e79410ea3"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-native",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.85.0-baseline-live_native_pagination.exe",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-native-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_900e79410ea3.orm_page_items"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-sequence-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_31371c290de5"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-sequence",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.85.0-baseline-live_page_sequence.exe",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-sequence-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_31371c290de5.orm_page_sequence"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-html-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_d4fb7f3a0616"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-html",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.85.0-baseline-live_html_pagination.exe",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-html-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_d4fb7f3a0616.orm_html_pages"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-isolated-baseline-build",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--manifest-path",
+      "E:\\codex-builds\\seata-page-sequence-20261130_113855_11cd48e9\\Cargo.toml",
+      "--offline",
+      "-p",
+      "seata-orm-rbatis",
+      "--test",
+      "live_page_sequence",
+      "--test",
+      "live_native_pagination",
+      "--test",
+      "live_html_pagination",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-isolated-live_native_pagination-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_83318e6667e6"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-isolated-live_native_pagination",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.99.0-isolated-baseline-live_native_pagination.exe",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-isolated-live_native_pagination-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_83318e6667e6.orm_page_items"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-isolated-live_html_pagination-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_243d118bb44d"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-isolated-live_html_pagination",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.99.0-isolated-baseline-live_html_pagination.exe",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-isolated-live_html_pagination-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_243d118bb44d.orm_html_pages"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-isolated-live_page_sequence-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_15ebef4724c8"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-isolated-live_page_sequence",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.99.0-isolated-baseline-live_page_sequence.exe",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-isolated-live_page_sequence-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_15ebef4724c8.orm_page_sequence"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-reuse_sequence-build",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--manifest-path",
+      "E:\\codex-builds\\seata-page-sequence-20261130_113855_11cd48e9\\Cargo.toml",
+      "--offline",
+      "-p",
+      "seata-orm-rbatis",
+      "--test",
+      "live_page_sequence",
+      "--test",
+      "live_native_pagination",
+      "--test",
+      "live_html_pagination",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-reuse_sequence-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_a9fa23f7eb38"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-reuse_sequence",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.99.0-reuse_sequence.exe",
+      "--ignored",
+      "--nocapture",
+      "native_page_macro_uses_original_at_transaction",
+      "--exact"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 101
+  },
+  {
+    "label": "1.99.0-reuse_sequence-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_a9fa23f7eb38.orm_page_items"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-revive_rejected-build",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--manifest-path",
+      "E:\\codex-builds\\seata-page-sequence-20261130_113855_11cd48e9\\Cargo.toml",
+      "--offline",
+      "-p",
+      "seata-orm-rbatis",
+      "--test",
+      "live_page_sequence",
+      "--test",
+      "live_native_pagination",
+      "--test",
+      "live_html_pagination",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-revive_rejected-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_58126e574db7"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-revive_rejected",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.99.0-revive_rejected.exe",
+      "--ignored",
+      "--nocapture",
+      "overlapping_pages_cannot_revive_a_rejected_sequence",
+      "--exact"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 101
+  },
+  {
+    "label": "1.99.0-revive_rejected-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_58126e574db7.orm_page_sequence"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-skip_bounds-build",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--manifest-path",
+      "E:\\codex-builds\\seata-page-sequence-20261130_113855_11cd48e9\\Cargo.toml",
+      "--offline",
+      "-p",
+      "seata-orm-rbatis",
+      "--test",
+      "live_page_sequence",
+      "--test",
+      "live_native_pagination",
+      "--test",
+      "live_html_pagination",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-skip_bounds-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_2a165a38bc4f"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-skip_bounds",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.99.0-skip_bounds.exe",
+      "--ignored",
+      "--nocapture",
+      "native_page_macro_uses_original_at_transaction",
+      "--exact"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 101
+  },
+  {
+    "label": "1.99.0-skip_bounds-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_2a165a38bc4f.orm_page_items"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-allow_extra_interceptor-build",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--manifest-path",
+      "E:\\codex-builds\\seata-page-sequence-20261130_113855_11cd48e9\\Cargo.toml",
+      "--offline",
+      "-p",
+      "seata-orm-rbatis",
+      "--test",
+      "live_page_sequence",
+      "--test",
+      "live_native_pagination",
+      "--test",
+      "live_html_pagination",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-allow_extra_interceptor-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_ae626941f59c"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-allow_extra_interceptor",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.99.0-allow_extra_interceptor.exe",
+      "--ignored",
+      "--nocapture",
+      "native_page_macro_uses_original_at_transaction",
+      "--exact"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 101
+  },
+  {
+    "label": "1.99.0-allow_extra_interceptor-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_ae626941f59c.orm_page_items"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-isolated-baseline-build",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--manifest-path",
+      "E:\\codex-builds\\seata-page-sequence-20261130_113855_11cd48e9\\Cargo.toml",
+      "--offline",
+      "-p",
+      "seata-orm-rbatis",
+      "--test",
+      "live_page_sequence",
+      "--test",
+      "live_native_pagination",
+      "--test",
+      "live_html_pagination",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-isolated-live_page_sequence-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_beee4127e742"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-isolated-live_page_sequence",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.85.0-isolated-baseline-live_page_sequence.exe",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-isolated-live_page_sequence-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_beee4127e742.orm_page_sequence"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-isolated-live_native_pagination-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_73da8c8e6b56"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-isolated-live_native_pagination",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.85.0-isolated-baseline-live_native_pagination.exe",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-isolated-live_native_pagination-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_73da8c8e6b56.orm_page_items"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-isolated-live_html_pagination-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_bea44dd7bc2e"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-isolated-live_html_pagination",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.85.0-isolated-baseline-live_html_pagination.exe",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-isolated-live_html_pagination-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_bea44dd7bc2e.orm_html_pages"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-reuse_sequence-build",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--manifest-path",
+      "E:\\codex-builds\\seata-page-sequence-20261130_113855_11cd48e9\\Cargo.toml",
+      "--offline",
+      "-p",
+      "seata-orm-rbatis",
+      "--test",
+      "live_page_sequence",
+      "--test",
+      "live_native_pagination",
+      "--test",
+      "live_html_pagination",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-reuse_sequence-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_c6a4e855d2c1"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-reuse_sequence",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.85.0-reuse_sequence.exe",
+      "--ignored",
+      "--nocapture",
+      "native_page_macro_uses_original_at_transaction",
+      "--exact"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 101
+  },
+  {
+    "label": "1.85.0-reuse_sequence-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_c6a4e855d2c1.orm_page_items"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-revive_rejected-build",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--manifest-path",
+      "E:\\codex-builds\\seata-page-sequence-20261130_113855_11cd48e9\\Cargo.toml",
+      "--offline",
+      "-p",
+      "seata-orm-rbatis",
+      "--test",
+      "live_page_sequence",
+      "--test",
+      "live_native_pagination",
+      "--test",
+      "live_html_pagination",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-revive_rejected-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_2ddfa90e7f27"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-revive_rejected",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.85.0-revive_rejected.exe",
+      "--ignored",
+      "--nocapture",
+      "overlapping_pages_cannot_revive_a_rejected_sequence",
+      "--exact"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 101
+  },
+  {
+    "label": "1.85.0-revive_rejected-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_2ddfa90e7f27.orm_page_sequence"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-skip_bounds-build",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--manifest-path",
+      "E:\\codex-builds\\seata-page-sequence-20261130_113855_11cd48e9\\Cargo.toml",
+      "--offline",
+      "-p",
+      "seata-orm-rbatis",
+      "--test",
+      "live_page_sequence",
+      "--test",
+      "live_native_pagination",
+      "--test",
+      "live_html_pagination",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-skip_bounds-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_38470593918b"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-skip_bounds",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.85.0-skip_bounds.exe",
+      "--ignored",
+      "--nocapture",
+      "native_page_macro_uses_original_at_transaction",
+      "--exact"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 101
+  },
+  {
+    "label": "1.85.0-skip_bounds-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_38470593918b.orm_page_items"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-allow_extra_interceptor-build",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--manifest-path",
+      "E:\\codex-builds\\seata-page-sequence-20261130_113855_11cd48e9\\Cargo.toml",
+      "--offline",
+      "-p",
+      "seata-orm-rbatis",
+      "--test",
+      "live_page_sequence",
+      "--test",
+      "live_native_pagination",
+      "--test",
+      "live_html_pagination",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-allow_extra_interceptor-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_2c6b2a25475a"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-allow_extra_interceptor",
+    "argv": [
+      "D:\\Temp\\seata-page-controls-20261130_113855_11cd48e9\\1.85.0-allow_extra_interceptor.exe",
+      "--ignored",
+      "--nocapture",
+      "native_page_macro_uses_original_at_transaction",
+      "--exact"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 101
+  },
+  {
+    "label": "1.85.0-allow_extra_interceptor-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_2c6b2a25475a.orm_page_items"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_native_pagination-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_4aaf5f73e0af"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_native_pagination-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "page-gnu-199-live-native-pagination-20261130-113855-11cd48e9",
+      "--label",
+      "seata.page-sequence=20261130_113855_11cd48e9",
+      "--network",
+      "container:00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "--read-only",
+      "--pids-limit",
+      "128",
+      "--memory",
+      "512m",
+      "--mount",
+      "type=bind,source=E:/codex-builds/seata-page-sequence-20261130_113855_11cd48e9/1.99.0-GNU-live_native_pagination-binary,target=/b,readonly",
+      "--mount",
+      "type=bind,source=E:/workspaces/workspace-github-easy-4-rust/seata-rust-phase09-validation/docs/phase-2/evidence/rbatis-html-pagination/compatibility_20261130_113855_11cd48e9/1.99.0-GNU-live_native_pagination-witness,target=/w",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=p_4aaf5f73e0af",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=page_sequence_fixture",
+      "-e",
+      "SEATA_RBATIS_PAGE_SEQUENCE_OUT=/w",
+      "-e",
+      "SEATA_HTML_PAGE_OUT=/w",
+      "--entrypoint",
+      "/b/test-native",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_native_pagination-initial",
+    "argv": [
+      "docker",
+      "inspect",
+      "67e8b857dee03c79cfbc92cb41f696e39d7a397d9a7764c7927d4c5a87a07f26"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_native_pagination-start",
+    "argv": [
+      "docker",
+      "start",
+      "67e8b857dee03c79cfbc92cb41f696e39d7a397d9a7764c7927d4c5a87a07f26"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_native_pagination-wait",
+    "argv": [
+      "docker",
+      "wait",
+      "67e8b857dee03c79cfbc92cb41f696e39d7a397d9a7764c7927d4c5a87a07f26"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_native_pagination-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "67e8b857dee03c79cfbc92cb41f696e39d7a397d9a7764c7927d4c5a87a07f26"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_native_pagination-stopped",
+    "argv": [
+      "docker",
+      "inspect",
+      "67e8b857dee03c79cfbc92cb41f696e39d7a397d9a7764c7927d4c5a87a07f26"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_native_pagination-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_4aaf5f73e0af.orm_page_items"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_page_sequence-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_c8ff30e2440f"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_page_sequence-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "page-gnu-199-live-page-sequence-20261130-113855-11cd48e9",
+      "--label",
+      "seata.page-sequence=20261130_113855_11cd48e9",
+      "--network",
+      "container:00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "--read-only",
+      "--pids-limit",
+      "128",
+      "--memory",
+      "512m",
+      "--mount",
+      "type=bind,source=E:/codex-builds/seata-page-sequence-20261130_113855_11cd48e9/1.99.0-GNU-live_page_sequence-binary,target=/b,readonly",
+      "--mount",
+      "type=bind,source=E:/workspaces/workspace-github-easy-4-rust/seata-rust-phase09-validation/docs/phase-2/evidence/rbatis-html-pagination/compatibility_20261130_113855_11cd48e9/1.99.0-GNU-live_page_sequence-witness,target=/w",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=p_c8ff30e2440f",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=page_sequence_fixture",
+      "-e",
+      "SEATA_RBATIS_PAGE_SEQUENCE_OUT=/w",
+      "-e",
+      "SEATA_HTML_PAGE_OUT=/w",
+      "--entrypoint",
+      "/b/test-native",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_page_sequence-initial",
+    "argv": [
+      "docker",
+      "inspect",
+      "2d5c4236dfd301335d7228cf5e233dc4812278de07ac46464a69e98b1c48bd26"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_page_sequence-start",
+    "argv": [
+      "docker",
+      "start",
+      "2d5c4236dfd301335d7228cf5e233dc4812278de07ac46464a69e98b1c48bd26"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_page_sequence-wait",
+    "argv": [
+      "docker",
+      "wait",
+      "2d5c4236dfd301335d7228cf5e233dc4812278de07ac46464a69e98b1c48bd26"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_page_sequence-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "2d5c4236dfd301335d7228cf5e233dc4812278de07ac46464a69e98b1c48bd26"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_page_sequence-stopped",
+    "argv": [
+      "docker",
+      "inspect",
+      "2d5c4236dfd301335d7228cf5e233dc4812278de07ac46464a69e98b1c48bd26"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_page_sequence-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_c8ff30e2440f.orm_page_sequence"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_html_pagination-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_0d927650688c"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_html_pagination-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "page-gnu-199-live-html-pagination-20261130-113855-11cd48e9",
+      "--label",
+      "seata.page-sequence=20261130_113855_11cd48e9",
+      "--network",
+      "container:00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "--read-only",
+      "--pids-limit",
+      "128",
+      "--memory",
+      "512m",
+      "--mount",
+      "type=bind,source=E:/codex-builds/seata-page-sequence-20261130_113855_11cd48e9/1.99.0-GNU-live_html_pagination-binary,target=/b,readonly",
+      "--mount",
+      "type=bind,source=E:/workspaces/workspace-github-easy-4-rust/seata-rust-phase09-validation/docs/phase-2/evidence/rbatis-html-pagination/compatibility_20261130_113855_11cd48e9/1.99.0-GNU-live_html_pagination-witness,target=/w",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=p_0d927650688c",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=page_sequence_fixture",
+      "-e",
+      "SEATA_RBATIS_PAGE_SEQUENCE_OUT=/w",
+      "-e",
+      "SEATA_HTML_PAGE_OUT=/w",
+      "--entrypoint",
+      "/b/test-native",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_html_pagination-initial",
+    "argv": [
+      "docker",
+      "inspect",
+      "59ff75f173170ce91a51fcf72daa478ebfeccb2c36c2adc45d8980b97c661982"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_html_pagination-start",
+    "argv": [
+      "docker",
+      "start",
+      "59ff75f173170ce91a51fcf72daa478ebfeccb2c36c2adc45d8980b97c661982"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_html_pagination-wait",
+    "argv": [
+      "docker",
+      "wait",
+      "59ff75f173170ce91a51fcf72daa478ebfeccb2c36c2adc45d8980b97c661982"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_html_pagination-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "59ff75f173170ce91a51fcf72daa478ebfeccb2c36c2adc45d8980b97c661982"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_html_pagination-stopped",
+    "argv": [
+      "docker",
+      "inspect",
+      "59ff75f173170ce91a51fcf72daa478ebfeccb2c36c2adc45d8980b97c661982"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.99.0-GNU-live_html_pagination-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_0d927650688c.orm_html_pages"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_native_pagination-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_babd08ad2f8f"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_native_pagination-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "page-gnu-185-live-native-pagination-20261130-113855-11cd48e9",
+      "--label",
+      "seata.page-sequence=20261130_113855_11cd48e9",
+      "--network",
+      "container:00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "--read-only",
+      "--pids-limit",
+      "128",
+      "--memory",
+      "512m",
+      "--mount",
+      "type=bind,source=E:/codex-builds/seata-page-sequence-20261130_113855_11cd48e9/1.85.0-GNU-live_native_pagination-binary,target=/b,readonly",
+      "--mount",
+      "type=bind,source=E:/workspaces/workspace-github-easy-4-rust/seata-rust-phase09-validation/docs/phase-2/evidence/rbatis-html-pagination/compatibility_20261130_113855_11cd48e9/1.85.0-GNU-live_native_pagination-witness,target=/w",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=p_babd08ad2f8f",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=page_sequence_fixture",
+      "-e",
+      "SEATA_RBATIS_PAGE_SEQUENCE_OUT=/w",
+      "-e",
+      "SEATA_HTML_PAGE_OUT=/w",
+      "--entrypoint",
+      "/b/test-native",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_native_pagination-initial",
+    "argv": [
+      "docker",
+      "inspect",
+      "2568e93ca21da0dd8d922bbb9d7bc68c7a4f5e7bfb3f45ccf31468ee07f757b6"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_native_pagination-start",
+    "argv": [
+      "docker",
+      "start",
+      "2568e93ca21da0dd8d922bbb9d7bc68c7a4f5e7bfb3f45ccf31468ee07f757b6"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_native_pagination-wait",
+    "argv": [
+      "docker",
+      "wait",
+      "2568e93ca21da0dd8d922bbb9d7bc68c7a4f5e7bfb3f45ccf31468ee07f757b6"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_native_pagination-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "2568e93ca21da0dd8d922bbb9d7bc68c7a4f5e7bfb3f45ccf31468ee07f757b6"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_native_pagination-stopped",
+    "argv": [
+      "docker",
+      "inspect",
+      "2568e93ca21da0dd8d922bbb9d7bc68c7a4f5e7bfb3f45ccf31468ee07f757b6"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_native_pagination-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_babd08ad2f8f.orm_page_items"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_page_sequence-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_01a36dd4cf23"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_page_sequence-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "page-gnu-185-live-page-sequence-20261130-113855-11cd48e9",
+      "--label",
+      "seata.page-sequence=20261130_113855_11cd48e9",
+      "--network",
+      "container:00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "--read-only",
+      "--pids-limit",
+      "128",
+      "--memory",
+      "512m",
+      "--mount",
+      "type=bind,source=E:/codex-builds/seata-page-sequence-20261130_113855_11cd48e9/1.85.0-GNU-live_page_sequence-binary,target=/b,readonly",
+      "--mount",
+      "type=bind,source=E:/workspaces/workspace-github-easy-4-rust/seata-rust-phase09-validation/docs/phase-2/evidence/rbatis-html-pagination/compatibility_20261130_113855_11cd48e9/1.85.0-GNU-live_page_sequence-witness,target=/w",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=p_01a36dd4cf23",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=page_sequence_fixture",
+      "-e",
+      "SEATA_RBATIS_PAGE_SEQUENCE_OUT=/w",
+      "-e",
+      "SEATA_HTML_PAGE_OUT=/w",
+      "--entrypoint",
+      "/b/test-native",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_page_sequence-initial",
+    "argv": [
+      "docker",
+      "inspect",
+      "14d30730eef42d81913456b10a1ffe65e4acc04c48f181062f28cca60efb58aa"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_page_sequence-start",
+    "argv": [
+      "docker",
+      "start",
+      "14d30730eef42d81913456b10a1ffe65e4acc04c48f181062f28cca60efb58aa"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_page_sequence-wait",
+    "argv": [
+      "docker",
+      "wait",
+      "14d30730eef42d81913456b10a1ffe65e4acc04c48f181062f28cca60efb58aa"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_page_sequence-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "14d30730eef42d81913456b10a1ffe65e4acc04c48f181062f28cca60efb58aa"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_page_sequence-stopped",
+    "argv": [
+      "docker",
+      "inspect",
+      "14d30730eef42d81913456b10a1ffe65e4acc04c48f181062f28cca60efb58aa"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_page_sequence-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_01a36dd4cf23.orm_page_sequence"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_html_pagination-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE p_e7310cb4c791"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_html_pagination-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "page-gnu-185-live-html-pagination-20261130-113855-11cd48e9",
+      "--label",
+      "seata.page-sequence=20261130_113855_11cd48e9",
+      "--network",
+      "container:00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "--read-only",
+      "--pids-limit",
+      "128",
+      "--memory",
+      "512m",
+      "--mount",
+      "type=bind,source=E:/codex-builds/seata-page-sequence-20261130_113855_11cd48e9/1.85.0-GNU-live_html_pagination-binary,target=/b,readonly",
+      "--mount",
+      "type=bind,source=E:/workspaces/workspace-github-easy-4-rust/seata-rust-phase09-validation/docs/phase-2/evidence/rbatis-html-pagination/compatibility_20261130_113855_11cd48e9/1.85.0-GNU-live_html_pagination-witness,target=/w",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=p_e7310cb4c791",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=page_sequence_fixture",
+      "-e",
+      "SEATA_RBATIS_PAGE_SEQUENCE_OUT=/w",
+      "-e",
+      "SEATA_HTML_PAGE_OUT=/w",
+      "--entrypoint",
+      "/b/test-native",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "--ignored",
+      "--nocapture"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_html_pagination-initial",
+    "argv": [
+      "docker",
+      "inspect",
+      "2539b19b9ab70cb2b1be4609e7e1c82874c5c963e15c92783e4b7855f3221b9b"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_html_pagination-start",
+    "argv": [
+      "docker",
+      "start",
+      "2539b19b9ab70cb2b1be4609e7e1c82874c5c963e15c92783e4b7855f3221b9b"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_html_pagination-wait",
+    "argv": [
+      "docker",
+      "wait",
+      "2539b19b9ab70cb2b1be4609e7e1c82874c5c963e15c92783e4b7855f3221b9b"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_html_pagination-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "2539b19b9ab70cb2b1be4609e7e1c82874c5c963e15c92783e4b7855f3221b9b"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_html_pagination-stopped",
+    "argv": [
+      "docker",
+      "inspect",
+      "2539b19b9ab70cb2b1be4609e7e1c82874c5c963e15c92783e4b7855f3221b9b"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "1.85.0-GNU-live_html_pagination-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_sequence_fixture",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT COUNT(*) FROM p_e7310cb4c791.orm_html_pages"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-2539b19b9ab70cb2b1be4609e7e1c82874c5c963e15c92783e4b7855f3221b9b",
+    "argv": [
+      "docker",
+      "inspect",
+      "2539b19b9ab70cb2b1be4609e7e1c82874c5c963e15c92783e4b7855f3221b9b"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "remove-2539b19b9ab70cb2b1be4609e7e1c82874c5c963e15c92783e4b7855f3221b9b",
+    "argv": [
+      "docker",
+      "rm",
+      "2539b19b9ab70cb2b1be4609e7e1c82874c5c963e15c92783e4b7855f3221b9b"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-14d30730eef42d81913456b10a1ffe65e4acc04c48f181062f28cca60efb58aa",
+    "argv": [
+      "docker",
+      "inspect",
+      "14d30730eef42d81913456b10a1ffe65e4acc04c48f181062f28cca60efb58aa"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "remove-14d30730eef42d81913456b10a1ffe65e4acc04c48f181062f28cca60efb58aa",
+    "argv": [
+      "docker",
+      "rm",
+      "14d30730eef42d81913456b10a1ffe65e4acc04c48f181062f28cca60efb58aa"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-2568e93ca21da0dd8d922bbb9d7bc68c7a4f5e7bfb3f45ccf31468ee07f757b6",
+    "argv": [
+      "docker",
+      "inspect",
+      "2568e93ca21da0dd8d922bbb9d7bc68c7a4f5e7bfb3f45ccf31468ee07f757b6"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "remove-2568e93ca21da0dd8d922bbb9d7bc68c7a4f5e7bfb3f45ccf31468ee07f757b6",
+    "argv": [
+      "docker",
+      "rm",
+      "2568e93ca21da0dd8d922bbb9d7bc68c7a4f5e7bfb3f45ccf31468ee07f757b6"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-59ff75f173170ce91a51fcf72daa478ebfeccb2c36c2adc45d8980b97c661982",
+    "argv": [
+      "docker",
+      "inspect",
+      "59ff75f173170ce91a51fcf72daa478ebfeccb2c36c2adc45d8980b97c661982"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "remove-59ff75f173170ce91a51fcf72daa478ebfeccb2c36c2adc45d8980b97c661982",
+    "argv": [
+      "docker",
+      "rm",
+      "59ff75f173170ce91a51fcf72daa478ebfeccb2c36c2adc45d8980b97c661982"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-2d5c4236dfd301335d7228cf5e233dc4812278de07ac46464a69e98b1c48bd26",
+    "argv": [
+      "docker",
+      "inspect",
+      "2d5c4236dfd301335d7228cf5e233dc4812278de07ac46464a69e98b1c48bd26"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "remove-2d5c4236dfd301335d7228cf5e233dc4812278de07ac46464a69e98b1c48bd26",
+    "argv": [
+      "docker",
+      "rm",
+      "2d5c4236dfd301335d7228cf5e233dc4812278de07ac46464a69e98b1c48bd26"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-67e8b857dee03c79cfbc92cb41f696e39d7a397d9a7764c7927d4c5a87a07f26",
+    "argv": [
+      "docker",
+      "inspect",
+      "67e8b857dee03c79cfbc92cb41f696e39d7a397d9a7764c7927d4c5a87a07f26"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "remove-67e8b857dee03c79cfbc92cb41f696e39d7a397d9a7764c7927d4c5a87a07f26",
+    "argv": [
+      "docker",
+      "rm",
+      "67e8b857dee03c79cfbc92cb41f696e39d7a397d9a7764c7927d4c5a87a07f26"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-mysql-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "stop-mysql",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "15",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  },
+  {
+    "label": "remove-mysql",
+    "argv": [
+      "docker",
+      "rm",
+      "00da8080c91cad75b362eab4782784d9f6763a9e6716619a678b007f2234c740"
+    ],
+    "cwd": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+    "exit_code": 0
+  }
+]

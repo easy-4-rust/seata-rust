@@ -1,0 +1,178 @@
+[
+  {
+    "label": "create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "seata-page-20261130-112939-b86a6d5b",
+      "--label",
+      "seata.fixture.owner=20261130_112939_b86a6d5b",
+      "--mount",
+      "type=bind,source=E:/codex-builds/seata-rbatis-page-20261130_112939_b86a6d5b/mysql,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:62781:3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=page_fixture_only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start",
+    "argv": [
+      "docker",
+      "start",
+      "2172c7c8592e97bb32cfc0ada9a08653589e771ed7a724e676fc5a0b4373167c"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "ready",
+    "argv": [
+      "docker",
+      "exec",
+      "2172c7c8592e97bb32cfc0ada9a08653589e771ed7a724e676fc5a0b4373167c",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-ppage_fixture_only",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_fixture_only",
+      "2172c7c8592e97bb32cfc0ada9a08653589e771ed7a724e676fc5a0b4373167c",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE page_199"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-native",
+    "argv": [
+      "E:\\codex-builds\\seata-rbatis-page-20261130_112939_b86a6d5b\\pagination-199.exe",
+      "native_html_and_manual_templates_share_the_original_transaction",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_fixture_only",
+      "2172c7c8592e97bb32cfc0ada9a08653589e771ed7a724e676fc5a0b4373167c",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT id,note FROM page_199.orm_html_pages ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_fixture_only",
+      "2172c7c8592e97bb32cfc0ada9a08653589e771ed7a724e676fc5a0b4373167c",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE page_185"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-native",
+    "argv": [
+      "E:\\codex-builds\\seata-rbatis-page-20261130_112939_b86a6d5b\\pagination-185.exe",
+      "native_html_and_manual_templates_share_the_original_transaction",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_fixture_only",
+      "2172c7c8592e97bb32cfc0ada9a08653589e771ed7a724e676fc5a0b4373167c",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT id,note FROM page_185.orm_html_pages ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-owner",
+    "argv": [
+      "docker",
+      "inspect",
+      "2172c7c8592e97bb32cfc0ada9a08653589e771ed7a724e676fc5a0b4373167c"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "stop",
+    "argv": [
+      "docker",
+      "stop",
+      "--time=15",
+      "2172c7c8592e97bb32cfc0ada9a08653589e771ed7a724e676fc5a0b4373167c"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "remove-owned-container",
+    "argv": [
+      "docker",
+      "rm",
+      "2172c7c8592e97bb32cfc0ada9a08653589e771ed7a724e676fc5a0b4373167c"
+    ],
+    "exit_code": 0
+  }
+]

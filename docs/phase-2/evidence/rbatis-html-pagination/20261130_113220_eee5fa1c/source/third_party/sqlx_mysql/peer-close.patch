@@ -1,0 +1,74 @@
+diff --git a/third_party/sqlx_mysql/src/connection/establish.rs b/third_party/sqlx_mysql/src/connection/establish.rs
+index 85a9d84f9..31e9cc394 100644
+--- a/third_party/sqlx_mysql/src/connection/establish.rs
++++ b/third_party/sqlx_mysql/src/connection/establish.rs
+@@ -30,6 +30,7 @@ impl MySqlConnection {
+                 status_flags: Default::default(),
+                 cache_statement: StatementCache::new(options.statement_cache_capacity),
+                 log_settings: options.log_settings.clone(),
++                peer_eof_close: false,
+             }),
+         })
+     }
+diff --git a/third_party/sqlx_mysql/src/connection/mod.rs b/third_party/sqlx_mysql/src/connection/mod.rs
+index 0a2f5fb83..2d2e56511 100644
+--- a/third_party/sqlx_mysql/src/connection/mod.rs
++++ b/third_party/sqlx_mysql/src/connection/mod.rs
+@@ -42,9 +42,42 @@ pub(crate) struct MySqlConnectionInner {
+     cache_statement: StatementCache<(u32, MySqlStatementMetadata)>,
+ 
+     log_settings: LogSettings,
++    // 仅由自有连接显式开启；上游默认及不确定/活动关闭路径保留。
++    peer_eof_close: bool,
+ }
+ 
+ impl MySqlConnection {
++    /// 为当前物理会话启用正常空闲关闭的对端 EOF 策略；无参数、无返回值。
++    /// 对应 Java: 无直接对象；Rust 自有池资源关闭扩展，不改变业务或未知提交分类。
++    pub fn enable_peer_eof_close(&mut self) {
++        self.inner.peer_eof_close = true;
++    }
++
++    /// 排空原结果、发送原 COM_QUIT 并等待对端 EOF 后关闭；拒绝驱动已知仍在事务中的连接。
++    /// 无参数；返回关闭结果，不证明任何业务提交。对应 Java: Connection 关闭职责的 Rust 维护扩展。
++    /// 本方法不设置额外期限；调用方必须沿用其绝对期限，取消 Future 不表示关闭成功。
++    /// 原默认 close/close_hard 行为保留，不把任意网络错误视为正常 EOF。
++    pub async fn close_with_peer_eof(mut self) -> Result<(), Error> {
++        if self.in_transaction() || self.inner.transaction_depth != 0 {
++            return Err(Error::protocol(
++                "peer EOF close requires an idle connection",
++            ));
++        }
++        // fetch_optional 可以在第一行后返回，保留原 EOF；排空时不发新查询、不重建会话。
++        self.inner.stream.wait_until_ready().await?;
++        self.inner.stream.send_packet(Quit).await?;
++        // 要求读到零个应用字节的 EOF；read_buffered(1) 不可能将非空前缀当作完整 EOF。
++        match self.inner.stream.read_buffered(1).await {
++            Err(Error::Io(error)) if error.kind() == std::io::ErrorKind::UnexpectedEof => {
++                // 对端已经关闭，不再写 TLS close_notify 或再发协议包。
++                drop(self);
++                Ok(())
++            }
++            Err(error) => Err(error),
++            Ok(_) => Err(Error::protocol("unexpected data after COM_QUIT")),
++        }
++    }
++
+     pub(crate) fn in_transaction(&self) -> bool {
+         self.inner
+             .status_flags
+@@ -64,6 +97,14 @@ impl Connection for MySqlConnection {
+     type Options = MySqlConnectOptions;
+ 
+     fn close(mut self) -> BoxFuture<'static, Result<(), Error>> {
++        if self.inner.peer_eof_close
++            && !self.in_transaction()
++            && self.inner.transaction_depth == 0
++            && self.inner.stream.waiting.is_empty()
++            && self.inner.stream.write_buffer().is_empty()
++        {
++            return Box::pin(self.close_with_peer_eof());
++        }
+         Box::pin(async move {
+             self.inner.stream.send_packet(Quit).await?;
+             self.inner.stream.shutdown().await?;

@@ -1,0 +1,13 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -50,6 +50,10 @@
+ pub use type_info::MySqlTypeInfo;
+ pub use value::{MySqlValue, MySqlValueFormat, MySqlValueRef};
+ 
++/// Seata 维护认证配置的兼容性版本；供 SDK 构建门禁使用，不是来源签名。
++/// 对应 Java: 无直接对象；Rust SQLx 维护副本的显式集成标识。
++pub const SEATA_AUTH_PROFILE_VERSION: u32 = 1;
++
+ /// An alias for [`Pool`][crate::pool::Pool], specialized for MySQL.
+ pub type MySqlPool = crate::pool::Pool<MySql>;
+ 

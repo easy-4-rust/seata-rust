@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[rbatis HTML 与手写分页模板](phase-2/evidence/rbatis-html-pagination/README.md)：原 HTML Page 自动分页、HTML/Python 手写 COUNT(1)/LIMIT offset,count 已通过密封 AST 等价计划接入；保留普通 SELECT/COUNT 的旧边界，参数换序、统计前预算与字面量谓词通过验证。两版真实原 TC 十二笔事务中执行三十六次未提交事务模板读取，原 Undo/SHA/锁/回调通过；Windows 原工作区、隔离副本与 GNU 数据库测试各八次通过，十六项编译源码反例和八项证据反例拒绝。完整默认工作区各 935 passed / 280 ignored、双平台严格检查及搬迁 SDK 四配置通过；SDK 不计数据库事务。未新增依赖或放开默认 COMMIT，完整模板/插件、GNU 原 TC 联试、WP05–07 与后续全计划继续开放。
+
 [rbatis 分页并发与 GNU 验收](phase-2/evidence/rbatis-native-pagination/SEQUENCE.md)：两版 Windows 在独立 MySQL 观察者确认真实元数据锁等待后重叠调用，第二次立即拒绝，解锁后首次完成也不能恢复已拒绝序列，原事务仍可读/回滚。原工作区、隔离副本和 GNU 的数据库测试各六项通过，八个编译故障程序及八项重算摘要证据反例拒绝；受影响 crate 各 8 passed / 5 ignored，双平台严格检查通过。生产 Rust/依赖未改，前次十二笔原 TC 证据重核，本次没有新增 TC 事务。完整 HTML/自定义模板/插件、GNU 原 TC 全链路及完整 WP05–07/后续计划继续开放。
 
 [rbatis 原生分页首期链路](phase-2/evidence/rbatis-native-pagination/README.md)：两版真实 MySQL 已复现旧宏缺少 PageIntercept；新增一次性拥有原执行器的分页视图，原 SQL/绑定和插件重写后均经正式准入。两版组件验证第二页/总数、RR、无统计、零匹配、非法预算、插件/写入/复用拒绝、未轮询及真实取消；原 Java TC 提交/补偿共 12 笔、原 Undo/SHA/锁/回调与四项证据反例通过。默认工作区各 928 passed / 277 ignored、两版严格检查和搬迁 SDK 四配置通过；SDK 仅检验新类型/上下文，不计数据库事务。并发分页专项、编译源码反例、GNU 与完整 HTML/模板/插件继续，默认 COMMIT 和全计划门禁保持开放。
