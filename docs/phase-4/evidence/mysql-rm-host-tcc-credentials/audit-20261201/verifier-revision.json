@@ -1,0 +1,15 @@
+{
+  "reason": "Refusal tests exit in roughly 0.1 seconds before initial Docker inspect; Pid zero is an exited process, not absence of execution",
+  "runtime_rerun": false,
+  "proof": [
+    "successful exact docker start command",
+    "same container/image and nonzero start timestamp",
+    "real finish timestamp and exit code",
+    "one actual Rust startup refusal test passed",
+    "original Pending and physical state preserved"
+  ],
+  "targeted_controls": [
+    "container-never-started",
+    "failed-container-start"
+  ]
+}

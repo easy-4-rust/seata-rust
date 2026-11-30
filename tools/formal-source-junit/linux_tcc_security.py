@@ -2,6 +2,7 @@
 import json
 import hashlib
 import secrets
+import re
 import shutil
 import socket
 import time
@@ -17,14 +18,22 @@ class LinuxTccSecurity(LinuxMySqlTls):
         self.material=work/'mysql-server-tls'
         self.client_material=work/'tcc-client-tls';self.refusal_material=work/'tcc-refusal-tls'
         self.passwords={user:secrets.token_hex(24) for user in [*TccSecurityGrants.USERS,'tcc_tc']}
+        self.active_passwords=self.passwords.copy();self.rotated_secrets={}
         self.save(out/'credential-bindings.json',dict(identities={user:hashlib.sha256(value.encode()).hexdigest() for user,value in self.passwords.items()},evidence_redacted=True))
+
+    def remember_rotated_password(self,user,password):
+        if user not in ['tcc_rm_one','tcc_rm_two'] or not re.fullmatch('[a-f0-9]{48}',password) or password in self.passwords.values() or password in self.rotated_secrets:
+            raise ValueError('Invalid or reused rotated role credential')
+        self.rotated_secrets[password]='['+user+'-rotated-password]'
 
     def redact(self,text):
         for user,password in self.passwords.items():text=text.replace(password,'['+user+'-password]')
+        for password,label in self.rotated_secrets.items():text=text.replace(password,label)
         return text
 
     def redact_bytes(self,raw):
         for user,password in self.passwords.items():raw=raw.replace(password.encode(),('['+user+'-password]').encode())
+        for password,label in self.rotated_secrets.items():raw=raw.replace(password.encode(),label.encode())
         return raw
 
     def prepare(self):

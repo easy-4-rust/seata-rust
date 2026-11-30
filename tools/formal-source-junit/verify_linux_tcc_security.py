@@ -26,6 +26,9 @@ def verify(out,full=True):
     need(accounts=={'tcc_metadata':['%','','Y'],'tcc_tc':['%','ANY','N'],**{user:['%','X509','N'] for user in USERS}},'Actual locked/X509 database accounts differ')
     credentials=load(out/'credential-bindings.json');hashes=set(credentials['identities'].values())
     need(credentials['evidence_redacted'] is True and set(credentials['identities'])==set(USERS+['tcc_tc']) and len(hashes)==4 and all(re.fullmatch('[a-f0-9]{64}',h) for h in hashes),'Separate role credential bindings missing')
+    if result.get('credential_rotation'):
+        for p in out.glob('*/credential-generations.json'):
+            for row in load(p).values():hashes.add(row['new'])
     # 随机口令为 48 位十六进制；公开哈希支持不保留明文值的独立泄漏检查。
     def private_absent(raw):
         for candidate in re.findall(rb'(?<![a-fA-F0-9])[a-f0-9]{48}(?![a-fA-F0-9])',raw):
@@ -98,7 +101,7 @@ def verify(out,full=True):
                 need(tc and all(r[1]=='tcc_tc' and r[2]=='TLSv1.3' and r[3] not in ['','NULL'] for r in tc),'Original TC database TLS not observed')
                 for name,user in [('host-container-started.json','tcc_rm_one')]+([('recovered-container-started.json','tcc_rm_two')] if mode=='recover' else []):
                     state=load(case/name);env=state['Config']['Env']
-                    need('SEATA_MYSQL_PASSWORD=['+user+'-password]' in env and not any(v.startswith('SEATA_TCC_WRITER_PASSWORD=') for v in env),'RM process received another role credential')
+                    need('SEATA_MYSQL_PASSWORD=['+user+('-rotated' if result.get('credential_rotation') and name=='recovered-container-started.json' else '')+'-password]' in env and not any(v.startswith('SEATA_TCC_WRITER_PASSWORD=') for v in env),'RM process received another role credential')
                     mount=next(m for m in state['Mounts'] if m['Destination']=='/seata-tls')
                     folder=Path(mount['Source']);need(not mount['RW'] and {p.name for p in folder.iterdir()}=={'ca.pem','client.pem','client.key.pem'},'Business process received server TLS private material')
     return dict(totals,permission_probes=permission_checks,permission_denials=denials,credential_refusals=credential_denials,tls_refusals=refusals,full_security_gate=False)

@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[TCC 数据库双口令轮换与原分支接管](docs/phase-4/evidence/mysql-rm-host-tcc-credentials/README.md)：双 GNU、delayed/immediate 共 16 笔原 TC 事务、32 分支、8 次强杀接管通过；96 次新建 TLS 认证含 32 次旧/新口令拒绝，8 次退役旧口令启动保持原 Pending 和物理状态，新口令完成原分支。X509/插件/窄授权四阶段核对，28 项重算摘要反例和三项脱敏测试通过。59 条 TC 批准连接、20 个 TC/20 个数据库 TLS 拒绝场景复核通过；897 个生产 Rust/Cargo 文件不变，168 个容器清理复查为空。快速拒绝进程的验收观察修订未重跑事务；Windows 宿主/功能测试、完整工作区和 AT/XA 本轮未重跑，合格组 6 项 Windows 证书导出测试实际通过。证书生命周期、保留、负载、完整生产及全部计划继续开放。
+
 [TCC TC mTLS 与报告故障联合验收](docs/phase-4/evidence/mysql-rm-host-tcc-tc-mtls-faults/README.md)：双 Rust GNU、delayed/immediate × 丢失/取消/明确拒绝六组共 24 笔事务、48 分支、24 次报告、12 次强杀接管通过；16 份原成功响应丢弃、8 次取消与 8 份原 FailedStore(18) 独立核验。91 条批准连接、60 个 TC 拒绝场景、60 次数据库 TLS 拒绝及 156 项重算摘要反例复核通过。36 项 GNU 帧组件与 Windows 各三项帧测试、双平台相关严格检查通过，897 个生产 Rust/Cargo 文件不变；391 个容器清理复查为空。末组证据复制空间不足后仅补反例，原事务未重跑。完整工作区/AT/XA 本轮未重跑；证书生命周期、保留、长期负载、完整生产及全部计划继续开放。
 
 [TCC 正常宿主 TC mTLS 前端验收](docs/phase-4/evidence/mysql-rm-host-tcc-tc-mtls/README.md)：双 Rust GNU、delayed/immediate 的 16 笔原 TC 事务、32 分支、24 次报告和 8 次强杀接管通过测试侧车前端 TLS1.3；62 条接受连接逐一核对原生帧/证书，6 次批准 TM 重注册未重放 Begin/End，8 个接管宿主使用预批准 B。20 个 TC 拒绝场景、20 次数据库 TLS 拒绝及 40 项证据反例统一复核通过；正常进程仅挂载各自客户端材料。Windows 目标包各 22 passed / 7 ignored，相关双平台严格检查与 3 个就绪竞争回归通过。生产 Rust/Cargo 897 文件不变；另做一笔 Rust 1.99 默认 TC 明文路径提交回归。187 个容器清理复查为空，烟测/读取竞争/验收修订现场保留，已完成 delayed 八笔现场未因验收修订重跑。完整工作区和 AT/XA 本轮未重跑；TC mTLS 联合报告故障、证书生命周期/保留/负载及完整计划继续开放。
