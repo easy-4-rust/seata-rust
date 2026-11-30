@@ -1,0 +1,71 @@
+{
+  "status": "passed",
+  "controls": [
+    {
+      "control": "participant-role",
+      "file": "1.99-shared-commit/axum-request.json",
+      "key": "role",
+      "value": "Launcher",
+      "rejected": true,
+      "reason": "Axum role/header ownership differs"
+    },
+    {
+      "control": "wrong-xid",
+      "file": "1.99-shared-commit/axum-request.json",
+      "key": "xid",
+      "value": "forged",
+      "rejected": true,
+      "reason": "Axum role/header ownership differs"
+    },
+    {
+      "control": "duplicate-forward",
+      "file": "1.99-shared-commit/axum-request.json",
+      "key": "outbound_xid_values",
+      "value": 2,
+      "rejected": true,
+      "reason": "Axum role/header ownership differs"
+    },
+    {
+      "control": "inherited-deadline",
+      "file": "1.99-shared-commit/axum-request.json",
+      "key": "deadline_known",
+      "value": true,
+      "rejected": true,
+      "reason": "Axum role/header ownership differs"
+    },
+    {
+      "control": "wrong-native-pid",
+      "file": "1.99-shared-commit/axum-ready.json",
+      "key": "pid",
+      "value": 0,
+      "rejected": true,
+      "reason": "Axum native owner/start context differs"
+    },
+    {
+      "control": "outer-leak",
+      "file": "1.99-shared-commit/axum-outer.json",
+      "key": "after",
+      "value": "forged",
+      "rejected": true,
+      "reason": "Axum request/stop context leaked"
+    },
+    {
+      "control": "native-artifact-sha",
+      "file": "1.99-shared-commit/axum-command.json",
+      "key": "sha256",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "rejected": true,
+      "reason": "Axum native artifact differs"
+    },
+    {
+      "control": "replayed-request",
+      "file": "1.99-shared-commit/axum-stopped.json",
+      "key": "requests",
+      "value": 2,
+      "rejected": true,
+      "reason": "Axum request/stop context leaked"
+    }
+  ],
+  "baseline_before_and_after": true,
+  "hash_catalog_recomputed": true
+}

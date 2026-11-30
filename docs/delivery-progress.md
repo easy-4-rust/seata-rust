@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[Axum 框架与可选 SDK 接入](phase-2/evidence/java-rust-http-axum/README.md)：真实中间件限定入站 Participant 作用域，完整 HeaderMap 校验和出站身份替换/清理；默认 SDK 不引入框架。双 Rust 原 Java TC 16 笔全局事务、28 分支及四次成功 HTTP 响应丢失补偿通过；Windows 组件每版 10 项、默认工作区每版 928 passed / 276 ignored，Linux 组件共 20 项，八项编译源码反例与八项重算摘要反例通过。搬迁 SDK 四种配置实际构建运行通过，未运行数据库事务。新增依赖无告警命中，但最新完整锁扫描仍有两个既有 RustSec 项，原始失败和适用范围保留；默认有变化 COMMIT、生产安全门禁、完整 WP05–07 及后续阶段继续开放。
+
 [正常宿主显式分段轮转](phase-2/evidence/linux-host-log-rotation/README.md)：保留旧单文件模式，新增私有新目录、2–64 段留存及含临时段不超过 1 GiB 的总预算。原唯一 worker 先同步旧段、独占新建、删除本次超额段，再写完整原记录；创建/留存失败继续触发现有清理。双 Rust 的实际 Linux 文件测试 16 项及原 TC/rbatis/TLS/最小权限恢复四笔通过，247 条完整原日志与最终同步一致，52 段分别保留末三段。Windows 每版可观测性 60 passed / 5 ignored、宿主 11 passed / 2 ignored，双平台严格检查及八项证据削弱通过。远程采集、跨重启目录总留存、systemd、长期容量及完整 WP05–07/Phase 5–7 仍开放。
 
 [自有 MySQL 会话关闭修复](phase-2/evidence/mysql-metadata-peer-close/README.md)：原 QUIT 扣留对照定位提前关闭，辅助连接改动不足后扩展到显式启用的空闲自有池连接；默认、活动、未知及硬关闭路径保留。双 Rust 1.99/1.85 共 16 项真实关闭场景、四项 COMMIT ACK 丢失恢复、十二项外部编译配置通过；各 73 passed / 7 ignored、严格检查及八项组件证据反例通过。每版同进程 256 轮、8 并发，共 4096 笔原 TC 事务通过，实际活动各超过 827 秒；默认 208 笔和 120 项证据反例通过。以下旧失败记录保留历史定位范围，长期容量、完整 WP05–07 与 Phase 5–7 仍开放。

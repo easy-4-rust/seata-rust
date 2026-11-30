@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[Axum 框架与可选 SDK 接入](docs/phase-2/evidence/java-rust-http-axum/README.md)：真实中间件限定入站 Participant 作用域，完整 HeaderMap 校验和出站身份替换/清理；默认 SDK 不引入框架。双 Rust 原 Java TC 16 笔全局事务、28 分支及四次成功 HTTP 响应丢失补偿通过；Windows 组件每版 10 项、默认工作区每版 928 passed / 276 ignored，Linux 组件共 20 项，八项编译源码反例与八项重算摘要反例通过。搬迁 SDK 四种配置实际构建运行通过，未运行数据库事务。新增依赖无告警命中，但最新完整锁扫描仍有两个既有 RustSec 项，原始失败和适用范围保留；默认有变化 COMMIT、生产安全门禁、完整 WP05–07 及后续阶段继续开放。
+
 [正常宿主显式日志轮转](docs/phase-2/mysql-rm-host-log-rotation-guide.md)：新私有目录、单段预算及保留数量显式配置，复用原 worker 和同步/关闭监督。双 Rust 的 Linux 原 TC/rbatis/TLS 恢复四笔、16 项实际文件测试通过；后继宿主共产生 52 段，分别保留末三段，247 条原记录与累计同步报告一致。Windows 每版可观测性 60 passed、宿主 11 passed，双平台严格检查及八项证据反例通过。[证据与剩余边界](docs/phase-2/evidence/linux-host-log-rotation/README.md)。
 
 [自有 MySQL 会话关闭修复与持续负载](docs/phase-2/evidence/mysql-metadata-peer-close/README.md)：双 Rust 1.99/1.85 同进程各 256 轮、8 并发，共 4096 笔原 Java TC 事务通过；默认 208 笔、16 项关闭场景及四项 COMMIT ACK 丢失恢复通过。仅显式启用的空闲自有连接采用对端流 EOF 关闭，保留默认/活动/未知路径及原 Java Undo、SHA 原子事务。rbatis 已集成在 `seata-orm-rbatis`；完整生产及后续阶段仍开放。

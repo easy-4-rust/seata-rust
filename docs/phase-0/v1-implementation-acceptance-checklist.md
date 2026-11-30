@@ -1,5 +1,7 @@
 # Seata-Rust V1 — Implementation Acceptance Checklist and Dependency Plan
 
+[Axum 框架与可选 SDK 接入](../phase-2/evidence/java-rust-http-axum/README.md)：真实中间件限定入站 Participant 作用域，完整 HeaderMap 校验和出站身份替换/清理；默认 SDK 不引入框架。双 Rust 原 Java TC 16 笔全局事务、28 分支及四次成功 HTTP 响应丢失补偿通过；Windows 组件每版 10 项、默认工作区每版 928 passed / 276 ignored，Linux 组件共 20 项，八项编译源码反例与八项重算摘要反例通过。搬迁 SDK 四种配置实际构建运行通过，未运行数据库事务。新增依赖无告警命中，但最新完整锁扫描仍有两个既有 RustSec 项，原始失败和适用范围保留；默认有变化 COMMIT、生产安全门禁、完整 WP05–07 及后续阶段继续开放。
+
 [显式日志轮转](../phase-2/evidence/linux-host-log-rotation/README.md)：正常宿主已增加新目录、有限段数与预算，旧单文件默认保持。双版本 Linux 原 TC 四笔恢复与 16 项实际文件测试、Windows 每版 60/11 项可观测性/宿主测试及双平台严格检查通过；247 条原日志、52 段、最终末三段留存和八项重算摘要反例核验通过。仅关闭本增量的轮转/单进程留存项；跨重启总留存、远程采集、系统配额、systemd 和完整 WP07/后续阶段继续开放。
 
 [自有 MySQL 会话关闭与持续负载](../phase-2/evidence/mysql-metadata-peer-close/README.md)：显式启用的空闲自有连接等待原 COM_QUIT 的对端流 EOF，默认、活动、未知和硬关闭路径保留。双 Rust 16 项组件场景及四项 ACK 丢失恢复通过；同进程每版 256 轮、8 并发共 4096 笔原 TC 事务及默认 208 笔通过。各版实际事务活动超过 827 秒；组件八项与默认 120 项证据削弱拒绝。上次失败现场保留，不关闭长期容量、完整 WP05–07 或后续阶段。

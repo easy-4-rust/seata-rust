@@ -455,6 +455,8 @@ AT 优先，是因为它能充分验证数据库代理、事务传播、Undo Log
 
 2026-11-30 HTTP 传播增量：正式 TM 的 `HttpXidPropagation` 已提供原 Java TX_XID 的入站 Participant 作用域与出站替换/清理，见[接入说明](../phase-2/http-xid-propagation-guide.md)及[固定原拦截器双向 HTTP 证据](../phase-2/evidence/http-xid-propagation/README.md)。新增[HTTP 与双方数据库串联](../phase-2/evidence/java-rust-http-global/README.md)已在双版本完成 16 笔原全局事务、28 个真实分支；Java 仅从 HTTP 接收身份，四次完整成功响应丢失后原 TC 补偿双方。框架自动中间件、认证/TLS、完整写入器与生产部署仍保持独立门禁，不据此勾选全部 V1 DoD。
 
+2026-11-30 Axum 增量：[正式可选中间件](../phase-2/axum-http-propagation-guide.md)及[原 TC/搬迁 SDK 验收](../phase-2/evidence/java-rust-http-axum/README.md)已补齐选定框架的 handler Future 作用域、完整 HeaderMap 和失败原子出站。双版本 Windows 原 TC 16 笔、28 分支，GNU 组件 20 项，搬迁 SDK 四种配置通过；不据此关闭其他框架、认证/TLS 策略、生产安全扫描或完整 V1 DoD。
+
 ### 5.3 第一版核心 Crates
 
 不要沿用 RSeata 现有模块名称和依赖关系，重新规划 Cargo Workspace：
