@@ -34,6 +34,20 @@ async fn main() -> Result<(), Box<dyn Error>> {
                 headers,
                 vec![("TX_XID".to_owned(), b"consumer:9007199254740993".to_vec())]
             );
+            #[cfg(feature = "axum")]
+            {
+                let mut typed = Default::default();
+                assert!(seata_axum::HttpXidHeaders::inject(&mut typed).is_ok());
+                let participant = seata_axum::HttpXidHeaders::extract(&typed).ok().flatten();
+                assert_eq!(
+                    participant.map(|v| (v.xid().as_str().to_owned(), v.role())),
+                    Some((
+                        "consumer:9007199254740993".to_owned(),
+                        GlobalTransactionRole::Participant
+                    ))
+                );
+                println!("SDK_CONSUMER_AXUM_HEADERS_OK");
+            }
         },
     )
     .await?;

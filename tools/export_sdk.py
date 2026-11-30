@@ -23,11 +23,13 @@ def plain(root,path):
         cursor=cursor.parent
     need(path.is_file(),'Expected regular source/member')
 
-def app_manifest(patches):
+def app_manifest(patches,axum=False):
     lines=['[package]','name = "seata-sdk-consumer"','version = "0.0.0"','edition = "2021"','rust-version = "1.85"','publish = false','','[workspace]','resolver = "2"','','[features]','default = []','borrowed_connection = ["seata-orm-seaorm/borrowed_connection"]','experimental_changed_commit = ["seata-db-mysql/experimental_changed_commit", "seata-orm-rbatis/experimental_changed_commit", "seata-orm-seaorm/experimental_changed_commit"]','','[dependencies]']
     for name in REQUIRED:lines.append(name.replace('_','-')+' = { path = "../sdk/crates/'+name+'" }')
+    if axum:lines.append('seata-axum = { path = "../sdk/crates/seata_axum", optional = true }')
     feature_at=lines.index('[dependencies]')
     lines[feature_at:feature_at]=['config = ["seata-client/config"]','tls = ["seata-client/tls", "seata-db-mysql/transport_tls"]','xa = ["seata-db-mysql/xa"]','tcc = ["seata-db-mysql/tcc"]','application_signals = ["seata-tm/application_signals"]','']
+    if axum:lines.insert(lines.index('[dependencies]'),'axum = ["dep:seata-axum"]')
     lines += ['rbatis = "=4.9.11"','rbs = "=4.8.4"','sea-orm = { version = "=1.1.19", default-features = false }','tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros"] }','','[patch.crates-io]']
     for name,path in sorted(patches.items()):lines.append(json.dumps(name)+' = { path = '+json.dumps('../sdk/'+path)+' }')
     return ('\n'.join(lines)+'\n').encode()
@@ -55,7 +57,7 @@ def export(root,output):
         path=root/name;plain(root,path);plan['sdk/'+name]=(path.read_bytes(),int(mode,8))
     for name in ['Cargo.toml','Cargo.lock','LICENSE',*[p+'/Cargo.toml' for p in roots]]:need('sdk/'+name in plan,'Required tracked source is missing: '+name)
     template=ROOT/'tools/sdk_consumer/main.rs';plain(ROOT,template)
-    plan['app/Cargo.toml']=(app_manifest(patches),0o100644);plan['app/Cargo.lock']=(plan['sdk/Cargo.lock'][0],0o100644);plan['app/src/main.rs']=(template.read_bytes(),0o100644)
+    plan['app/Cargo.toml']=(app_manifest(patches,'crates/seata_axum' in members),0o100644);plan['app/Cargo.lock']=(plan['sdk/Cargo.lock'][0],0o100644);plan['app/src/main.rs']=(template.read_bytes(),0o100644)
     plan['verify_bundle.py']=(Path(__file__).read_bytes(),0o100644)
     guide='''# Explicit Seata SDK consumer bundle
 
@@ -69,6 +71,8 @@ from the SDK version seed. Review and retain app/Cargo.lock, then use
 `cargo +1.85.0 run --offline --locked`. Optional `borrowed_connection` enables the
 original SeaORM connection trait. `experimental_changed_commit` stays off by default
 and remains experimental. Do not infer production transaction admission from build success.
+Optional `axum`, when present, uses the packaged HTTP propagation adapter; the default
+graph does not enable it. Authentication, TLS and server budgets remain application policy.
 
 The default executable checks scoped context and original ORM trait compatibility.
 Only explicit SEATA_CONSUMER_MYSQL_PORT/USER/PASSWORD/DATABASE enable its loopback

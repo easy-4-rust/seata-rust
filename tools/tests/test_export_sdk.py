@@ -8,6 +8,13 @@ spec=importlib.util.spec_from_file_location('export_sdk',REPO/'tools/export_sdk.
 sdk=importlib.util.module_from_spec(spec);spec.loader.exec_module(sdk)
 
 class ExportSdkTests(unittest.TestCase):
+    def test_axum_adapter_is_optional_and_excluded_from_default_features(self):
+        import tomllib
+        out=self.export();manifest=tomllib.loads((out/'app/Cargo.toml').read_text())
+        self.assertEqual(manifest['features']['default'],[])
+        self.assertEqual(manifest['features']['axum'],['dep:seata-axum'])
+        self.assertEqual(manifest['dependencies']['seata-axum'],dict(path='../sdk/crates/seata_axum',optional=True))
+
     def setUp(self):
         base=REPO.parent/'.seata-export-tests';base.mkdir(exist_ok=True)
         self.temp=tempfile.TemporaryDirectory(dir=base);self.work=Path(self.temp.name);self.root=self.work/'source';self.root.mkdir()

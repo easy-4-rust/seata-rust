@@ -115,12 +115,15 @@ def verify_http(out,observations):
         result=json.loads((folder/'http-result.json').read_bytes());need(result==dict(connections=1,field_translation=False,lose_response=mode=='response_lost',errors=[]),'HTTP request retried or recorder failed')
         events=json.loads((folder/'http-events.json').read_bytes());need([e['event'] for e in events]==['connected','request_forwarded','response_received','response_released'],'HTTP original response lifecycle differs')
         need([e['sequence'] for e in events]==[1,2,3,4] and [e['monotonic_ns'] for e in events]==sorted(e['monotonic_ns'] for e in events),'HTTP event ordering differs')
-        need(events[0]['client_pid']==rp and events[0]['server_pid']==jp and events[0]['proxy_pid'] not in [rp,jp] and events[0]['owner_api']=='GetExtendedTcpTable/TCP_TABLE_OWNER_PID_ALL','HTTP actual actor ownership differs')
+        axum=json.loads((out/'result.json').read_bytes()).get('axum',False)
+        server_pid=json.loads((folder/'axum-command.json').read_bytes())['pid'] if axum else jp
+        need(events[0]['client_pid']==rp and events[0]['server_pid']==server_pid and events[0]['proxy_pid'] not in [rp,jp,server_pid] and events[0]['owner_api']=='GetExtendedTcpTable/TCP_TABLE_OWNER_PID_ALL','HTTP actual actor ownership differs')
         need(events[1]['bytes']==len(raw) and events[1]['sha256']==hashlib.sha256(raw).hexdigest() and events[2]['bytes']==len(response) and events[2]['sha256']==hashlib.sha256(response).hexdigest(),'HTTP original bytes/SHA differ')
         boundary=json.loads((folder/'held-boundary.json').read_bytes());need(events[2]['sequence']<=boundary['http_sequence']<events[3]['sequence'],'HTTP response escaped independent held-state observation')
         observed=json.loads((folder/'http-observation.json').read_bytes());need(observed==dict(xid=xid,pid=rp,outcome='unknown' if mode=='response_lost' else 'received',end_operation='commit' if mode=='commit' else 'rollback',requests=1),'HTTP unknown outcome/global decision differs')
         delivered=(folder/'rust-http-response.http').read_bytes()
         need(delivered==(b'' if mode=='response_lost' else response) and events[3]['delivered_bytes']==len(delivered) and events[3]['fault']==('lose_completed_response' if mode=='response_lost' else None),'Original HTTP response loss differs')
+        if axum:verify_axum(out,folder,row)
         commands=json.loads((out/'commands.json').read_bytes())
         for name in ['TransactionPropagationInterceptor','HandlerInterceptorAdapter','XidResource']:
             relative='extensions/rpc/seata-http/src/main/java/org/apache/seata/integration/http/'+name+'.java'
@@ -129,6 +132,30 @@ def verify_http(out,observations):
         load=(folder/'java-class-load.log').read_text(encoding='utf-8').splitlines()
         for symbol in ['org.apache.seata.integration.http.TransactionPropagationInterceptor','org.apache.seata.integration.http.XidResource']:
             need(any(' '+symbol+' source: ' in line and classes.as_posix() in line.replace('file:/D:','D:') for line in load),'Original HTTP interceptor class origin absent')
+
+
+def verify_axum(out,folder,row):
+    load=lambda p:json.loads(p.read_bytes())
+    command=load(folder/'axum-command.json');pid=command['pid'];xid=row['rust']['xid']
+    ready=load(folder/'axum-ready.json');java_ready=load(folder/'java-http-ready.json');request=load(folder/'axum-request.json')
+    need(pid not in [row['rust']['pid'],row['java']['pid']] and ready['pid']==pid and ready['context'] is None,'Axum native owner/start context differs')
+    need(command['argv'][1:]==['owned_axum_java_relay','--ignored','--exact','--nocapture'],'Axum executed test differs')
+    binaries=load(out/'axum-binaries.json');binary=binaries[row['version']]
+    need(command['argv'][0]==binary['path'] and command['sha256']==sha(Path(binary['path']))==binary['sha256'],'Axum native artifact differs')
+    need(request['pid']==pid and request['xid']==xid and request['role']=='Participant' and not request['deadline_known'] and request['requests']==request['outbound_xid_values']==1,'Axum role/header ownership differs')
+    tcp=load(folder/'axum-native-tcp.json');front=[r for r in tcp['axum'] if r['LocalPort']==ready['port'] and r['State']==5]
+    back=[r for r in tcp['axum'] if r['LocalPort']==request['upstream_local_port'] and r['RemotePort']==java_ready['port'] and r['State']==5]
+    java=[r for r in tcp['java'] if r['LocalPort']==java_ready['port'] and r['RemotePort']==request['upstream_local_port'] and r['State']==5]
+    need(len(front)==len(back)==len(java)==1 and back[0]['OwningProcess']==front[0]['OwningProcess']==pid and java[0]['OwningProcess']==row['java']['pid'],'Original Axum/Java kernel sockets differ')
+    need(all(r['LocalAddress']==r['RemoteAddress']=='127.0.0.1' for r in front+back+java),'Axum fixture socket route differs')
+    forwarded=(folder/'axum-java-request.http').read_bytes();head,body=forwarded.split(b'\r\n\r\n',1)
+    identities=[line.split(b':',1)[1].removeprefix(b' ') for line in head.split(b'\r\n')[1:] if line.split(b':',1)[0].lower()==b'tx_xid']
+    need(head.startswith(b'POST /participant HTTP/1.1\r\n') and body==b'' and identities==[xid.encode()] and b'stale:' not in forwarded,'Typed Axum forwarding changed original identity')
+    response=(folder/'axum-java-response.http').read_bytes();need(response.split(b'\r\n\r\n',1)[1]==(folder/'java-phase.json').read_bytes(),'Axum did not forward original Java business body')
+    outer=load(folder/'axum-outer.json');stopped=load(folder/'axum-stopped.json')
+    need(outer==dict(pid=pid,before=None,after=None) and stopped==dict(pid=pid,requests=1,context=None),'Axum request/stop context leaked')
+    need(b'test result: ok. 1 passed; 0 failed;' in (folder/'axum-stdout.log').read_bytes(),'Axum original native process did not pass')
+    need((folder/'axum-forward-release').read_bytes()==b'original front/back sockets observed','Axum forwarding bypassed kernel barrier')
 
 
 if __name__=='__main__':
