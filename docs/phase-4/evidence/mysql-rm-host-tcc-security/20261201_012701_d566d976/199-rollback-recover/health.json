@@ -1,0 +1,78 @@
+{
+  "kernel_pid": 6952,
+  "checks": [
+    {
+      "stage": "initial",
+      "observations": [
+        {
+          "status": 200,
+          "body": "ready\n"
+        }
+      ]
+    },
+    {
+      "stage": "fence-damaged",
+      "observations": [
+        {
+          "status": 200,
+          "body": "ready\n"
+        },
+        {
+          "status": 200,
+          "body": "ready\n"
+        },
+        {
+          "status": 503,
+          "body": "not ready\n"
+        }
+      ]
+    },
+    {
+      "stage": "fence-restored",
+      "observations": [
+        {
+          "status": 503,
+          "body": "not ready\n"
+        },
+        {
+          "status": 503,
+          "body": "not ready\n"
+        },
+        {
+          "status": 200,
+          "body": "ready\n"
+        }
+      ]
+    },
+    {
+      "stage": "context-damaged",
+      "observations": [
+        {
+          "status": 200,
+          "body": "ready\n"
+        },
+        {
+          "status": 503,
+          "body": "not ready\n"
+        }
+      ]
+    },
+    {
+      "stage": "context-restored",
+      "observations": [
+        {
+          "status": 503,
+          "body": "not ready\n"
+        },
+        {
+          "status": 503,
+          "body": "not ready\n"
+        },
+        {
+          "status": 200,
+          "body": "ready\n"
+        }
+      ]
+    }
+  ]
+}

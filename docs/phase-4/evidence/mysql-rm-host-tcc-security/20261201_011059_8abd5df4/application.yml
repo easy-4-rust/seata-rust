@@ -1,0 +1,30 @@
+spring:
+  main:
+    web-application-type: none
+logging:
+  file:
+    path: /runtime/logs
+seata:
+  config:
+    type: file
+  registry:
+    type: file
+  server:
+    service-port: 8091
+    enable-check-auth: false
+    retry-dead-threshold: 1000
+  store:
+    mode: db
+    session:
+      mode: db
+    lock:
+      mode: db
+    db:
+      datasource: druid
+      db-type: mysql
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://127.0.0.1:3306/admission?useSSL=true&sslMode=VERIFY_IDENTITY&trustCertificateKeyStoreType=PKCS12&trustCertificateKeyStoreUrl=file:/runtime/mysql-tls/trust.p12&trustCertificateKeyStorePassword=seata-mysql-fixture-only&allowPublicKeyRetrieval=true
+      user: tcc_tc
+      password: seata-mysql-fixture-only
+      min-conn: 1
+      max-conn: 4

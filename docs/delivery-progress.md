@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[TCC 分离授权与 MySQL TLS](phase-4/evidence/mysql-rm-host-tcc-security/README.md)：双 Rust GNU、delayed/immediate 共 16 笔事务、32 分支、24 次报告和 8 次强杀接管通过。324 项权限探测含 216 项拒绝、8 次跨角色口令拒绝、20 次 TLS 启动拒绝及 18 项语义反例通过，实际业务账号/TLS 会话来源独立核对。新增写入器/RM 授权模板与部署说明；生产 Rust/Cargo 897 文件不变。Windows 目标包各 22 passed / 6 ignored，相关双平台严格检查通过；101 个跟踪容器清理复查为零。控制器空间不足现场保留，仅失败前置的 immediate 组独立恢复。联合报告故障、安全总门禁、负载及全计划继续开放；完整工作区和 AT/XA 本轮未重跑。
+
 [原 TC 报告存储失败的明确拒绝](phase-4/evidence/mysql-rm-host-tcc-report-reject/README.md)：双 Rust GNU、delayed/immediate 共八笔回滚、十六分支、八份真实 FailedStore(18) 响应与四次强杀接管通过。独立 TC 账号临时撤销 branch_table UPDATE，MySQL 1142 与恢复权限均实测；代理只等待原请求，不伪造拒绝。Rust 保留原回执并返回 DefiniteRejected，未确认 Try 不提交；本地尝试版本为 9、TC 原参数为 7，正常宿主按已知原版本完成空回滚。十二项语义反例拒绝，Windows 目标包各 22 passed / 5 ignored，相关严格检查通过。生产 Rust/Cargo 897 文件不变，66 个容器清理复查为零。TCC 应用权限/TLS/负载、完整数据库故障及后续计划继续开放；完整工作区和 AT/XA 本轮未重跑。
 
 [TCC 立即/延迟报告丢失与取消完整矩阵](phase-4/evidence/mysql-rm-host-tcc-report-faults/README.md)：双 Rust GNU、原 Java TC/MySQL 的四组共 16 笔回滚、32 分支、16 份原成功响应丢弃、8 次等待取消和 8 次强杀接管通过。取消前保留正式回执，独立确认原响应持有及业务连接退休；未确认 Try 不提交，immediate 不执行第二次报告/final。24 项重算摘要语义反例拒绝，Windows 目标包各 22 passed / 5 ignored，双平台相关严格检查通过。生产 Rust/Cargo 897 文件不变，102 个容器清理复查为零。末组证据复制空间不足后未重跑事务，独立补核通过且中断现场保留。明确拒绝、权限/TLS/负载及完整后续计划继续开放；完整工作区和 AT/XA 本轮未重跑。

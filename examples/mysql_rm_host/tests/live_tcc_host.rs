@@ -71,7 +71,7 @@ async fn original_tc_two_action_producer() {
         .as_deref()
         .is_none_or(|value| matches!(value, "immediate" | "delayed")));
     assert_eq!(std::env::var("SEATA_MYSQL_DATABASE").unwrap(), "admission");
-    let (mut admin, source, unused) = fixture::seed().await;
+    let (mut admin, mut source, unused) = fixture::seed().await;
     drop(unused);
     sqlx::raw_sql("DROP TABLE IF EXISTS seata_rs_tcc_context_v1")
         .execute(&mut admin)
@@ -83,6 +83,21 @@ async fn original_tc_two_action_producer() {
     .execute(&mut admin)
     .await
     .unwrap();
+    if let Ok(user) = std::env::var("SEATA_TCC_WRITER_USER") {
+        save(
+            "schema-ready.json",
+            serde_json::json!({"pid":std::process::id()}),
+        );
+        marker("grants-ready").await;
+        source.close().await.unwrap();
+        source = seata_db_mysql::MySqlDataSource::connect(fixture::owned_mysql::options_for_user(
+            None,
+            user,
+            std::env::var("SEATA_TCC_WRITER_PASSWORD").unwrap(),
+        ))
+        .await
+        .unwrap();
+    }
     let managers = NAMES
         .into_iter()
         .enumerate()
@@ -356,4 +371,46 @@ async fn serve_normal_tcc_host() {
         &format!("{role}-stopped.json"),
         serde_json::json!({"pid":std::process::id(),"shutdown_completed":true}),
     );
+}
+
+#[tokio::test]
+#[ignore = "requires owned TLS server and external TC-contact trap"]
+async fn tcc_database_tls_refusal_precedes_tc_and_journal() {
+    let HostCommand::Run(args) = HostCommand::parse([
+        "--client-config".into(),
+        out().join("client.json").into_os_string(),
+        "--host-config".into(),
+        out().join("host.json").into_os_string(),
+    ])
+    .unwrap() else {
+        panic!("explicit documents required")
+    };
+    let config = HostConfig::load_tcc(&args).unwrap();
+    let actions = NAMES
+        .into_iter()
+        .enumerate()
+        .map(|(index, name)| {
+            let binding = HostTccAction::new(name.into(), action(index, None)).unwrap();
+            if index == 1 {
+                binding.with_context_reporting()
+            } else {
+                binding
+            }
+        })
+        .collect();
+    let error = match MySqlRmHost::start_tcc(config, actions).await {
+        Ok(host) => {
+            host.shutdown().await.unwrap();
+            panic!("invalid TLS settings started TCC host")
+        }
+        Err(error) => error,
+    };
+    let diagnostic = error.diagnostic();
+    assert_eq!(
+        diagnostic,
+        serde_json::json!({"schema_version":1,"event":"error","stage":"database_connect","exit_code":1,
+        "client_cleanup_failed":false,"database_cleanup_failed":false,"metrics_cleanup_failed":false})
+    );
+    assert!(!out().join("host.log").exists());
+    save("tls-refusal.json", diagnostic);
 }
