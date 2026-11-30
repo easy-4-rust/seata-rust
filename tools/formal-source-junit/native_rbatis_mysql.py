@@ -13,12 +13,14 @@ DATA = ROOT / 'crates/seata_orm_rbatis/tests/data/entity_cases.json'
 NATIVE = 'native::original_java_tc_executes_rbatis_mysql'
 
 
-def run(versions, directions, batches=False, pages=False, html_pages=False, derived_pages=False):
+def run(versions, directions, batches=False, pages=False, html_pages=False, derived_pages=False, gnu=False):
     html_pages = html_pages or derived_pages
     pages = pages or html_pages
     stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S') + '_' + uuid.uuid4().hex[:8]
     need(not (batches and pages), 'Choose one native ORM acceptance matrix')
+    need(not gnu or derived_pages, 'GNU acceptance currently requires the complete derived-page matrix')
     out = ROOT / 'docs/phase-2/evidence' / ('rbatis-derived-pagination' if derived_pages else 'rbatis-html-pagination' if html_pages else 'rbatis-native-pagination' if pages else 'rbatis-batches' if batches else 'rbatis-mysql') / stamp
+    if gnu: out = ROOT / 'docs/phase-2/evidence/rbatis-gnu-java-tc' / stamp
     work = Path('E:/codex-builds' if derived_pages else 'D:/codex-builds') / ('rbatis-mysql-' + stamp)
     out.mkdir(parents=True); work.mkdir(parents=True); print('RBATIS_MYSQL ' + str(out), flush=True)
     env = os.environ | dict(TEMP='D:/Temp', TMP='D:/Temp', PYTHONDONTWRITEBYTECODE='1', DOCKER_CONFIG='D:/Temp/seata-docker-config',
@@ -49,6 +51,7 @@ def run(versions, directions, batches=False, pages=False, html_pages=False, deri
         *sorted(p for p in (ROOT / 'third_party').rglob('*') if p.is_file()), ROOT / 'tools/formal-source-junit/java_writer_jdbc_profile_tc.py',
         Path(support.__file__), Path(reg.__file__), ROOT / 'tools/formal-tc-lock-coverage/live.py', ROOT / 'tools/formal-rm-java/validate.py',
         ROOT / 'tools/java-go-at-shared-lock/proxy.py', ROOT / 'tools/java-go-at-shared-lock/wire.py', ROOT / 'tools/go-java-v1-real-at/verify.py']
+    if gnu: inputs += [ROOT / 'tools/formal-source-junit/rbatis_gnu_runner.py', ROOT / 'tools/formal-source-junit/validate_rbatis_gnu.py', ROOT / 'docs/phase-2/rbatis-gnu-java-tc-contract.md']
     template_path = ROOT / 'docs/phase-2/evidence/exact-temporal-rust-owner-java/20261128_133635_d5470cdb/application.yml'
     inputs.append(template_path)
     inputs += [ROOT / 'docs/phase-2/orm-batch-mysql-contract.md', ROOT / 'tools/formal-source-junit/orm_batch_audit.py']
@@ -63,6 +66,10 @@ def run(versions, directions, batches=False, pages=False, html_pages=False, deri
     for p in classes.rglob('*.class'): put(out / 'classes' / p.relative_to(classes), p.read_bytes())
     binaries = {}
     for version in versions:
+        if gnu:
+            from rbatis_gnu_runner import build
+            binaries[version] = build(ROOT, work, version, env, command, put, sha, need)
+            continue
         env['CARGO_TARGET_DIR'] = str(ROOT.parent / ('.seata-target-nodebug' if version == '1.99' else '.seata-target-nodebug-185'))
         command('rustc-' + version, ['rustc', '+' + version + '.0', '--version'])
         args = ['cargo', '+' + version + '.0', 'test', '--manifest-path', ROOT / 'Cargo.toml', '--offline', '--locked', '-p', 'seata-orm-rbatis',
@@ -76,14 +83,14 @@ def run(versions, directions, batches=False, pages=False, html_pages=False, deri
             '--features', 'experimental_changed_commit', '--test', 'live_rbatis_mysql_java', '--', '-D', 'warnings'], timeout=240)
     save(out / 'rust-binaries.json', binaries)
     db_port, tc_port = port(), port(); need(db_port != tc_port, 'Port overlap')
-    resource = 'jdbc:mysql://127.0.0.1:' + str(db_port) + '/admission'; data = work / 'data'; data.mkdir()
+    resource = 'jdbc:mysql://127.0.0.1:' + str(3306 if gnu else db_port) + '/admission'; data = work / 'data'; data.mkdir()
     container = command('create', ['docker', 'create', '--pull=never', '--name', 'sql-matrix-' + stamp.replace('_', '-'), '--label', 'seata.fixture.owner=' + stamp,
         '--mount', 'type=bind,source=' + data.as_posix() + ',target=/var/lib/mysql', '-p', '127.0.0.1:' + str(db_port) + ':3306',
         '-e', 'MYSQL_ROOT_PASSWORD=' + PASSWORD, '-e', 'MYSQL_ROOT_HOST=%', '-e', 'MYSQL_DATABASE=admission', IMAGE, '--auto-increment-increment=7', '--auto-increment-offset=3']).decode().strip()
     sql = ['docker', 'exec', '-e', 'MYSQL_PWD=' + PASSWORD, container, 'mysql', '--default-character-set=utf8mb4', '-h127.0.0.1', '-uroot', '-r', '-N', '-B', 'admission', '-e']
     counts = 'SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table),(SELECT COUNT(*) FROM undo_log WHERE log_status=0)'
     business = 'SELECT JSON_ARRAY(CAST(id AS CHAR),v,note,CAST(amount AS CHAR),HEX(bytes),payload) FROM orm_items ORDER BY id'
-    tc = client = relay = None; observations = []
+    tc = client = relay = gnu_runner = None; observations = []
     matrix = json.loads((DATA.with_name('batch_entity_cases.json') if batches else DATA).read_bytes())
     try:
         command('start', ['docker', 'start', container]); command('ready', ['docker', 'exec', container, 'mysqladmin', '-h127.0.0.1', '-uroot', '-p' + PASSWORD, '--wait=60', 'ping'])
@@ -108,26 +115,31 @@ def run(versions, directions, batches=False, pages=False, html_pages=False, deri
         import re
         config = re.sub(r'service-port: \d+', 'service-port: ' + str(tc_port), template)
         config = re.sub(r'path: .*?/logs', 'path: ' + work.as_posix() + '/logs', config)
-        config = re.sub(r'jdbc:mysql://127\.0\.0\.1:\d+/admission', resource, config)
+        config = re.sub(r'jdbc:mysql://127\.0\.0\.1:\d+/admission', 'jdbc:mysql://127.0.0.1:' + str(db_port) + '/admission', config)
         put(work / 'application.yml', config); put(out / 'application.yml', config)
         tc_args = [reg.JAVA, '-XX:ActiveProcessorCount=2', '-Xmx512m', '-Duser.timezone=UTC', '-Djava.io.tmpdir=D:/Temp', '-Duser.home=' + str(work),
             '-Dspring.config.location=file:' + (work / 'application.yml').as_posix(), '-Dloader.path=' + next(p for p in jars if p.name == 'mysql-connector-java-8.0.27.jar').as_posix(),
             '-cp', jar, 'org.springframework.boot.loader.launch.PropertiesLauncher', '-h', '127.0.0.1']
         save(out / 'tc-command.json', dict(argv=list(map(str, tc_args)), sha256=sha(jar)))
         tc = support.spawn(tc_args, work, env, out, 'tc'); support.wait_owned(tc, tc_port, env)
+        if gnu:
+            from rbatis_gnu_runner import Runner
+            gnu_runner = Runner(stamp, container, command, save, need)
         proxy = module('sql_matrix_native_proxy', ROOT / 'tools/java-go-at-shared-lock/proxy.py')
         for version in versions:
             for direction in directions:
                 label = version + '-' + direction; folder = out / label; folder.mkdir(); listener = port()
                 relay = proxy.WireProxy(folder, listener, tc_port); relay.start()
                 args = [Path(binaries[version]['path']), NATIVE, '--ignored', '--exact', '--nocapture']
-                save(folder / 'command.json', dict(argv=list(map(str, args)), sha256=binaries[version]['sha256']))
                 extra = dict(SEATA_SQL_MATRIX_OUT=str(folder), SEATA_SQL_MATRIX_DIRECTION=direction, SEATA_MYSQL_PORT=str(db_port), SEATA_MYSQL_DATABASE='admission',
                     SEATA_MYSQL_PASSWORD=PASSWORD, SEATA_RM_ENDPOINT='127.0.0.1:' + str(listener), SEATA_TM_ENDPOINT='127.0.0.1:' + str(listener))
+                if gnu_runner: args = gnu_runner.prepare(label, folder, binaries[version], NATIVE, extra, env)
+                save(folder / 'command.json', dict(argv=list(map(str, args)), sha256=binaries[version]['sha256']))
                 client = support.spawn(args, ROOT, env | extra, folder, 'client')
                 for case in matrix['accepted']:
                     id = case['id']; prefix = label + '-' + id
                     wait((folder / (id + '.held.json')).exists, client, prefix + ' phase')
+                    if gnu_runner and not (folder / 'gnu-live.json').exists(): gnu_runner.observe(label, folder)
                     phase = json.loads((folder / (id + '.held.json')).read_bytes())
                     rows = [json.loads(line) for line in command(prefix + '-business', sql + [business]).decode().splitlines()]
                     need(rows == case['expected'] == phase['phase_one'], 'Independent SQL matrix phase differs')
@@ -155,13 +167,14 @@ def run(versions, directions, batches=False, pages=False, html_pages=False, deri
         need(len(json.loads((out / 'java-oracle.json').read_bytes())['cases']) == len(observations), 'Original Java parser coverage differs')
         for p in inputs: need(sha(p) == sha(out / 'source' / p.relative_to(ROOT)), 'Source drift during SQL matrix')
         save(out / 'result.json', dict(status='passed', versions=versions, directions=directions, accepted=len(matrix['accepted']), batches=batches, pages=pages, html_pages=html_pages, derived_pages=derived_pages, rejected=0, execution_rejected=0,
-            globals=len(observations), mocks=False, tc_sha256=sha(jar), scope='native rbatis owned Executor CRUD, exact receipts, bounded snapshot reads and original AT lifecycle; not full ORM or production admission'))
+            globals=len(observations), gnu=gnu, mocks=False, tc_sha256=sha(jar), scope='native rbatis owned Executor CRUD, exact receipts, bounded snapshot reads and original AT lifecycle; not full ORM or production admission'))
     except Exception as error:
         save(out / 'result.json',dict(status='incomplete_evidence',reason=str(error)))
         raise
     finally:
         if relay: relay.close()
         support.stop(client); support.stop(tc)
+        if gnu_runner: gnu_runner.cleanup()
         if pages:
             owned=json.loads(command('inspect-owned-mysql',['docker','inspect',container]))[0]
             need(owned['Config']['Labels']['seata.fixture.owner']==stamp and owned['Image']==IMAGE,'Owned pagination MySQL identity differs')
@@ -178,5 +191,6 @@ if __name__ == '__main__':
     parser.add_argument('--pages', action='store_true')
     parser.add_argument('--html-pages', action='store_true')
     parser.add_argument('--derived-pages', action='store_true')
+    parser.add_argument('--gnu', action='store_true')
     parser.add_argument('--directions', nargs='+', choices=['commit', 'rollback'], default=['commit', 'rollback'])
-    args = parser.parse_args(); run(args.versions, args.directions, args.batches, args.pages, args.html_pages, args.derived_pages)
+    args = parser.parse_args(); run(args.versions, args.directions, args.batches, args.pages, args.html_pages, args.derived_pages, args.gnu)

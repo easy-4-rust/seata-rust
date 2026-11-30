@@ -91,7 +91,11 @@ def verify(out, full):
         phase = json.loads((folder / (id + '.held.json')).read_bytes()); xid, branch = phase['xid'], phase['branch_id']
         need(phase == observation['phase'] and xid not in xids and phase['checksum_persisted'] is True, 'Phase identity differs'); xids.add(xid)
         command = json.loads((folder / 'command.json').read_bytes())
-        need(command['argv'][0] == binaries[version]['path'] and command['sha256'] == binaries[version]['sha256'], 'Executed binary differs')
+        if result.get('gnu', False):
+            from validate_rbatis_gnu import verify_stream
+            verify_stream(out, folder, binaries[version], version, direction, command, need, sha)
+        else:
+            need(command['argv'][0] == binaries[version]['path'] and command['sha256'] == binaries[version]['sha256'], 'Executed binary differs')
         need(b'test result: ok. 1 passed;' in (folder / 'client-stdout.log').read_bytes(), 'Native test missing')
         rows = [json.loads(line) for line in (out / (prefix + '-business.stdout')).read_text(encoding='utf-8').splitlines()]
         need(rows == case['expected'] == phase['phase_one'], 'Independent phase one differs')
