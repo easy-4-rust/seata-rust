@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[MySQL 字符串函数](phase-2/evidence/mysql-string-functions/README.md)已补齐有界拼接、大小写、字符/字节长度、修剪、替换与反转，原绑定次序、镜像及 Undo/SHA 保持。原 Java Druid/JDBC 十六项对照与双 Rust 原 TC 64 笔提交/补偿通过；首次观察器字符集失败保留，显式 UTF-8 后完成。完整默认工作区各 949 passed / 282 ignored，双平台四包严格检查、GNU 34 项及八个编译源码/八项证据反例通过；GNU 不计数据库事务。未新增依赖、修改原 Undo 或打开默认 COMMIT，完整 SQL/写入器、生产及后续计划继续开放。
+
 [宿主部署前静态检查](phase-2/evidence/host-preflight/README.md)新增 `--check-config`，复用正常加载器，在运行资源创建前返回固定静态事件；不连接数据库/TC、不占用探针或修改日志。旧实现两个目标行为 RED，最终 Windows 两版宿主包各 15 passed / 3 ignored，GNU 两版隔离容器各 4 passed，四组严格检查通过。覆盖配置/凭据/数据库 TLS 身份和 TC DER 拒绝及零副作用；本轮没有远端事务、证书握手或完整工作区重跑，不关闭生产/写入器及后续计划门禁。
 
 [搬迁 SDK 宿主原 TC 恢复联试](phase-2/evidence/sdk-host-runtime/README.md)补齐真实运行：两版包内正常 GNU 宿主、包内十六项迁移/授权/配置资产实际完成四笔原 TC 事务，X509/mTLS、UID 隔离、100 次真实权限拒绝、原 Undo/SHA/锁/回调及同分支恢复核验通过。八项重算摘要证据篡改拒绝，原包/副本基线通过。E 盘私钥/数据库保留，自有容器清理；Windows TLS 各 9 passed / 5 ignored，相关严格检查通过。未改生产 Rust、依赖或默认 COMMIT，完整工作区本轮未重跑，生产写入器/证书/长期负载及全计划继续开放。

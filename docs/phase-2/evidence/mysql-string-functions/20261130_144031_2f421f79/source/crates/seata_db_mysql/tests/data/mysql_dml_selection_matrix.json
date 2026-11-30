@@ -1,0 +1,546 @@
+{
+  "seed": [
+    [
+      1,
+      12,
+      "one"
+    ],
+    [
+      2,
+      20,
+      "two"
+    ],
+    [
+      3,
+      null,
+      null
+    ],
+    [
+      4,
+      40,
+      "four"
+    ]
+  ],
+  "accepted": [
+    {
+      "id": "selection_update_desc",
+      "sql": "UPDATE sql_matrix_records SET v=99 ORDER BY id DESC LIMIT 1",
+      "params": [],
+      "selected": [
+        4
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          99,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "selection_update_asc",
+      "sql": "UPDATE sql_matrix_records SET v=99 ORDER BY id ASC LIMIT 2",
+      "params": [],
+      "selected": [
+        1,
+        2
+      ],
+      "expected": [
+        [
+          1,
+          99,
+          "one"
+        ],
+        [
+          2,
+          99,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "selection_set_where_limit_bindings",
+      "sql": "UPDATE sql_matrix_records SET v=? WHERE v>? ORDER BY v DESC,id DESC LIMIT ?",
+      "params": [
+        77,
+        12,
+        2
+      ],
+      "selected": [
+        4,
+        2
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          77,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          77,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "selection_update_sort_column",
+      "sql": "UPDATE sql_matrix_records SET v=-v ORDER BY v DESC,id DESC LIMIT 2",
+      "params": [],
+      "selected": [
+        4,
+        2
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          -20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          -40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "selection_null_order",
+      "sql": "UPDATE sql_matrix_records SET v=COALESCE(v,0)+1 ORDER BY v ASC,id DESC LIMIT 2",
+      "params": [],
+      "selected": [
+        3,
+        1
+      ],
+      "expected": [
+        [
+          1,
+          13,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          1,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "selection_update_alias",
+      "sql": "UPDATE sql_matrix_records AS a SET v=77 ORDER BY a.id DESC LIMIT ?",
+      "params": [
+        2
+      ],
+      "selected": [
+        4,
+        3
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          77,
+          null
+        ],
+        [
+          4,
+          77,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "selection_update_order_only",
+      "sql": "UPDATE sql_matrix_records SET v=COALESCE(v,0)+1 ORDER BY id DESC",
+      "params": [],
+      "selected": [
+        4,
+        3,
+        2,
+        1
+      ],
+      "expected": [
+        [
+          1,
+          13,
+          "one"
+        ],
+        [
+          2,
+          21,
+          "two"
+        ],
+        [
+          3,
+          1,
+          null
+        ],
+        [
+          4,
+          41,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "selection_upper_limit",
+      "sql": "UPDATE sql_matrix_records SET note='all' ORDER BY id LIMIT 1024",
+      "params": [],
+      "selected": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "all"
+        ],
+        [
+          2,
+          20,
+          "all"
+        ],
+        [
+          3,
+          null,
+          "all"
+        ],
+        [
+          4,
+          40,
+          "all"
+        ]
+      ]
+    },
+    {
+      "id": "selection_delete_desc",
+      "sql": "DELETE FROM sql_matrix_records ORDER BY id DESC LIMIT 1",
+      "params": [],
+      "selected": [
+        4
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "selection_delete_asc",
+      "sql": "DELETE FROM sql_matrix_records ORDER BY id ASC LIMIT 2",
+      "params": [],
+      "selected": [
+        1,
+        2
+      ],
+      "expected": [
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "selection_delete_where_limit_bindings",
+      "sql": "DELETE FROM sql_matrix_records WHERE v>=? ORDER BY v DESC,id LIMIT ?",
+      "params": [
+        12,
+        1
+      ],
+      "selected": [
+        4
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "selection_delete_alias",
+      "sql": "DELETE FROM sql_matrix_records AS a ORDER BY a.id DESC LIMIT 2",
+      "params": [],
+      "selected": [
+        4,
+        3
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ]
+      ]
+    },
+    {
+      "id": "selection_delete_null",
+      "sql": "DELETE FROM sql_matrix_records ORDER BY v ASC,id LIMIT 1",
+      "params": [],
+      "selected": [
+        3
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "selection_delete_order_only",
+      "sql": "DELETE FROM sql_matrix_records ORDER BY id DESC",
+      "params": [],
+      "selected": [
+        4,
+        3,
+        2,
+        1
+      ],
+      "expected": []
+    },
+    {
+      "id": "selection_in_and_limit",
+      "sql": "UPDATE sql_matrix_records SET note=? WHERE id IN (?,?,?) ORDER BY v DESC,id LIMIT ?",
+      "params": [
+        "chosen",
+        1,
+        2,
+        4,
+        2
+      ],
+      "selected": [
+        4,
+        2
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "chosen"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "chosen"
+        ]
+      ]
+    },
+    {
+      "id": "selection_case_alias",
+      "sql": "UPDATE sql_matrix_records a SET v=CASE WHEN v IS NULL THEN 99 ELSE v+1 END ORDER BY a.id ASC LIMIT 3",
+      "params": [],
+      "selected": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        [
+          1,
+          13,
+          "one"
+        ],
+        [
+          2,
+          21,
+          "two"
+        ],
+        [
+          3,
+          99,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    }
+  ],
+  "rejected": [
+    "UPDATE sql_matrix_records SET v=1 LIMIT 1",
+    "DELETE FROM sql_matrix_records LIMIT 1",
+    "UPDATE sql_matrix_records SET v=1 ORDER BY 1 LIMIT 1",
+    "DELETE FROM sql_matrix_records ORDER BY 1 LIMIT 1",
+    "UPDATE sql_matrix_records SET v=1 ORDER BY RAND() LIMIT 1",
+    "DELETE FROM sql_matrix_records ORDER BY RAND() LIMIT 1",
+    "UPDATE sql_matrix_records SET v=1 ORDER BY id NULLS FIRST LIMIT 1",
+    "DELETE FROM sql_matrix_records ORDER BY id NULLS FIRST LIMIT 1",
+    "UPDATE sql_matrix_records SET v=1 ORDER BY id LIMIT 1 OFFSET 1",
+    "DELETE FROM sql_matrix_records ORDER BY id LIMIT 1 OFFSET 1",
+    "UPDATE sql_matrix_records SET v=1 ORDER BY id LIMIT 1,2",
+    "DELETE FROM sql_matrix_records ORDER BY id LIMIT 1,2",
+    "UPDATE sql_matrix_records SET v=1 ORDER BY id LIMIT ALL",
+    "DELETE FROM sql_matrix_records ORDER BY id LIMIT ALL",
+    "UPDATE sql_matrix_records SET v=1 ORDER BY id LIMIT -1",
+    "DELETE FROM sql_matrix_records ORDER BY id LIMIT -1",
+    "UPDATE sql_matrix_records SET v=1 ORDER BY id LIMIT 1025",
+    "DELETE FROM sql_matrix_records ORDER BY id LIMIT 1025",
+    "UPDATE sql_matrix_records SET v=1 ORDER BY id LIMIT '1'",
+    "DELETE FROM sql_matrix_records ORDER BY id LIMIT '1'",
+    "UPDATE sql_matrix_records SET v=1 ORDER BY id LIMIT 1.0",
+    "DELETE FROM sql_matrix_records ORDER BY id LIMIT 1.0",
+    "UPDATE sql_matrix_records SET v=1 ORDER BY id,id LIMIT 1",
+    "DELETE FROM sql_matrix_records ORDER BY id,id LIMIT 1",
+    "UPDATE sql_matrix_records SET v=1 ORDER BY other.id LIMIT 1",
+    "DELETE FROM sql_matrix_records ORDER BY other.id LIMIT 1"
+  ],
+  "no_match": [
+    {
+      "id": "zero_update_where",
+      "sql": "UPDATE sql_matrix_records SET v=? WHERE id>? ORDER BY id LIMIT ?",
+      "params": [
+        5,
+        9,
+        2
+      ]
+    },
+    {
+      "id": "zero_delete_where",
+      "sql": "DELETE FROM sql_matrix_records WHERE id>? ORDER BY id LIMIT ?",
+      "params": [
+        9,
+        2
+      ]
+    },
+    {
+      "id": "zero_update_limit",
+      "sql": "UPDATE sql_matrix_records SET v=v+1 ORDER BY id LIMIT 0",
+      "params": []
+    },
+    {
+      "id": "zero_delete_limit",
+      "sql": "DELETE FROM sql_matrix_records ORDER BY id DESC LIMIT ?",
+      "params": [
+        0
+      ]
+    }
+  ],
+  "execution_rejected": [
+    "UPDATE sql_matrix_records SET id=id+1 ORDER BY id LIMIT 1"
+  ]
+}

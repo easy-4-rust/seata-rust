@@ -13,7 +13,7 @@ DATA = ROOT / 'crates/seata_db_mysql/tests/data/mysql_sql_matrix.json'
 NATIVE = 'native::original_java_tc_executes_initial_sql_matrix'
 
 
-def run(versions, directions, scalar_functions=False,case_expressions=False,dml_selection=False,numeric_functions=False):
+def run(versions, directions, scalar_functions=False,case_expressions=False,dml_selection=False,numeric_functions=False,string_functions=False):
     stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S') + '_' + uuid.uuid4().hex[:8]
     data_path=ROOT/'crates/seata_db_mysql/tests/data/mysql_scalar_function_matrix.json' if scalar_functions else DATA
     oracle='SqlScalarFunctionOracle' if scalar_functions else 'SqlWriteLikeOracle'
@@ -35,6 +35,13 @@ def run(versions, directions, scalar_functions=False,case_expressions=False,dml_
         classifier='numeric_function_matrix_has_exact_bindings_and_rejections'
         out=ROOT/'docs/phase-2/evidence/mysql-numeric-functions'/stamp
         work=Path('E:/codex-builds')/('numeric-function-matrix-'+stamp)
+    if string_functions:
+        need(not any([scalar_functions,case_expressions,dml_selection,numeric_functions]),'select exactly one SQL matrix')
+        data_path=ROOT/'crates/seata_db_mysql/tests/data/mysql_string_function_matrix.json'
+        oracle='SqlScalarFunctionOracle';reference_prefix='string-function';matrix_kind='string_functions'
+        classifier='string_function_matrix_has_exact_bindings_and_rejections'
+        out=ROOT/'docs/phase-2/evidence/mysql-string-functions'/stamp
+        work=Path('E:/codex-builds')/('string-function-matrix-'+stamp)
     if dml_selection:
         need(not scalar_functions and not case_expressions,'select exactly one SQL matrix')
         data_path=ROOT/'crates/seata_db_mysql/tests/data/mysql_dml_selection_matrix.json'
@@ -69,6 +76,7 @@ def run(versions, directions, scalar_functions=False,case_expressions=False,dml_
     inputs.append(template_path)
     inputs += sorted(p for p in (ROOT/'examples/mysql_rm_host').rglob('*') if p.is_file())
     if scalar_functions:inputs += [ROOT/'docs/phase-2/mysql-scalar-functions-contract.md',ROOT/'tools/formal-source-junit/SqlScalarFunctionOracle.java']
+    if string_functions:inputs += [ROOT/'docs/phase-2/mysql-string-functions-contract.md',ROOT/'tools/formal-source-junit/SqlScalarFunctionOracle.java']
     if numeric_functions:inputs += [ROOT/'docs/phase-2/mysql-numeric-functions-contract.md',ROOT/'tools/formal-source-junit/SqlScalarFunctionOracle.java']
     if case_expressions:inputs += [ROOT/'docs/phase-2/mysql-case-expression-contract.md',ROOT/'tools/formal-source-junit/SqlCaseExpressionOracle.java']
     if dml_selection:inputs += [ROOT/'docs/phase-2/mysql-dml-selection-contract.md',ROOT/'tools/formal-source-junit/SqlDmlSelectionOracle.java']
@@ -100,7 +108,7 @@ def run(versions, directions, scalar_functions=False,case_expressions=False,dml_
     container = command('create', ['docker', 'create', '--pull=never', '--name', 'sql-matrix-' + stamp.replace('_', '-'), '--label', 'seata.fixture.owner=' + stamp,
         '--mount', 'type=bind,source=' + data.as_posix() + ',target=/var/lib/mysql', '-p', '127.0.0.1:' + str(db_port) + ':3306',
         '-e', 'MYSQL_ROOT_PASSWORD=' + PASSWORD, '-e', 'MYSQL_ROOT_HOST=%', '-e', 'MYSQL_DATABASE=admission', IMAGE]).decode().strip()
-    sql = ['docker', 'exec', '-e', 'MYSQL_PWD=' + PASSWORD, container, 'mysql', '-h127.0.0.1', '-uroot', '-r', '-N', '-B', 'admission', '-e']
+    sql = ['docker', 'exec', '-e', 'MYSQL_PWD=' + PASSWORD, container, 'mysql', '--default-character-set=utf8mb4', '-h127.0.0.1', '-uroot', '-r', '-N', '-B', 'admission', '-e']
     counts = 'SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table),(SELECT COUNT(*) FROM undo_log WHERE log_status=0)'
     business = 'SELECT JSON_ARRAY(id,v,note) FROM sql_matrix_records ORDER BY id'
     tc = client = relay = None; observations = []
@@ -126,7 +134,7 @@ def run(versions, directions, scalar_functions=False,case_expressions=False,dml_
             '-cp', jar, 'org.springframework.boot.loader.launch.PropertiesLauncher', '-h', '127.0.0.1']
         save(out / 'tc-command.json', dict(argv=list(map(str, tc_args)), sha256=sha(jar)))
         tc = support.spawn(tc_args, work, env, out, 'tc'); support.wait_owned(tc, tc_port, env)
-        jdbc_prefix='SEATA_SQLSELECT_' if dml_selection else ('SEATA_SQLCASE_' if case_expressions else ('SEATA_SQLFUNC_' if scalar_functions or numeric_functions else 'SEATA_SQLLIKE_'))
+        jdbc_prefix='SEATA_SQLSELECT_' if dml_selection else ('SEATA_SQLCASE_' if case_expressions else ('SEATA_SQLFUNC_' if scalar_functions or numeric_functions or string_functions else 'SEATA_SQLLIKE_'))
         env[jdbc_prefix+'JDBC_URL'] = resource + '?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8'
         env[jdbc_prefix+'JDBC_PASSWORD'] = PASSWORD
         command('java-'+reference_prefix+'-reference', [reg.JAVA, '-XX:ActiveProcessorCount=2', '-Djava.io.tmpdir=D:/Temp', '-Duser.home=' + str(work),
@@ -177,11 +185,11 @@ def run(versions, directions, scalar_functions=False,case_expressions=False,dml_
     finally:
         if relay: relay.close()
         support.stop(client); support.stop(tc)
-        if numeric_functions:
+        if numeric_functions or string_functions:
             owned=json.loads(command('inspect-owned-mysql',['docker','inspect',container]))[0]
             need(owned['Config']['Labels']['seata.fixture.owner']==stamp and owned['Image']==IMAGE,'Owned numeric MySQL identity differs')
         command('stop-mysql', ['docker', 'stop', '--time=15', container], timeout=40)
-        if numeric_functions:command('remove-owned-mysql',['docker','rm',container])
+        if numeric_functions or string_functions:command('remove-owned-mysql',['docker','rm',container])
     save(out / 'catalog.json', dict(members=[dict(path=p.relative_to(out).as_posix(), sha256=sha(p)) for p in sorted(out.rglob('*')) if p.is_file() and p.name != 'catalog.json']))
     print('INITIAL_SQL_MATRIX_PASS ' + str(out), flush=True)
 
@@ -191,5 +199,5 @@ if __name__ == '__main__':
     parser.add_argument('--directions', nargs='+', choices=['commit', 'rollback'], default=['commit', 'rollback'])
     group=parser.add_mutually_exclusive_group()
     group.add_argument('--scalar-functions',action='store_true');group.add_argument('--case-expressions',action='store_true');group.add_argument('--dml-selection',action='store_true')
-    group.add_argument('--numeric-functions',action='store_true')
-    args = parser.parse_args(); run(args.versions, args.directions,args.scalar_functions,args.case_expressions,args.dml_selection,args.numeric_functions)
+    group.add_argument('--numeric-functions',action='store_true');group.add_argument('--string-functions',action='store_true')
+    args = parser.parse_args(); run(args.versions, args.directions,args.scalar_functions,args.case_expressions,args.dml_selection,args.numeric_functions,args.string_functions)

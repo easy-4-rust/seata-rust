@@ -32,6 +32,11 @@ impl MySqlScalarFunction {
         let valid = match name.value.to_ascii_uppercase().as_str() {
             "ABS" | "CEIL" | "CEILING" | "FLOOR" | "SIGN" => count == 1,
             "IFNULL" | "TRUNCATE" | "NULLIF" => count == 2,
+            "LOWER" | "UPPER" | "LENGTH" | "CHAR_LENGTH" | "CHARACTER_LENGTH" | "LTRIM"
+            | "RTRIM" | "REVERSE" => count == 1,
+            "REPLACE" => count == 3,
+            "CONCAT" => (1..=16).contains(&count),
+            "CONCAT_WS" => (2..=16).contains(&count),
             "ROUND" => (1..=2).contains(&count),
             "COALESCE" => (2..=16).contains(&count),
             _ => false,

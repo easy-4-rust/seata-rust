@@ -1,0 +1,547 @@
+{
+  "seed": [
+    [
+      1,
+      12,
+      "one"
+    ],
+    [
+      2,
+      20,
+      "two"
+    ],
+    [
+      3,
+      null,
+      null
+    ],
+    [
+      4,
+      40,
+      "four"
+    ]
+  ],
+  "accepted": [
+    {
+      "id": "func_lower",
+      "sql": "UPDATE sql_matrix_records SET note=LOWER(?) WHERE id=1",
+      "params": [
+        "MiXeD"
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "mixed"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_upper",
+      "sql": "UPDATE sql_matrix_records SET note=UPPER(note) WHERE id=2",
+      "params": [],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "TWO"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_concat",
+      "sql": "UPDATE sql_matrix_records SET note=CONCAT(note,?,?) WHERE id=1",
+      "params": [
+        "-",
+        "海"
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one-海"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_concat_null",
+      "sql": "UPDATE sql_matrix_records SET note=CONCAT(note,NULL) WHERE id=1",
+      "params": [],
+      "expected": [
+        [
+          1,
+          12,
+          null
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_concat_ws_skip",
+      "sql": "UPDATE sql_matrix_records SET note=CONCAT_WS(?,note,?,NULL,?) WHERE id=3",
+      "params": [
+        "|",
+        "a",
+        "b"
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          "a|b"
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_concat_ws_null_separator",
+      "sql": "UPDATE sql_matrix_records SET note=CONCAT_WS(NULL,note,?) WHERE id=2",
+      "params": [
+        "x"
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          null
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_length_bytes",
+      "sql": "UPDATE sql_matrix_records SET v=LENGTH(?) WHERE id=1",
+      "params": [
+        "海a"
+      ],
+      "expected": [
+        [
+          1,
+          4,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_char_length",
+      "sql": "UPDATE sql_matrix_records SET v=CHAR_LENGTH(?) WHERE id=1",
+      "params": [
+        "海a"
+      ],
+      "expected": [
+        [
+          1,
+          2,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_character_length",
+      "sql": "UPDATE sql_matrix_records SET v=CHARACTER_LENGTH(CONCAT(note,?)) WHERE id=2",
+      "params": [
+        "海"
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          4,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_ltrim",
+      "sql": "UPDATE sql_matrix_records SET note=LTRIM(?) WHERE id=2",
+      "params": [
+        "  two  "
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two  "
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_rtrim",
+      "sql": "UPDATE sql_matrix_records SET note=RTRIM(?) WHERE id=2",
+      "params": [
+        "  two  "
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "  two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_replace_case",
+      "sql": "UPDATE sql_matrix_records SET note=REPLACE(?,?,?) WHERE id=1",
+      "params": [
+        "One one",
+        "one",
+        "海"
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "One 海"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_reverse_unicode",
+      "sql": "UPDATE sql_matrix_records SET note=REVERSE(?) WHERE id=1",
+      "params": [
+        "海a"
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "a海"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_changed_predicate",
+      "sql": "UPDATE sql_matrix_records SET note=UPPER(note) WHERE LOWER(note)=?",
+      "params": [
+        "one"
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "ONE"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_nested_bindings",
+      "sql": "UPDATE sql_matrix_records SET note=CONCAT(LOWER(?),REVERSE(note)) WHERE LENGTH(note)=? AND id=?",
+      "params": [
+        "A-",
+        3,
+        1
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "a-eno"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_delete_predicate",
+      "sql": "DELETE FROM sql_matrix_records WHERE CHAR_LENGTH(note)=? AND REVERSE(note)=?",
+      "params": [
+        3,
+        "owt"
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    }
+  ],
+  "rejected": [
+    "UPDATE sql_matrix_records SET note=LOWER() WHERE id=1",
+    "UPDATE sql_matrix_records SET note=LOWER(note,1) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=UPPER() WHERE id=1",
+    "UPDATE sql_matrix_records SET note=LENGTH(note,1) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=CHAR_LENGTH() WHERE id=1",
+    "UPDATE sql_matrix_records SET note=CHARACTER_LENGTH(note,1) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=LTRIM() WHERE id=1",
+    "UPDATE sql_matrix_records SET note=RTRIM(note,1) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=REVERSE() WHERE id=1",
+    "UPDATE sql_matrix_records SET note=REPLACE(note,?) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=REPLACE(note,?,?,?) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=CONCAT() WHERE id=1",
+    "UPDATE sql_matrix_records SET note=CONCAT(note,note,note,note,note,note,note,note,note,note,note,note,note,note,note,note,note) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=CONCAT_WS(?) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=CONCAT_WS(note,note,note,note,note,note,note,note,note,note,note,note,note,note,note,note,note) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=other.LOWER(note) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=`LOWER`(note) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=LOWER(DISTINCT note) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=LOWER(ALL note) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=LOWER(*) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=LOWER(note) OVER () WHERE id=1",
+    "UPDATE sql_matrix_records SET note=LOWER(note ORDER BY id) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=LOWER(note) FILTER (WHERE id=1) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=CONCAT(note,SLEEP(1)) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=LOWER((SELECT note)) WHERE id=1",
+    "UPDATE sql_matrix_records SET note=LOWER(@v) WHERE id=1"
+  ],
+  "execution_rejected": [
+    "UPDATE sql_matrix_records SET id=LENGTH(note) WHERE id=1"
+  ],
+  "no_match": [
+    {
+      "sql": "UPDATE sql_matrix_records SET note=UPPER(note) WHERE LENGTH(note)=999",
+      "params": []
+    },
+    {
+      "sql": "DELETE FROM sql_matrix_records WHERE REVERSE(note)=?",
+      "params": [
+        "never"
+      ]
+    },
+    {
+      "sql": "UPDATE sql_matrix_records SET note=? WHERE CHAR_LENGTH(note)=?",
+      "params": [
+        "never",
+        999
+      ]
+    },
+    {
+      "sql": "DELETE FROM sql_matrix_records WHERE CONCAT_WS(?,note,?)=?",
+      "params": [
+        "|",
+        "x",
+        "never"
+      ]
+    }
+  ]
+}
