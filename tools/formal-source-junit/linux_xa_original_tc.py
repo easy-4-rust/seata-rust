@@ -1,6 +1,7 @@
 """Actual GNU XA client, unmodified original TC and MySQL in owned Linux containers."""
 import argparse
 import hashlib
+import itertools
 import json
 import os
 from pathlib import Path
@@ -33,13 +34,16 @@ def main():
     parser.add_argument('--build-199', type=Path, required=True)
     parser.add_argument('--build-185', type=Path)
     parser.add_argument('--red', action='store_true')
+    parser.add_argument('--callback-faults', action='store_true')
     parser.add_argument('--work-root', type=Path, default=Path('E:/codex-builds'))
     args = parser.parse_args()
     assert args.red or args.build_185, 'Both compiler versions required'
+    assert not(args.red and args.callback_faults)
+    modes=['normal','duplicate','reconnect'] if args.callback_faults else ['normal']
     token = time.strftime('%Y%m%d_%H%M%S_')+uuid.uuid4().hex[:8]
     assert args.work_root.resolve() in [Path('D:/codex-builds').resolve(),Path('E:/codex-builds').resolve()]
     work = args.work_root/('linux-xa-'+token)
-    out = ROOT/'docs/phase-4/evidence/xa-linux'/token
+    out = ROOT/'docs/phase-4/evidence'/('xa-linux-callback-faults' if args.callback_faults else 'xa-linux')/token
     for folder in [out, work/'runtime/tmp', work/'data', work/'artifacts']:
         folder.mkdir(parents=True)
     env = os.environ | dict(TEMP=str(work/'runtime/tmp'), TMP=str(work/'runtime/tmp'),
@@ -98,11 +102,16 @@ def main():
     dependencies = json.loads(driver.read_bytes())
     driver_row, = [r for r in dependencies if Path(r['path']).name=='mysql-connector-java-8.0.27.jar']
     driver = Path(driver_row['path']);assert sha(driver)==driver_row['sha256']
+    if args.callback_faults:
+        original=command('original-terminal-source',['git','-C',prior.reg.ORACLE,'show',prior.reg.PIN+':server/src/main/java/org/apache/seata/server/coordinator/DefaultCore.java']).stdout
+        (out/'original-DefaultCore.java').write_bytes(original)
     save(out/'java-dependencies.json',[dict(path=str(jar),sha256=sha(jar)),dict(path=str(driver),sha256=sha(driver))])
     source_paths = command('git-source-inventory',['git','ls-files','--','Cargo.toml','Cargo.lock','crates','third_party']).stdout.decode().splitlines()
     source_paths += ['tools/formal-source-junit/linux_xa_original_tc.py','tools/formal-source-junit/validate_linux_xa_original_tc.py',
         'tools/formal-source-junit/rm_host_recovery_proxy.py','tools/java-go-at-shared-lock/proxy.py','tools/java-go-at-shared-lock/wire.py',
         'docs/phase-4/linux-xa-original-tc-contract.md']
+    if args.callback_faults:
+        source_paths += ['tools/formal-source-junit/linux_xa_fault_relay.py','tools/formal-source-junit/validate_linux_xa_callback_faults.py','tools/formal-rm-java/rm_proxy.py','docs/phase-4/linux-xa-callback-faults-contract.md']
     inputs = {name:sha(ROOT/name) for name in sorted(set(source_paths))}
     save(out/'source-inputs.json',inputs)
     with zipfile.ZipFile(out/'source.zip','w',compression=zipfile.ZIP_DEFLATED) as archive:
@@ -144,11 +153,17 @@ def main():
         save(out/'tc-started.json',inspect(tc))
         host_ip = command('docker-host-ip',['docker','run','--rm','--pull=never',UBUNTU,'getent','ahostsv4','host.docker.internal']).stdout.decode().split()[0]
         for version in artifacts:
-            for direction in (['commit'] if args.red else ['commit','rollback']):
-                label = version+'-'+direction
+            for mode,direction in itertools.product(modes,(['commit'] if args.red else ['commit','rollback'])):
+                label = version+'-'+(mode+'-' if mode!='normal' else '')+direction
                 case = work/label;case.mkdir()
                 evidence = out/label;evidence.mkdir()
-                relay_port = prior.port();relay = RecoveryWireProxy(evidence,relay_port,tc_port);relay.start()
+                relay_port = prior.port();tm_port=relay_port
+                if mode=='normal':relay = RecoveryWireProxy(evidence,relay_port,tc_port)
+                else:
+                    from linux_xa_fault_relay import XaFaultRelay
+                    tm_port=prior.port();assert tm_port!=relay_port
+                    relay=XaFaultRelay(evidence,case,relay_port,tm_port,tc_port,mode,env)
+                relay.start()
                 sql(label+'-general-log-start',"SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON")
                 name = 'xa-linux-client-'+label.replace('.','-')+'-'+token.lower()
                 test = 'original_java_tc_'+('commits' if direction=='commit' else 'rolls_back')+'_managed_xa_original_branch'
@@ -157,11 +172,23 @@ def main():
                     '--mount',f'type=bind,source={case},target=/seata-owned-runtime/xa',
                     '-e','SEATA_XA_OUT=/seata-owned-runtime/xa','-e','SEATA_XA_PREPARED_HANDSHAKE=1',
                     '-e','SEATA_MYSQL_PORT=3306','-e','SEATA_MYSQL_DATABASE=admission','-e','SEATA_MYSQL_PASSWORD='+prior.PASSWORD,
-                    '-e',f'SEATA_RM_ENDPOINT={host_ip}:{relay_port}','-e',f'SEATA_TM_ENDPOINT={host_ip}:{relay_port}'],
+                    '-e',f'SEATA_RM_ENDPOINT={host_ip}:{relay_port}','-e',f'SEATA_TM_ENDPOINT={host_ip}:{tm_port}',
+                    *(['-e','SEATA_XA_JAVA_FAULT='+mode] if mode!='normal' else []),
+                    *(['-e','SEATA_XA_NATIVE_IDLE=1'] if args.callback_faults else [])],
                     ['/artifacts/client-'+version,test,'--ignored','--exact','--nocapture'])
                 save(evidence/'client-started.json',inspect(name))
                 if not args.red:
                     wait(lambda:(case/'proof/platform-prepared.ready').is_file(),name)
+                    if mode!='normal':
+                        def heartbeats_observed():
+                            for role in ['RM','TM']:
+                                path=evidence/(role+'-frames.jsonl')
+                                try:
+                                    events=[json.loads(line) for line in path.read_bytes().splitlines()]
+                                except (OSError,ValueError):return False
+                                if not all(any(row.get('event')=='frame' and row.get('kind') is None and row.get('request_type')==kind for row in events) for kind in [3,4]):return False
+                            return True
+                        wait(heartbeats_observed,name,10)
                     checkpoint = json.loads((case/'proof/platform-prepared.json').read_bytes())
                     save(evidence/'checkpoint.json',checkpoint)
                     sql(label+'-prepared', 'XA RECOVER CONVERT XID')
@@ -185,22 +212,38 @@ def main():
                 sql(label+'-prepared-after','XA RECOVER CONVERT XID')
                 sql(label+'-tc-after','SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table)')
                 sql(label+'-native-commands',"SELECT command_type,argument FROM mysql.general_log WHERE command_type='Query' AND argument LIKE 'XA %' ORDER BY event_time,thread_id")
+                if mode!='normal':
+                    branch_log=('Commit' if direction=='commit' else 'Rollback')+' branch transaction successfully, xid = '+checkpoint['xid']+' branchId = '+checkpoint['branch_id']
+                    global_log=('Committing global transaction is successfully done, xid = ' if direction=='commit' else 'Rollback global transaction successfully, xid = ')+checkpoint['xid']+'.'
+                    def terminal_logged():
+                        logs=subprocess.run(['docker','logs',tc],env=env,capture_output=True,timeout=10).stdout
+                        return branch_log.encode() in logs and global_log.encode() in logs
+                    wait(terminal_logged,tc,10)
+                    logs=command(label+'-tc-logs',['docker','logs',tc]).stdout
+                    (evidence/'tc-stdout.log').write_bytes(logs)
                 relay.close();relay=None
         command('tc-final-logs',['docker','logs',tc])
         for name,digest in inputs.items():assert sha(ROOT/name)==digest,('source drift',name)
         save(out/'result.json',dict(status='expected_old_path_rejection' if args.red else 'passed',
             versions=list(artifacts),directions=['commit'] if args.red else ['commit','rollback'],
-            globals=0 if args.red else len(artifacts)*2,work=str(work),owner=token,whole_plan_complete=False))
+            globals=0 if args.red else len(artifacts)*2*len(modes),work=str(work),owner=token,modes=modes,whole_plan_complete=False))
     finally:
-        if relay:relay.close()
+        relay_error=None
+        if relay:
+            try:relay.close()
+            except Exception as error:relay_error=repr(error)
         cleanup=[]
         for name,image in reversed(containers):
             state=inspect(name)
             assert state['Config']['Labels']['seata.xa-linux.owner']==token and state['Image']==image
+            command('cleanup-logs-'+name,['docker','logs',name])
             command('stop-'+name,['docker','stop','--time=10',name],timeout=30)
             command('remove-'+name,['docker','rm',name])
             cleanup.append(dict(name=name,image=image,verified_owner=token))
         save(out/'cleanup.json',cleanup)
+        if relay_error:
+            save(out/'proxy-cleanup-failure.json',dict(error=relay_error))
+            raise RuntimeError('Owned fault proxy did not complete; owned containers cleaned')
     save(out/'catalog.json',{p.relative_to(out).as_posix():sha(p) for p in sorted(out.rglob('*')) if p.is_file() and p.name!='catalog.json'})
     print(out,flush=True)
 

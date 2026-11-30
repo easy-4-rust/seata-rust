@@ -121,3 +121,8 @@ Rollback 在无 Prepared、也没有既有 Prepared 回滚证明时，只能对�
 ## GNU / Linux 正常原 TC 链路
 
 双 Rust 的 GNU 客户端、固定原 Java TC 和 MySQL 已在 Linux 容器完成正常提交/回滚四笔，Windows 同源另四笔对照通过。实际 Prepared 屏障、五张 XA 协议表的独立物理身份/版本核对、原 V1 帧、单次原生结束及 CRC 日志共同验收，十四项重算摘要证据削弱拒绝。见[Linux XA 证据](../phase-4/evidence/xa-linux/README.md)与[增量契约](../phase-4/linux-xa-original-tc-contract.md)。仅修正测试平台路径并加入外部核验屏障，生产引擎/公共 API/迁移/默认特性不改；Linux 故障、TLS/权限、生产拓扑和完整 XA/总计划门禁仍开放。
+
+
+## GNU / Linux 回调投递故障
+
+双 GNU 正常/重复/回复丢失矩阵十二笔及 Windows 八笔故障对照通过；显式原生心跳实际保持重新登记后的会话。原 TC 重试、原字节释放/丢弃、五表/CRC/原生结束及终态日志联合核对，二十八项重算摘要证据削弱拒绝。见[故障契约](../phase-4/linux-xa-callback-faults-contract.md)和[实际证据](../phase-4/evidence/xa-linux-callback-faults/README.md)。不修改生产默认；初始状态缺失不代表已记录完整类型化 TM 错误。Linux 崩溃、TLS/权限、生产拓扑、完整 XA 和全计划仍开放。

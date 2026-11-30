@@ -19,9 +19,13 @@ def frames(path):
             continue
         raw = bytes.fromhex(row['frame_hex'])
         header = int.from_bytes(raw[7:9], 'big')
-        need(raw[:3] == b'\xda\xda\x01' and int.from_bytes(raw[3:7], 'big') == len(raw) and 16 <= header < len(raw), 'Original V1 envelope changed')
+        need(raw[:3] == b'\xda\xda\x01' and int.from_bytes(raw[3:7], 'big') == len(raw) and 16 <= header <= len(raw), 'Original V1 envelope changed')
         body = raw[header:]
-        need(int.from_bytes(body[:2], 'big') == row['kind'] and int.from_bytes(raw[12:16], 'big', signed=True) == row['request_id'], 'Original message correlation changed')
+        need(raw[9] == row['request_type'] and int.from_bytes(raw[12:16], 'big', signed=True) == row['request_id'], 'Original message correlation changed')
+        if not body:
+            need(raw[9] in [3, 4] and row['kind'] is None, 'Invalid original bodyless heartbeat')
+            continue
+        need(int.from_bytes(body[:2], 'big') == row['kind'], 'Original message correlation changed')
         row['body'] = body
         result.append(row)
     summary = [row for row in events if row['event'] == 'summary']

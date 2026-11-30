@@ -1,0 +1,21 @@
+E
+======================================================================
+ERROR: test_ping_and_pong_are_retained_in_events_without_becoming_business_messages (test_xa_fault_heartbeat_parser.NativeHeartbeatParserTests.test_ping_and_pong_are_retained_in_events_without_becoming_business_messages)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex-builds\xa-heartbeat-parser-baseline-20261130\test_xa_fault_heartbeat_parser.py", line 23, in test_ping_and_pong_are_retained_in_events_without_becoming_business_messages
+    business,summary,events=self.parse([heartbeat(3),heartbeat(4)])
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\codex-builds\xa-heartbeat-parser-baseline-20261130\test_xa_fault_heartbeat_parser.py", line 20, in parse
+    return frames(path)
+           ^^^^^^^^^^^^
+  File "D:\codex-builds\xa-heartbeat-parser-baseline-20261130\validate_xa_java_faults.py", line 22, in frames
+    need(raw[:3] == b'\xda\xda\x01' and int.from_bytes(raw[3:7], 'big') == len(raw) and 16 <= header < len(raw), 'Original V1 envelope changed')
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\inventory_rebuilt.py", line 29, in need
+    raise ValueError(message)
+ValueError: Original V1 envelope changed
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (errors=1)

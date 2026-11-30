@@ -1,6 +1,7 @@
 """Independently join GNU XA identity, original V1 frames, physical SQL and durable journal."""
 import argparse
 import hashlib
+import itertools
 import json
 from pathlib import Path
 import struct
@@ -27,7 +28,9 @@ def verify(out):
     need(set(catalog)=={p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file() and p.name!='catalog.json'},'Catalog coverage differs')
     for name,digest in catalog.items():need(sha(out/name)==digest,'Catalog bytes differ')
     result = load(out/'result.json')
-    need(result['status']=='passed' and result['versions']==['1.99','1.85'] and result['directions']==['commit','rollback'] and result['globals']==4 and result['whole_plan_complete'] is False,'GNU XA scope differs')
+    modes=result.get('modes',['normal'])
+    need(modes in [['normal'],['normal','duplicate','reconnect']],'GNU XA fault modes differ')
+    need(result['status']=='passed' and result['versions']==['1.99','1.85'] and result['directions']==['commit','rollback'] and result['globals']==4*len(modes) and result['whole_plan_complete'] is False,'GNU XA scope differs')
     inputs = load(out/'source-inputs.json')
     with zipfile.ZipFile(out/'source.zip') as archive:
         need(set(archive.namelist())==set(inputs),'Source archive coverage differs')
@@ -46,15 +49,18 @@ def verify(out):
         need(binary.read_bytes()[:4]==b'\x7fELF' and sha(binary)==artifacts[version]['sha256'],'GNU executable differs')
         features = artifacts[version]['compiler_artifact']['features']
         need('xa' in features and 'experimental_changed_commit' not in features,'XA features differ')
-        for direction in result['directions']:
-            label=version+'-'+direction;case=out/label;commit=direction=='commit'
-            proof=load(case/'observations/proof/original-java-xa.json')
+        for mode,direction in itertools.product(modes,result['directions']):
+            label=version+'-'+(mode+'-' if mode!='normal' else '')+direction;case=out/label;commit=direction=='commit'
+            proof=load(case/('observations/proof/original-java-xa.json' if mode=='normal' else 'observations/proof/original-java-xa-fault.json'))
             checkpoint=load(case/'checkpoint.json')
             xid=proof['xid'];branch=int(proof['branch_id']);resource=proof['resource_id']
             need(checkpoint['branch_type']==3 and checkpoint['phase']==('Commit' if commit else 'Rollback') and checkpoint['xid']==xid and int(checkpoint['branch_id'])==branch and checkpoint['resource_id']==resource,'Prepared identity differs')
             need(proof['journal']=='Completed' and proof['prepared_remaining']==0 and proof['phase_one_reports']==0 and proof['branch_type']==3 and proof['lock_key'] is None and proof['application_data'] is None,'XA completion proof differs')
             expected_rows=[[1,42]] if commit else []
-            need(proof['business']==expected_rows and proof['global_status']==('Committed' if commit else 'Rollbacked'),'XA terminal proof differs')
+            need(proof['business']==expected_rows,'XA terminal proof differs')
+            expected='Committed' if commit else 'Rollbacked'
+            if mode=='normal':need(proof['global_status']==expected,'XA terminal proof differs')
+            else:need(proof['mode']==mode and proof['expected_tc_terminal']==expected and proof['initial_global_status'] in [None,expected] and proof['client_end_requests']==1 and proof['finished_inferred_as_success'] is False,'Unknown initial XA end was treated as terminal success')
             state=load(case/'client-started.json');ended=load(case/'client-ended.json')
             need(state['State']['Running'] and state['State']['Pid']>0 and ended['State']['ExitCode']==0 and not ended['State']['Running'],'Actual GNU process did not complete')
             need(state['Config']['User']=='65532:65532' and state['HostConfig']['ReadonlyRootfs'] and state['HostConfig']['CapDrop']==['ALL'] and 'no-new-privileges' in state['HostConfig']['SecurityOpt'],'GNU process isolation differs')
@@ -81,7 +87,10 @@ def verify(out):
             final_auxiliary += [auxiliary_row('016',0 if commit else 2,0),auxiliary_row('017',0,0)]
             if commit:final_auxiliary.append(auxiliary_row('018',0,0))
             need(fact('held-auxiliary')==held_auxiliary and fact('auxiliary')==b'\n'.join(final_auxiliary),'XA protocol tables or physical binding differ')
-            frames=[wire.decode(row) for row in load(case/'proxy-events.json') if row.get('event')=='wire']
+            if mode=='normal':frames=[wire.decode(row) for row in load(case/'proxy-events.json') if row.get('event')=='wire']
+            else:
+                from validate_linux_xa_callback_faults import parse
+                frames,summaries,events=parse(case,wire,mode)
             def only(code):
                 values=[r for r in frames if r['code']==code]
                 need(len(values)==1,'Original wire count differs: '+str(code))
@@ -90,19 +99,30 @@ def verify(out):
             registration=only(11);response=only(12)
             need(registration['xid']==xid and registration['branch_type']==3 and registration['resource']==resource and registration['lock_key']=='' and registration['application_data']=='','Original registration fields differ')
             need(response['branch_id']==branch and response['result']==1 and response['error']==0 and response['id']==registration['id'] and response['connection']==registration['connection'],'Original registration receipt differs')
-            callbacks=[r for r in frames if r['code']==(3 if commit else 5)]
-            replies=[r for r in frames if r['code']==(4 if commit else 6)]
-            key=lambda r:(r['connection'],r['id'])
-            need(callbacks and len(callbacks)==len(replies) and len({key(r) for r in callbacks})==len(callbacks)
-                and {key(r) for r in callbacks}=={key(r) for r in replies}
-                and not any(r['code'] in ([5,6] if commit else [3,4]) for r in frames),'Original callback coverage differs')
-            for callback in callbacks:
-                reply,=[r for r in replies if key(r)==key(callback)]
-                need(callback['xid']==reply['xid']==xid and callback['branch_id']==reply['branch_id']==branch and callback['branch_type']==3 and callback['resource']==resource and callback['application_data']=='','Original callback identity differs')
-                need(reply['result']==1 and reply['error']==0 and reply['status']==(5 if commit else 8)
-                    and registration['sequence']<callback['sequence']<reply['sequence'],'Original callback completion differs')
-            end=only(7 if commit else 9);end_reply=only(8 if commit else 10)
-            need(end['xid']==xid and end_reply['result']==1 and end_reply['error']==0 and end_reply['status']==(9 if commit else 11) and end_reply['id']==end['id'] and end_reply['connection']==end['connection'],'Original global end differs')
+            if mode=='normal':
+                callbacks=[r for r in frames if r['code']==(3 if commit else 5)]
+                replies=[r for r in frames if r['code']==(4 if commit else 6)]
+                key=lambda r:(r['connection'],r['id'])
+                need(callbacks and len(callbacks)==len(replies) and len({key(r) for r in callbacks})==len(callbacks)
+                    and {key(r) for r in callbacks}=={key(r) for r in replies}
+                    and not any(r['code'] in ([5,6] if commit else [3,4]) for r in frames),'Original callback coverage differs')
+                for callback in callbacks:
+                    reply,=[r for r in replies if key(r)==key(callback)]
+                    need(callback['xid']==reply['xid']==xid and callback['branch_id']==reply['branch_id']==branch and callback['branch_type']==3 and callback['resource']==resource and callback['application_data']=='','Original callback identity differs')
+                    need(reply['result']==1 and reply['error']==0 and reply['status']==(5 if commit else 8)
+                        and registration['sequence']<callback['sequence']<reply['sequence'],'Original callback completion differs')
+            else:
+                from validate_linux_xa_callback_faults import callbacks
+                callbacks(out,case,frames,summaries,events,mode,commit,xid,branch,resource)
+            end=only(7 if commit else 9)
+            need(end['xid']==xid,'Original global end differs')
+            need(len([r for r in frames if r['code']==1])==1,'Original global Begin repeated')
+            if mode=='normal':
+                end_reply=only(8 if commit else 10)
+                need(end_reply['result']==1 and end_reply['error']==0 and end_reply['status']==(9 if commit else 11) and end_reply['id']==end['id'] and end_reply['connection']==end['connection'],'Original global end differs')
+            else:
+                end_replies=[r for r in frames if r['code']==(8 if commit else 10)]
+                need(len(end_replies)<=1 and all(r['id']==end['id'] and r['connection']==end['connection'] for r in end_replies),'Unknown original global reply correlation differs')
             native=[]
             for line in fact('native-commands').decode().splitlines():
                 _,argument=line.split('\t',1)
@@ -121,8 +141,8 @@ def verify(out):
             need(states==[1,3],'Original journal Pending/Completed differs')
             cases.append(label)
     cleanup=load(out/'cleanup.json')
-    need(len(cleanup)==6 and all(r['verified_owner']==result['owner'] for r in cleanup),'Owned container cleanup differs')
-    print(json.dumps(dict(status='verified',globals=len(cases),scope='normal GNU/Linux original TC XA; production and faults remain open')))
+    need(len(cleanup)==2+result['globals'] and all(r['verified_owner']==result['owner'] for r in cleanup),'Owned container cleanup differs')
+    print(json.dumps(dict(status='verified',globals=len(cases),scope='GNU/Linux original TC XA selected normal/fault modes; production remains open')))
 
 
 if __name__=='__main__':

@@ -52,7 +52,7 @@ pub async fn seed() -> (
 }
 /// 参数为自有回环端点；返回原 V1 帧预算及有界单槽重连配置。
 pub fn pool(endpoint: std::net::SocketAddr) -> ConnectionPoolConfig {
-    let connection = ConnectionConfig::new(
+    let mut connection = ConnectionConfig::new(
         seata_protocol::v1::FrameLimits::new(
             65536,
             32767,
@@ -65,6 +65,17 @@ pub fn pool(endpoint: std::net::SocketAddr) -> ConnectionPoolConfig {
         Duration::from_secs(3),
     )
     .unwrap();
+    if let Some(enabled) = std::env::var_os("SEATA_XA_NATIVE_IDLE") {
+        assert_eq!(enabled, "1");
+        // 原 TC 有读空闲回收；联合长等待显式使用既有原生心跳，不延长原事务/回调期限。
+        connection = connection.with_idle(
+            seata_transport::ConnectionIdleConfig::new(
+                Duration::from_secs(3),
+                Duration::from_secs(60),
+            )
+            .unwrap(),
+        );
+    }
     ConnectionPoolConfig::new(
         endpoint,
         connection,

@@ -31,6 +31,7 @@ def environment(out):
     commands=load(out/'commands.json')
     need(all(row['exit_code']==0 for row in commands),'Runtime command failed')
     cleanup=load(out/'cleanup.json')
+    need(len(cleanup)==2+result['globals'],'Owned runtime case coverage differs')
     for row in cleanup:
         need(any(c['argv']==['docker','rm',row['name']] and c['exit_code']==0 for c in commands),'Owned container removal missing')
     for version in ['1.99','1.85']:
