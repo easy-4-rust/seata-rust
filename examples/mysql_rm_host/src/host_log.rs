@@ -3,7 +3,7 @@ use crate::{
 };
 use seata_observability::{
     StructuredLogFileReport, StructuredLogFileShutdown, StructuredLogFileSink,
-    StructuredLogSampler, StructuredLogSubscriber,
+    StructuredLogRotationConfig, StructuredLogSampler, StructuredLogSubscriber,
 };
 use std::{fs::OpenOptions, time::Duration};
 
@@ -20,19 +20,29 @@ impl HostLog {
         settings: HostLoggingSettings,
     ) -> Result<(Self, StructuredLogSampler), HostError> {
         let (queue, file_config) = settings.validate()?;
-        let mut options = OpenOptions::new();
-        options.write(true).create_new(true);
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::OpenOptionsExt;
-            options.mode(0o600);
-        }
-        let file = options
-            .open(settings.path)
-            .map_err(|_| HostError::runtime("structured_log_open"))?;
         let (subscriber, receiver, sampler) = StructuredLogSubscriber::channel(queue);
-        let sink = StructuredLogFileSink::start(receiver, file, file_config)
-            .map_err(|_| HostError::runtime("structured_log_start"))?;
+        let sink = if let Some(files) = settings.rotation_files {
+            let rotation = StructuredLogRotationConfig::new(files)
+                .map_err(|_| HostError::config("structured_logging"))?;
+            StructuredLogFileSink::start_rotating(receiver, settings.path, file_config, rotation)
+        } else {
+            let mut options = OpenOptions::new();
+            options.write(true).create_new(true);
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::OpenOptionsExt;
+                options.mode(0o600);
+            }
+            let file = options
+                .open(settings.path)
+                .map_err(|_| HostError::runtime("structured_log_open"))?;
+            StructuredLogFileSink::start(receiver, file, file_config)
+        }
+        .map_err(|failure| {
+            let mut error = HostError::runtime("structured_log_start");
+            error.structured_log_io = HostLogIoFailure::capture(failure);
+            error
+        })?;
         let logs = Self {
             sink,
             timeout: Duration::from_millis(settings.shutdown_timeout_ms),

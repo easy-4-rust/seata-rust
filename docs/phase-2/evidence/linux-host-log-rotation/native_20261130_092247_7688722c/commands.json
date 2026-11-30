@@ -1,0 +1,216 @@
+[
+  {
+    "label": "inputs",
+    "argv": [
+      "git",
+      "ls-files",
+      "--cached",
+      "--others",
+      "--exclude-standard",
+      "--",
+      "Cargo.toml",
+      "Cargo.lock",
+      "crates",
+      "third_party",
+      "examples/mysql_rm_host"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "compiler",
+    "argv": [
+      "rustc",
+      "+1.85.0",
+      "-Vv"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "integration-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "seata-rotation-native-integration-20261130_092247_7688722c",
+      "--label",
+      "seata.rotation-native=20261130_092247_7688722c",
+      "--network",
+      "none",
+      "--read-only",
+      "--pids-limit",
+      "128",
+      "--memory",
+      "256m",
+      "--mount",
+      "type=bind,source=E:\\workspaces\\workspace-github-easy-4-rust\\.seata-linux-runtime-target-185\\x86_64-unknown-linux-gnu\\debug\\deps,target=/b,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\native-rotation-20261130_092247_7688722c\\integration,target=/out",
+      "-e",
+      "SEATA_ROTATION_TEST_ROOT=/out",
+      "--entrypoint",
+      "/b/structured_log_rotation-18d43a5c278fea88",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "integration-initial",
+    "argv": [
+      "docker",
+      "inspect",
+      "seata-rotation-native-integration-20261130_092247_7688722c"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "integration-start",
+    "argv": [
+      "docker",
+      "start",
+      "seata-rotation-native-integration-20261130_092247_7688722c"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "integration-wait",
+    "argv": [
+      "docker",
+      "wait",
+      "seata-rotation-native-integration-20261130_092247_7688722c"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "integration-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "seata-rotation-native-integration-20261130_092247_7688722c"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "integration-stopped",
+    "argv": [
+      "docker",
+      "inspect",
+      "seata-rotation-native-integration-20261130_092247_7688722c"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "original-bytes-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "seata-rotation-native-original-bytes-20261130_092247_7688722c",
+      "--label",
+      "seata.rotation-native=20261130_092247_7688722c",
+      "--network",
+      "none",
+      "--read-only",
+      "--pids-limit",
+      "128",
+      "--memory",
+      "256m",
+      "--mount",
+      "type=bind,source=E:\\workspaces\\workspace-github-easy-4-rust\\.seata-linux-runtime-target-185\\x86_64-unknown-linux-gnu\\debug\\deps,target=/b,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\native-rotation-20261130_092247_7688722c\\original-bytes,target=/out",
+      "-e",
+      "SEATA_ROTATION_TEST_ROOT=/out",
+      "--entrypoint",
+      "/b/seata_observability-ff75844f9412a205",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "log_file_worker::tests::rotation_preserves_original_bytes_at_exact_segment_boundary",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "original-bytes-initial",
+    "argv": [
+      "docker",
+      "inspect",
+      "seata-rotation-native-original-bytes-20261130_092247_7688722c"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "original-bytes-start",
+    "argv": [
+      "docker",
+      "start",
+      "seata-rotation-native-original-bytes-20261130_092247_7688722c"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "original-bytes-wait",
+    "argv": [
+      "docker",
+      "wait",
+      "seata-rotation-native-original-bytes-20261130_092247_7688722c"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "original-bytes-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "seata-rotation-native-original-bytes-20261130_092247_7688722c"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "original-bytes-stopped",
+    "argv": [
+      "docker",
+      "inspect",
+      "seata-rotation-native-original-bytes-20261130_092247_7688722c"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-identity-seata-rotation-native-original-bytes-20261130_092247_7688722c",
+    "argv": [
+      "docker",
+      "inspect",
+      "seata-rotation-native-original-bytes-20261130_092247_7688722c"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "remove-seata-rotation-native-original-bytes-20261130_092247_7688722c",
+    "argv": [
+      "docker",
+      "rm",
+      "seata-rotation-native-original-bytes-20261130_092247_7688722c"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-identity-seata-rotation-native-integration-20261130_092247_7688722c",
+    "argv": [
+      "docker",
+      "inspect",
+      "seata-rotation-native-integration-20261130_092247_7688722c"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "remove-seata-rotation-native-integration-20261130_092247_7688722c",
+    "argv": [
+      "docker",
+      "rm",
+      "seata-rotation-native-integration-20261130_092247_7688722c"
+    ],
+    "exit_code": 0
+  }
+]

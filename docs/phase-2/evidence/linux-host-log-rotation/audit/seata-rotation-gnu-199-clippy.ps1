@@ -1,0 +1,17 @@
+$env:CARGO_HOME='E:/workspaces/workspace-github-easy-4-rust/.seata-cargo-cache'
+$env:CARGO_TARGET_DIR='E:/workspaces/workspace-github-easy-4-rust/.seata-linux-runtime-target'
+$env:CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER='D:/Temp/seata-linux-cc.cmd'
+$env:CC_x86_64_unknown_linux_gnu='D:/Temp/seata-linux-cc.cmd'
+$env:AR_x86_64_unknown_linux_gnu='E:/workspaces/workspace-github-easy-4-rust/.seata-node-linux/zig-ar.cmd'
+$env:ZIG_GLOBAL_CACHE_DIR='E:/workspaces/workspace-github-easy-4-rust/.seata-node-linux/zig-global'
+$env:ZIG_LOCAL_CACHE_DIR='E:/workspaces/workspace-github-easy-4-rust/.seata-node-linux/zig-local'
+$env:TEMP='D:/Temp'
+$env:TMP='D:/Temp'
+$env:CARGO_PROFILE_DEV_DEBUG='0'
+$env:CARGO_PROFILE_TEST_DEBUG='0'
+$env:CARGO_INCREMENTAL='0'
+$env:CARGO_BUILD_JOBS='2'
+cargo +stable clippy --offline --locked --target x86_64-unknown-linux-gnu -p seata-mysql-rm-host --all-targets -- -D warnings
+if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+cargo +stable clippy --offline --locked --target x86_64-unknown-linux-gnu -p seata-observability --features structured_log_file,structured_log_layer,client_readiness,mysql --all-targets -- -D warnings
+exit $LASTEXITCODE

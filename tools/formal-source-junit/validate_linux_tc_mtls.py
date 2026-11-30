@@ -97,9 +97,9 @@ def verify(out):
         logs = (out / f"windows-{version}-tests.log").read_text(encoding="utf-8-sig")
         counts = sorted(re.findall(r"test result: ok\. (\d+) passed; 0 failed; (\d+) ignored;", logs))
         # 保留旧整合测试包，同时识别已拆分的当前宿主测试；不能把旧数量写成新运行结果。
-        assert counts in [[("0", "2"), ("9", "3")],
-                          sorted([("3", "0"), ("0", "0"), ("6", "0"), ("1", "1"),
-                                  ("0", "0"), ("0", "1"), ("0", "0")])]
+        current = [("3", "0"), ("0", "0"), ("6", "0"), ("1", "1"),
+                   ("0", "0"), ("0", "1"), ("0", "0")]
+        assert counts in [[("0", "2"), ("9", "3")], sorted(current), sorted(current+[("1", "0")])]
         assert "test result: FAILED" not in logs
         windows_counts[version] = dict(passed=sum(int(p) for p, _ in counts),
                                       ignored=sum(int(i) for _, i in counts))

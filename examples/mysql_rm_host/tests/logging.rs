@@ -11,7 +11,14 @@ use std::{
 #[cfg(windows)]
 #[test]
 fn logging_processes_flush_reject_conflict_and_preserve_independent_failures() {
-    for mode in ["flush", "capacity", "combined", "conflict", "supervision"] {
+    for mode in [
+        "flush",
+        "capacity",
+        "combined",
+        "conflict",
+        "supervision",
+        "rotation",
+    ] {
         let path = PathBuf::from(format!(
             "D:/codex-builds/host-log-{}-{mode}",
             std::process::id()
@@ -57,14 +64,17 @@ async fn owned_logging_case() {
         include_bytes!("../../../crates/seata_client/tests/data/client_config.json"),
     )
     .unwrap();
-    let settings = serde_json::json!({"schema_version":1,
+    let mut settings = serde_json::json!({"schema_version":1,
         "database":{"host":"127.0.0.1","port":9,"user":"root","password_env":"SEATA_LOG_PASSWORD","database":"test","jdbc_profile":1,
             "maximum_connections":2,"acquire_timeout_ms":100,"operation_timeout_ms":100,"no_auto_value_on_zero":false,"tls":{"mode":"insecure_loopback"}},
         "journal":{"path":out.join("branches.log"),"max_branches":16,"max_file_bytes":1048576,"max_record_bytes":65536,"max_leases":16},
         "metrics":{"address":"127.0.0.1:0","token_env":"SEATA_LOG_TOKEN"},
         "structured_logs":{"path":log,"capacity":16,"maximum_record_bytes":8192,
-            "maximum_file_bytes":if mode=="capacity"||mode=="combined"||mode=="supervision"{1}else{1048576},
+            "maximum_file_bytes":if mode=="capacity"||mode=="combined"||mode=="supervision"{1}else if mode=="rotation"{512}else{1048576},
             "records_per_sync":64,"sync_interval_ms":60000,"shutdown_timeout_ms":1000}});
+    if mode == "rotation" {
+        settings["structured_logs"]["rotation_files"] = serde_json::json!(3);
+    }
     std::fs::write(&host, serde_json::to_vec(&settings).unwrap()).unwrap();
     std::env::set_var("SEATA_LOG_PASSWORD", "private-host-log-password");
     std::env::set_var(
@@ -112,6 +122,11 @@ async fn owned_logging_case() {
             drop(waiting);
         }
         tracing::info!(target:"seata_tm::rpc",operation="Status",xid="tc:host-log",request_id=7,outcome="response","tm_rpc_outcome");
+        if mode == "rotation" {
+            for id in 8..=19 {
+                tracing::info!(target:"seata_tm::rpc",operation="Status",xid="tc:host-log",request_id=id,outcome="response","tm_rpc_outcome");
+            }
+        }
         if mode == "supervision" {
             let error =
                 tokio::time::timeout(std::time::Duration::from_secs(2), logs.wait_failure())
@@ -132,7 +147,27 @@ async fn owned_logging_case() {
                 Ok(())
             })
             .await;
-        if mode == "flush" {
+        if mode == "rotation" {
+            let report = result.unwrap();
+            assert_eq!(report.written_records, 13);
+            assert_eq!(report.synchronized_records, 13);
+            let files = std::fs::read_dir(&log)
+                .unwrap()
+                .map(|e| e.unwrap().path())
+                .collect::<Vec<_>>();
+            assert_eq!(files.len(), 3);
+            let mut retained = 0;
+            for file in files {
+                let bytes = std::fs::read(file).unwrap();
+                assert!(bytes.len() <= 512 && bytes.ends_with(b"\n"));
+                retained += bytes.len() as u64;
+                for line in bytes.split(|b| *b == b'\n').filter(|b| !b.is_empty()) {
+                    let value: serde_json::Value = serde_json::from_slice(line).unwrap();
+                    assert_eq!(value["fields"]["xid"], "tc:host-log");
+                }
+            }
+            assert!(report.written_bytes > retained);
+        } else if mode == "flush" {
             let report = result.unwrap();
             assert_eq!(
                 (

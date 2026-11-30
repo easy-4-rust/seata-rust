@@ -35,6 +35,8 @@ impl HostLogIoFailure {
                 StructuredLogFileStage::Write => "write",
                 StructuredLogFileStage::Flush => "flush",
                 StructuredLogFileStage::Sync => "sync",
+                StructuredLogFileStage::RotationOpen => "rotation_open",
+                StructuredLogFileStage::Retention => "retention",
             },
             kind: format!("{kind:?}"),
             os_error,

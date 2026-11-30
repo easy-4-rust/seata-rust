@@ -6,6 +6,66 @@ use std::time::Duration;
 use tokio::sync::{mpsc, oneshot};
 
 #[tokio::test]
+async fn rotation_preserves_original_bytes_at_exact_segment_boundary() {
+    use crate::{
+        log_file_progress::LogFileProgress, log_rotation::LogRotation, StructuredLogFileConfig,
+        StructuredLogRotationConfig,
+    };
+    use std::sync::Arc;
+    let root = std::env::var_os("SEATA_ROTATION_TEST_ROOT")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| std::path::PathBuf::from("D:/Temp"))
+        .join(format!(
+            "seata-raw-rotation-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+    let (rotation, file) =
+        LogRotation::create(&root, StructuredLogRotationConfig::new(3).unwrap()).unwrap();
+    let (sender, rx) = mpsc::channel(8);
+    for id in 1..=7 {
+        sender
+            .send(format!("{{\"id\":{id}}}\n").into_bytes())
+            .await
+            .unwrap();
+    }
+    drop(sender);
+    let (_stop, stopped) = oneshot::channel();
+    let report = super::run_with_rotation(
+        StructuredLogReceiver {
+            receiver: rx,
+            sampler: StructuredLogSampler::default(),
+        },
+        file,
+        StructuredLogFileConfig::new(18, 64, Duration::from_secs(60)).unwrap(),
+        stopped,
+        Arc::new(LogFileProgress::default()),
+        Some(rotation),
+    )
+    .await
+    .unwrap();
+    assert_eq!(report.written_records, 7);
+    assert_eq!(report.synchronized_records, 7);
+    assert_eq!(report.written_bytes, 63);
+    assert_eq!(std::fs::read_dir(&root).unwrap().count(), 3);
+    assert!(!root.join("segment-00000000000000000001.jsonl").exists());
+    for (index, bytes) in [
+        (2, b"{\"id\":3}\n{\"id\":4}\n".as_slice()),
+        (3, b"{\"id\":5}\n{\"id\":6}\n".as_slice()),
+        (4, b"{\"id\":7}\n".as_slice()),
+    ] {
+        assert_eq!(
+            std::fs::read(root.join(format!("segment-{index:020}.jsonl"))).unwrap(),
+            bytes,
+            "rotation altered original bytes or split a record"
+        );
+    }
+}
+
+#[tokio::test]
 async fn shutdown_closes_admission_but_keeps_original_inflight_future() {
     let (sender, rx) = mpsc::channel(2);
     sender

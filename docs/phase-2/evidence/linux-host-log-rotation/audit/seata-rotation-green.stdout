@@ -1,0 +1,22 @@
+
+running 5 tests
+test invalid_or_existing_destination_never_overwrites ... ok
+test oversized_record_never_rotates_or_evicts ... ok
+test future_segment_collision_preserves_old_prefix_and_foreign_bytes ... ok
+test retention_refuses_replaced_directory_and_stops_before_new_record ... ok
+test rotation_keeps_bounded_complete_suffix_and_cumulative_sync ... FAILED
+
+failures:
+
+---- rotation_keeps_bounded_complete_suffix_and_cumulative_sync stdout ----
+
+thread 'rotation_keeps_bounded_complete_suffix_and_cumulative_sync' (11180) panicked at crates\seata_observability\tests\structured_log_rotation.rs:55:57:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    rotation_keeps_bounded_complete_suffix_and_cumulative_sync
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

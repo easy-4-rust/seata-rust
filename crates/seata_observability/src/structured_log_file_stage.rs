@@ -12,4 +12,8 @@ pub enum StructuredLogFileStage {
     Flush,
     /// 原文件 sync_all。
     Sync,
+    /// 独占创建轮转目录或新段。
+    RotationOpen,
+    /// 校验或删除本 worker 超额的旧段。
+    Retention,
 }

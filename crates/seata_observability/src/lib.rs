@@ -99,4 +99,11 @@ pub use structured_log_file_sink::StructuredLogFileSink;
 mod log_file_progress;
 
 #[cfg(feature = "structured_log_file")]
+mod log_rotation;
+#[cfg(feature = "structured_log_file")]
+mod structured_log_rotation_config;
+#[cfg(feature = "structured_log_file")]
+pub use structured_log_rotation_config::StructuredLogRotationConfig;
+
+#[cfg(feature = "structured_log_file")]
 mod log_file_worker;

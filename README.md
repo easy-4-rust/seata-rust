@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[正常宿主显式日志轮转](docs/phase-2/mysql-rm-host-log-rotation-guide.md)：新私有目录、单段预算及保留数量显式配置，复用原 worker 和同步/关闭监督。双 Rust 的 Linux 原 TC/rbatis/TLS 恢复四笔、16 项实际文件测试通过；后继宿主共产生 52 段，分别保留末三段，247 条原记录与累计同步报告一致。Windows 每版可观测性 60 passed、宿主 11 passed，双平台严格检查及八项证据反例通过。[证据与剩余边界](docs/phase-2/evidence/linux-host-log-rotation/README.md)。
+
 [自有 MySQL 会话关闭修复与持续负载](docs/phase-2/evidence/mysql-metadata-peer-close/README.md)：双 Rust 1.99/1.85 同进程各 256 轮、8 并发，共 4096 笔原 Java TC 事务通过；默认 208 笔、16 项关闭场景及四项 COMMIT ACK 丢失恢复通过。仅显式启用的空闲自有连接采用对端流 EOF 关闭，保留默认/活动/未知路径及原 Java Undo、SHA 原子事务。rbatis 已集成在 `seata-orm-rbatis`；完整生产及后续阶段仍开放。
 
 [持续负载调查](docs/phase-2/evidence/at-concurrent-load/SUSTAINED_INVESTIGATION.md)：双版本默认短矩阵 208 笔通过，256 轮持续尝试未通过，保留实际元数据连接 10048 与另一版本 Rollback 未知。已补齐有界运行、OS 采样及夹具预算，继续定位生产端口压力；不把短矩阵或测试工具交付视为持续门禁完成。

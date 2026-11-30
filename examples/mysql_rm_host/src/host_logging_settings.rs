@@ -1,5 +1,7 @@
 use crate::HostError;
-use seata_observability::{StructuredLogConfig, StructuredLogFileConfig};
+use seata_observability::{
+    StructuredLogConfig, StructuredLogFileConfig, StructuredLogRotationConfig,
+};
 use std::{path::PathBuf, time::Duration};
 
 /// 显式单文件日志预算与部署路径，不在反序列化或校验期间创建文件。
@@ -14,6 +16,7 @@ pub(crate) struct HostLoggingSettings {
     pub(crate) records_per_sync: u64,
     pub(crate) sync_interval_ms: u64,
     pub(crate) shutdown_timeout_ms: u64,
+    pub(crate) rotation_files: Option<usize>,
 }
 impl HostLoggingSettings {
     /// 无参数；返回已校验的原订阅与文件预算，不执行文件写入。
@@ -36,6 +39,11 @@ impl HostLoggingSettings {
             Duration::from_millis(self.sync_interval_ms),
         )
         .map_err(|_| invalid())?;
+        if let Some(files) = self.rotation_files {
+            StructuredLogRotationConfig::new(files)
+                .and_then(|rotation| rotation.validate_file_budget(file))
+                .map_err(|_| invalid())?;
+        }
         Ok((queue, file))
     }
 }

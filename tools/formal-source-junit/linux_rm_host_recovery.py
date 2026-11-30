@@ -43,6 +43,7 @@ def main():
     parser.add_argument("--isolated-host", action="store_true")
     parser.add_argument("--least-privilege", action="store_true")
     parser.add_argument("--structured-logs", action="store_true")
+    parser.add_argument("--log-rotation", action="store_true")
     parser.add_argument("--log-capacity-probe", action="store_true")
     parser.add_argument("--expect-capacity-red", action="store_true")
     parser.add_argument("--startup-control-tests", action="store_true")
@@ -52,6 +53,7 @@ def main():
     assert not args.isolated_host or (args.tc_mtls and args.database_tls), "isolation requires both TLS profiles"
     assert not args.least_privilege or args.isolated_host, "separated grants require the isolated TLS profile"
     assert not args.structured_logs or args.least_privilege, "logging profile requires separated privileges"
+    assert not args.log_rotation or (args.structured_logs and not args.log_capacity_probe), "rotation requires normal structured logs"
     assert not args.log_capacity_probe or args.structured_logs
     assert not args.expect_capacity_red or args.log_capacity_probe
     assert not args.expect_startup_io_red or args.startup_io_probe
@@ -64,6 +66,8 @@ def main():
         group = "linux-rm-host-privileges"
     if args.structured_logs:
         group = "linux-rm-host-logging"
+    if args.log_rotation:
+        group = "linux-host-log-rotation"
     if args.log_capacity_probe:
         group = "linux-host-log-supervision"
     if args.startup_control_tests:
@@ -172,6 +176,8 @@ def main():
                   *["deploy/mysql/" + name for name in ["at_rm_grants.sql.in", "at_writer_grants.sql.in", "at_metadata_grants.sql.in"]]]
     if args.structured_logs:
         files += ["docs/phase-1/mysql-rm-host-logging-contract.md"]
+    if args.log_rotation:
+        files += ["docs/phase-1/mysql-rm-host-log-rotation-contract.md", "tools/formal-source-junit/linux_host_log_rotation.py"]
     if args.log_capacity_probe:
         files += ["docs/phase-1/mysql-rm-host-log-supervision-contract.md", "tools/formal-source-junit/linux_host_log_capacity.py"]
     if args.startup_control_tests:
@@ -298,6 +304,7 @@ def main():
                 settings["tc_tls"] = mtls.settings("one")
             save(case / "client.json", client)
             save(case / "host.json", settings)
+            rotation_observers = {}
             try:
                 if mtls and direction == "commit":
                     mtls.refusals(case, evidence, db, endpoint, settings, client, Path(artifacts["seata-mysql-rm-host"]["path"]), create)
@@ -354,11 +361,16 @@ def main():
                             sync_interval_ms=100,shutdown_timeout_ms=5000)
                         if generation == "probe":
                             settings["structured_logs"]["maximum_file_bytes"] = 1
+                        if args.log_rotation:
+                            settings["structured_logs"].update(path=f"/journal/{generation}-events",maximum_file_bytes=2048,rotation_files=3)
                     save(case / (generation + "-host.json"), settings)
                     host_options = common
                     if args.isolated_host:
                         from linux_rm_host_isolation import options
                         host_options = ["--network", "container:" + db, *options(work / "runtime", case / "journal")]
+                    if args.log_rotation:
+                        from linux_host_log_rotation import RotationObserver
+                        rotation_observers[generation]=RotationObserver(case/"journal"/(generation+"-events"),evidence/(generation+"-rotation"))
                     create(name, UBUNTU, [*host_options, "--mount", f"type=bind,source={binary.parent},target=/b,readonly",
                            "-e", "SEATA_HOST_PASSWORD=" + prior.PASSWORD, "-e", "SEATA_HOST_TOKEN=" + TOKEN, "--entrypoint", "/b/" + binary.name],
                            ["--client-config", f"/runtime/{direction}/client.json", "--host-config", f"/runtime/{direction}/{generation}-host.json"])
@@ -390,6 +402,8 @@ def main():
                 assert not killed["State"]["Running"] and not killed["State"]["OOMKilled"]
                 sequence = max([r["sequence"] for r in mtls.events(case)], default=0) if mtls else len(relay.events)
                 save(evidence / "killed.json", dict(state=killed, kernel_pid=first_state["State"]["Pid"], proxy_sequence=sequence))
+                if args.log_rotation:
+                    rotation_observers.pop("one").stop(killed)
                 (case / "host-one-stopped").write_text("observed SIGKILL exit 137\n")
                 wait_json(case, "tampered.json", producer)
                 if tls:
@@ -434,6 +448,8 @@ def main():
                 assert command(direction + "-second-exit", ["docker", "wait", two]).strip() == b"0"
                 stopped = inspect(two)
                 save(evidence / "stopped.json", stopped)
+                if args.log_rotation:
+                    rotation_observers.pop("two").stop(stopped)
                 logs = command(direction + "-second-logs", ["docker", "logs", two])
                 stopped_event = json.loads(logs.splitlines()[-1])
                 if args.structured_logs:
@@ -456,9 +472,14 @@ def main():
                     shutil.copyfile(case / "journal/branches.log", case / "branches.log")
                 if args.structured_logs:
                     for generation in (["one", "probe", "two"] if args.log_capacity_probe else ["one", "two"]):
-                        shutil.copyfile(case / "journal" / (generation + "-events.jsonl"), evidence / (generation + "-events.jsonl"))
-                        command(direction + "-" + generation + "-log-permissions", ["docker", "exec", tc,
-                            "stat", "-c", "%a %u %g", f"/runtime/{direction}/journal/{generation}-events.jsonl"])
+                        if args.log_rotation:
+                            root=f"/runtime/{direction}/journal/{generation}-events"
+                            command(direction+"-"+generation+"-rotation-permissions",["docker","exec",tc,"sh","-c",
+                                "stat -c '%n %a %u %g' "+root+" "+root+"/segment-*.jsonl"])
+                        else:
+                            shutil.copyfile(case / "journal" / (generation + "-events.jsonl"), evidence / (generation + "-events.jsonl"))
+                            command(direction + "-" + generation + "-log-permissions", ["docker", "exec", tc,
+                                "stat", "-c", "%a %u %g", f"/runtime/{direction}/journal/{generation}-events.jsonl"])
                 for path in case.iterdir():
                     if path.is_file():
                         shutil.copyfile(path, evidence / path.name)
@@ -467,6 +488,8 @@ def main():
                 save(out / "observations.json", observations)
                 print(direction + " actual Linux host death/restart/Undo restore/SIGTERM passed", flush=True)
             finally:
+                for observer in rotation_observers.values():
+                    observer.stop()
                 if relay:
                     relay.close()
         # Original Java parser operates on the actual Linux-produced bytes using pinned local dependencies.
@@ -483,6 +506,7 @@ def main():
              isolated_host=args.isolated_host,
              least_privilege=args.least_privilege,
              structured_logs=args.structured_logs,
+             log_rotation=args.log_rotation,
              log_capacity_probe=args.log_capacity_probe, expect_capacity_red=args.expect_capacity_red,
              startup_control_tests=args.startup_control_tests,
              startup_io_probe=args.startup_io_probe, expect_startup_io_red=args.expect_startup_io_red,

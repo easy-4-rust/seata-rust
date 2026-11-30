@@ -1,6 +1,7 @@
 use crate::{
-    log_file_progress::LogFileProgress, StructuredLogFileConfig, StructuredLogFileError,
-    StructuredLogFileReport, StructuredLogFileShutdown, StructuredLogReceiver,
+    log_file_progress::LogFileProgress, log_rotation::LogRotation, StructuredLogFileConfig,
+    StructuredLogFileError, StructuredLogFileReport, StructuredLogFileShutdown,
+    StructuredLogFileStage, StructuredLogReceiver, StructuredLogRotationConfig,
 };
 use std::{sync::Arc, time::Duration};
 use tokio::{sync::oneshot, task::JoinHandle};
@@ -20,16 +21,52 @@ impl StructuredLogFileSink {
         file: std::fs::File,
         config: StructuredLogFileConfig,
     ) -> Result<Self, StructuredLogFileError> {
+        Self::start_worker(receiver, file, config, None)
+    }
+    /// 参数为唯一消费者、绝对新目录、单段预算和留存文件数；返回复用原 worker 的轮转输出器。
+    /// 拒绝既有目录和总量超额配置；父目录与同 UID 须可信。累计报告包含已经按策略删除的段。
+    pub fn start_rotating(
+        receiver: StructuredLogReceiver,
+        directory: impl AsRef<std::path::Path>,
+        config: StructuredLogFileConfig,
+        rotation: StructuredLogRotationConfig,
+    ) -> Result<Self, StructuredLogFileError> {
+        rotation.validate_file_budget(config)?;
+        let directory = directory.as_ref();
+        if !directory.is_absolute()
+            || directory.file_name().is_none()
+            || !directory.parent().is_some_and(std::path::Path::is_dir)
+        {
+            return Err(StructuredLogFileError::InvalidConfiguration);
+        }
+        tokio::runtime::Handle::try_current()
+            .map_err(|_| StructuredLogFileError::RuntimeRequired)?;
+        let (state, file) = LogRotation::create(directory, rotation).map_err(|e| {
+            StructuredLogFileError::io(
+                e,
+                StructuredLogFileStage::RotationOpen,
+                StructuredLogFileReport::default(),
+            )
+        })?;
+        Self::start_worker(receiver, file, config, Some(state))
+    }
+    fn start_worker(
+        receiver: StructuredLogReceiver,
+        file: std::fs::File,
+        config: StructuredLogFileConfig,
+        rotation: Option<LogRotation>,
+    ) -> Result<Self, StructuredLogFileError> {
         let handle = tokio::runtime::Handle::try_current()
             .map_err(|_| StructuredLogFileError::RuntimeRequired)?;
         let (tx, rx) = oneshot::channel();
         let progress = Arc::new(LogFileProgress::default());
-        let worker = handle.spawn(crate::log_file_worker::run(
+        let worker = handle.spawn(crate::log_file_worker::run_with_rotation(
             receiver,
             file,
             config,
             rx,
             progress.clone(),
+            rotation,
         ));
         Ok(Self {
             worker: Some(worker),

@@ -1,4 +1,5 @@
-/// 本 worker 的文件确认前缀；进度采样不是停止或无在途写入证明。
+/// 本 worker 的累计文件确认前缀，轮转时包含按策略删除的旧段；不是当前保留内容数量。
+/// 进度采样不是停止或无在途写入证明。
 /// 对应 Java: 无直接对象；WP07 Rust 文件输出事实。
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 #[non_exhaustive]

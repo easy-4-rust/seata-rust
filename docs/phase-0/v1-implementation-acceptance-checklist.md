@@ -1,5 +1,7 @@
 # Seata-Rust V1 — Implementation Acceptance Checklist and Dependency Plan
 
+[显式日志轮转](../phase-2/evidence/linux-host-log-rotation/README.md)：正常宿主已增加新目录、有限段数与预算，旧单文件默认保持。双版本 Linux 原 TC 四笔恢复与 16 项实际文件测试、Windows 每版 60/11 项可观测性/宿主测试及双平台严格检查通过；247 条原日志、52 段、最终末三段留存和八项重算摘要反例核验通过。仅关闭本增量的轮转/单进程留存项；跨重启总留存、远程采集、系统配额、systemd 和完整 WP07/后续阶段继续开放。
+
 [自有 MySQL 会话关闭与持续负载](../phase-2/evidence/mysql-metadata-peer-close/README.md)：显式启用的空闲自有连接等待原 COM_QUIT 的对端流 EOF，默认、活动、未知和硬关闭路径保留。双 Rust 16 项组件场景及四项 ACK 丢失恢复通过；同进程每版 256 轮、8 并发共 4096 笔原 TC 事务及默认 208 笔通过。各版实际事务活动超过 827 秒；组件八项与默认 120 项证据削弱拒绝。上次失败现场保留，不关闭长期容量、完整 WP05–07 或后续阶段。
 
 [持续负载调查](../phase-2/evidence/at-concurrent-load/SUSTAINED_INVESTIGATION.md)：默认双版本 208 笔原 TC 事务及 120 项证据削弱通过；显式 256 轮持续尝试未通过。1.85 新元数据连接实际 10048，1.99 原 Rollback 连接关闭后未知，分别保留并继续定位。新增有界运行/OS 采样、代理预算和 panic 清理；不关闭长期容量、WP07 或后续阶段。

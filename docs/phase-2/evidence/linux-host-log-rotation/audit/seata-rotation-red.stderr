@@ -1,0 +1,130 @@
+   Compiling tokio v1.54.1
+   Compiling seata-at v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_at)
+   Compiling seata-transport v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_transport)
+   Compiling tokio-rustls v0.26.4
+   Compiling seata-rm v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_rm)
+   Compiling seata-tm v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_tm)
+   Compiling seata-observability v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_observability)
+error[E0432]: unresolved import `seata_observability::StructuredLogRotationConfig`
+ --> crates\seata_observability\tests\structured_log_rotation.rs:6:52
+  |
+6 |     StructuredLogFileSink, StructuredLogFileStage, StructuredLogRotationConfig,
+  |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `StructuredLogRotationConfig` in the root
+  |
+help: a similar name exists in the module
+  |
+6 -     StructuredLogFileSink, StructuredLogFileStage, StructuredLogRotationConfig,
+6 +     StructuredLogFileSink, StructuredLogFileStage, StructuredLogFileConfig,
+  |
+
+error[E0599]: no associated function or constant named `start_rotating` found for struct `StructuredLogFileSink` in the current scope
+  --> crates\seata_observability\tests\structured_log_rotation.rs:38:41
+   |
+38 |     let mut sink=StructuredLogFileSink::start_rotating(receiver,&root,config(512),StructuredLogRotationConfig::new(3).unwrap()).unwr...
+   |                                         ^^^^^^^^^^^^^^ associated function or constant not found in `StructuredLogFileSink`
+   |
+note: if you're trying to build a new `StructuredLogFileSink`, consider using `StructuredLogFileSink::start` which returns `Result<StructuredLogFileSink, StructuredLogFileError>`
+  --> crates\seata_observability\src\structured_log_file_sink.rs:18:5
+   |
+18 | /     pub fn start(
+19 | |         receiver: StructuredLogReceiver,
+20 | |         file: std::fs::File,
+21 | |         config: StructuredLogFileConfig,
+22 | |     ) -> Result<Self, StructuredLogFileError> {
+   | |_____________________________________________^
+
+error[E0599]: no associated function or constant named `start_rotating` found for struct `StructuredLogFileSink` in the current scope
+  --> crates\seata_observability\tests\structured_log_rotation.rs:68:41
+   |
+68 |     let mut sink=StructuredLogFileSink::start_rotating(rx,&root,config(256),StructuredLogRotationConfig::new(2).unwrap()).unwrap();
+   |                                         ^^^^^^^^^^^^^^ associated function or constant not found in `StructuredLogFileSink`
+   |
+note: if you're trying to build a new `StructuredLogFileSink`, consider using `StructuredLogFileSink::start` which returns `Result<StructuredLogFileSink, StructuredLogFileError>`
+  --> crates\seata_observability\src\structured_log_file_sink.rs:18:5
+   |
+18 | /     pub fn start(
+19 | |         receiver: StructuredLogReceiver,
+20 | |         file: std::fs::File,
+21 | |         config: StructuredLogFileConfig,
+22 | |     ) -> Result<Self, StructuredLogFileError> {
+   | |_____________________________________________^
+
+error[E0599]: no variant, associated function, or constant named `RotationOpen` found for enum `StructuredLogFileStage` in the current scope
+  --> crates\seata_observability\tests\structured_log_rotation.rs:73:85
+   |
+73 | ...uredLogFileStage::RotationOpen,progress,current_record_may_be_partial:false,..} if progress.written_records==1&&progress.synchron...
+   |                      ^^^^^^^^^^^^ variant, associated function, or constant not found in `StructuredLogFileStage`
+
+error[E0599]: no associated function or constant named `start_rotating` found for struct `StructuredLogFileSink` in the current scope
+  --> crates\seata_observability\tests\structured_log_rotation.rs:81:41
+   |
+81 |     let mut sink=StructuredLogFileSink::start_rotating(rx,&root,config(256),StructuredLogRotationConfig::new(2).unwrap()).unwrap();
+   |                                         ^^^^^^^^^^^^^^ associated function or constant not found in `StructuredLogFileSink`
+   |
+note: if you're trying to build a new `StructuredLogFileSink`, consider using `StructuredLogFileSink::start` which returns `Result<StructuredLogFileSink, StructuredLogFileError>`
+  --> crates\seata_observability\src\structured_log_file_sink.rs:18:5
+   |
+18 | /     pub fn start(
+19 | |         receiver: StructuredLogReceiver,
+20 | |         file: std::fs::File,
+21 | |         config: StructuredLogFileConfig,
+22 | |     ) -> Result<Self, StructuredLogFileError> {
+   | |_____________________________________________^
+
+error[E0599]: no variant, associated function, or constant named `Retention` found for enum `StructuredLogFileStage` in the current scope
+  --> crates\seata_observability\tests\structured_log_rotation.rs:87:85
+   |
+87 | ...cturedLogFileStage::Retention,progress,current_record_may_be_partial:false,..} if progress.written_records==2&&progress.synchroni...
+   |                        ^^^^^^^^^ variant, associated function, or constant not found in `StructuredLogFileStage`
+
+error[E0599]: no associated function or constant named `start_rotating` found for struct `StructuredLogFileSink` in the current scope
+  --> crates\seata_observability\tests\structured_log_rotation.rs:95:41
+   |
+95 |     let mut sink=StructuredLogFileSink::start_rotating(rx,&root,config(1),StructuredLogRotationConfig::new(2).unwrap()).unwrap();emi...
+   |                                         ^^^^^^^^^^^^^^ associated function or constant not found in `StructuredLogFileSink`
+   |
+note: if you're trying to build a new `StructuredLogFileSink`, consider using `StructuredLogFileSink::start` which returns `Result<StructuredLogFileSink, StructuredLogFileError>`
+  --> crates\seata_observability\src\structured_log_file_sink.rs:18:5
+   |
+18 | /     pub fn start(
+19 | |         receiver: StructuredLogReceiver,
+20 | |         file: std::fs::File,
+21 | |         config: StructuredLogFileConfig,
+22 | |     ) -> Result<Self, StructuredLogFileError> {
+   | |_____________________________________________^
+
+error[E0599]: no associated function or constant named `start_rotating` found for struct `StructuredLogFileSink` in the current scope
+   --> crates\seata_observability\tests\structured_log_rotation.rs:104:36
+    |
+104 |     assert!(StructuredLogFileSink::start_rotating(rx,&root,config(1_073_741_824),StructuredLogRotationConfig::new(2).unwrap()).is_e...
+    |                                    ^^^^^^^^^^^^^^ associated function or constant not found in `StructuredLogFileSink`
+    |
+note: if you're trying to build a new `StructuredLogFileSink`, consider using `StructuredLogFileSink::start` which returns `Result<StructuredLogFileSink, StructuredLogFileError>`
+   --> crates\seata_observability\src\structured_log_file_sink.rs:18:5
+    |
+ 18 | /     pub fn start(
+ 19 | |         receiver: StructuredLogReceiver,
+ 20 | |         file: std::fs::File,
+ 21 | |         config: StructuredLogFileConfig,
+ 22 | |     ) -> Result<Self, StructuredLogFileError> {
+    | |_____________________________________________^
+
+error[E0599]: no associated function or constant named `start_rotating` found for struct `StructuredLogFileSink` in the current scope
+   --> crates\seata_observability\tests\structured_log_rotation.rs:107:36
+    |
+107 |     assert!(StructuredLogFileSink::start_rotating(rx,&root,config(512),StructuredLogRotationConfig::new(2).unwrap()).is_err());
+    |                                    ^^^^^^^^^^^^^^ associated function or constant not found in `StructuredLogFileSink`
+    |
+note: if you're trying to build a new `StructuredLogFileSink`, consider using `StructuredLogFileSink::start` which returns `Result<StructuredLogFileSink, StructuredLogFileError>`
+   --> crates\seata_observability\src\structured_log_file_sink.rs:18:5
+    |
+ 18 | /     pub fn start(
+ 19 | |         receiver: StructuredLogReceiver,
+ 20 | |         file: std::fs::File,
+ 21 | |         config: StructuredLogFileConfig,
+ 22 | |     ) -> Result<Self, StructuredLogFileError> {
+    | |_____________________________________________^
+
+Some errors have detailed explanations: E0432, E0599.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `seata-observability` (test "structured_log_rotation") due to 9 previous errors
