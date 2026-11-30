@@ -156,6 +156,9 @@ Application lock initialization or local build output intentionally changes that
     source_tree=sha(b''.join((r['path']+'\0'+r['sha256']+'\n').encode() for r in entries if r['path'].startswith('sdk/')))
     descriptor=dict(format=1,source_commit=head,source_tree_sha256=source_tree,exporter_sha256=sha(Path(__file__).read_bytes()),template_sha256=sha(template.read_bytes()),workspace_members=members,patches=patches,lock_seed_requires_application_initialization=True,members=entries)
     if with_host_deployment:descriptor['host_deployment']=True
+    need(git(root,'rev-parse','HEAD').decode().strip()==head
+        and not git(root,'status','--porcelain','--untracked-files=all','--',*selected),
+        'SDK source changed during export')
     plan['bundle.json']=(encoded(descriptor),0o100644);output.mkdir(parents=True,exist_ok=False)
     for name,(raw,mode) in plan.items():
         path=output/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)

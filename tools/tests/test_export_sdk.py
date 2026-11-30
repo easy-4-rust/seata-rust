@@ -85,6 +85,29 @@ class ExportSdkTests(unittest.TestCase):
             (out/'bundle.json').write_text(json.dumps(document))
             with self.assertRaisesRegex(ValueError,'Deployment profile'):
                 sdk.verify(out)
+
+    def test_source_becoming_dirty_during_export_preserves_output_boundary(self):
+        self.host_assets();original=sdk.plain
+        def inspect(root,path):
+            original(root,path)
+            if path.name=='at_rm_grants.sql.in':self.dirty=b' M deploy/mysql/at_rm_grants.sql.in\n'
+        with patch.object(sdk,'plain',side_effect=inspect):
+            with self.assertRaisesRegex(ValueError,'changed during export'):
+                sdk.export(self.root,self.work/'host',with_host_deployment=True)
+        self.assertFalse((self.work/'host').exists())
+
+    def test_head_moving_during_export_rejects_mixed_provenance(self):
+        original=sdk.git;calls=0
+        def git(root,*args):
+            nonlocal calls
+            if args==('rev-parse','HEAD'):
+                calls+=1
+                return (('1' if calls==1 else '3')*40+'\n').encode()
+            return original(root,*args)
+        with patch.object(sdk,'git',side_effect=git):
+            with self.assertRaisesRegex(ValueError,'changed during export'):
+                self.export()
+        self.assertFalse((self.work/'bundle').exists())
     def test_source_bytes_licenses_and_explicit_application_root_patches(self):
         out=self.export();sdk.verify(out)
         for name,raw in self.files.items():self.assertEqual((out/'sdk'/name).read_bytes(),raw)
