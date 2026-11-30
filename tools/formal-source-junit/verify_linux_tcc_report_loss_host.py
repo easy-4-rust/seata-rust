@@ -70,7 +70,7 @@ def verify_case(out,version,direction,mode,context_report):
         before=[r for r in revoked if 'ON `admission`.`branch_table`' in r];after=[r for r in restored if 'ON `admission`.`branch_table`' in r]
         need(len(before)==len(after)==1 and 'UPDATE' not in before[0] and 'UPDATE' in after[0] and all('ON `admission`.*' not in r and 'ALL PRIVILEGES' not in r for r in revoked+restored),'TC table-only privilege fault differs')
         sessions=[line.split('\t') for line in (out/(label+'-tc-account-sessions.stdout')).read_text().splitlines()]
-        need(sessions and all(int(identifier)>0 and user=='tc_report_writer' for identifier,user in sessions),'Physical original TC account not observed')
+        need(sessions and all(int(identifier)>0 and user==('tcc_tc' if json.loads((out/'result.json').read_bytes()).get('database_security') else 'tc_report_writer') for identifier,user in sessions),'Physical original TC account not observed')
     else:
         need(len(acks)==1 and acks[0]['connection']==report['connection'] and acks[0]['id']==report['id'] and acks[0]['result']==1 and acks[0]['action']=='drop_and_close' and acks[0]['delivery_count']==0,'Actual successful report response was not lost once')
         proxy=load('proxy-result.json')

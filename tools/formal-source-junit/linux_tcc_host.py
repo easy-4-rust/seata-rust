@@ -37,19 +37,24 @@ def save(path, value):
 
 
 def main(versions, directions, modes, context_report=None, report_lost=False, fault=None, work_root=Path("E:/codex-builds"), secure=False):
-    need(not secure or (fault is None and not report_lost and context_report in ['delayed','immediate']),'Secure baseline requires explicit report policy; joint report faults remain separate')
+    need(not secure or context_report in ['delayed','immediate'],'Secure TCC requires explicit report policy')
     report_fault = fault or ('report_lost' if report_lost else None)
     need(report_fault in [None,'report_lost','report_cancel','report_reject'], 'Unknown report fault')
     report_lost = bool(report_fault)
     need(not report_lost or (context_report in ['delayed','immediate'] and directions == ['rollback']), 'Report faults require context-report rollback matrix')
     token = time.strftime('%Y%m%d_%H%M%S_') + uuid.uuid4().hex[:8]
-    out = ROOT / 'docs/phase-4/evidence' / ('mysql-rm-host-tcc-security' if secure else 'mysql-rm-host-tcc-report-reject' if report_fault == 'report_reject' else 'mysql-rm-host-tcc-report-faults' if fault else 'mysql-rm-host-tcc-report-loss' if report_lost else 'mysql-rm-host-tcc-dynamic' if context_report else 'mysql-rm-host-tcc-linux') / token
+    out = ROOT / 'docs/phase-4/evidence' / ('mysql-rm-host-tcc-security-faults' if secure and report_fault else 'mysql-rm-host-tcc-security' if secure else 'mysql-rm-host-tcc-report-reject' if report_fault == 'report_reject' else 'mysql-rm-host-tcc-report-faults' if fault else 'mysql-rm-host-tcc-report-loss' if report_lost else 'mysql-rm-host-tcc-dynamic' if context_report else 'mysql-rm-host-tcc-linux') / token
     work_root=Path(work_root).resolve()
     need(work_root.drive.upper() in ['D:','E:'],'Runtime work root must stay on development drives')
     work = work_root / (('linux-tcc-dynamic-' if context_report else 'linux-tcc-') + token)
     preparation = DYNAMIC_PREP if context_report else PREP
     for path in [out, work / 'data', work / 'runtime/tmp', work / 'artifacts']:
         path.mkdir(parents=True)
+    # 新建独占目录先启用无损压缩，子文件继承；不触碰历史证据。
+    for folder in [work,work/'data',work/'artifacts']:
+        value=subprocess.run(['compact','/C','/I','/Q',str(folder)],capture_output=True)
+        need(value.returncode==0 and folder.stat().st_file_attributes & 0x800,'Owned runtime compression unavailable')
+    save(out/'runtime-storage.json',dict(ntfs_compression=True,logical_bytes_unchanged=True,work=str(work)))
     env = os.environ | dict(DOCKER_CONFIG='D:/Temp/seata-docker-config', TEMP=str(work / 'runtime/tmp'), TMP=str(work / 'runtime/tmp'))
     for key in ['JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS', '_JAVA_OPTIONS', 'SEATA_JAVA_MYSQL_TLS']:
         env.pop(key, None)
@@ -138,6 +143,9 @@ def main(versions, directions, modes, context_report=None, report_lost=False, fa
         sources += [ROOT / 'tools/formal-source-junit/tcc_report_gate_proxy.py',ROOT / 'tools/formal-source-junit/tcc_report_reject_matrix.py']
     if secure:
         sources += [ROOT / path for path in ['tools/formal-source-junit/linux_tcc_security.py','tools/formal-source-junit/tcc_security_grants.py','tools/formal-source-junit/linux_rm_host_mysql_tls.py','deploy/mysql/tcc_writer_grants.sql.in','deploy/mysql/tcc_rm_grants.sql.in','deploy/mysql/at_metadata_grants.sql.in','docs/phase-4/mysql-rm-host-tcc-security-contract.md','tools/formal-source-junit/verify_linux_tcc_security.py','tools/formal-source-junit/tcc_security_controls.py','tools/formal-source-junit/tcc_security_matrix.py','tools/formal-source-junit/tcc_report_reject_matrix.py']]
+    if secure and report_fault:
+        sources += [ROOT/path for path in ['docs/phase-4/mysql-rm-host-tcc-security-faults-contract.md','tools/formal-source-junit/tcc_security_fault_controls.py','tools/formal-source-junit/tcc_security_fault_matrix.py']]
+    sources=list(dict.fromkeys(sources))
     source_rows = [dict(path=p.relative_to(ROOT).as_posix(), sha256=sha(p)) for p in sources]
     save(out / 'source-inputs.json', source_rows)
     with zipfile.ZipFile(out / 'source-inputs.zip', 'w', compression=zipfile.ZIP_DEFLATED) as archive:
@@ -180,13 +188,15 @@ def main(versions, directions, modes, context_report=None, report_lost=False, fa
         mysql = ['docker', 'exec', '-e', 'MYSQL_PWD=' + PASSWORD, database, 'mysql', '-h127.0.0.1', '-uroot', '-r', '-N', '-B', 'admission', '-e']
         deadline = time.monotonic() + 120
         while subprocess.run(mysql + ['SELECT VERSION()'], env=env, capture_output=True, timeout=10, creationflags=subprocess.CREATE_NO_WINDOW).returncode:
+            need(inspect(database)['State']['Running'], 'Owned MySQL initialization exited')
             need(time.monotonic() < deadline, 'Owned MySQL startup deadline')
             time.sleep(.3)
         schema = command('original-server-schema', ['git', '-C', reg.ORACLE, 'show', reg.PIN + ':script/server/db/mysql.sql']).stdout
         command('apply-server-schema', ['docker', 'exec', '-i', '-e', 'MYSQL_PWD=' + PASSWORD, database, 'mysql', '-uroot', 'admission'], schema)
         if security:
             security.configure_global(lambda label,text:command(label,mysql+[text]).stdout,database)
-        if report_fault == 'report_reject':
+        tc_account='tcc_tc' if secure else 'tc_report_writer'
+        if report_fault == 'report_reject' and not secure:
             grants=';'.join("GRANT SELECT,INSERT,UPDATE,DELETE ON admission."+table+" TO 'tc_report_writer'@'%'" for table in ['global_table','branch_table','lock_table','distributed_lock','vgroup_table'])
             command('tc-dedicated-account',mysql+["CREATE USER 'tc_report_writer'@'%' IDENTIFIED BY '"+PASSWORD+"';"+grants])
             command('tc-initial-grants',mysql+["SHOW GRANTS FOR 'tc_report_writer'@'%'"])
@@ -194,7 +204,7 @@ def main(versions, directions, modes, context_report=None, report_lost=False, fa
         template = re.sub(r'service-port: \d+', 'service-port: 8091', template)
         template = re.sub(r'path: .*?/logs', 'path: /runtime/logs', template)
         template = re.sub(r'jdbc:mysql://127\.0\.0\.1:\d+/admission', 'jdbc:mysql://127.0.0.1:3306/admission', template)
-        if report_fault == 'report_reject':
+        if report_fault == 'report_reject' and not secure:
             need(template.count('      user: root') == 1,'Original TC user configuration missing')
             template=template.replace('      user: root','      user: tc_report_writer')
         if security:
@@ -285,19 +295,19 @@ def main(versions, directions, modes, context_report=None, report_lost=False, fa
                         (case/'grants-ready').write_bytes(b'configured')
                     if report_fault == 'report_reject':
                         wait_file(case/'report-request-held.json',producer)
-                        command(label+'-tc-revoke-update',mysql+["REVOKE UPDATE ON admission.branch_table FROM 'tc_report_writer'@'%'"])
-                        command(label+'-tc-revoked-grants',mysql+["SHOW GRANTS FOR 'tc_report_writer'@'%'"])
-                        tc_probe_argv=['docker','exec','-e','MYSQL_PWD='+PASSWORD,database,'mysql','-h127.0.0.1','-utc_report_writer','-N','-B','admission','-e',"UPDATE branch_table SET status=status WHERE 1=0"]
+                        command(label+'-tc-revoke-update',mysql+["REVOKE UPDATE ON admission.branch_table FROM '"+tc_account+"'@'%'"])
+                        command(label+'-tc-revoked-grants',mysql+["SHOW GRANTS FOR '"+tc_account+"'@'%'"])
+                        tc_probe_argv=(security.probe_argv(tc_account) if security else ['docker','exec','-e','MYSQL_PWD='+PASSWORD,database,'mysql','-h127.0.0.1','-u'+tc_account,'-N','-B','admission','-e'])+["UPDATE branch_table SET status=status WHERE 1=0"]
                         denied=command(label+'-tc-write-denied',tc_probe_argv,expected=None)
                         need(denied.returncode!=0 and b'ERROR 1142' in denied.stderr,'Original TC account update not denied')
                         (case/'release-report-request').write_bytes(b'revoked-update')
                         wait_file(evidence/'report-response-observed.json',producer)
                         response=json.loads((evidence/'report-response-observed.json').read_bytes())
                         need(response['result']==0,'Original TC did not clearly reject report')
-                        command(label+'-tc-account-sessions',mysql+["SELECT PROCESSLIST_ID,PROCESSLIST_USER FROM performance_schema.threads WHERE PROCESSLIST_USER='tc_report_writer' ORDER BY PROCESSLIST_ID"])
+                        command(label+'-tc-account-sessions',mysql+["SELECT PROCESSLIST_ID,PROCESSLIST_USER FROM performance_schema.threads WHERE PROCESSLIST_USER='"+tc_account+"' ORDER BY PROCESSLIST_ID"])
                         command(label+'-tc-data-after-reject',mysql+['SELECT HEX(xid),branch_id,branch_type,status,HEX(application_data) FROM branch_table ORDER BY branch_id'])
-                        command(label+'-tc-restore-update',mysql+["GRANT UPDATE ON admission.branch_table TO 'tc_report_writer'@'%'"])
-                        command(label+'-tc-restored-grants',mysql+["SHOW GRANTS FOR 'tc_report_writer'@'%'"])
+                        command(label+'-tc-restore-update',mysql+["GRANT UPDATE ON admission.branch_table TO '"+tc_account+"'@'%'"])
+                        command(label+'-tc-restored-grants',mysql+["SHOW GRANTS FOR '"+tc_account+"'@'%'"])
                         command(label+'-tc-write-restored',tc_probe_argv)
                     if report_fault == 'report_cancel':
                         wait_file(case/'report-held.json', producer)

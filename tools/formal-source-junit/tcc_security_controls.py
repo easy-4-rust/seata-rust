@@ -15,7 +15,9 @@ def save(path,value):path.write_text(json.dumps(value,indent=2)+'\n',encoding='u
 
 def run(out):
     baseline=verify(out);root=Path('D:/codex-builds')/('tcc-security-controls-'+uuid.uuid4().hex[:12]);root.mkdir()
-    label='199-commit-normal'
+    label='199-'+json.loads((out/'result.json').read_bytes())['directions'][0]+'-normal'
+    value=subprocess.run(['compact','/C','/I','/Q',str(root)],capture_output=True)
+    if value.returncode:raise RuntimeError('Owned control compression unavailable')
     def grants(folder):
         p=folder/'199-grants-tcc_rm_one.stdout';p.write_bytes(p.read_bytes()+b'GRANT UPDATE ON `admission`.* TO `tcc_rm_one`@`%`\n')
     def permission(folder):
@@ -57,10 +59,4 @@ def run(out):
             if str(error)!=reason:raise RuntimeError(name+': '+str(error)) from error
         else:raise RuntimeError('Corrupt TCC security evidence accepted: '+name)
         results.append(dict(name=name,rejected=True,reason=reason,catalog_recomputed=True))
-        for path in target.rglob('*'):
-            meta=path.lstat()
-            if meta.st_file_attributes & (0x400|0x800) or not stat.S_ISREG(meta.st_mode):continue
-            if not path.resolve().is_relative_to(root.resolve()):raise ValueError('Control path escaped owned root')
-            value=subprocess.run(['compact','/C','/I','/Q',str(path)],capture_output=True)
-            if value.returncode:raise RuntimeError('Owned evidence compression failed')
     value=dict(baseline=baseline,retained_work=str(root),controls=results,rejected=len(results));save(root/'result.json',value);return value

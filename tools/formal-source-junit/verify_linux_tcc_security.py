@@ -13,9 +13,13 @@ NAMES=COMMON|{'fence_status','fence_identity','fence_application','fence_delete'
 
 
 def verify(out,full=True):
-    totals=generic(out,full)
+    result=json.loads((out/'result.json').read_bytes())
+    if result.get('report_fault'):
+        from verify_linux_tcc_report_loss_host import verify as faults
+        totals=faults(out,full)
+    else:totals=generic(out,full)
     load=lambda p:json.loads(p.read_bytes())
-    result=load(out/'result.json');need(result['database_security'] is True and result['report_fault'] is None,'Security runtime scope differs')
+    result=load(out/'result.json');need(result['database_security'] is True and result['report_fault'] in [None,'report_lost','report_cancel','report_reject'],'Security runtime scope differs')
     policy=(out/'tcc-security-server-policy.stdout').read_text().splitlines()
     need(policy[0]=='1\tTLSv1.3','Actual server TLS policy differs')
     accounts={r.split('\t')[0]:r.split('\t')[1:] for r in policy[1:6]}
@@ -33,6 +37,13 @@ def verify(out,full=True):
                 with zipfile.ZipFile(file) as archive:
                     for name in archive.namelist():private_absent(archive.read(name))
     commands=load(out/'commands.json');by_name={r['label']:r for r in commands}
+    config=(out/'application.yml').read_text()
+    need('      user: tcc_tc' in config and '      password: [tcc_tc-password]' in config and 'sslMode=VERIFY_IDENTITY' in config,'Original TC did not use its private TLS identity')
+    if result.get('report_fault')=='report_reject':
+        for version in result['versions']:
+            for mode in result['modes']:
+                args=by_name[version+'-rollback-'+mode+'-tc-write-denied']['argv']
+                need('-utcc_tc' in args and '--ssl-mode=VERIFY_IDENTITY' in args and 'MYSQL_PWD=[tcc_tc-password]' in args,'Privilege fault did not target original TC TLS identity')
     for user in USERS:
         need(by_name['broad-context-update-'+user]['exit_code']==0,'Broad-credential RED boundary not demonstrated')
     permission_checks=denials=credential_denials=refusals=0

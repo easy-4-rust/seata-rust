@@ -54,6 +54,8 @@ def run(out,control_root=Path("E:/codex-builds")):
               ('stale-callback',lambda p:evidence(p,'stale'),'Original Cancel identity/current context changed'),
               ('empty-rollback-as-cancel',fence,'Same branch empty rollback/Fence differs'),
               ('unconfirmed-try-committed',commit,'Unconfirmed Try committed or effect replayed')]
+    value=subprocess.run(['compact','/C','/I','/Q',str(root)],capture_output=True)
+    if value.returncode:raise RuntimeError('Owned control compression unavailable')
     rows=[]
     for name,mutate,reason in variants:
         target=root/name;shutil.copytree(out,target);mutate(target)
@@ -64,7 +66,7 @@ def run(out,control_root=Path("E:/codex-builds")):
         else:raise RuntimeError('Corrupt report-loss evidence accepted: '+name)
         rows.append(dict(name=name,rejected=True,reason=reason,catalog_recomputed=True))
         assert target.resolve().is_relative_to(control_root)
-        value=subprocess.run(['compact','/C','/S:'+str(target),'/I','/Q'],capture_output=True)
+        value=subprocess.run(['compact','/C','/S:'+str(target),'/I','/Q','*.*'],cwd=target,capture_output=True)
         if value.returncode:raise RuntimeError('Owned evidence compression failed')
     result=dict(baseline=baseline,retained_work=str(root),controls=rows,rejected=len(rows));save(root/'result.json',result);return result
 

@@ -1,0 +1,218 @@
+[
+  {
+    "name": "identity",
+    "statement": "SELECT CURRENT_USER(); SHOW SESSION STATUS LIKE 'Ssl_version'",
+    "allowed": true,
+    "exit_code": 0,
+    "stdout": "tcc_rm_one@%\nSsl_version\tTLSv1.3\n",
+    "stderr": ""
+  },
+  {
+    "name": "context_lock",
+    "statement": "SELECT 1 FROM seata_rs_tcc_context_v1 LIMIT 0 FOR UPDATE",
+    "allowed": true,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "fence_lock",
+    "statement": "SELECT 1 FROM seata_rs_tcc_fence_v1 LIMIT 0 FOR UPDATE",
+    "allowed": true,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "business_read",
+    "statement": "SELECT id FROM tcc_managed LIMIT 0",
+    "allowed": true,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "business_insert",
+    "statement": "INSERT INTO tcc_managed(id,v) SELECT 999,1 WHERE FALSE",
+    "allowed": true,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "business_update",
+    "statement": "UPDATE tcc_managed SET v=v WHERE 1=0",
+    "allowed": true,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "business_delete",
+    "statement": "DELETE FROM tcc_managed WHERE 1=0",
+    "allowed": true,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "fence_insert",
+    "statement": "INSERT INTO seata_rs_tcc_fence_v1(xid,branch_id,resource_id,application_data,server_uuid,schema_version,status) SELECT 0,0,0,0,0,1,1 WHERE FALSE",
+    "allowed": true,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "fence_status",
+    "statement": "UPDATE seata_rs_tcc_fence_v1 SET status=status WHERE 1=0",
+    "allowed": true,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "fence_identity",
+    "statement": "UPDATE seata_rs_tcc_fence_v1 SET resource_id=resource_id WHERE 1=0",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1143 (42000) at line 1: UPDATE command denied to user 'tcc_rm_one'@'127.0.0.1' for column 'resource_id' in table 'seata_rs_tcc_fence_v1'\n"
+  },
+  {
+    "name": "fence_application",
+    "statement": "UPDATE seata_rs_tcc_fence_v1 SET application_data=application_data WHERE 1=0",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1143 (42000) at line 1: UPDATE command denied to user 'tcc_rm_one'@'127.0.0.1' for column 'application_data' in table 'seata_rs_tcc_fence_v1'\n"
+  },
+  {
+    "name": "fence_delete",
+    "statement": "DELETE FROM seata_rs_tcc_fence_v1 WHERE 1=0",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: DELETE command denied to user 'tcc_rm_one'@'127.0.0.1' for table 'seata_rs_tcc_fence_v1'\n"
+  },
+  {
+    "name": "context_insert",
+    "statement": "INSERT INTO seata_rs_tcc_context_v1(xid,branch_id,revision,resource_id,registration_data,application_data,server_uuid,schema_version,checksum) SELECT 0,0,0,0,0,0,0,1,0 WHERE FALSE",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: INSERT command denied to user 'tcc_rm_one'@'127.0.0.1' for table 'seata_rs_tcc_context_v1'\n"
+  },
+  {
+    "name": "context_update",
+    "statement": "UPDATE seata_rs_tcc_context_v1 SET checksum=checksum WHERE 1=0",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: UPDATE command denied to user 'tcc_rm_one'@'127.0.0.1' for table 'seata_rs_tcc_context_v1'\n"
+  },
+  {
+    "name": "context_delete",
+    "statement": "DELETE FROM seata_rs_tcc_context_v1 WHERE 1=0",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: DELETE command denied to user 'tcc_rm_one'@'127.0.0.1' for table 'seata_rs_tcc_context_v1'\n"
+  },
+  {
+    "name": "other_lock",
+    "statement": "LOCK TABLES tcc_security_hidden READ",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: SELECT command denied to user 'tcc_rm_one'@'127.0.0.1' for table 'tcc_security_hidden'\n"
+  },
+  {
+    "name": "permanent_create",
+    "statement": "CREATE TABLE tcc_forbidden(id INT)",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: CREATE command denied to user 'tcc_rm_one'@'127.0.0.1' for table 'tcc_forbidden'\n"
+  },
+  {
+    "name": "temporary_create",
+    "statement": "CREATE TEMPORARY TABLE tcc_forbidden(id INT)",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1044 (42000) at line 1: Access denied for user 'tcc_rm_one'@'%' to database 'admission'\n"
+  },
+  {
+    "name": "alter",
+    "statement": "ALTER TABLE tcc_security_hidden ADD COLUMN forbidden INT",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: ALTER command denied to user 'tcc_rm_one'@'127.0.0.1' for table 'tcc_security_hidden'\n"
+  },
+  {
+    "name": "drop",
+    "statement": "DROP TABLE tcc_security_hidden",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: DROP command denied to user 'tcc_rm_one'@'127.0.0.1' for table 'tcc_security_hidden'\n"
+  },
+  {
+    "name": "account",
+    "statement": "CREATE USER tcc_forbidden@localhost ACCOUNT LOCK",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1227 (42000) at line 1: Access denied; you need (at least one of) the CREATE USER privilege(s) for this operation\n"
+  },
+  {
+    "name": "system_accounts",
+    "statement": "SELECT User FROM mysql.user",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: SELECT command denied to user 'tcc_rm_one'@'127.0.0.1' for table 'user'\n"
+  },
+  {
+    "name": "global_setting",
+    "statement": "SET GLOBAL max_connections=1000",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1227 (42000) at line 1: Access denied; you need (at least one of) the SUPER or SYSTEM_VARIABLES_ADMIN privilege(s) for this operation\n"
+  },
+  {
+    "name": "raw_fk_dictionary",
+    "statement": "SELECT COUNT(*) FROM information_schema.INNODB_FOREIGN",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1227 (42000) at line 1: Access denied; you need (at least one of) the PROCESS privilege(s) for this operation\n"
+  },
+  {
+    "name": "routine_alter",
+    "statement": "ALTER PROCEDURE seata_rs_at_constraint_flags_v1 COMMENT \"forbidden\"",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1370 (42000) at line 1: alter routine command denied to user 'tcc_rm_one'@'%' for routine 'admission.seata_rs_at_constraint_flags_v1'\n"
+  },
+  {
+    "name": "observer_read",
+    "statement": "SELECT * FROM host_tls_sessions",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: SELECT command denied to user 'tcc_rm_one'@'127.0.0.1' for table 'host_tls_sessions'\n"
+  },
+  {
+    "name": "tc_read",
+    "statement": "SELECT branch_id FROM branch_table LIMIT 0",
+    "allowed": false,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "ERROR 1142 (42000) at line 1: SELECT command denied to user 'tcc_rm_one'@'127.0.0.1' for table 'branch_table'\n"
+  }
+]

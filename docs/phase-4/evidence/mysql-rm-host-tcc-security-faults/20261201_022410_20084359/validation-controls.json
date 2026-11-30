@@ -1,0 +1,141 @@
+{
+  "faults": {
+    "baseline": {
+      "components": 10,
+      "probe_sessions": 62,
+      "globals": 4,
+      "branches": 8,
+      "context_reports": 4,
+      "lost_report_responses": 4,
+      "cancelled_report_waits": 4,
+      "definite_report_rejections": 0,
+      "takeovers": 2,
+      "health_transitions": 16,
+      "full_host_gate": false,
+      "permission_probes": 162,
+      "permission_denials": 108,
+      "credential_refusals": 4,
+      "tls_refusals": 10,
+      "full_security_gate": false
+    },
+    "retained_work": "D:\\codex-builds\\tcc-report-loss-controls-c03b309f55c6",
+    "controls": [
+      {
+        "name": "success-delivered",
+        "rejected": true,
+        "reason": "Actual successful report response was not lost once",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "unknown-type-lost",
+        "rejected": true,
+        "reason": "Unknown report result lost or Try committed",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "report-replayed",
+        "rejected": true,
+        "reason": "Report replayed or missing",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "stale-callback",
+        "rejected": true,
+        "reason": "Original Cancel identity/current context changed",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "empty-rollback-as-cancel",
+        "rejected": true,
+        "reason": "Same branch empty rollback/Fence differs",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "unconfirmed-try-committed",
+        "rejected": true,
+        "reason": "Unconfirmed Try committed or effect replayed",
+        "catalog_recomputed": true
+      }
+    ],
+    "rejected": 6
+  },
+  "security": {
+    "baseline": {
+      "components": 10,
+      "probe_sessions": 62,
+      "globals": 4,
+      "branches": 8,
+      "context_reports": 4,
+      "lost_report_responses": 4,
+      "cancelled_report_waits": 4,
+      "definite_report_rejections": 0,
+      "takeovers": 2,
+      "health_transitions": 16,
+      "full_host_gate": false,
+      "permission_probes": 162,
+      "permission_denials": 108,
+      "credential_refusals": 4,
+      "tls_refusals": 10,
+      "full_security_gate": false
+    },
+    "retained_work": "D:\\codex-builds\\tcc-security-controls-4d11676965ab",
+    "controls": [
+      {
+        "name": "broad-runtime-grant",
+        "rejected": true,
+        "reason": "Runtime grant footprint exceeds TCC profile",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "context-update-admitted",
+        "rejected": true,
+        "reason": "TCC role capability boundary changed",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "shared-role-credential",
+        "rejected": true,
+        "reason": "Separate role credential bindings missing",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "lower-tls-session",
+        "rejected": true,
+        "reason": "Actual business-role TLS session matrix differs",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "wrong-business-principal",
+        "rejected": true,
+        "reason": "Business DML escaped exact narrow role/TLS session",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "tls-failure-contacted-tc",
+        "rejected": true,
+        "reason": "TLS failure crossed TC/journal boundary",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "writer-secret-in-rm",
+        "rejected": true,
+        "reason": "RM process received another role credential",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "server-key-mounted",
+        "rejected": true,
+        "reason": "Business process received server TLS private material",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "private-role-leak",
+        "rejected": true,
+        "reason": "Private role credential leaked into evidence",
+        "catalog_recomputed": true
+      }
+    ],
+    "rejected": 9
+  },
+  "rejected": 15
+}

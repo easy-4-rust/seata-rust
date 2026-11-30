@@ -1,0 +1,102 @@
+[
+  {
+    "label": "java-pin",
+    "argv": [
+      "git",
+      "-C",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-java-phase09-oracle",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "generate-mysql-pki",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-transport",
+      "--features",
+      "tls",
+      "--test",
+      "tls_transport",
+      "export_mysql_host_tls_material",
+      "--",
+      "--ignored",
+      "--exact"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-java-truststore",
+    "argv": [
+      "D:\\Java\\jdk-17.0.12\\bin\\keytool.exe",
+      "-importcert",
+      "-noprompt",
+      "-alias",
+      "mysql-linux-fixture",
+      "-file",
+      "E:\\codex-builds\\linux-tcc-dynamic-20261201_020200_a58fdcb8\\mysql-server-tls\\ca.pem",
+      "-keystore",
+      "E:\\codex-builds\\linux-tcc-dynamic-20261201_020200_a58fdcb8\\mysql-server-tls\\trust.p12",
+      "-storetype",
+      "PKCS12",
+      "-storepass",
+      "seata-mysql-fixture-only"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-tcc-linux-db-20261201-020200-a58fdcb8",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tcc-linux-db-20261201-020200-a58fdcb8",
+      "--label",
+      "seata.tcc.linux.owner=20261201_020200_a58fdcb8",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_020200_a58fdcb8/data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:54257:8091",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=admission",
+      "--mount",
+      "type=bind,source=E:\\codex-builds\\linux-tcc-dynamic-20261201_020200_a58fdcb8\\mysql-server-tls,target=/seata-tls,readonly",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902",
+      "--ssl-ca=/seata-tls/ca.pem",
+      "--ssl-cert=/seata-tls/server.pem",
+      "--ssl-key=/seata-tls/server.key.pem",
+      "--require-secure-transport=ON",
+      "--tls-version=TLSv1.3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-tcc-linux-db-20261201-020200-a58fdcb8",
+    "argv": [
+      "docker",
+      "start",
+      "tcc-linux-db-20261201-020200-a58fdcb8"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-5",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-db-20261201-020200-a58fdcb8"
+    ],
+    "exit_code": 0
+  }
+]
