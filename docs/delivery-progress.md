@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[XA 数据库双密码轮换](phase-4/evidence/xa-linux-credentials/README.md)：双 GNU/双 TLS 原 TC 八笔通过，四次原 Pending 接管包含废弃密码正常宿主在数据库连接阶段拒绝、原日志/Prepared 保持、新凭据恢复。48 次新建 TLS 认证涵盖重叠、退役和夹具恢复，16 次真实 1045 拒绝；授权前后相同，125 项语义削弱拒绝，60 个自有容器清理复查为零。生产 Rust/依赖未改，十二个 ELF 与 1,373 个 Rust/Cargo 输入与 1667e499e 相同，本轮重新运行现场；完整工作区/Windows/本机 Rust 单元与 Clippy 未重跑。运维指南明确迁移后退役、无热更新与已有连接撤销保证。证书/复制传播/长期负载、完整生产门禁和 Phase5–7 继续开放。
+
 [XA 显式权限健康与撤权恢复](phase-4/evidence/xa-linux-rm-access/README.md)：新增有界只准备权限 API 及可选宿主启动/readiness 检查，默认 AT 与原绑定语义保持。双 GNU 双 TLS 原 TC 八笔通过；二十六项组件撤权、两次取消、两次超时、四个同 PID 原 Pending 撤权/恢复通过，失败 Prepare 以独立会话、原分支读取、phase 列拒绝与回调关联。110 项语义削弱拒绝，RED 与四份不合格现场保留，188 个自有容器清理复查为零。本机每版数据库 68 项、宿主 XA 19 项、默认配置 7 项及相关严格检查通过，完整工作区/Windows 实际事务本轮未重跑。完整 Phase 4/WP05/WP07、原 TC 数据库故障与 Phase 5–7 继续开放。
 
 [XA 分离授权](phase-4/evidence/xa-linux-normal-host-privileges/README.md)：新增显式写入器/独立宿主模板，使用锁定定义者保留隐藏约束校验。双 GNU 双 TLS 原 TC 八笔与受限角色组件通过；170 条请求核对、156 次实际权限拒绝、十八次隐藏约束/撤权拒绝、六次业务操作及九十五项证据削弱通过。1401 分类、缺锁权限和观察器不识别 111 的三个现场保留；十四项原帧解析测试通过，最终八笔重新运行，诊断事务不叠加。明确保留 schema LOCK TABLES 和宿主全局 XA_RECOVER_ADMIN 的信任边界，四现场 125 个自有容器清理复查为空。GNU 严格检查通过，完整工作区/Windows 未重跑；生产 Rust/依赖/默认保持，完整状态、权限健康、生产与全计划继续开放。

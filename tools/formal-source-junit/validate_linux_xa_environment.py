@@ -62,7 +62,7 @@ def environment(out):
     commands=load(out/'commands.json')
     need(all(row['exit_code']==0 for row in commands),'Runtime command failed')
     cleanup=load(out/'cleanup.json')
-    need(len(cleanup)==2+int(bool(result.get('database_faults')))+result['globals']+result.get('normal_host_containers',0)+result.get('binding_containers',0)+result.get('tls_refusal_containers',0)+result.get('tc_mtls_containers',0)+result.get('tc_refusal_containers',0)+result.get('permission_containers',0)+result.get('access_containers',0),'Owned runtime case coverage differs')
+    need(len(cleanup)==2+int(bool(result.get('database_faults')))+result['globals']+result.get('normal_host_containers',0)+result.get('binding_containers',0)+result.get('tls_refusal_containers',0)+result.get('tc_mtls_containers',0)+result.get('tc_refusal_containers',0)+result.get('permission_containers',0)+result.get('access_containers',0)+result.get('credential_refusal_containers',0),'Owned runtime case coverage differs')
     for row in cleanup:
         need(any(c['argv']==['docker','rm',row['name']] and c['exit_code']==0 for c in commands),'Owned container removal missing')
     for version in ['1.99','1.85']:

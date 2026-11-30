@@ -8,10 +8,11 @@ TOKEN='xa-normal-host-probe-token-1234567890'
 
 
 class NormalXaHost:
-    def __init__(self,root,out,case,version,mode,db,image,namespace,host_ip,relay_port,owner,command,inspect,create,wait,sql,save,env,password,database_tls=None,tc_mtls=None,xa_access=False):
+    def __init__(self,root,out,case,version,mode,db,image,namespace,host_ip,relay_port,owner,command,inspect,create,wait,sql,save,env,password,database_tls=None,tc_mtls=None,xa_access=False,database_credentials=False):
         self.out,self.case,self.version,self.mode=out,case,version,mode
         self.db,self.image,self.namespace,self.owner=db,image,namespace,owner
         self.command,self.inspect,self.create,self.wait,self.sql,self.save=command,inspect,create,wait,sql,save
+        self.database_credentials=database_credentials;self.credentials=None;self.database_password=password
         self.xa_access=xa_access
         self.tc_mtls=tc_mtls
         self.database_tls=database_tls
@@ -56,7 +57,7 @@ class NormalXaHost:
             *(self.database_tls.mount() if self.database_tls else []),
             *(self.tc_mtls.owner.mount() if self.tc_mtls else []),
             '--mount',f'type=bind,source={self.case/"host-journal"},target=/journal',
-            '-e','SEATA_HOST_PASSWORD='+self.password,'-e','SEATA_HOST_TOKEN='+TOKEN],
+            '-e','SEATA_HOST_PASSWORD='+self.database_password,'-e','SEATA_HOST_TOKEN='+TOKEN],
             ['/artifacts/host-'+self.version,'--client-config','/runtime/client.json','--host-config','/runtime/host.json'])
         self.hosts.append(name)
         self.save(self.out/f'host-{index}-started.json',self.inspect(name))
@@ -111,6 +112,9 @@ class NormalXaHost:
         self.command(self.case.name+'-kill-host',['docker','kill','--signal','KILL',state['Id']])
         ended=self.inspect(self.hosts[0]);assert not ended['State']['Running'] and ended['State']['ExitCode']==137
         self.save(self.out/'host-killed.json',ended)
+        if self.database_credentials:
+            from linux_xa_credentials import XaCredentials
+            self.credentials=XaCredentials(self);self.credentials.rotate()
         self.start()
         fault=None
         if self.xa_access:
@@ -134,3 +138,4 @@ class NormalXaHost:
         ended=self.inspect(name);self.save(self.out/'host-final.json',ended)
         assert ended['State']['ExitCode']==0 and not ended['State']['Running']
         self.command(self.case.name+'-host-final-logs',['docker','logs',name])
+        if self.credentials:self.credentials.restore()

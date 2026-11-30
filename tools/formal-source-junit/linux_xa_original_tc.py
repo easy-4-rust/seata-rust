@@ -38,6 +38,7 @@ def main():
     parser.add_argument('--callback-faults', action='store_true')
     parser.add_argument('--database-faults', action='store_true')
     parser.add_argument('--tc-retry-guard',type=Path)
+    parser.add_argument('--database-credentials',action='store_true')
     parser.add_argument('--xa-access',action='store_true')
     parser.add_argument('--access-probe-only',action='store_true')
     parser.add_argument('--least-privilege',action='store_true')
@@ -55,6 +56,7 @@ def main():
     assert tc_mtls==bool(args.tc_mtls_build_185)
     assert not tc_mtls or (normal_host and args.database_tls)
     assert not args.least_privilege or tc_mtls
+    assert not args.database_credentials or args.xa_access
     assert not args.access_probe_only or args.least_privilege
     assert not args.xa_access or (args.least_privilege and not args.access_probe_only)
     assert not args.database_tls or normal_host
@@ -71,7 +73,7 @@ def main():
     token = time.strftime('%Y%m%d_%H%M%S_')+uuid.uuid4().hex[:8]
     assert args.work_root.resolve() in [Path('D:/codex-builds').resolve(),Path('E:/codex-builds').resolve()]
     work = args.work_root/('linux-xa-'+token)
-    out = ROOT/'docs/phase-4/evidence'/('xa-linux-rm-access' if args.xa_access else 'xa-linux-access-probe-red' if args.access_probe_only else 'xa-linux-normal-host-privileges' if args.least_privilege else 'xa-linux-normal-host-tc-mtls' if tc_mtls else 'xa-linux-normal-host-database-tls' if args.database_tls else 'xa-linux-normal-host' if normal_host else ('xa-linux-database-retry-guard' if args.tc_retry_guard else ('xa-linux-database-faults' if args.database_faults else ('xa-linux-typed-end' if args.typed_end_trace else ('xa-linux-callback-faults' if args.callback_faults else 'xa-linux')))))/token
+    out = ROOT/'docs/phase-4/evidence'/('xa-linux-credentials' if args.database_credentials else 'xa-linux-rm-access' if args.xa_access else 'xa-linux-access-probe-red' if args.access_probe_only else 'xa-linux-normal-host-privileges' if args.least_privilege else 'xa-linux-normal-host-tc-mtls' if tc_mtls else 'xa-linux-normal-host-database-tls' if args.database_tls else 'xa-linux-normal-host' if normal_host else ('xa-linux-database-retry-guard' if args.tc_retry_guard else ('xa-linux-database-faults' if args.database_faults else ('xa-linux-typed-end' if args.typed_end_trace else ('xa-linux-callback-faults' if args.callback_faults else 'xa-linux')))))/token
     for folder in [out, work/'runtime/tmp', work/'data', work/'artifacts']:
         folder.mkdir(parents=True)
     env = os.environ | dict(TEMP=str(work/'runtime/tmp'), TMP=str(work/'runtime/tmp'),
@@ -214,6 +216,8 @@ def main():
         command('original-undo-cleanup-codec-source',['git','-C',prior.reg.ORACLE,'show',prior.reg.PIN+':serializer/seata-serializer-seata/src/main/java/org/apache/seata/serializer/seata/protocol/transaction/UndoLogDeleteRequestCodec.java'])
     if args.xa_access:
         source_paths += ['tools/formal-source-junit/linux_xa_access_fault.py','tools/formal-source-junit/validate_linux_xa_access.py']
+    if args.database_credentials:
+        source_paths += ['tools/formal-source-junit/linux_xa_credentials.py','tools/formal-source-junit/validate_linux_xa_credentials.py','tools/formal-source-junit/linux_xa_credentials_controls.py','docs/phase-4/mysql-rm-host-xa-credentials-contract.md']
     inputs = {name:sha(ROOT/name) for name in sorted(set(source_paths))}
     save(out/'source-inputs.json',inputs)
     with zipfile.ZipFile(out/'source.zip','w',compression=zipfile.ZIP_DEFLATED) as archive:
@@ -389,7 +393,7 @@ def main():
                     else:
                         if normal_host:
                             from linux_xa_normal_host import NormalXaHost
-                            host_session=NormalXaHost(ROOT,evidence,case,version,mode,db,UBUNTU,namespace,host_ip,relay_port,token,command,inspect,create,wait,sql,save,env,prior.PASSWORD,database_tls=tls,tc_mtls=relay if mtls else None,xa_access=args.xa_access)
+                            host_session=NormalXaHost(ROOT,evidence,case,version,mode,db,UBUNTU,namespace,host_ip,relay_port,token,command,inspect,create,wait,sql,save,env,prior.PASSWORD,database_tls=tls,tc_mtls=relay if mtls else None,xa_access=args.xa_access,database_credentials=args.database_credentials)
                             host_session.prepare(checkpoint)
                         (case/'proof/platform-prepared.resume').write_bytes(b'resume-original-branch\n')
                         if host_session:host_session.recover()
@@ -426,7 +430,7 @@ def main():
         for name,digest in inputs.items():assert sha(ROOT/name)==digest,('source drift',name)
         save(out/'result.json',dict(status='expected_access_probe_failure' if args.access_probe_only else 'expected_old_path_rejection' if args.red else 'passed',
             versions=list(artifacts),directions=[] if args.access_probe_only else ['commit'] if args.red else ['commit','rollback'],
-            globals=0 if args.red or args.access_probe_only else len(artifacts)*2*len(modes),work=str(work),owner=token,modes=[] if args.access_probe_only else modes,normal_host=normal_host,normal_host_containers=sum(name.startswith('xa-normal-host-') for name,image in containers),binding_containers=2 if normal_host else 0,xa_access=args.xa_access,access_containers=2 if args.xa_access else 0,least_privilege=bool(privileges),permission_containers=2 if privileges else 0,tc_mtls=bool(mtls),tc_mtls_containers=sum(name.startswith('xa-tc-mtls-') for name,image in containers),tc_refusal_containers=sum(name.startswith('xa-tc-refusal-') for name,image in containers),database_tls=bool(tls),tls_refusal_containers=10 if tls else 0,database_faults=args.database_faults,tc_retry_guard=bool(args.tc_retry_guard),unmodified_TC_gate_passed=False,typed_end_trace=args.typed_end_trace,tm_request_timeout_ms=args.tm_request_timeout_ms,whole_plan_complete=False))
+            globals=0 if args.red or args.access_probe_only else len(artifacts)*2*len(modes),work=str(work),owner=token,modes=[] if args.access_probe_only else modes,database_credentials=args.database_credentials,credential_refusal_containers=sum(name.startswith('xa-credential-refusal-') for name,image in containers),normal_host=normal_host,normal_host_containers=sum(name.startswith('xa-normal-host-') for name,image in containers),binding_containers=2 if normal_host else 0,xa_access=args.xa_access,access_containers=2 if args.xa_access else 0,least_privilege=bool(privileges),permission_containers=2 if privileges else 0,tc_mtls=bool(mtls),tc_mtls_containers=sum(name.startswith('xa-tc-mtls-') for name,image in containers),tc_refusal_containers=sum(name.startswith('xa-tc-refusal-') for name,image in containers),database_tls=bool(tls),tls_refusal_containers=10 if tls else 0,database_faults=args.database_faults,tc_retry_guard=bool(args.tc_retry_guard),unmodified_TC_gate_passed=False,typed_end_trace=args.typed_end_trace,tm_request_timeout_ms=args.tm_request_timeout_ms,whole_plan_complete=False))
     finally:
         failure=sys.exc_info()[1]
         if host_session:
