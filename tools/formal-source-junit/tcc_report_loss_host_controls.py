@@ -31,7 +31,7 @@ def run(out):
             row.update(frame_hex=raw.hex(),sha256=hashlib.sha256(raw).hexdigest())
         save(path,rows)
     def typed(folder):
-        path=folder/case/'tried.json';row=json.loads(path.read_bytes());row['report_error_unknown']=False;save(path,row)
+        path=folder/case/'tried.json';row=json.loads(path.read_bytes());row['report_error_unknown']=not row['report_error_unknown'];save(path,row)
     def fence(folder):
         path=folder/(case+'-fence.stdout');lines=path.read_text().splitlines()
         for index,line in enumerate(lines):

@@ -36,10 +36,13 @@ def save(path, value):
     path.write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
 
 
-def main(versions, directions, modes, context_report=None, report_lost=False):
-    need(not report_lost or (context_report == "delayed" and directions == ["rollback"]), "Report loss requires delayed rollback matrix")
+def main(versions, directions, modes, context_report=None, report_lost=False, fault=None):
+    report_fault = fault or ('report_lost' if report_lost else None)
+    need(report_fault in [None,'report_lost','report_cancel'], 'Unknown report fault')
+    report_lost = bool(report_fault)
+    need(not report_lost or (context_report in ['delayed','immediate'] and directions == ['rollback']), 'Report faults require context-report rollback matrix')
     token = time.strftime('%Y%m%d_%H%M%S_') + uuid.uuid4().hex[:8]
-    out = ROOT / 'docs/phase-4/evidence' / ('mysql-rm-host-tcc-report-loss' if report_lost else 'mysql-rm-host-tcc-dynamic' if context_report else 'mysql-rm-host-tcc-linux') / token
+    out = ROOT / 'docs/phase-4/evidence' / ('mysql-rm-host-tcc-report-faults' if fault else 'mysql-rm-host-tcc-report-loss' if report_lost else 'mysql-rm-host-tcc-dynamic' if context_report else 'mysql-rm-host-tcc-linux') / token
     work = Path('E:/codex-builds') / (('linux-tcc-dynamic-' if context_report else 'linux-tcc-') + token)
     preparation = DYNAMIC_PREP if context_report else PREP
     for path in [out, work / 'data', work / 'runtime/tmp', work / 'artifacts']:
@@ -116,6 +119,8 @@ def main(versions, directions, modes, context_report=None, report_lost=False):
                         ROOT / 'tools/formal-source-junit/rm_host_recovery_proxy.py', ROOT / 'tools/java-go-at-shared-lock/proxy.py'])
     if report_lost:
         sources += [ROOT / 'tools/formal-source-junit/tcc_report_loss_proxy.py', ROOT / 'tools/formal-rm-java/tcc_dynamic_proxy.py', ROOT / 'tools/formal-rm-java/rm_proxy.py', ROOT / 'tools/formal-source-junit/verify_linux_tcc_report_loss_host.py']
+    if fault:
+        sources += [ROOT / 'tools/formal-source-junit/tcc_report_faults_matrix.py',ROOT / 'tools/formal-source-junit/tcc_report_loss_host_controls.py']
     source_rows = [dict(path=p.relative_to(ROOT).as_posix(), sha256=sha(p)) for p in sources]
     save(out / 'source-inputs.json', source_rows)
     with zipfile.ZipFile(out / 'source-inputs.zip', 'w', compression=zipfile.ZIP_DEFLATED) as archive:
@@ -215,7 +220,7 @@ def main(versions, directions, modes, context_report=None, report_lost=False):
                     listener = port()
                     if report_lost:
                         from tcc_report_loss_proxy import TccReportLossProxy
-                        relay = TccReportLossProxy(evidence, listener, tc_port)
+                        relay = TccReportLossProxy(evidence, listener, tc_port, mode=report_fault, hold_file=case/'report-held.json', release_file=case/'release-report')
                     else:
                         relay = RecoveryWireProxy(evidence, listener, tc_port)
                     relay.start()
@@ -226,11 +231,32 @@ def main(versions, directions, modes, context_report=None, report_lost=False):
                     if context_report:
                         extra['SEATA_TCC_HOST_CONTEXT_REPORT'] = context_report
                     if report_lost:
-                        extra['SEATA_TCC_HOST_REPORT_LOST'] = '1'
+                        extra['SEATA_TCC_HOST_REPORT_CANCEL' if report_fault == 'report_cancel' else 'SEATA_TCC_HOST_REPORT_LOST'] = '1'
                     command(label + '-logging', mysql + ["SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"])
                     producer = 'ltcc-producer-' + label + '-' + token[-8:]
                     producer_started = actor(producer, 'actor-' + version, case, extra, 'original_tc_two_action_producer')
                     save(evidence / 'producer-started.json', producer_started)
+                    if report_fault == 'report_cancel':
+                        wait_file(case/'report-held.json', producer)
+                        # 原 TC 成功响应已在代理中持有，此时独立查看已报告参数和未提交业务。
+                        for suffix,statement in [
+                            ('held-tc',"SELECT HEX(xid),branch_id,branch_type,status,HEX(application_data) FROM branch_table ORDER BY branch_id"),
+                            ('held-context',"SELECT HEX(xid),branch_id,revision,HEX(resource_id),HEX(registration_data),HEX(application_data),HEX(server_uuid),schema_version,HEX(checksum) FROM seata_rs_tcc_context_v1 ORDER BY revision"),
+                            ('held-business',"SELECT id,v FROM tcc_managed ORDER BY id"),
+                            ('held-fence',"SELECT COUNT(*) FROM seata_rs_tcc_fence_v1")]:
+                            command(label+'-'+suffix,mysql+[statement])
+                        threads=command(label+'-held-business-thread',mysql+["SELECT DISTINCT thread_id FROM mysql.general_log WHERE command_type='Execute' AND argument='INSERT INTO tcc_managed(id,v) VALUES(2,7)'"]).stdout.decode().splitlines()
+                        need(len(threads)==1 and int(threads[0])>0,'Original pending Try connection missing')
+                        original_thread=int(threads[0])
+                        (case/'cancel-try').write_bytes(b'cancel-held-response')
+                        wait_file(case/'try-cancelled.json',producer)
+                        deadline=time.monotonic()+8
+                        while True:
+                            gone=command(label+'-cancelled-session-'+str(len(commands)),mysql+['SELECT COUNT(*) FROM performance_schema.threads WHERE PROCESSLIST_ID='+str(original_thread)])
+                            if gone.stdout.strip()==b'0':break
+                            need(time.monotonic()<deadline,'Cancelled original Try connection not retired');time.sleep(.05)
+                        save(evidence/'cancellation-retirement.json',dict(connection_id=original_thread,remaining_sessions=0,task_cancelled_before_release=True))
+                        (case/'release-report').write_bytes(b'drop-after-observed-cancellation')
                     wait_file(case / 'tried.json', producer)
                     client = json.loads((ROOT / 'crates/seata_client/tests/data/client_config.json').read_bytes())
                     client['roles'] = 'rm'; client['startup_timeout_ms'] = 10000
@@ -313,7 +339,7 @@ def main(versions, directions, modes, context_report=None, report_lost=False):
         for row in source_rows:
             need(sha(ROOT / row['path']) == row['sha256'], 'Executed source changed: ' + row['path'])
         save(out / 'result.json', dict(status='LINUX_TCC_HOST_MATRIX_PASSED', versions=versions, directions=directions, modes=modes,
-             globals=len(versions)*len(directions)*len(modes), context_report=context_report, report_lost=report_lost, all_linux_tc_and_actors=True, full_host_gate=False))
+             globals=len(versions)*len(directions)*len(modes), context_report=context_report, report_lost=report_fault == "report_lost", report_fault=report_fault, all_linux_tc_and_actors=True, full_host_gate=False))
     finally:
         if relay:
             relay.close()
@@ -343,5 +369,6 @@ if __name__ == '__main__':
     parser.add_argument('--mode', choices=['normal', 'recover'])
     parser.add_argument('--context-report', choices=['immediate','delayed'])
     parser.add_argument('--report-lost', action='store_true')
+    parser.add_argument('--fault',choices=['report_lost','report_cancel'])
     args = parser.parse_args()
-    main([args.rust] if args.rust else ['199', '185'], [args.direction] if args.direction else ['commit', 'rollback'], [args.mode] if args.mode else ['normal', 'recover'], args.context_report, args.report_lost)
+    main([args.rust] if args.rust else ['199', '185'], [args.direction] if args.direction else ['commit', 'rollback'], [args.mode] if args.mode else ['normal', 'recover'], args.context_report, args.report_lost, args.fault)

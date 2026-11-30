@@ -11,12 +11,14 @@ need=shared.need
 
 
 def verify_case(out,version,direction,mode,context_report):
-    need(direction=='rollback' and context_report=='delayed','Unknown report-loss test scope')
+    need(direction=='rollback' and context_report in ['delayed','immediate'],'Unknown report-loss test scope')
     label='-'.join([version,direction,mode]);case=out/label
     load=lambda name:json.loads((case/name).read_bytes())
     tried,completed=load('tried.json'),load('completed.json')
     need(tried['pid']==completed['pid']==1 and tried['branches']==completed['branches'],'Original producer/receipt changed')
-    need(tried['try_committed'] is False and tried['report_error_unknown'] is True and tried['original_receipt_retained'] is True and tried['producer_rm_closed'] is True,'Unknown report result lost or Try committed')
+    result=json.loads((out/'result.json').read_bytes())
+    cancelled=result.get('report_fault')=='report_cancel'
+    need(tried['try_committed'] is False and tried['report_error_unknown'] is (not cancelled) and tried.get('try_future_cancelled',False) is cancelled and tried['original_receipt_retained'] is True and tried['producer_rm_closed'] is True,'Unknown report result lost or Try committed')
     branches={int(b['branch_id']):b for b in tried['branches']}
     need(len(branches)==2 and {b['resource_id'] for b in branches.values()}=={'tcc-host-static','tcc-host-reporting'},'Two original actions missing')
     dynamic=next(b for b in branches.values() if b['resource_id']=='tcc-host-reporting')
@@ -55,7 +57,7 @@ def verify_case(out,version,direction,mode,context_report):
     acks=[r for r in frames if r['direction']=='tc-to-sdk' and r['code']==14]
     need(len(acks)==1 and acks[0]['connection']==report['connection'] and acks[0]['id']==report['id'] and acks[0]['result']==1 and acks[0]['action']=='drop_and_close' and acks[0]['delivery_count']==0,'Actual successful report response was not lost once')
     proxy=load('proxy-result.json')
-    need(proxy['errors']==[] and proxy['fault_injection'] is True and proxy['field_translation'] is False and proxy['synthetic_responses']==0 and proxy['report_responses_dropped']==1 and proxy['old_connections_closed']==[report['connection']],'Fault correlation/closure evidence differs')
+    need(proxy['fault']==('report_cancel' if cancelled else 'report_lost') and proxy['errors']==[] and proxy['fault_injection'] is True and proxy['field_translation'] is False and proxy['synthetic_responses']==0 and proxy['report_responses_dropped']==1 and proxy['old_connections_closed']==[report['connection']],'Fault correlation/closure evidence differs')
     callbacks=[r for r in frames if r['direction']=='tc-to-sdk' and r['code'] in [3,5]]
     need({r['branch_id'] for r in callbacks}==set(branches),'Original TC did not cancel both branches')
     for row in callbacks:
@@ -85,7 +87,20 @@ def verify_case(out,version,direction,mode,context_report):
         else:uncommitted.append((thread,sql,session))
     need(collections.Counter(committed)==collections.Counter([b'INSERT INTO tcc_managed(id,v) VALUES(1,7)',b'DELETE FROM tcc_managed WHERE id=1']),'Unconfirmed Try committed or effect replayed')
     failed=[row for row in uncommitted if row[1]==b'INSERT INTO tcc_managed(id,v) VALUES(2,7)']
-    need(len(failed)==1 and ('Query',b'ROLLBACK') in failed[0][2],'Original unconfirmed Try did not roll back')
+    need(len(failed)==1,'Original unconfirmed Try did not roll back')
+    if cancelled:
+        held=load('report-held.json');cancel=load('try-cancelled.json');retired=load('cancellation-retirement.json')
+        need(held['frame_hex']==next(r['frame_hex'] for r in rows if r.get('payload_type')==14) and held['connection']==report['connection'] and held['request_id']==report['id'] and held['branch_id']==dynamic['branch_id'] and held['xid']==dynamic['xid'] and held['application_data']==versions[1] and held['request_frame_sha256']==next(r['sha256'] for r in rows if r.get('payload_type')==13),'Original successful response not held for cancellation')
+        need(cancel['task_cancelled'] is True and cancel['branch_id']==dynamic['branch_id'] and cancel['xid']==dynamic['xid'] and retired['connection_id']==failed[0][0] and retired['remaining_sessions']==0 and retired['task_cancelled_before_release'] is True,'Original pending Try not cancelled/retired')
+        need((out/(label+'-held-business.stdout')).read_text().strip()=='1\t7' and (out/(label+'-held-fence.stdout')).read_text().strip()=='1' and (out/(label+'-held-context.stdout')).read_bytes()==(out/(label+'-context.stdout')).read_bytes(),'Uncommitted held-response boundary differs')
+        held_tc=[line.split('\t') for line in (out/(label+'-held-tc.stdout')).read_text().splitlines()]
+        need(len(held_tc)==2 and all(bytes.fromhex(x).decode()==tried['xid'] and int(bid) in branches and bt=='TCC' and status=='1' and bytes.fromhex(app).decode()==branches[int(bid)].get('reported_application_data',branches[int(bid)]['application_data']) for x,bid,bt,status,app in held_tc),'Original TC held-success state differs')
+        need((out/(label+'-held-business-thread.stdout')).read_text().strip()==str(retired['connection_id']),'Cancelled original SQL connection changed')
+        commands=json.loads((out/'commands.json').read_bytes())
+        observed=[r for r in commands if r['label'].startswith(label+'-cancelled-session-') and r['argv'][-1]=='SELECT COUNT(*) FROM performance_schema.threads WHERE PROCESSLIST_ID='+str(retired['connection_id'])]
+        need(observed and observed[-1]['exit_code']==0 and (out/(observed[-1]['label']+'.stdout')).read_text().strip()=='0','Cancelled original SQL session remains')
+    else:
+        need(('Query',b'ROLLBACK') in failed[0][2],'Original unconfirmed Try did not roll back')
     abandoned=[row for row in uncommitted if row not in failed]
     if mode=='recover':
         killed=load('host-killed.json');need(killed['Id']==load('host-container-started.json')['Id'] and killed['State']['ExitCode']==137 and not killed['State']['Running'],'Real SIGKILL missing')
@@ -95,12 +110,12 @@ def verify_case(out,version,direction,mode,context_report):
         need(wait['business_wait_observed'] is True and len(abandoned)==1 and abandoned[0][0]==wait['connection_id'] and abandoned[0][1]==b'DELETE FROM tcc_managed WHERE id=1','Abandoned attempt not bound to business wait')
         need((out/(label+'-abandoned-session-count.stdout')).read_text().strip()=='0' and (out/(label+'-killed-business.stdout')).read_text().strip()=='1\t7','Killed attempt committed business or left session')
     else:need(not abandoned,'Normal case abandoned extra business DML')
-    return dict(globals=1,branches=2,context_reports=1,lost_report_responses=1,takeovers=int(mode=='recover'),health_transitions=4)
+    return dict(globals=1,branches=2,context_reports=1,lost_report_responses=1,cancelled_report_waits=int(cancelled),takeovers=int(mode=='recover'),health_transitions=4)
 
 
 def verify(out,full=True):
     result=json.loads((out/'result.json').read_bytes())
-    need(result['report_lost'] is True and result['directions']==['rollback'] and result['context_report']=='delayed','Unexpected loss scope')
+    need((result['report_lost'] is True or result.get('report_fault')=='report_cancel') and result['directions']==['rollback'] and result['context_report'] in ['delayed','immediate'],'Unexpected loss scope')
     if full:need(result['versions']==['199','185'] and result['modes']==['normal','recover'] and result['globals']==4,'Full dual-Rust report-loss host matrix missing')
     original=shared.verify_case
     try:

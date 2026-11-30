@@ -45,6 +45,33 @@ class ReportLossTransportTests(unittest.TestCase):
             self.assertEqual([r['frame_hex'] for r in acks],[response.hex(),response.hex()])
             self.assertEqual(result['report_responses_dropped'],1)
 
+    def test_cancel_response_is_held_until_explicit_release(self):
+        import time
+        source=ROOT/'docs/phase-4/evidence/mysql-rm-host-tcc-dynamic/20261130_234010_135572b2/199-rollback-normal/proxy-events.json'
+        rows=json.loads(source.read_bytes());report=next(r for r in rows if r.get('payload_type')==13)
+        ack=next(r for r in rows if r.get('payload_type')==14 and r['connection']==report['connection'] and r['id']==report['id'])
+        with tempfile.TemporaryDirectory(prefix='seata-report-cancel-',dir='D:/Temp') as folder,socket.socket() as upstream:
+            folder=Path(folder);held=folder/'held.json';release=folder/'release'
+            upstream.bind(('127.0.0.1',0));upstream.listen(1);upstream.settimeout(3)
+            proxy=TccReportLossProxy(folder,0,upstream.getsockname()[1],mode='report_cancel',hold_file=held,release_file=release);proxy.start()
+            try:
+                with socket.create_connection(proxy.listener.getsockname(),timeout=3) as sdk:
+                    backend,_=upstream.accept()
+                    with backend:
+                        request=bytes.fromhex(report['frame_hex']);response=bytes.fromhex(ack['frame_hex'])
+                        sdk.sendall(request);self.assertEqual(self.exact(backend,len(request)),request);backend.sendall(response)
+                        deadline=time.monotonic()+3
+                        while not held.exists():
+                            self.assertLess(time.monotonic(),deadline);time.sleep(.01)
+                        self.assertEqual(json.loads(held.read_bytes())['frame_hex'],response.hex())
+                        sdk.settimeout(.05)
+                        with self.assertRaises(socket.timeout):sdk.recv(1)
+                        release.write_bytes(b'cancel-observed');sdk.settimeout(3);self.assertEqual(sdk.recv(1),b'')
+            finally:
+                release.write_bytes(b'cleanup-release');proxy.close()
+            result=json.loads((folder/'proxy-result.json').read_bytes())
+            self.assertEqual(result['errors'],[]);self.assertEqual(result['fault'],'report_cancel');self.assertEqual(result['report_responses_dropped'],1)
+
     @staticmethod
     def exact(stream,size):
         data=b''

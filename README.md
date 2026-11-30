@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[TCC 立即/延迟报告丢失与取消完整矩阵](docs/phase-4/evidence/mysql-rm-host-tcc-report-faults/README.md)：双 Rust GNU、原 Java TC/MySQL 的四组共 16 笔回滚、32 分支、16 份原成功响应丢弃、8 次等待取消和 8 次强杀接管通过。取消前保留正式回执，独立确认原响应持有及业务连接退休；未确认 Try 不提交，immediate 不执行第二次报告/final。24 项重算摘要语义反例拒绝，Windows 目标包各 22 passed / 5 ignored，双平台相关严格检查通过。生产 Rust/Cargo 897 文件不变，102 个容器清理复查为零。末组证据复制空间不足后未重跑事务，独立补核通过且中断现场保留。明确拒绝、权限/TLS/负载及完整后续计划继续开放；完整工作区和 AT/XA 本轮未重跑。
+
 [TCC 成功报告响应丢失与正常宿主恢复](docs/phase-4/evidence/mysql-rm-host-tcc-report-loss/README.md)：双 Rust GNU、原 Java TC/MySQL 的四笔回滚、八分支、四份真实成功响应丢弃与两次强杀接管通过。未知结果保留原回执，未确认 Try 回滚，原 TM 唯一 Rollback 后动态分支完成空回滚；上下文新版本、原日志和实际 SQL 独立核验。六项重算摘要语义反例拒绝，Windows 目标包各 22 passed / 5 ignored，双平台相关严格检查通过。生产 Rust/Cargo 897 文件不变，完整工作区和 AT/XA 本轮未重跑；报告取消/明确拒绝、immediate 故障、权限/TLS/负载及全计划继续开放。
 
 [正常 TCC 宿主动态上下文更新](docs/phase-4/evidence/mysql-rm-host-tcc-dynamic/README.md)：双 Rust GNU、原 Java TC/MySQL 的 immediate/delayed 两组共 16 笔事务、32 分支、24 次报告、8 次真实锁等待强杀接管通过；原日志保留 7，TC 回调使用最新 9，精确数字及 Java 复合值字符串保持。16 项重算摘要语义反例拒绝，Windows 目标包各 22 passed / 5 ignored，双平台相关严格检查通过。897 个生产 Rust/Cargo 文件与 b07323bf 相同，完整工作区及 AT/XA 本轮未重跑；报告丢失/未知结果、最小授权/TLS/负载和完整后续计划继续开放。

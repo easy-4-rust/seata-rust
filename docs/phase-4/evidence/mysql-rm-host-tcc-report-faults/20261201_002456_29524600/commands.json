@@ -1,0 +1,6813 @@
+[
+  {
+    "label": "java-pin",
+    "argv": [
+      "git",
+      "-C",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-java-phase09-oracle",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-tcc-linux-db-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tcc-linux-db-20261201-002456-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:52332:8091",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=admission",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-tcc-linux-db-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "tcc-linux-db-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-3",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-db-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "original-server-schema",
+    "argv": [
+      "git",
+      "-C",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-java-phase09-oracle",
+      "show",
+      "cba73e180fd8896a99df6415b859d275122feaa7:script/server/db/mysql.sql"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "apply-server-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-uroot",
+      "admission"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-tcc-linux-tc-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tcc-linux-tc-20261201-002456-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--mount",
+      "type=bind,source=E:\\codex-builds\\linux-tcc-dynamic-20261201_002456_29524600\\runtime,target=/runtime",
+      "--mount",
+      "type=bind,source=E:\\workspaces\\workspace-github-easy-4-rust\\seata-java-phase09-oracle\\server\\target\\seata-server.jar,target=/seata-server.jar,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\java-writer-jdbc-profile-20261128_124805_b9ba7380\\mysql-connector-java-8.0.27.jar,target=/mysql-driver.jar,readonly",
+      "--entrypoint",
+      "java",
+      "sha256:541b08fc7f494edf14e436ff6bfb55767e4a115c87bfc547b8c5de957b58737f",
+      "-XX:ActiveProcessorCount=2",
+      "-Xmx384m",
+      "-Djava.io.tmpdir=/runtime/tmp",
+      "-Duser.home=/runtime",
+      "-Dspring.config.location=file:/runtime/application.yml",
+      "-Dloader.path=/mysql-driver.jar",
+      "-cp",
+      "/seata-server.jar",
+      "org.springframework.boot.loader.launch.PropertiesLauncher",
+      "-h",
+      "127.0.0.1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-tcc-linux-tc-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-8",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-9",
+    "argv": [
+      "docker",
+      "logs",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-10",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-11",
+    "argv": [
+      "docker",
+      "logs",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-12",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-13",
+    "argv": [
+      "docker",
+      "logs",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-14",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-15",
+    "argv": [
+      "docker",
+      "logs",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-16",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-17",
+    "argv": [
+      "docker",
+      "logs",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-18",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-19",
+    "argv": [
+      "docker",
+      "logs",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-20",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-21",
+    "argv": [
+      "docker",
+      "logs",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-22",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-23",
+    "argv": [
+      "docker",
+      "logs",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-24",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-25",
+    "argv": [
+      "docker",
+      "logs",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-26",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-27",
+    "argv": [
+      "docker",
+      "logs",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-tcc-linux-resolver-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tcc-linux-resolver-20261201-002456-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "getent",
+      "ahostsv4",
+      "host.docker.internal"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-tcc-linux-resolver-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "tcc-linux-resolver-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-30",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-resolver-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-tcc-linux-resolver-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "tcc-linux-resolver-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-tcc-linux-resolver-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "tcc-linux-resolver-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-33",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-resolver-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "docker-host-ip",
+    "argv": [
+      "docker",
+      "logs",
+      "tcc-linux-resolver-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rustc",
+    "argv": [
+      "rustc",
+      "+stable",
+      "-Vv"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-component-logging",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-component-199-0-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-component-199-0-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/component-199-0,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_TCC_BINDING_OWNED=1",
+      "-e",
+      "SEATA_TCC_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_PREFLIGHT_TEST_ROOT=/seata-owned-runtime",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/mode-199",
+      "--exact",
+      "tcc_mode_is_an_explicit_host_resource_kind",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-component-199-0-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-component-199-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-39",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-component-199-0-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-component-199-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-component-199-0-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-199-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-42",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "component-result-ltcc-component-199-0-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-199-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-component-199-1-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-component-199-1-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/component-199-1,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_TCC_BINDING_OWNED=1",
+      "-e",
+      "SEATA_TCC_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_PREFLIGHT_TEST_ROOT=/seata-owned-runtime",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/preflight-199",
+      "--exact",
+      "action_names_preserve_exact_supported_identity_without_executing_business",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-component-199-1-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-component-199-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-46",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-component-199-1-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-component-199-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-component-199-1-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-199-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-49",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "component-result-ltcc-component-199-1-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-199-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-component-199-2-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-component-199-2-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/component-199-2,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_TCC_BINDING_OWNED=1",
+      "-e",
+      "SEATA_TCC_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_PREFLIGHT_TEST_ROOT=/seata-owned-runtime",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/preflight-199",
+      "--exact",
+      "tcc_configuration_and_binding_rejections_do_not_connect_or_open_journal",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-component-199-2-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-component-199-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-53",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-component-199-2-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-component-199-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-component-199-2-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-199-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-56",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "component-result-ltcc-component-199-2-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-199-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-component-199-3-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-component-199-3-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/component-199-3,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_TCC_BINDING_OWNED=1",
+      "-e",
+      "SEATA_TCC_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_PREFLIGHT_TEST_ROOT=/seata-owned-runtime",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/binding-199",
+      "--ignored",
+      "--exact",
+      "static_and_reporting_binding_validate_exact_schema_without_writes",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-component-199-3-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-component-199-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-60",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-component-199-3-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-component-199-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-component-199-3-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-199-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-63",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "component-result-ltcc-component-199-3-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-199-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-component-199-4-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-component-199-4-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/component-199-4,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_TCC_BINDING_OWNED=1",
+      "-e",
+      "SEATA_TCC_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_PREFLIGHT_TEST_ROOT=/seata-owned-runtime",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/binding-199",
+      "--ignored",
+      "--exact",
+      "cancellation_and_deadline_retire_original_tcc_binding_connections",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-component-199-4-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-component-199-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-67",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-component-199-4-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-component-199-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-component-199-4-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-199-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-70",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "component-result-ltcc-component-199-4-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-199-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-component-retired-sessions",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT COUNT(*) FROM performance_schema.threads WHERE PROCESSLIST_ID IN (82,86)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-component-logging-stop",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-component-queries",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-component-physical",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM seata_rs_tcc_fence_v1),(SELECT COUNT(*) FROM seata_rs_tcc_context_v1),(SELECT COUNT(*) FROM tcc_managed)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-normal-logging",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-producer-199-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-producer-199-rollback-normal-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/199-rollback-normal,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_DIRECTION=rollback",
+      "-e",
+      "SEATA_TCC_HOST_APPLICATION_ID=ltcc-29524600-199-rn",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_RM_ENDPOINT=192.168.65.254:62602",
+      "-e",
+      "SEATA_TM_ENDPOINT=192.168.65.254:62602",
+      "-e",
+      "SEATA_TCC_HOST_TOKEN=normal-tcc-host-token-12345678901234567890",
+      "-e",
+      "SEATA_TCC_HOST_CONTEXT_REPORT=immediate",
+      "-e",
+      "SEATA_TCC_HOST_REPORT_LOST=1",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/actor-199",
+      "--ignored",
+      "--exact",
+      "original_tc_two_action_producer",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-producer-199-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-79",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-80",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-81",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-82",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-83",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-84",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-host-199-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-host-199-rollback-normal-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/199-rollback-normal,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_DIRECTION=rollback",
+      "-e",
+      "SEATA_TCC_HOST_APPLICATION_ID=ltcc-29524600-199-rn",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_RM_ENDPOINT=192.168.65.254:62602",
+      "-e",
+      "SEATA_TM_ENDPOINT=192.168.65.254:62602",
+      "-e",
+      "SEATA_TCC_HOST_TOKEN=normal-tcc-host-token-12345678901234567890",
+      "-e",
+      "SEATA_TCC_HOST_CONTEXT_REPORT=immediate",
+      "-e",
+      "SEATA_TCC_HOST_REPORT_LOST=1",
+      "-e",
+      "SEATA_TCC_HOST_ROLE=host",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/actor-199",
+      "--ignored",
+      "--exact",
+      "serve_normal_tcc_host",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-host-199-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-87",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-88",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-89",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/43879; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-normal-fence-damage",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "ALTER TABLE seata_rs_tcc_fence_v1 ALTER COLUMN schema_version SET DEFAULT 2"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-91",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/43879; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-92",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-93",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/43879; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-94",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-95",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/43879; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-normal-fence-restore",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "ALTER TABLE seata_rs_tcc_fence_v1 ALTER COLUMN schema_version SET DEFAULT 1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-97",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/43879; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-98",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-99",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/43879; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-100",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-101",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/43879; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-normal-context-damage",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "ALTER TABLE seata_rs_tcc_context_v1 ADD COLUMN host_probe_extra INT NULL"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-103",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/43879; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-104",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-105",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/43879; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-106",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-107",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/43879; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-normal-context-restore",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "ALTER TABLE seata_rs_tcc_context_v1 DROP COLUMN host_probe_extra"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-109",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/43879; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-110",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-111",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/43879; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-112",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-113",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-114",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-producer-199-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-producer-199-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-117",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-normal-fence",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,HEX(resource_id),status FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-normal-business",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-normal-tc",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-normal-context",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,revision,HEX(resource_id),HEX(registration_data),HEX(application_data),HEX(server_uuid),schema_version,HEX(checksum) FROM seata_rs_tcc_context_v1 ORDER BY branch_id,revision"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-host-199-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-host-199-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-124",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-normal-logging-stop",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-normal-queries",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-recover-logging",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-producer-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-producer-199-rollback-recover-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/199-rollback-recover,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_DIRECTION=rollback",
+      "-e",
+      "SEATA_TCC_HOST_APPLICATION_ID=ltcc-29524600-199-rr",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_RM_ENDPOINT=192.168.65.254:65503",
+      "-e",
+      "SEATA_TM_ENDPOINT=192.168.65.254:65503",
+      "-e",
+      "SEATA_TCC_HOST_TOKEN=normal-tcc-host-token-12345678901234567890",
+      "-e",
+      "SEATA_TCC_HOST_CONTEXT_REPORT=immediate",
+      "-e",
+      "SEATA_TCC_HOST_REPORT_LOST=1",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/actor-199",
+      "--ignored",
+      "--exact",
+      "original_tc_two_action_producer",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-producer-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-130",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-131",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-132",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-133",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-134",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-host-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-host-199-rollback-recover-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/199-rollback-recover,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_DIRECTION=rollback",
+      "-e",
+      "SEATA_TCC_HOST_APPLICATION_ID=ltcc-29524600-199-rr",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_RM_ENDPOINT=192.168.65.254:65503",
+      "-e",
+      "SEATA_TM_ENDPOINT=192.168.65.254:65503",
+      "-e",
+      "SEATA_TCC_HOST_TOKEN=normal-tcc-host-token-12345678901234567890",
+      "-e",
+      "SEATA_TCC_HOST_CONTEXT_REPORT=immediate",
+      "-e",
+      "SEATA_TCC_HOST_REPORT_LOST=1",
+      "-e",
+      "SEATA_TCC_HOST_ROLE=host",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/actor-199",
+      "--ignored",
+      "--exact",
+      "serve_normal_tcc_host",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-host-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-137",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-138",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-139",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33621; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-recover-fence-damage",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "ALTER TABLE seata_rs_tcc_fence_v1 ALTER COLUMN schema_version SET DEFAULT 2"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-141",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33621; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-142",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-143",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33621; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-144",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-145",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33621; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-recover-fence-restore",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "ALTER TABLE seata_rs_tcc_fence_v1 ALTER COLUMN schema_version SET DEFAULT 1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-147",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33621; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-148",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-149",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33621; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-150",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-151",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33621; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-recover-context-damage",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "ALTER TABLE seata_rs_tcc_context_v1 ADD COLUMN host_probe_extra INT NULL"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-153",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33621; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-154",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-155",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33621; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-156",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-157",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33621; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-recover-context-restore",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "ALTER TABLE seata_rs_tcc_context_v1 DROP COLUMN host_probe_extra"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-159",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33621; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-160",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-161",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33621; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-162",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-199-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33621; printf 'GET /metrics HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-recover-business-wait-163",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT DISTINCT t.PROCESSLIST_ID FROM performance_schema.data_lock_waits w JOIN performance_schema.threads t ON t.THREAD_ID=w.REQUESTING_THREAD_ID JOIN performance_schema.data_locks l ON l.ENGINE_LOCK_ID=w.REQUESTING_ENGINE_LOCK_ID AND l.ENGINE=w.ENGINE WHERE l.OBJECT_SCHEMA='admission' AND l.OBJECT_NAME='tcc_managed' AND t.PROCESSLIST_ID IS NOT NULL"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-recover-kill",
+    "argv": [
+      "docker",
+      "kill",
+      "--signal",
+      "KILL",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-host-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-host-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-167",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-recover-killed-business",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-recover-killed-fence",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT status FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-recovered-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-recovered-199-rollback-recover-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/199-rollback-recover,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_DIRECTION=rollback",
+      "-e",
+      "SEATA_TCC_HOST_APPLICATION_ID=ltcc-29524600-199-rr",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_RM_ENDPOINT=192.168.65.254:65503",
+      "-e",
+      "SEATA_TM_ENDPOINT=192.168.65.254:65503",
+      "-e",
+      "SEATA_TCC_HOST_TOKEN=normal-tcc-host-token-12345678901234567890",
+      "-e",
+      "SEATA_TCC_HOST_CONTEXT_REPORT=immediate",
+      "-e",
+      "SEATA_TCC_HOST_REPORT_LOST=1",
+      "-e",
+      "SEATA_TCC_HOST_ROLE=host-recovered",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/actor-199",
+      "--ignored",
+      "--exact",
+      "serve_normal_tcc_host",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-recovered-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-recovered-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-172",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-recovered-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-173",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-recovered-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-174",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-175",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-176",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-177",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-178",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-179",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-180",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-181",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-182",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-183",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-184",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-185",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-186",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-187",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-188",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-189",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-190",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-191",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-192",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-193",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-194",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-195",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-196",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-197",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-198",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-199",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-200",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-201",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-202",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-203",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-204",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-205",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-206",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-207",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-208",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-209",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-210",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-211",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-212",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-213",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-214",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-215",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-216",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-217",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-218",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-219",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-220",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-221",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-222",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-223",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-224",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-225",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-226",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-227",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-228",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-producer-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-producer-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-231",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-recover-abandoned-session-count",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT COUNT(*) FROM performance_schema.threads WHERE PROCESSLIST_ID=208"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-recover-fence",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,HEX(resource_id),status FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-recover-business",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-recover-tc",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-recover-context",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,revision,HEX(resource_id),HEX(registration_data),HEX(application_data),HEX(server_uuid),schema_version,HEX(checksum) FROM seata_rs_tcc_context_v1 ORDER BY branch_id,revision"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-recovered-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-recovered-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-recovered-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-recovered-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-239",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-recovered-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-recover-logging-stop",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-rollback-recover-queries",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rustc",
+    "argv": [
+      "rustc",
+      "+1.85.0",
+      "-Vv"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-component-logging",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-component-185-0-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-component-185-0-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/component-185-0,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_TCC_BINDING_OWNED=1",
+      "-e",
+      "SEATA_TCC_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_PREFLIGHT_TEST_ROOT=/seata-owned-runtime",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/mode-185",
+      "--exact",
+      "tcc_mode_is_an_explicit_host_resource_kind",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-component-185-0-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-component-185-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-246",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-component-185-0-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-component-185-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-component-185-0-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-185-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-249",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "component-result-ltcc-component-185-0-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-185-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-component-185-1-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-component-185-1-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/component-185-1,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_TCC_BINDING_OWNED=1",
+      "-e",
+      "SEATA_TCC_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_PREFLIGHT_TEST_ROOT=/seata-owned-runtime",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/preflight-185",
+      "--exact",
+      "action_names_preserve_exact_supported_identity_without_executing_business",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-component-185-1-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-component-185-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-253",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-component-185-1-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-component-185-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-component-185-1-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-185-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-256",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "component-result-ltcc-component-185-1-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-185-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-component-185-2-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-component-185-2-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/component-185-2,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_TCC_BINDING_OWNED=1",
+      "-e",
+      "SEATA_TCC_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_PREFLIGHT_TEST_ROOT=/seata-owned-runtime",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/preflight-185",
+      "--exact",
+      "tcc_configuration_and_binding_rejections_do_not_connect_or_open_journal",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-component-185-2-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-component-185-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-260",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-component-185-2-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-component-185-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-component-185-2-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-185-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-263",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "component-result-ltcc-component-185-2-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-185-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-component-185-3-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-component-185-3-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/component-185-3,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_TCC_BINDING_OWNED=1",
+      "-e",
+      "SEATA_TCC_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_PREFLIGHT_TEST_ROOT=/seata-owned-runtime",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/binding-185",
+      "--ignored",
+      "--exact",
+      "static_and_reporting_binding_validate_exact_schema_without_writes",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-component-185-3-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-component-185-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-267",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-component-185-3-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-component-185-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-component-185-3-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-185-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-270",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "component-result-ltcc-component-185-3-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-185-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-component-185-4-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-component-185-4-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/component-185-4,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_TCC_BINDING_OWNED=1",
+      "-e",
+      "SEATA_TCC_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_PREFLIGHT_TEST_ROOT=/seata-owned-runtime",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/binding-185",
+      "--ignored",
+      "--exact",
+      "cancellation_and_deadline_retire_original_tcc_binding_connections",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-component-185-4-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-component-185-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-274",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-component-185-4-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-component-185-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-component-185-4-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-185-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-277",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "component-result-ltcc-component-185-4-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-185-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-component-retired-sessions",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT COUNT(*) FROM performance_schema.threads WHERE PROCESSLIST_ID IN (345,349)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-component-logging-stop",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-component-queries",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-component-physical",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM seata_rs_tcc_fence_v1),(SELECT COUNT(*) FROM seata_rs_tcc_context_v1),(SELECT COUNT(*) FROM tcc_managed)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-normal-logging",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-producer-185-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-producer-185-rollback-normal-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/185-rollback-normal,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_DIRECTION=rollback",
+      "-e",
+      "SEATA_TCC_HOST_APPLICATION_ID=ltcc-29524600-185-rn",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_RM_ENDPOINT=192.168.65.254:49319",
+      "-e",
+      "SEATA_TM_ENDPOINT=192.168.65.254:49319",
+      "-e",
+      "SEATA_TCC_HOST_TOKEN=normal-tcc-host-token-12345678901234567890",
+      "-e",
+      "SEATA_TCC_HOST_CONTEXT_REPORT=immediate",
+      "-e",
+      "SEATA_TCC_HOST_REPORT_LOST=1",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/actor-185",
+      "--ignored",
+      "--exact",
+      "original_tc_two_action_producer",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-producer-185-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-286",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-287",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-288",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-289",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-290",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-host-185-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-host-185-rollback-normal-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/185-rollback-normal,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_DIRECTION=rollback",
+      "-e",
+      "SEATA_TCC_HOST_APPLICATION_ID=ltcc-29524600-185-rn",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_RM_ENDPOINT=192.168.65.254:49319",
+      "-e",
+      "SEATA_TM_ENDPOINT=192.168.65.254:49319",
+      "-e",
+      "SEATA_TCC_HOST_TOKEN=normal-tcc-host-token-12345678901234567890",
+      "-e",
+      "SEATA_TCC_HOST_CONTEXT_REPORT=immediate",
+      "-e",
+      "SEATA_TCC_HOST_REPORT_LOST=1",
+      "-e",
+      "SEATA_TCC_HOST_ROLE=host",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/actor-185",
+      "--ignored",
+      "--exact",
+      "serve_normal_tcc_host",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-host-185-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-293",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-294",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-295",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/44291; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-normal-fence-damage",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "ALTER TABLE seata_rs_tcc_fence_v1 ALTER COLUMN schema_version SET DEFAULT 2"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-297",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/44291; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-298",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-299",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/44291; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-300",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-301",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/44291; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-normal-fence-restore",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "ALTER TABLE seata_rs_tcc_fence_v1 ALTER COLUMN schema_version SET DEFAULT 1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-303",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/44291; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-304",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-305",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/44291; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-306",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-307",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/44291; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-normal-context-damage",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "ALTER TABLE seata_rs_tcc_context_v1 ADD COLUMN host_probe_extra INT NULL"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-309",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/44291; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-310",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-311",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/44291; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-normal-context-restore",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "ALTER TABLE seata_rs_tcc_context_v1 DROP COLUMN host_probe_extra"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-313",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/44291; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-314",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-315",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/44291; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-316",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-317",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-normal-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/44291; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-318",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-319",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-320",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-321",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-producer-185-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-producer-185-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-324",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-normal-fence",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,HEX(resource_id),status FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-normal-business",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-normal-tc",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-normal-context",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,revision,HEX(resource_id),HEX(registration_data),HEX(application_data),HEX(server_uuid),schema_version,HEX(checksum) FROM seata_rs_tcc_context_v1 ORDER BY branch_id,revision"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-host-185-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-host-185-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-331",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-normal-logging-stop",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-normal-queries",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-recover-logging",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-producer-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-producer-185-rollback-recover-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/185-rollback-recover,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_DIRECTION=rollback",
+      "-e",
+      "SEATA_TCC_HOST_APPLICATION_ID=ltcc-29524600-185-rr",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_RM_ENDPOINT=192.168.65.254:49364",
+      "-e",
+      "SEATA_TM_ENDPOINT=192.168.65.254:49364",
+      "-e",
+      "SEATA_TCC_HOST_TOKEN=normal-tcc-host-token-12345678901234567890",
+      "-e",
+      "SEATA_TCC_HOST_CONTEXT_REPORT=immediate",
+      "-e",
+      "SEATA_TCC_HOST_REPORT_LOST=1",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/actor-185",
+      "--ignored",
+      "--exact",
+      "original_tc_two_action_producer",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-producer-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-337",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-338",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-339",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-340",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-341",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-host-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-host-185-rollback-recover-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/185-rollback-recover,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_DIRECTION=rollback",
+      "-e",
+      "SEATA_TCC_HOST_APPLICATION_ID=ltcc-29524600-185-rr",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_RM_ENDPOINT=192.168.65.254:49364",
+      "-e",
+      "SEATA_TM_ENDPOINT=192.168.65.254:49364",
+      "-e",
+      "SEATA_TCC_HOST_TOKEN=normal-tcc-host-token-12345678901234567890",
+      "-e",
+      "SEATA_TCC_HOST_CONTEXT_REPORT=immediate",
+      "-e",
+      "SEATA_TCC_HOST_REPORT_LOST=1",
+      "-e",
+      "SEATA_TCC_HOST_ROLE=host",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/actor-185",
+      "--ignored",
+      "--exact",
+      "serve_normal_tcc_host",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-host-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-344",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-345",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-346",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-347",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/41831; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-recover-fence-damage",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "ALTER TABLE seata_rs_tcc_fence_v1 ALTER COLUMN schema_version SET DEFAULT 2"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-349",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/41831; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-350",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-351",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/41831; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-recover-fence-restore",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "ALTER TABLE seata_rs_tcc_fence_v1 ALTER COLUMN schema_version SET DEFAULT 1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-353",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/41831; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-354",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-355",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/41831; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-recover-context-damage",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "ALTER TABLE seata_rs_tcc_context_v1 ADD COLUMN host_probe_extra INT NULL"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-357",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/41831; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-358",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-359",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/41831; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-360",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-361",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/41831; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-recover-context-restore",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "ALTER TABLE seata_rs_tcc_context_v1 DROP COLUMN host_probe_extra"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-363",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/41831; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-364",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-365",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/41831; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-366",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-367",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/41831; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "probe-368",
+    "argv": [
+      "docker",
+      "exec",
+      "ltcc-host-185-rollback-recover-29524600",
+      "/bin/bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/41831; printf 'GET /metrics HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer normal-tcc-host-token-12345678901234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-recover-business-wait-369",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT DISTINCT t.PROCESSLIST_ID FROM performance_schema.data_lock_waits w JOIN performance_schema.threads t ON t.THREAD_ID=w.REQUESTING_THREAD_ID JOIN performance_schema.data_locks l ON l.ENGINE_LOCK_ID=w.REQUESTING_ENGINE_LOCK_ID AND l.ENGINE=w.ENGINE WHERE l.OBJECT_SCHEMA='admission' AND l.OBJECT_NAME='tcc_managed' AND t.PROCESSLIST_ID IS NOT NULL"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-recover-kill",
+    "argv": [
+      "docker",
+      "kill",
+      "--signal",
+      "KILL",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-host-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-host-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-373",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-recover-killed-business",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-recover-killed-fence",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT status FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-ltcc-recovered-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "ltcc-recovered-185-rollback-recover-29524600",
+      "--label",
+      "seata.tcc.linux.owner=20261201_002456_29524600",
+      "--network",
+      "container:tcc-linux-db-20261201-002456-29524600",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=E:/codex-builds/linux-tcc-dynamic-20261201_002456_29524600/185-rollback-recover,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_DIRECTION=rollback",
+      "-e",
+      "SEATA_TCC_HOST_APPLICATION_ID=ltcc-29524600-185-rr",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_RM_ENDPOINT=192.168.65.254:49364",
+      "-e",
+      "SEATA_TM_ENDPOINT=192.168.65.254:49364",
+      "-e",
+      "SEATA_TCC_HOST_TOKEN=normal-tcc-host-token-12345678901234567890",
+      "-e",
+      "SEATA_TCC_HOST_CONTEXT_REPORT=immediate",
+      "-e",
+      "SEATA_TCC_HOST_REPORT_LOST=1",
+      "-e",
+      "SEATA_TCC_HOST_ROLE=host-recovered",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/actor-185",
+      "--ignored",
+      "--exact",
+      "serve_normal_tcc_host",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-ltcc-recovered-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "start",
+      "ltcc-recovered-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-378",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-recovered-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-379",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-recovered-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-380",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-381",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-382",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-383",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-384",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-385",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-386",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-387",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-388",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-389",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-390",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-391",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-392",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-393",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-394",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-395",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-396",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-397",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-398",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-399",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-400",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-401",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-402",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-403",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-404",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-405",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-406",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-407",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-408",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-409",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-410",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-411",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-412",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-413",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-414",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-415",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-416",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-417",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-418",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-419",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-420",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-421",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-422",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-423",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-424",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-425",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-426",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-427",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-428",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-429",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-430",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-431",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-432",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-433",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-434",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-producer-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-producer-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-437",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-recover-abandoned-session-count",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT COUNT(*) FROM performance_schema.threads WHERE PROCESSLIST_ID=471"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-recover-fence",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,HEX(resource_id),status FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-recover-business",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-recover-tc",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-recover-context",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,revision,HEX(resource_id),HEX(registration_data),HEX(application_data),HEX(server_uuid),schema_version,HEX(checksum) FROM seata_rs_tcc_context_v1 ORDER BY branch_id,revision"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "wait-ltcc-recovered-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "wait",
+      "ltcc-recovered-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logs-ltcc-recovered-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-recovered-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-445",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-recovered-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-recover-logging-stop",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-rollback-recover-queries",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tcc-linux-db-20261201-002456-29524600",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-448",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-recovered-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-recovered-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-recovered-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-recovered-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-recovered-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-recovered-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-recovered-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-recovered-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-recovered-185-rollback-recover-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-453",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-host-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-host-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-host-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-host-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-recover-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-458",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-producer-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-producer-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-producer-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-producer-185-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-recover-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-463",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-host-185-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-host-185-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-host-185-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-host-185-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-185-rollback-normal-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-468",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-producer-185-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-producer-185-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-producer-185-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-producer-185-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-185-rollback-normal-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-473",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-component-185-4-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-185-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-component-185-4-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-component-185-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-component-185-4-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-component-185-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-component-185-4-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-4-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-478",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-component-185-3-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-185-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-component-185-3-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-component-185-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-component-185-3-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-component-185-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-component-185-3-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-3-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-483",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-component-185-2-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-185-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-component-185-2-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-component-185-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-component-185-2-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-component-185-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-component-185-2-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-2-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-488",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-component-185-1-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-185-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-component-185-1-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-component-185-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-component-185-1-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-component-185-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-component-185-1-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-1-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-493",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-component-185-0-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-185-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-component-185-0-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-component-185-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-component-185-0-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-component-185-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-component-185-0-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-185-0-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-498",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-recovered-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-recovered-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-recovered-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-recovered-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-recovered-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-recovered-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-recovered-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-recovered-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-recovered-199-rollback-recover-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-503",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-host-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-host-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-host-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-host-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-recover-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-508",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-producer-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-producer-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-producer-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-producer-199-rollback-recover-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-recover-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-513",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-host-199-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-host-199-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-host-199-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-host-199-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-host-199-rollback-normal-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-518",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-producer-199-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-producer-199-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-producer-199-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-producer-199-rollback-normal-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-producer-199-rollback-normal-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-523",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-component-199-4-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-199-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-component-199-4-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-component-199-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-component-199-4-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-component-199-4-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-component-199-4-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-4-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-528",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-component-199-3-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-199-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-component-199-3-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-component-199-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-component-199-3-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-component-199-3-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-component-199-3-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-3-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-533",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-component-199-2-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-199-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-component-199-2-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-component-199-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-component-199-2-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-component-199-2-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-component-199-2-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-2-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-538",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-component-199-1-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-199-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-component-199-1-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-component-199-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-component-199-1-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-component-199-1-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-component-199-1-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-1-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-543",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-ltcc-component-199-0-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "ltcc-component-199-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-ltcc-component-199-0-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "ltcc-component-199-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-ltcc-component-199-0-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "ltcc-component-199-0-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-ltcc-component-199-0-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "ltcc-component-199-0-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-548",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-resolver-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tcc-linux-resolver-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "tcc-linux-resolver-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tcc-linux-resolver-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "tcc-linux-resolver-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tcc-linux-resolver-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "tcc-linux-resolver-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-tcc-linux-resolver-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-resolver-20261201-002456-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-553",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tcc-linux-tc-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tcc-linux-tc-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tcc-linux-tc-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-tcc-linux-tc-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-tc-20261201-002456-29524600"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-558",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-db-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tcc-linux-db-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "logs",
+      "tcc-linux-db-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tcc-linux-db-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "tcc-linux-db-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tcc-linux-db-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "rm",
+      "tcc-linux-db-20261201-002456-29524600"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-missing-tcc-linux-db-20261201-002456-29524600",
+    "argv": [
+      "docker",
+      "inspect",
+      "tcc-linux-db-20261201-002456-29524600"
+    ],
+    "exit_code": 1
+  }
+]

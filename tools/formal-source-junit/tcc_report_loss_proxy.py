@@ -11,9 +11,10 @@ from tcc_dynamic_proxy import DynamicRule
 
 
 class TccReportLossProxy(RecoveryWireProxy):
-    def __init__(self,evidence,port,upstream):
+    def __init__(self,evidence,port,upstream,mode="report_lost",hold_file=None,release_file=None):
         super().__init__(evidence,port,upstream)
-        self.rule=DynamicRule('report_lost')
+        self.rule=DynamicRule(mode,hold_file,release_file)
+        self.mode=mode
         self.tm_connections=set()
         self.fault_connections=set()
 
@@ -70,6 +71,6 @@ class TccReportLossProxy(RecoveryWireProxy):
         super().close()
         path=self.evidence/'proxy-result.json'
         value=json.loads(path.read_bytes())
-        value.update(fault_injection=True,fault='report_lost',report_responses_dropped=self.rule.faults,
+        value.update(fault_injection=True,fault=self.mode,report_responses_dropped=self.rule.faults,
                      old_connections_closed=sorted(self.fault_connections),synthetic_responses=0)
         path.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
