@@ -7,6 +7,8 @@ mod dynamic;
 mod fixture;
 #[path = "support/tcc_host_dynamic_action.rs"]
 mod host_dynamic;
+#[path = "support/tcc_host_transport.rs"]
+mod transport;
 use seata_db_mysql::MySqlTccResourceManager;
 use seata_mysql_rm_host::{HostCommand, HostConfig, HostTccAction, MySqlRmHost};
 use seata_protocol::{transaction::BranchRegisterRequest, BranchType};
@@ -119,27 +121,37 @@ async fn original_tc_two_action_producer() {
     for manager in &managers {
         catalog.register(manager.clone()).unwrap();
     }
-    let rm = ResourceManager::builder(
-        fixture::pool(std::env::var("SEATA_RM_ENDPOINT").unwrap().parse().unwrap()),
-        registration(),
-        catalog,
-        FileBranchStore::open(
-            out().join("producer.log"),
-            JournalOptions::new(16, 1048576, 65536, 16).unwrap(),
+    let rm = transport::TccHostTransport::rm(
+        ResourceManager::builder(
+            fixture::pool(std::env::var("SEATA_RM_ENDPOINT").unwrap().parse().unwrap()),
+            registration(),
+            catalog,
+            FileBranchStore::open(
+                out().join("producer.log"),
+                JournalOptions::new(16, 1048576, 65536, 16).unwrap(),
+            )
+            .await
+            .unwrap(),
         )
-        .await
-        .unwrap(),
+        .request_timeout(Duration::from_secs(if report_cancel { 30 } else { 5 })),
     )
-    .request_timeout(Duration::from_secs(if report_cancel { 30 } else { 5 }))
     .build()
     .unwrap();
-    let tm = TransactionManager::builder(
-        fixture::pool(std::env::var("SEATA_TM_ENDPOINT").unwrap().parse().unwrap()),
-        registration(),
+    let tm = transport::TccHostTransport::tm(
+        TransactionManager::builder(
+            fixture::pool(std::env::var("SEATA_TM_ENDPOINT").unwrap().parse().unwrap()),
+            registration(),
+        )
+        .request_timeout(Duration::from_secs(15)),
     )
-    .request_timeout(Duration::from_secs(15))
     .build()
     .unwrap();
+    if let Some(binding) = tm.peer_trust_binding() {
+        save(
+            "producer-tc-tls.json",
+            serde_json::json!({"peer_trust_binding":binding}),
+        );
+    }
     let config = TransactionConfig::builder("normal-tcc-host".into())
         .transaction_timeout(Duration::from_secs(120))
         .build()
@@ -413,4 +425,46 @@ async fn tcc_database_tls_refusal_precedes_tc_and_journal() {
     );
     assert!(!out().join("host.log").exists());
     save("tls-refusal.json", diagnostic);
+}
+
+#[tokio::test]
+#[ignore = "requires owned TC mTLS listener and independent native-byte observation"]
+async fn tcc_tc_tls_refusal_precedes_registration_and_branch_state() {
+    let HostCommand::Run(args) = HostCommand::parse([
+        "--client-config".into(),
+        out().join("client.json").into_os_string(),
+        "--host-config".into(),
+        out().join("host.json").into_os_string(),
+    ])
+    .unwrap() else {
+        panic!("explicit documents required")
+    };
+    let config = HostConfig::load_tcc(&args).unwrap();
+    let actions = NAMES
+        .into_iter()
+        .enumerate()
+        .map(|(index, name)| {
+            let binding = HostTccAction::new(name.into(), action(index, None)).unwrap();
+            if index == 1 {
+                binding.with_context_reporting()
+            } else {
+                binding
+            }
+        })
+        .collect();
+    let error = match MySqlRmHost::start_tcc(config, actions).await {
+        Ok(host) => {
+            host.shutdown().await.unwrap();
+            panic!("invalid TC TLS settings started TCC host")
+        }
+        Err(error) => error,
+    };
+    let diagnostic = error.diagnostic();
+    assert_eq!(
+        diagnostic,
+        serde_json::json!({"schema_version":1,"event":"error","stage":"client_start","exit_code":1,
+        "client_cleanup_failed":false,"database_cleanup_failed":false,"metrics_cleanup_failed":false})
+    );
+    assert_eq!(std::fs::read(out().join("host.log")).unwrap(), b"SRMJNL01");
+    save("tc-tls-refusal.json", diagnostic);
 }

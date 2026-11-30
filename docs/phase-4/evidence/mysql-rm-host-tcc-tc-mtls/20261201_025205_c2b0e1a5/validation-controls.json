@@ -1,0 +1,179 @@
+{
+  "baseline": {
+    "components": 10,
+    "probe_sessions": 62,
+    "globals": 8,
+    "branches": 16,
+    "takeovers": 4,
+    "health_transitions": 32,
+    "context_reports": 8,
+    "full_host_gate": false,
+    "permission_probes": 162,
+    "permission_denials": 108,
+    "credential_refusals": 4,
+    "tls_refusals": 10,
+    "full_security_gate": false,
+    "tc_tls_accepted": 31,
+    "tc_tls_rejected": 130,
+    "tc_tls_refusals": 10,
+    "renewed_host_registrations": 4,
+    "tm_tls_reconnections": 3
+  },
+  "retained_work": "D:\\codex-builds\\tcc-tc-mtls-controls-ce2a53502168",
+  "controls": [
+    {
+      "name": "plaintext-published",
+      "rejected": true,
+      "reason": "Original TC plaintext port published",
+      "catalog_recomputed": true
+    },
+    {
+      "name": "unapproved-pin-added",
+      "rejected": true,
+      "reason": "TCC TC TLS listener identity differs",
+      "catalog_recomputed": true
+    },
+    {
+      "name": "tls-downgraded",
+      "rejected": true,
+      "reason": "Accepted TC TLS peer/version differs",
+      "catalog_recomputed": true
+    },
+    {
+      "name": "native-byte-accounting",
+      "rejected": true,
+      "reason": "TC TLS byte accounting differs",
+      "catalog_recomputed": true
+    },
+    {
+      "name": "recovered-old-certificate",
+      "rejected": true,
+      "reason": "TCC RM registration certificates differ",
+      "catalog_recomputed": true
+    },
+    {
+      "name": "refusal-created-branch-state",
+      "rejected": true,
+      "reason": "TC refusal crossed TCC registration/journal boundary",
+      "catalog_recomputed": true
+    },
+    {
+      "name": "refusal-forwarded-native",
+      "rejected": true,
+      "reason": "Rejected TC TLS connection forwarded native data",
+      "catalog_recomputed": true
+    },
+    {
+      "name": "other-private-material-in-actor",
+      "rejected": true,
+      "reason": "TCC actor received other TC private credentials",
+      "catalog_recomputed": true
+    },
+    {
+      "name": "begin-replayed",
+      "rejected": true,
+      "reason": "Global/branch replay observed",
+      "catalog_recomputed": true
+    }
+  ],
+  "tc_rejected": 9,
+  "security": {
+    "baseline": {
+      "components": 10,
+      "probe_sessions": 62,
+      "globals": 8,
+      "branches": 16,
+      "takeovers": 4,
+      "health_transitions": 32,
+      "context_reports": 8,
+      "full_host_gate": false,
+      "permission_probes": 162,
+      "permission_denials": 108,
+      "credential_refusals": 4,
+      "tls_refusals": 10,
+      "full_security_gate": false,
+      "tc_tls_accepted": 31,
+      "tc_tls_rejected": 130,
+      "tc_tls_refusals": 10,
+      "renewed_host_registrations": 4,
+      "tm_tls_reconnections": 3
+    },
+    "retained_work": "D:\\codex-builds\\tcc-security-controls-a367ebcef60d",
+    "controls": [
+      {
+        "name": "broad-runtime-grant",
+        "rejected": true,
+        "reason": "Runtime grant footprint exceeds TCC profile",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "context-update-admitted",
+        "rejected": true,
+        "reason": "TCC role capability boundary changed",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "shared-role-credential",
+        "rejected": true,
+        "reason": "Separate role credential bindings missing",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "lower-tls-session",
+        "rejected": true,
+        "reason": "Actual business-role TLS session matrix differs",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "wrong-business-principal",
+        "rejected": true,
+        "reason": "Business DML escaped exact narrow role/TLS session",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "tls-failure-contacted-tc",
+        "rejected": true,
+        "reason": "TLS failure crossed TC/journal boundary",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "writer-secret-in-rm",
+        "rejected": true,
+        "reason": "RM process received another role credential",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "server-key-mounted",
+        "rejected": true,
+        "reason": "Business process received server TLS private material",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "private-role-leak",
+        "rejected": true,
+        "reason": "Private role credential leaked into evidence",
+        "catalog_recomputed": true
+      }
+    ],
+    "rejected": 9
+  },
+  "rejected": 20,
+  "revision_controls": {
+    "retained_work": "D:\\codex-builds\\tcc-tc-mtls-review-controls-76d5910de7d6",
+    "controls": [
+      {
+        "name": "tm-used-recovery-certificate",
+        "rejected": true,
+        "reason": "TCC TM did not use pinned mTLS",
+        "catalog_recomputed": true
+      },
+      {
+        "name": "unregistered-accepted-channel",
+        "rejected": true,
+        "reason": "Accepted TC TLS connection lacks exact RM/TM registration",
+        "catalog_recomputed": true
+      }
+    ],
+    "rejected": 2
+  }
+}

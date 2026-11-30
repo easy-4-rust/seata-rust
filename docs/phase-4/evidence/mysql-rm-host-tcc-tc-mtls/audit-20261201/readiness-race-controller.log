@@ -1,0 +1,45 @@
+RUNNING delayed
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\tcc_tc_mtls_matrix.py", line 47, in <module>
+    parser=argparse.ArgumentParser();parser.add_argument('--policy',choices=['delayed','immediate']);args=parser.parse_args();main([args.policy] if args.policy else ['delayed','immediate'])
+                                                                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\tcc_tc_mtls_matrix.py", line 27, in main
+    if result.returncode:raise RuntimeError(policy+': '+result.stderr.decode(errors='replace')[-1800:])
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: delayed: raceback (most recent call last):
+
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_tcc_host.py", line 482, in <module>
+
+    main([args.rust] if args.rust else ['199', '185'], [args.direction] if args.direction else ['commit', 'rollback'], [args.mode] if args.mode else ['normal', 'recover'], args.context_report, args.report_lost, args.fault, args.work_root, args.secure_tcc, args.tc_mtls)
+
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_tcc_host.py", line 286, in main
+
+    if tls_session:tls_session.start()
+
+                   ^^^^^^^^^^^^^^^^^^^
+
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_tcc_tc_mtls.py", line 54, in start
+
+    o.wait_file(self.events_dir/'ready.json',self.name,20);ready=json.loads((self.events_dir/'ready.json').read_bytes())
+
+                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\Users\hnxyh\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\json\__init__.py", line 346, in loads
+
+    return _default_decoder.decode(s)
+
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\Users\hnxyh\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\json\decoder.py", line 338, in decode
+
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\Users\hnxyh\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\json\decoder.py", line 356, in raw_decode
+
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+

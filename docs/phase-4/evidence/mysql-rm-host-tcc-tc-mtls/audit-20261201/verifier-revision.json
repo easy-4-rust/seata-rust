@@ -1,0 +1,16 @@
+{
+  "runtime_packet": "20261201_025205_c2b0e1a5",
+  "runtime_rerun": false,
+  "old_checker": "verify_linux_tcc_tc_mtls.py",
+  "old_assumption": "Exactly one TM registration per global",
+  "replacement_checker": "verify_tcc_tc_mtls_runtime.py",
+  "reason": "Native frames prove three legitimate TM re-connections with the original approved certificate; original Begin/End counts remain exactly one",
+  "runtime_source_snapshot_unchanged": true,
+  "new_checks": [
+    "Every accepted connection accounted for by exact RM or TM registration",
+    "Distinct TM connections with one registration each",
+    "Every TM connection uses original approved certificate",
+    "No RM/TM connection identity overlap",
+    "Extra accepted connections equal observed TM re-registrations"
+  ]
+}

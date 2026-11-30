@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[TCC 正常宿主 TC mTLS 前端验收](docs/phase-4/evidence/mysql-rm-host-tcc-tc-mtls/README.md)：双 Rust GNU、delayed/immediate 的 16 笔原 TC 事务、32 分支、24 次报告和 8 次强杀接管通过测试侧车前端 TLS1.3；62 条接受连接逐一核对原生帧/证书，6 次批准 TM 重注册未重放 Begin/End，8 个接管宿主使用预批准 B。20 个 TC 拒绝场景、20 次数据库 TLS 拒绝及 40 项证据反例统一复核通过；正常进程仅挂载各自客户端材料。Windows 目标包各 22 passed / 7 ignored，相关双平台严格检查与 3 个就绪竞争回归通过。生产 Rust/Cargo 897 文件不变；另做一笔 Rust 1.99 默认 TC 明文路径提交回归。187 个容器清理复查为空，烟测/读取竞争/验收修订现场保留，已完成 delayed 八笔现场未因验收修订重跑。完整工作区和 AT/XA 本轮未重跑；TC mTLS 联合报告故障、证书生命周期/保留/负载及完整计划继续开放。
+
 [TCC 报告故障与分离授权/TLS 联合验收](docs/phase-4/evidence/mysql-rm-host-tcc-security-faults/README.md)：双 Rust GNU、delayed/immediate × 丢失/取消/原 TC 明确拒绝六组共 24 笔回滚、48 分支、24 次报告与 12 次强杀接管通过。实际 TLS TC 账号撤权产生原 FailedStore(18)，未确认 Try 不提交；972 项权限探测含 648 项拒绝、24 次跨角色口令拒绝、60 次 TLS 启动拒绝及 90 项重算摘要证据反例统一复核通过。60 项实际 GNU 组件、96 次健康转换和 372 个只读探测会话通过；生产 Rust/Cargo 897 文件不变。198 个合格运行及 2 个初始化失败容器按完整 owner 标签复查为空；失败现场保留，合格组未重跑。Windows/Clippy、完整工作区和 AT/XA 本轮未重跑；TC 网络 mTLS、轮换/保留、长期负载、安全总门禁与全计划继续开放。
 
 [TCC 分离授权与 MySQL TLS](docs/phase-4/evidence/mysql-rm-host-tcc-security/README.md)：双 Rust GNU、delayed/immediate 共 16 笔事务、32 分支、24 次报告和 8 次强杀接管通过。324 项权限探测含 216 项拒绝、8 次跨角色口令拒绝、20 次 TLS 启动拒绝及 18 项语义反例通过，实际业务账号/TLS 会话来源独立核对。新增写入器/RM 授权模板与部署说明；生产 Rust/Cargo 897 文件不变。Windows 目标包各 22 passed / 6 ignored，相关双平台严格检查通过；101 个跟踪容器清理复查为零。控制器空间不足现场保留，仅失败前置的 immediate 组独立恢复。联合报告故障、安全总门禁、负载及全计划继续开放；完整工作区和 AT/XA 本轮未重跑。
