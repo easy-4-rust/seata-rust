@@ -11,7 +11,12 @@
     "acquire_timeout_ms": 3000,
     "operation_timeout_ms": 20000,
     "no_auto_value_on_zero": false,
-    "tls": { "mode": "verify_identity", "ca_pem": "E:/seata/certs/mysql_ca.pem" }
+    "tls": {
+      "mode": "verify_identity",
+      "ca_pem": "E:/seata/certs/mysql_ca.pem",
+      "client_certificate_pem": "E:/seata/certs/mysql_rm_client.pem",
+      "client_private_key_pem": "E:/seata/certs/mysql_rm_client_key.pem"
+    }
   },
   "journal": {
     "path": "E:/seata/runtime/branches.log",
@@ -21,6 +26,10 @@
     "max_leases": 32
   },
   "metrics": { "address": "127.0.0.1:9090", "token_env": "SEATA_METRICS_TOKEN" },
+  "at_permissions": {
+    "business_tables": ["orders", "order_items"],
+    "check_timeout_ms": 2000
+  },
   "tc_tls": {
     "server_name": "tc.example.internal",
     "roots_der": ["E:/seata/certs/tc_ca.der"],
