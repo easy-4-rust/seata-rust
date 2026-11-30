@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[MySQL 数值及 NULLIF 表达式](docs/phase-2/evidence/mysql-numeric-functions/README.md)新增有界 CEIL/CEILING/FLOOR/SIGN/ROUND/TRUNCATE/NULLIF 的 SET/WHERE 支持。双 Rust 原 TC 64 笔提交/补偿、原 Java Druid/JDBC/Undo 对照通过；各 941 passed / 281 ignored、双平台四包严格检查及 GNU 28 项通过，八个源码反例和八项证据反例拒绝。默认有变化 COMMIT、完整 SQL/写入器及全计划门禁继续开放。
+
 [单层派生 COUNT 逗号分页](docs/phase-2/evidence/rbatis-derived-pagination/README.md)已补齐：保留派生结果集的内层窗口，正确重排原 offset/count 占位符，字符串中的括号/关键词不参与词法匹配。双 Rust 原 TC 十二笔事务中的四十八次模板调用、Windows/隔离基线/GNU 各十次数据库测试通过，十八项编译源码反例和八项证据反例拒绝。完整默认工作区各 937 passed / 281 ignored、双平台严格检查与搬迁 SDK 四配置通过；SDK 数据库事务数为零。新 TC 夹具工作目录使用 E 盘，原 D 盘现场保留。未改普通 COUNT 边界、依赖、默认 COMMIT 或 Undo/SHA 格式；完整模板/插件、GNU 原 TC、WP05–07 及后续全计划继续。
 
 [rbatis HTML 与手写分页模板](docs/phase-2/evidence/rbatis-html-pagination/README.md)：原 HTML Page 自动分页、HTML/Python 手写 COUNT(1)/LIMIT offset,count 已通过密封 AST 等价计划接入；保留普通 SELECT/COUNT 的旧边界，参数换序、统计前预算与字面量谓词通过验证。两版真实原 TC 十二笔事务中执行三十六次未提交事务模板读取，原 Undo/SHA/锁/回调通过；Windows 原工作区、隔离副本与 GNU 数据库测试各八次通过，十六项编译源码反例和八项证据反例拒绝。完整默认工作区各 935 passed / 280 ignored、双平台严格检查及搬迁 SDK 四配置通过；SDK 不计数据库事务。未新增依赖或放开默认 COMMIT，完整模板/插件、GNU 原 TC 联试、WP05–07 与后续全计划继续开放。

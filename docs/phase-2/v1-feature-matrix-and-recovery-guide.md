@@ -160,6 +160,8 @@ UPDATE/DELETE 的有界 WHERE LIKE/NOT LIKE 已通过[完整当前 SQL 现场](e
 
 有界 SQL 增量：[ABS/IFNULL/COALESCE](evidence/mysql-scalar-functions/README.md)现已验证 SET/WHERE 的固定参数形状与双版本原 TC 提交/补偿。INSERT 常量函数、任意函数投影和其余函数不在该增量范围；完整 SQL 及生产准入状态保持开放。
 
+后续[数值及 NULLIF 增量](evidence/mysql-numeric-functions/README.md)补齐 CEIL/CEILING/FLOOR/SIGN、ROUND、TRUNCATE、NULLIF 的有界 SET/WHERE 形状，双版本原 TC 64 笔提交/补偿与原 Java 对照通过。CEIL/FLOOR 的日期及额外 scale 形状仍拒绝；常量上下文、任意投影、完整 SQL 和生产准入门禁保持原边界。
+
 
 有界条件表达式：[简单/搜索 CASE](evidence/mysql-case-expressions/README.md)已验证 SET/WHERE、1–16 分支、省略 ELSE、嵌套及函数/LIKE 条件，双版本原 TC 提交/补偿通过。常量上下文和任意投影未放宽，完整 SQL 与生产状态保持开放。
 
