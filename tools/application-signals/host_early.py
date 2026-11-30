@@ -47,7 +47,13 @@ def main():
     assert raw[:6] == b"\x7fELF\x02\x01"
     markers = sorted(set(m.decode() for m in re.findall(rb"rustc version[^\x00\n]*", raw)))
     assert len(markers) == 1 and markers[0].startswith("rustc version " + args.version + ".0 ")
-    save(out / "artifact.json", dict(path=str(binary), sha256=hashlib.sha256(raw).hexdigest(), version=args.version, compiler_marker=markers[0]))
+    # 后续 Cargo 重编译不能覆盖本次已测 ELF，运行只读挂载这份独立保留副本。
+    retained = Path("E:/codex-builds") / ("host-early-signal-binary-" + token)
+    retained.mkdir()
+    original = binary
+    binary = retained / "process_signals"
+    shutil.copyfile(original, binary)
+    save(out / "artifact.json", dict(path=str(binary), source_binary=str(original), sha256=hashlib.sha256(raw).hexdigest(), version=args.version, compiler_marker=markers[0]))
     for source in ["examples/mysql_rm_host/src/process_control.rs", "examples/mysql_rm_host/tests/process_signals.rs"]:
         dest = out / Path(source).name
         dest.write_bytes((ROOT / source).read_bytes())

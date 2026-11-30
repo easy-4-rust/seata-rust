@@ -1,5 +1,5 @@
-//! 在首次等待之前送达真实 Unix 信号，验证正常宿主停止控制的注册时机。
-#![cfg(unix)]
+//! 在首次等待之前送达真实 OS 事件，验证正常宿主停止控制的注册时机。
+#![cfg(any(unix, windows))]
 #![allow(clippy::unwrap_used)]
 use seata_mysql_rm_host::ProcessControl;
 use std::{
@@ -8,7 +8,7 @@ use std::{
 };
 
 #[tokio::test]
-#[ignore = "owned controller delivers a real Unix signal before releasing first poll"]
+#[ignore = "owned controller delivers a real OS event before releasing first poll"]
 async fn signal_before_first_wait_is_retained_and_wait_cancellation_is_safe() {
     let out = PathBuf::from(std::env::var("SEATA_PROCESS_SIGNAL_OUT").unwrap());
     let mut control = ProcessControl::new(false).unwrap();
