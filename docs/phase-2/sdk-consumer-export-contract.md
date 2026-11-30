@@ -8,3 +8,5 @@
 4. 导出原字节、Git 来源和源码树 SHA，生成逐文件 SHA 清单及固定 ZIP 元数据。相同输入生成字节相同的 ZIP，整体搬迁到另一个独立目录后仍能构建。只读核验必须拒绝文件改写、缺失/多余成员、路径穿越、链接和 ZIP 内容不一致。
 5. 以独立消费者实际 metadata/构建/运行证明两套 workspace 不同、SDK 与六项补丁路径全部来自导出包，解析图不含 rsa。初次以 SDK 原 Cargo.lock 为版本种子，为消费者生成应用锁；之后全部使用 --locked，核对既有依赖版本不漂移。Rust 1.99/1.85 分别覆盖默认及显式扩展 feature，实际拒绝未启用的 COMMIT API，并运行真实 MySQL 认证/会话探针。
 6. 此交付是显式应用根集成方案，不声称单个 path/git/registry 依赖自动继承 patch，也不发布 crates.io 或宣称完整供应链/生产安全通过。根 SDK Rust/Java Undo/事务行为保持原样；完整写入器、生产部署、WP05/WP07 与后续阶段继续原门禁。
+
+后续[显式宿主部署材料](sdk-host-deployment-contract.md)新增 `--with-host-deployment`，默认范围保持。导出计划形成后、输出目录创建前再次核对 HEAD 和已选源状态，拒绝已观察到的源变更；不把这次复核描述为文件系统事务快照。[实际验收](evidence/sdk-host-deployment/README.md)包含 17 项打包回归、重复 ZIP、搬迁后双版本 Windows/GNU 宿主构建/CLI 及独立 Git 原对象验证，不包含数据库事务或生产服务部署。

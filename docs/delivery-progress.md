@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[SDK 显式宿主部署材料](phase-2/evidence/sdk-host-deployment/README.md)新增 `--with-host-deployment`：固定授权模板、配置示例和提交固定的部署指南进入可复现源码包，默认范围保持。重算摘要的部分配置及导出期间已观察到的源变更拒绝，17 项测试通过；真实包重复 ZIP 一致，搬迁后双 Rust 的 Windows/GNU 四个正常宿主构建/CLI、独立 Git 原对象及随包验证器核验通过。本轮没有数据库事务、部署服务、新依赖或完整 Rust 工作区重跑，不关闭生产部署、写入器和全计划门禁。
+
 [正常宿主 Windows 早到停止事件](phase-2/evidence/host-windows-signals/README.md)已修复：构造时同步安装 Ctrl-C/Ctrl-Break，首次 wait 前的事件不再因监听器未安装而退出，取消后沿原接收器继续等待。两版四个真实旧路径失败、四个新路径成功；Unix 四项真实信号回归及八项重算摘要证据反例通过。宿主包各 11 passed / 3 ignored、双平台严格检查通过，无数据库/TC 事务且未重跑完整工作区。部署示例补齐数据库 X509 PEM 身份、业务权限健康清单及当前 Linux 证据；完整生产服务/写入器及全部计划继续开放。
 
 [MySQL 数值及 NULLIF 表达式](phase-2/evidence/mysql-numeric-functions/README.md)已实现有界 CEIL/CEILING/FLOOR/SIGN/ROUND/TRUNCATE/NULLIF 的 SET/WHERE 支持，保持参数顺序、完整表达式验证和原主键后镜像。双 Rust 原 TC 64 笔提交/补偿与十六项原 Java Druid/JDBC 对照通过；完整默认工作区各 941 passed / 281 ignored、双平台四包严格检查、GNU 28 项和八个编译源码反例/八项证据反例通过。GNU 28 项不计数据库事务。未新增依赖、修改 Undo/SHA 格式或打开默认 COMMIT，完整 SQL/写入器与 WP05–07/后续计划继续开放。
