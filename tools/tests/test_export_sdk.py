@@ -35,6 +35,56 @@ class ExportSdkTests(unittest.TestCase):
         self.git=patch.object(sdk,'git',side_effect=git);self.git.start()
     def tearDown(self):self.git.stop();self.temp.cleanup()
     def export(self,name='bundle'):return sdk.export(self.root,self.work/name)
+
+    def host_assets(self):
+        paths=['deploy/mysql/README.md','deploy/mysql/at_metadata_grants.sql.in',
+            'deploy/mysql/at_writer_grants.sql.in','deploy/mysql/at_rm_grants.sql.in',
+            'examples/mysql_rm_host/host_config.example.json','crates/seata_client/examples/client_config.json']
+        for name in paths:
+            raw=('tracked deployment asset '+name+'\r\n').encode()
+            self.files[name]=raw;path=self.root/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+        return paths
+
+    def test_default_export_does_not_claim_deployment_profile(self):
+        out=self.export()
+        self.assertNotIn('host_deployment',json.loads((out/'bundle.json').read_bytes()))
+        self.assertFalse((out/'DEPLOYMENT.md').exists())
+
+    def test_optin_preserves_fixed_host_materials_without_scanning_secrets(self):
+        paths=self.host_assets()
+        (self.root/'deploy/mysql/private.pem').write_bytes(b'do not export')
+        out=sdk.export(self.root,self.work/'host',with_host_deployment=True)
+        self.assertTrue(sdk.verify(out)['host_deployment'])
+        for name in paths:self.assertEqual((out/'sdk'/name).read_bytes(),self.files[name])
+        self.assertFalse((out/'sdk/deploy/mysql/private.pem').exists())
+        self.assertIn('1'*40,(out/'DEPLOYMENT.md').read_text())
+        second=sdk.export(self.root,self.work/'second',with_host_deployment=True)
+        self.assertEqual((out/'sdk-bundle.zip').read_bytes(),(second/'sdk-bundle.zip').read_bytes())
+
+    def test_missing_tracked_deployment_material_fails_before_output(self):
+        paths=self.host_assets();name=paths[2];self.files.pop(name);(self.root/name).unlink()
+        with self.assertRaisesRegex(ValueError,'Required tracked source'):
+            sdk.export(self.root,self.work/'host',with_host_deployment=True)
+        self.assertFalse((self.work/'host').exists())
+
+    def test_stripping_profile_flag_cannot_hide_deployment_material(self):
+        self.host_assets();out=sdk.export(self.root,self.work/'host',with_host_deployment=True)
+        document=json.loads((out/'bundle.json').read_bytes());document.pop('host_deployment')
+        (out/'bundle.json').write_text(json.dumps(document));(out/'sdk-bundle.zip').unlink()
+        with self.assertRaisesRegex(ValueError,'Deployment profile'):
+            sdk.verify(out)
+
+    def test_rehashed_incomplete_profile_is_rejected(self):
+        self.host_assets()
+        for index,name in enumerate(['sdk/deploy/mysql/at_rm_grants.sql.in','sdk/examples/mysql_rm_host/Cargo.toml']):
+            out=sdk.export(self.root,self.work/('host'+str(index)),with_host_deployment=True)
+            (out/name).unlink();(out/'sdk-bundle.zip').unlink()
+            document=json.loads((out/'bundle.json').read_bytes());document['members']=[r for r in document['members'] if r['path']!=name]
+            source=sorted((r for r in document['members'] if r['path'].startswith('sdk/')),key=lambda r:r['path'])
+            document['source_tree_sha256']=sdk.sha(b''.join((r['path']+'\0'+r['sha256']+'\n').encode() for r in source))
+            (out/'bundle.json').write_text(json.dumps(document))
+            with self.assertRaisesRegex(ValueError,'Deployment profile'):
+                sdk.verify(out)
     def test_source_bytes_licenses_and_explicit_application_root_patches(self):
         out=self.export();sdk.verify(out)
         for name,raw in self.files.items():self.assertEqual((out/'sdk'/name).read_bytes(),raw)
