@@ -8,10 +8,11 @@ TOKEN='xa-normal-host-probe-token-1234567890'
 
 
 class NormalXaHost:
-    def __init__(self,root,out,case,version,mode,db,image,namespace,host_ip,relay_port,owner,command,inspect,create,wait,sql,save,env,password,database_tls=None):
+    def __init__(self,root,out,case,version,mode,db,image,namespace,host_ip,relay_port,owner,command,inspect,create,wait,sql,save,env,password,database_tls=None,tc_mtls=None):
         self.out,self.case,self.version,self.mode=out,case,version,mode
         self.db,self.image,self.namespace,self.owner=db,image,namespace,owner
         self.command,self.inspect,self.create,self.wait,self.sql,self.save=command,inspect,create,wait,sql,save
+        self.tc_mtls=tc_mtls
         self.database_tls=database_tls
         self.hosts=[];self.blocker=None;self.env=env;self.password=password;self.probes=[]
         config=case/'host-config';config.mkdir();(case/'host-journal').mkdir()
@@ -33,16 +34,24 @@ class NormalXaHost:
             document['database'].update(user='host_tls_one',tls=self.database_tls.host_settings())
             save(config/'host.json',document)
 
+        if self.tc_mtls:
+            document=json.loads((config/'client.json').read_bytes());document['transport']='mutual_tls';document['network']['endpoint']=self.tc_mtls.endpoint
+            save(config/'client.json',document)
+
     def start(self):
         index=len(self.hosts)+1;name=f'xa-normal-host-{self.case.name.replace(".","-")}-{index}-{self.owner.lower()}'
         if self.database_tls:
             document=json.loads((self.config/'host.json').read_bytes());document['database']['user']='host_tls_one' if index==1 else 'host_tls_two'
+            self.save(self.config/'host.json',document)
+        if self.tc_mtls:
+            document=json.loads((self.config/'host.json').read_bytes());document['tc_tls']=self.tc_mtls.owner.settings(index)
             self.save(self.config/'host.json',document)
         self.save(self.out/f'host-{index}-configuration.json',json.loads((self.config/'host.json').read_bytes()))
         self.create(name,self.image,['--network','container:'+self.namespace,'--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--user','65532:65532',
             '--mount',f'type=bind,source={self.case.parent/"artifacts"},target=/artifacts,readonly',
             '--mount',f'type=bind,source={self.config},target=/runtime,readonly',
             *(self.database_tls.mount() if self.database_tls else []),
+            *(self.tc_mtls.owner.mount() if self.tc_mtls else []),
             '--mount',f'type=bind,source={self.case/"host-journal"},target=/journal',
             '-e','SEATA_HOST_PASSWORD='+self.password,'-e','SEATA_HOST_TOKEN='+TOKEN],
             ['/artifacts/host-'+self.version,'--client-config','/runtime/client.json','--host-config','/runtime/host.json'])

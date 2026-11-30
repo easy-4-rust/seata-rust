@@ -54,7 +54,7 @@ def verify_host(out,case,mode,frames,checkpoint,commit):
     producer_registration=next(row for row in frames if row['code']==11)
     need(producer_registration['connection']==registrations[0]['connection'],'Branch producer RM differs')
     events=load(case/'proxy-events.json')
-    need(any(row.get('event')=='eof' and row['connection']==registrations[0]['connection'] and row['sequence']<registrations[1]['sequence'] for row in events),'Producer RM was not actually closed before host ownership')
+    need(any(row.get('event')==('closed' if result.get('tc_mtls') else 'eof') and row['connection']==registrations[0]['connection'] and row['sequence']<registrations[1]['sequence'] for row in events),'Producer RM was not actually closed before host ownership')
     reader=module('normal_xa_host_wire_reader',ROOT/'tools/java-go-at-shared-lock/wire.py').Reader
     for registration in registrations[1:]:
         raw=registration['frame'];body=raw[int.from_bytes(raw[7:9],'big')+2:];value=reader(body)

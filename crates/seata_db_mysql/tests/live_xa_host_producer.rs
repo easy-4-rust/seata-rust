@@ -3,6 +3,8 @@
 #![allow(clippy::unwrap_used)]
 #[path = "support/xa_managed_fixture.rs"]
 mod fixture;
+#[path = "support/java_transport_tls.rs"]
+mod java_transport_tls;
 #[path = "support/xa_end_observation.rs"]
 mod xa_end_observation;
 use seata_at::SqlRecognizerFactory;
@@ -26,18 +28,18 @@ async fn run(rollback: bool) {
     .unwrap();
     let catalog = ResourceCatalog::new(4, 32767).unwrap();
     catalog.register(adapter.clone()).unwrap();
-    let rm = ResourceManager::builder(
+    let rm = java_transport_tls::rm(ResourceManager::builder(
         fixture::pool(std::env::var("SEATA_RM_ENDPOINT").unwrap().parse().unwrap()),
         fixture::registration(true),
         catalog,
         store.clone(),
-    )
+    ))
     .build()
     .unwrap();
-    let tm = TransactionManager::builder(
+    let tm = java_transport_tls::tm(TransactionManager::builder(
         fixture::pool(std::env::var("SEATA_TM_ENDPOINT").unwrap().parse().unwrap()),
         fixture::registration(true),
-    )
+    ))
     .request_timeout(Duration::from_secs(15))
     .build()
     .unwrap();

@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[正常 XA 宿主 TC mTLS 组合](phase-4/evidence/xa-linux-normal-host-tc-mtls/README.md)：双 GNU 原 TC 八笔 mTLS/数据库 TLS 事务与四次新证书 Pending 接管通过，实际二十八条接受连接与原帧/字节计数/关闭核验一致。十项 TC 身份场景的一百三十条拒绝连接无原生字节，数据库 TLS 原路径另八笔和二十项数据库拒绝通过；七十四项重算摘要证据削弱拒绝。首次构建脚本提前退出的零事务失败保留，侧车补建后通过；两合格现场八十六个自有容器清理复查为空。GNU 相关包严格检查通过，完整工作区/Windows 本轮未重跑；生产 Rust/依赖/默认保持，原生 Java TC TLS、生产网关、最小授权、证书生命周期、原 TC 数据库故障及完整全计划继续开放。
+
 [正常 XA 宿主数据库 TLS](phase-4/evidence/xa-linux-normal-host-database-tls/README.md)：双 GNU 原 TC 八笔事务覆盖 TLS 1.3/X509 正常提交/回滚及宿主 SIGKILL 同日志接管；原路径同源另八笔回归通过。双版本十次实际身份/凭据拒绝均无 TC 连接或分支日志，独立数据库记录的 626 个宿主连接均为 TLSv1.3，退出后会话归零；五十八项重算摘要证据削弱拒绝。两现场五十八个自有容器清理复查通过，并修正历史补充清理查询的 XA owner 标签。GNU 严格检查通过，完整工作区/Windows 本轮未重跑，生产 Rust/依赖/默认门禁保持；TC mTLS/XA、最小授权、证书生命周期、原 TC 数据库故障和完整全计划继续开放。
 
 [正常 MySQL RM 宿主 XA](phase-4/evidence/xa-linux-normal-host/README.md)：新增显式模式/feature 与原 XA 管理器接入，默认 AT 保持。双 GNU 原 TC 八笔正常/宿主 SIGKILL 同日志接管事务及 Windows 默认 AT 四笔 Undo 改写拒绝/原字节恢复回归通过；每版两项数据库测试覆盖五表、配置拒绝及真实锁等待取消，二十八个只读绑定连接经独立日志关联。四十四项语义削弱拒绝，双版工作区各 951 项（含文档）、宿主 XA 各 18 项及相关严格检查通过。早期现场和缺 PROCESS 测试授权的失败保留，自有容器已清理。完整 XA TLS/最小授权、原 TC 数据库故障、生产与全计划继续开放。
