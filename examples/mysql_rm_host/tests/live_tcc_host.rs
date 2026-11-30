@@ -61,6 +61,7 @@ async fn marker(name: &str) {
 #[tokio::test]
 #[ignore = "requires exclusively owned original TC and independently controlled normal host"]
 async fn original_tc_two_action_producer() {
+    let report_lost = std::env::var("SEATA_TCC_HOST_REPORT_LOST").is_ok();
     let context_report = std::env::var("SEATA_TCC_HOST_CONTEXT_REPORT").ok();
     assert!(context_report
         .as_deref()
@@ -128,10 +129,29 @@ async fn original_tc_two_action_producer() {
     let mut branches = Vec::new();
     for (index, manager) in managers.iter().enumerate() {
         let app = fixture::app(index as i64 + 1);
-        let receipt = manager
+        let attempted = manager
             .register_and_try(&rm.client(), global.xid().as_str(), Some(app.clone()))
-            .await
-            .unwrap();
+            .await;
+        let receipt = if report_lost && index == 1 {
+            let error = attempted.unwrap_err();
+            let original = error.registered_branch().unwrap().clone();
+            let seata_db_mysql::MySqlTccTryError::ContextReport {
+                source: reason,
+                context_report_started,
+                ..
+            } = error
+            else {
+                panic!("typed original report error lost")
+            };
+            assert!(context_report_started);
+            let seata_db_mysql::MySqlTccContextReportError::Rpc(reason) = *reason else {
+                panic!("expected original report RPC failure")
+            };
+            assert!(reason.is_unknown_outcome());
+            original
+        } else {
+            attempted.unwrap()
+        };
         let mut branch = serde_json::json!({"xid":receipt.identity().xid(),"branch_id":receipt.identity().branch_id().to_string(),"resource_id":manager.key().resource_id(),"application_data":app});
         if index == 1 {
             if let Some(mode) = context_report.as_deref() {
@@ -167,14 +187,22 @@ async fn original_tc_two_action_producer() {
         }
         branches.push(branch);
     }
-    assert_eq!(fixture::business(&mut admin).await, vec![(1, 7), (2, 7)]);
+    assert_eq!(
+        fixture::business(&mut admin).await,
+        if report_lost {
+            vec![(1, 7)]
+        } else {
+            vec![(1, 7), (2, 7)]
+        }
+    );
     rm.shutdown().await.unwrap();
     save(
         "tried.json",
-        serde_json::json!({"pid":std::process::id(),"xid":global.xid().as_str(),"branches":branches,"try_committed":true,"producer_rm_closed":true}),
+        serde_json::json!({"pid":std::process::id(),"xid":global.xid().as_str(),"branches":branches,"try_committed":!report_lost,"report_error_unknown":report_lost,"original_receipt_retained":true,"producer_rm_closed":true}),
     );
     marker("end").await;
     let rollback = std::env::var("SEATA_TCC_HOST_DIRECTION").unwrap() == "rollback";
+    assert!(!report_lost || rollback);
     let result = if rollback {
         global.rollback().await
     } else {
@@ -203,9 +231,14 @@ async fn original_tc_two_action_producer() {
     .await
     .unwrap();
     assert_eq!(fence.len(), 2);
-    assert!(fence
-        .iter()
-        .all(|(_, _, status)| *status == if rollback { 3 } else { 2 }));
+    assert!(fence.iter().all(|(resource, _, status)| *status
+        == if report_lost && resource == b"tcc-host-reporting" {
+            4
+        } else if rollback {
+            3
+        } else {
+            2
+        }));
     let business = fixture::business(&mut admin).await;
     assert_eq!(
         business,

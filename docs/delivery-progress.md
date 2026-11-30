@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[TCC 成功报告响应丢失与正常宿主恢复](phase-4/evidence/mysql-rm-host-tcc-report-loss/README.md)：双 Rust GNU、原 Java TC/MySQL 的四笔回滚、八分支、四份真实成功响应丢弃与两次强杀接管通过。未知结果保留原回执，未确认 Try 回滚，原 TM 唯一 Rollback 后动态分支完成空回滚；上下文新版本、原日志和实际 SQL 独立核验。六项重算摘要语义反例拒绝，Windows 目标包各 22 passed / 5 ignored，双平台相关严格检查通过。生产 Rust/Cargo 897 文件不变，完整工作区和 AT/XA 本轮未重跑；报告取消/明确拒绝、immediate 故障、权限/TLS/负载及全计划继续开放。
+
 [正常 TCC 宿主动态上下文更新](phase-4/evidence/mysql-rm-host-tcc-dynamic/README.md)：双 Rust GNU、原 Java TC/MySQL 的 immediate/delayed 两组共 16 笔事务、32 分支、24 次报告、8 次真实锁等待强杀接管通过；原日志保留 7，TC 回调使用最新 9，精确数字及 Java 复合值字符串保持。16 项重算摘要语义反例拒绝，Windows 目标包各 22 passed / 5 ignored，双平台相关严格检查通过。897 个生产 Rust/Cargo 文件与 b07323bf 相同，完整工作区及 AT/XA 本轮未重跑；报告丢失/未知结果、最小授权/TLS/负载和完整后续计划继续开放。
 
 [Linux TCC 宿主与 AT/XA 回归](phase-4/evidence/mysql-rm-host-tcc-linux/README.md)：双 GNU、原 Linux Java TC/MySQL 的 TCC 八笔事务、十六分支、四次真实业务锁等待强杀及三十二次 readiness 切换通过，原上下文版本 0/SHA 和提交边界独立核对。十项 GNU 组件、六十二个只读探测会话及二十三项重算摘要语义反例通过；固定 ELF 后 AT 四笔 Undo 改写/恢复和 XA 八笔原分支回归另通过。897 个生产 Rust/Cargo 文件与 723edfdca 相同，本轮仅修正 Unix 测试 lint、运行器观察与产物隔离；双平台相关严格检查及 Windows 各三项目标测试通过，完整工作区未重跑。160 个跟踪容器含诊断轮次清理复查为零，失败现场保留。动态上下文更新、TCC 最小授权/TLS/负载、原 TC 数据库故障总门禁及完整 WP05/WP07/Phase4、Phase5–7 继续开放。

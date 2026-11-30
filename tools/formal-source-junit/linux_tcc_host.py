@@ -36,9 +36,10 @@ def save(path, value):
     path.write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
 
 
-def main(versions, directions, modes, context_report=None):
+def main(versions, directions, modes, context_report=None, report_lost=False):
+    need(not report_lost or (context_report == "delayed" and directions == ["rollback"]), "Report loss requires delayed rollback matrix")
     token = time.strftime('%Y%m%d_%H%M%S_') + uuid.uuid4().hex[:8]
-    out = ROOT / 'docs/phase-4/evidence' / ('mysql-rm-host-tcc-dynamic' if context_report else 'mysql-rm-host-tcc-linux') / token
+    out = ROOT / 'docs/phase-4/evidence' / ('mysql-rm-host-tcc-report-loss' if report_lost else 'mysql-rm-host-tcc-dynamic' if context_report else 'mysql-rm-host-tcc-linux') / token
     work = Path('E:/codex-builds') / (('linux-tcc-dynamic-' if context_report else 'linux-tcc-') + token)
     preparation = DYNAMIC_PREP if context_report else PREP
     for path in [out, work / 'data', work / 'runtime/tmp', work / 'artifacts']:
@@ -113,6 +114,8 @@ def main(versions, directions, modes, context_report=None):
                      + [ROOT / 'Cargo.toml', ROOT / 'Cargo.lock', Path(__file__).resolve(), ROOT / 'tools/formal-source-junit/verify_tcc_host.py',
                         ROOT / 'tools/formal-source-junit/verify_linux_tcc_host.py',
                         ROOT / 'tools/formal-source-junit/rm_host_recovery_proxy.py', ROOT / 'tools/java-go-at-shared-lock/proxy.py'])
+    if report_lost:
+        sources += [ROOT / 'tools/formal-source-junit/tcc_report_loss_proxy.py', ROOT / 'tools/formal-rm-java/tcc_dynamic_proxy.py', ROOT / 'tools/formal-rm-java/rm_proxy.py', ROOT / 'tools/formal-source-junit/verify_linux_tcc_report_loss_host.py']
     source_rows = [dict(path=p.relative_to(ROOT).as_posix(), sha256=sha(p)) for p in sources]
     save(out / 'source-inputs.json', source_rows)
     with zipfile.ZipFile(out / 'source-inputs.zip', 'w', compression=zipfile.ZIP_DEFLATED) as archive:
@@ -210,13 +213,20 @@ def main(versions, directions, modes, context_report=None):
                     case, evidence = work / label, out / label
                     case.mkdir(); evidence.mkdir()
                     listener = port()
-                    relay = RecoveryWireProxy(evidence, listener, tc_port); relay.start()
+                    if report_lost:
+                        from tcc_report_loss_proxy import TccReportLossProxy
+                        relay = TccReportLossProxy(evidence, listener, tc_port)
+                    else:
+                        relay = RecoveryWireProxy(evidence, listener, tc_port)
+                    relay.start()
                     extra = dict(SEATA_TCC_HOST_OUT='/seata-owned-runtime', SEATA_TCC_HOST_DIRECTION=direction,
                                  SEATA_TCC_HOST_APPLICATION_ID='ltcc-' + token[-8:] + '-' + version + '-' + direction[0] + mode[0],
                                  SEATA_MYSQL_PORT='3306', SEATA_MYSQL_DATABASE='admission', SEATA_MYSQL_PASSWORD=PASSWORD,
                                  SEATA_RM_ENDPOINT=f'{host_ip}:{listener}', SEATA_TM_ENDPOINT=f'{host_ip}:{listener}', SEATA_TCC_HOST_TOKEN=TOKEN)
                     if context_report:
                         extra['SEATA_TCC_HOST_CONTEXT_REPORT'] = context_report
+                    if report_lost:
+                        extra['SEATA_TCC_HOST_REPORT_LOST'] = '1'
                     command(label + '-logging', mysql + ["SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"])
                     producer = 'ltcc-producer-' + label + '-' + token[-8:]
                     producer_started = actor(producer, 'actor-' + version, case, extra, 'original_tc_two_action_producer')
@@ -272,7 +282,7 @@ def main(versions, directions, modes, context_report=None):
                         command(label + '-kill', ['docker', 'kill', '--signal', 'KILL', host])
                         save(evidence / 'host-killed.json', stop_result(host, 137))
                         pending = (case / 'host.log').read_bytes()
-                        need(journal(pending) and all(r['state'] == 1 for r in journal(pending)), 'Killed journal lacks original Pending')
+                        need(journal(pending) and (any if report_lost else all)(r['state'] == 1 for r in journal(pending)), 'Killed journal lacks original Pending')
                         (evidence / 'pending-journal.bin').write_bytes(pending)
                         command(label + '-killed-business', mysql + ['SELECT id,v FROM tcc_managed ORDER BY id'])
                         command(label + '-killed-fence', mysql + ['SELECT status FROM seata_rs_tcc_fence_v1 ORDER BY resource_id'])
@@ -303,7 +313,7 @@ def main(versions, directions, modes, context_report=None):
         for row in source_rows:
             need(sha(ROOT / row['path']) == row['sha256'], 'Executed source changed: ' + row['path'])
         save(out / 'result.json', dict(status='LINUX_TCC_HOST_MATRIX_PASSED', versions=versions, directions=directions, modes=modes,
-             globals=len(versions)*len(directions)*len(modes), context_report=context_report, all_linux_tc_and_actors=True, full_host_gate=False))
+             globals=len(versions)*len(directions)*len(modes), context_report=context_report, report_lost=report_lost, all_linux_tc_and_actors=True, full_host_gate=False))
     finally:
         if relay:
             relay.close()
@@ -332,5 +342,6 @@ if __name__ == '__main__':
     parser.add_argument('--direction', choices=['commit', 'rollback'])
     parser.add_argument('--mode', choices=['normal', 'recover'])
     parser.add_argument('--context-report', choices=['immediate','delayed'])
+    parser.add_argument('--report-lost', action='store_true')
     args = parser.parse_args()
-    main([args.rust] if args.rust else ['199', '185'], [args.direction] if args.direction else ['commit', 'rollback'], [args.mode] if args.mode else ['normal', 'recover'], args.context_report)
+    main([args.rust] if args.rust else ['199', '185'], [args.direction] if args.direction else ['commit', 'rollback'], [args.mode] if args.mode else ['normal', 'recover'], args.context_report, args.report_lost)
