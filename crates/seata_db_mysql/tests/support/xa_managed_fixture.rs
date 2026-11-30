@@ -44,9 +44,16 @@ pub async fn seed() -> (
     .execute(&mut admin)
     .await
     .unwrap();
-    let source = MySqlDataSource::connect(owned_mysql::options(None))
-        .await
-        .unwrap();
+    let options = match std::env::var("SEATA_XA_WRITER_USER") {
+        Ok(user) => owned_mysql::options_for_user(
+            None,
+            user,
+            std::env::var("SEATA_MYSQL_PASSWORD").unwrap(),
+        ),
+        Err(std::env::VarError::NotPresent) => owned_mysql::options(None),
+        Err(error) => panic!("invalid owned writer environment: {error}"),
+    };
+    let source = MySqlDataSource::connect(options).await.unwrap();
     let adapter = Arc::new(MySqlXaResourceManager::new(source.clone()).unwrap());
     (admin, source, adapter)
 }

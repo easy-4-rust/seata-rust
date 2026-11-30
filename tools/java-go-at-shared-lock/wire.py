@@ -30,6 +30,10 @@ def decode(row):
  elif code==11:result.update(xid=r.string(),branch_type=r.integer(1),resource=r.string(),lock_key=r.string(4),application_data=r.string(4))
  elif code in [3,5]:result.update(xid=r.string(),branch_id=r.integer(8,True),branch_type=r.integer(1),resource=r.string(),application_data=r.string(4))
  elif code==13:result.update(xid=r.string(),branch_id=r.integer(8,True),status=r.integer(1),resource=r.string(),application_data=r.string(4),branch_type=r.integer(1))
+ elif code==111:
+  branch=r.integer(1);resource=r.string();days=r.integer(2,True)
+  if branch not in [0,1,2,3] or not resource:raise RuntimeError('Malformed Undo cleanup identity')
+  result.update(branch_type=branch,resource=resource,save_days=days,maintenance_direction=row['direction'])
  elif code in [2,4,6,8,10,12,14,16]:
   result['result']=r.integer(1)
   if result['result']==0:result['message']=r.string()

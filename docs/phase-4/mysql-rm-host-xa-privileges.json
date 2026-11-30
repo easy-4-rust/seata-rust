@@ -1,0 +1,79 @@
+{
+  "contract": "mysql-rm-host-xa-privileges-contract.md",
+  "status": "selected_separate_XA_roles_verified",
+  "evidence_level": "V5_HOST",
+  "source_parity_full": false,
+  "qualified_packet": "evidence/xa-linux-normal-host-privileges/20261130_190951_c2c10294",
+  "observations": {
+    "status": "verified",
+    "globals": 8,
+    "named_permission_denials": 154,
+    "causal_repeat_denials": 2,
+    "actual_permission_denials": 156,
+    "hidden_and_revoke_rejections": 18,
+    "crud_operations": 6,
+    "whole_plan_complete": false
+  },
+  "exact_probe_inventory": {
+    "status": "verified",
+    "exact_named_probe_requests": 170,
+    "whole_plan_complete": false
+  },
+  "tc_mtls": {
+    "status": "verified",
+    "globals": 8,
+    "refusals": 10,
+    "accepted": 28,
+    "rejected": 130,
+    "renewed_host_registrations": 4,
+    "whole_plan_complete": false
+  },
+  "maintenance_messages": {
+    "1.85-commit": 0,
+    "1.85-recover-commit": 0,
+    "1.85-recover-rollback": 0,
+    "1.85-rollback": 0,
+    "1.99-commit": 0,
+    "1.99-recover-commit": 0,
+    "1.99-recover-rollback": 0,
+    "1.99-rollback": 0
+  },
+  "maintenance_parser_tests": 14,
+  "semantic_controls": 95,
+  "production_rust_changed": false,
+  "dependencies_changed": false,
+  "full_workspace_tests_this_increment": "not_run",
+  "windows_transactions_this_increment": "not_run",
+  "mandatory_capabilities": [
+    "schema LOCK TABLES for current FOR UPDATE gates",
+    "host global XA_RECOVER_ADMIN"
+  ],
+  "diagnostics": [
+    {
+      "owner": "20261130_185300_b8441ec7",
+      "status": "unexpected XA recovery error classifier",
+      "qualified_globals": 0
+    },
+    {
+      "owner": "20261130_185521_70eca2df",
+      "status": "profile lacked locking-read privilege",
+      "qualified_globals": 0
+    },
+    {
+      "owner": "20261130_185901_bf458314",
+      "status": "eight runtime globals passed; observer lacked original message 111 support",
+      "runtime_globals": 8,
+      "qualified_globals": 0
+    }
+  ],
+  "open": [
+    "all XA states and writer/callback deployment shapes",
+    "runtime access health for all privileges",
+    "production deployment and independent-host handoff",
+    "native Java TC TLS gateway and certificate lifecycle",
+    "original TC shared database failure",
+    "WP05 default changed COMMIT",
+    "complete Phase 4/WP07 and later phases"
+  ],
+  "whole_plan_complete": false
+}

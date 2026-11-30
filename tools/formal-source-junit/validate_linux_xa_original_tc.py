@@ -99,6 +99,8 @@ def verify(out):
             else:
                 from validate_linux_xa_callback_faults import parse
                 frames,summaries,events=parse(case,wire,mode)
+            from validate_xa_maintenance_frames import maintenance
+            maintenance(frames,resource)
             def only(code):
                 values=[r for r in frames if r['code']==code]
                 need(len(values)==1,'Original wire count differs: '+str(code))
@@ -167,7 +169,10 @@ def verify(out):
             need(states==[1,3],'Original journal Pending/Completed differs')
             cases.append(label)
     cleanup=load(out/'cleanup.json')
-    need(len(cleanup)==2+int(bool(result.get('database_faults')))+result['globals']+result.get('normal_host_containers',0)+result.get('binding_containers',0)+result.get('tls_refusal_containers',0)+result.get('tc_mtls_containers',0)+result.get('tc_refusal_containers',0) and all(r['verified_owner']==result['owner'] for r in cleanup),'Owned container cleanup differs')
+    need(len(cleanup)==2+int(bool(result.get('database_faults')))+result['globals']+result.get('normal_host_containers',0)+result.get('binding_containers',0)+result.get('tls_refusal_containers',0)+result.get('tc_mtls_containers',0)+result.get('tc_refusal_containers',0)+result.get('permission_containers',0) and all(r['verified_owner']==result['owner'] for r in cleanup),'Owned container cleanup differs')
+    if result.get('least_privilege'):
+        from validate_linux_xa_privileges import privileges
+        privileges(out)
     if result.get('tc_mtls'):
         from validate_linux_xa_tc_mtls import tc_mtls
         tc_mtls(out)
