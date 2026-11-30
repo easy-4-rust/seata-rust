@@ -29,8 +29,9 @@ def verify(out):
     for name,digest in catalog.items():need(sha(out/name)==digest,'Catalog bytes differ')
     result = load(out/'result.json')
     modes=result.get('modes',['normal'])
-    need(modes in [['normal'],['normal','duplicate','reconnect'],['normal','restart','crash']],'GNU XA fault modes differ')
+    need(modes in [['normal'],['normal','duplicate','reconnect'],['normal','restart','crash'],['normal','recover']],'GNU XA fault modes differ')
     need(result['status']=='passed' and result['versions']==['1.99','1.85'] and result['directions']==['commit','rollback'] and result['globals']==4*len(modes) and result['whole_plan_complete'] is False,'GNU XA scope differs')
+    need((modes==['normal','recover'])==bool(result.get('normal_host')),'Normal XA host mode selection differs')
     need((modes==['normal','restart','crash'])==bool(result.get('database_faults')),'Database fault selection differs')
     inputs = load(out/'source-inputs.json')
     need(('tools/formal-source-junit/validate_linux_xa_end_trace.py' in inputs)==bool(result.get('typed_end_trace')), 'Typed End trace selection differs')
@@ -44,6 +45,9 @@ def verify(out):
     for dependency in dependencies:
         need(sha(Path(dependency['path']))==dependency['sha256'],'Original Java dependency differs')
     artifacts = load(out/'artifacts.json')
+    if result.get('normal_host'):
+        from validate_linux_xa_normal_host import verify_binding_cases
+        verify_binding_cases(out)
     wire = module('linux_xa_independent_wire',ROOT/'tools/java-go-at-shared-lock/wire.py')
     cases = []
     for version in result['versions']:
@@ -57,7 +61,7 @@ def verify(out):
             checkpoint=load(case/'checkpoint.json')
             xid=proof['xid'];branch=int(proof['branch_id']);resource=proof['resource_id']
             need(checkpoint['branch_type']==3 and checkpoint['phase']==('Commit' if commit else 'Rollback') and checkpoint['xid']==xid and int(checkpoint['branch_id'])==branch and checkpoint['resource_id']==resource,'Prepared identity differs')
-            need(proof['journal']=='Completed' and proof['prepared_remaining']==0 and proof['phase_one_reports']==0 and proof['branch_type']==3 and proof['lock_key'] is None and proof['application_data'] is None,'XA completion proof differs')
+            need(proof['journal']==('ExternalHost' if result.get('normal_host') else 'Completed') and proof['prepared_remaining']==0 and proof['phase_one_reports']==0 and proof['branch_type']==3 and proof['lock_key'] is None and proof['application_data'] is None,'XA completion proof differs')
             expected_rows=[[1,42]] if commit else []
             need(proof['business']==expected_rows,'XA terminal proof differs')
             expected='Committed' if commit else 'Rollbacked'
@@ -91,7 +95,7 @@ def verify(out):
             final_auxiliary += [auxiliary_row('016',0 if commit else 2,0),auxiliary_row('017',0,0)]
             if commit:final_auxiliary.append(auxiliary_row('018',0,0))
             need(fact('held-auxiliary')==held_auxiliary and fact('auxiliary')==b'\n'.join(final_auxiliary),'XA protocol tables or physical binding differ')
-            if mode in ['normal','restart','crash']:frames=[wire.decode(row) for row in load(case/'proxy-events.json') if row.get('event')=='wire']
+            if mode in ['normal','restart','crash','recover']:frames=[wire.decode(row) for row in load(case/'proxy-events.json') if row.get('event')=='wire']
             else:
                 from validate_linux_xa_callback_faults import parse
                 frames,summaries,events=parse(case,wire,mode)
@@ -103,21 +107,28 @@ def verify(out):
             registration=only(11);response=only(12)
             need(registration['xid']==xid and registration['branch_type']==3 and registration['resource']==resource and registration['lock_key']=='' and registration['application_data']=='','Original registration fields differ')
             need(response['branch_id']==branch and response['result']==1 and response['error']==0 and response['id']==registration['id'] and response['connection']==registration['connection'],'Original registration receipt differs')
-            if mode in ['normal','restart','crash']:
+            if mode in ['normal','restart','crash','recover']:
                 callbacks=[r for r in frames if r['code']==(3 if commit else 5)]
                 replies=[r for r in frames if r['code']==(4 if commit else 6)]
                 key=lambda r:(r['connection'],r['id'])
-                need(callbacks and len(callbacks)==len(replies) and len({key(r) for r in callbacks})==len(callbacks)
-                    and {key(r) for r in callbacks}=={key(r) for r in replies}
+                need(callbacks and replies and len({key(r) for r in callbacks})==len(callbacks)
+                    and (mode=='recover' or (len(callbacks)==len(replies) and {key(r) for r in callbacks}=={key(r) for r in replies}))
                     and not any(r['code'] in ([5,6] if commit else [3,4]) for r in frames),'Original callback coverage differs')
                 for callback in callbacks:
-                    reply,=[r for r in replies if key(r)==key(callback)]
+                    need(callback['xid']==xid and callback['branch_id']==branch and callback['branch_type']==3 and callback['resource']==resource and callback['application_data']=='','Original callback identity differs')
+                    matched=[r for r in replies if key(r)==key(callback)]
+                    if not matched:
+                        need(mode=='recover','Unanswered normal XA callback');continue
+                    reply,=matched
                     need(callback['xid']==reply['xid']==xid and callback['branch_id']==reply['branch_id']==branch and callback['branch_type']==3 and callback['resource']==resource and callback['application_data']=='','Original callback identity differs')
                     need(reply['result']==1 and reply['error']==0 and reply['status']==(5 if commit else 8)
                         and registration['sequence']<callback['sequence']<reply['sequence'],'Original callback completion differs')
             else:
                 from validate_linux_xa_callback_faults import callbacks
                 callbacks(out,case,frames,summaries,events,mode,commit,xid,branch,resource)
+            if result.get('normal_host'):
+                from validate_linux_xa_normal_host import verify_host
+                verify_host(out,case,mode,frames,checkpoint,commit)
             if mode in ['restart','crash']:
                 from validate_linux_xa_database_fault import verify_database
                 verify_database(out,case,mode,checkpoint,frames,commit)
@@ -144,7 +155,7 @@ def verify(out):
                 if not argument.startswith('XA RECOVER'):native.append(argument)
             suffix="X'"+xid.encode().hex().upper()+"',X'"+qualifier.hex().upper()+"',9752"
             need(native==['XA '+name+' '+suffix for name in ['START','END','PREPARE','COMMIT' if commit else 'ROLLBACK']],'Original native XA sequence differs')
-            journal=(case/'observations/java-journal/branches.log').read_bytes()
+            journal=(case/('observations/host-journal/branches.log' if result.get('normal_host') else 'observations/java-journal/branches.log')).read_bytes()
             need(journal[:8]==b'SRMJNL01','Original journal header differs')
             payload=struct.pack('>HH',3 if commit else 5,len(xid.encode()))+xid.encode()+struct.pack('>qBH',branch,3,len(resource.encode()))+resource.encode()+b'\x00'*4
             pos=8;states=[]
@@ -156,7 +167,7 @@ def verify(out):
             need(states==[1,3],'Original journal Pending/Completed differs')
             cases.append(label)
     cleanup=load(out/'cleanup.json')
-    need(len(cleanup)==2+int(bool(result.get('database_faults')))+result['globals'] and all(r['verified_owner']==result['owner'] for r in cleanup),'Owned container cleanup differs')
+    need(len(cleanup)==2+int(bool(result.get('database_faults')))+result['globals']+result.get('normal_host_containers',0)+result.get('binding_containers',0) and all(r['verified_owner']==result['owner'] for r in cleanup),'Owned container cleanup differs')
     print(json.dumps(dict(status='verified',globals=len(cases),scope=('GNU/Linux XA explicit test TC retry overlay' if result.get('tc_retry_guard') else 'GNU/Linux original TC XA selected normal/fault modes')+'; production remains open')))
 
 

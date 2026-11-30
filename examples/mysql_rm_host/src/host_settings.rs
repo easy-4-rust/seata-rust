@@ -9,6 +9,8 @@ use crate::{
 #[serde(deny_unknown_fields)]
 pub(crate) struct HostSettings {
     pub(crate) schema_version: u8,
+    #[serde(default)]
+    pub(crate) transaction_mode: crate::HostTransactionMode,
     pub(crate) database: HostDatabaseSettings,
     pub(crate) journal: HostJournalSettings,
     pub(crate) metrics: HostMetricsSettings,

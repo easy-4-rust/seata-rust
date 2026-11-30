@@ -115,6 +115,79 @@ fn no_connections(listeners: &[TcpListener]) {
     }
 }
 #[test]
+fn xa_mode_is_explicit_and_feature_gated_without_static_side_effects() {
+    let (client, host, listeners) = documents();
+    let mut value: serde_json::Value = serde_json::from_slice(&fs::read(&host).unwrap()).unwrap();
+    value["transaction_mode"] = "xa".into();
+    value["database"]["jdbc_profile"] = serde_json::Value::Null;
+    fs::write(&host, serde_json::to_vec(&value).unwrap()).unwrap();
+    let before = snapshot(host.parent().unwrap());
+    let output = execute(&client, &host, &["--check-config"], true);
+    if cfg!(feature = "xa") {
+        assert_eq!(
+            output.status.code(),
+            Some(0),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert!(output.stderr.is_empty());
+    } else {
+        assert_eq!(output.status.code(), Some(78));
+        let error: serde_json::Value = serde_json::from_slice(&output.stderr).unwrap();
+        assert_eq!(error["stage"], "transaction_mode");
+        assert!(output.stdout.is_empty());
+    }
+    assert_eq!(snapshot(host.parent().unwrap()), before);
+    no_connections(&listeners);
+}
+
+#[test]
+fn unknown_mode_and_xa_at_configuration_are_refused_before_network() {
+    let (client, host, listeners) = documents();
+    let original: serde_json::Value = serde_json::from_slice(&fs::read(&host).unwrap()).unwrap();
+    for (mode, permission, profile) in [
+        ("tcc", false, false),
+        ("XA", false, false),
+        ("xa", false, true),
+        ("xa", true, false),
+    ] {
+        let mut value = original.clone();
+        value["transaction_mode"] = mode.into();
+        if !profile {
+            value["database"]["jdbc_profile"] = serde_json::Value::Null;
+        }
+        if permission {
+            value["at_permissions"] =
+                serde_json::json!({"business_tables":["accounts"],"check_timeout_ms":1000});
+        }
+        fs::write(&host, serde_json::to_vec(&value).unwrap()).unwrap();
+        let before = snapshot(host.parent().unwrap());
+        let output = execute(&client, &host, &["--check-config"], true);
+        assert_eq!(output.status.code(), Some(78));
+        assert!(output.stdout.is_empty());
+        assert_eq!(snapshot(host.parent().unwrap()), before);
+        no_connections(&listeners);
+    }
+}
+
+#[cfg(feature = "xa")]
+#[test]
+fn xa_requires_two_pool_slots_before_network() {
+    let (client, host, listeners) = documents();
+    let mut value: serde_json::Value = serde_json::from_slice(&fs::read(&host).unwrap()).unwrap();
+    value["transaction_mode"] = "xa".into();
+    value["database"]["jdbc_profile"] = serde_json::Value::Null;
+    value["database"]["maximum_connections"] = 1.into();
+    fs::write(&host, serde_json::to_vec(&value).unwrap()).unwrap();
+    let before = snapshot(host.parent().unwrap());
+    let output = execute(&client, &host, &["--check-config"], true);
+    assert_eq!(output.status.code(), Some(78));
+    let error: serde_json::Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["stage"], "database_configuration");
+    assert_eq!(snapshot(host.parent().unwrap()), before);
+    no_connections(&listeners);
+}
+#[test]
 fn check_config_reports_static_success_without_network_or_file_mutation() {
     let (client, host, listeners) = documents();
     let base = host.parent().unwrap();

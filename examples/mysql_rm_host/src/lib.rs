@@ -15,6 +15,7 @@ mod host_metrics_settings;
 mod host_settings;
 mod host_startup_control;
 mod host_tls_settings;
+mod host_transaction_mode;
 mod mysql_rm_host;
 mod process_control;
 
@@ -24,5 +25,6 @@ pub use host_config::HostConfig;
 pub use host_error::HostError;
 pub use host_log::HostLog;
 pub use host_startup_control::HostStartupControl;
+pub use host_transaction_mode::HostTransactionMode;
 pub use mysql_rm_host::MySqlRmHost;
 pub use process_control::ProcessControl;

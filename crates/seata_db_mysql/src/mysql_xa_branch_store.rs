@@ -10,7 +10,9 @@ pub(crate) struct MySqlXaBranchStore;
 impl MySqlXaBranchStore {
     pub(crate) const TABLE: &'static str = "seata_rs_xa_branch_v1";
     /// 参数为原数据源；返回退出即关闭的独占控制事务，由外层统一绝对期限约束。
-    async fn begin(source: &MySqlDataSource) -> Result<Transaction<'static, MySql>, DbError> {
+    pub(crate) async fn begin(
+        source: &MySqlDataSource,
+    ) -> Result<Transaction<'static, MySql>, DbError> {
         let mut connection = source
             .control_pool()
             .acquire()

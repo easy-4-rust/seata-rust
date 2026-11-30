@@ -10,7 +10,7 @@ pub(crate) struct HostDatabaseSettings {
     pub(crate) user: String,
     pub(crate) password_env: String,
     pub(crate) database: String,
-    pub(crate) jdbc_profile: u8,
+    pub(crate) jdbc_profile: Option<u8>,
     pub(crate) maximum_connections: u32,
     pub(crate) acquire_timeout_ms: u64,
     pub(crate) operation_timeout_ms: u64,

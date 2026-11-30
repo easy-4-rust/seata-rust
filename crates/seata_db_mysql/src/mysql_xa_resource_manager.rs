@@ -35,6 +35,45 @@ impl MySqlXaResourceManager {
             key,
         })
     }
+    /// 无参数；在原操作期限内只读核对当前实例/schema、detached prepare 和五张 XA 协议表，返回绑定检查结果。
+    /// 始终回滚并退休连接；不建表、不写身份、不发送原生 XA 或业务 COMMIT，也不授予结束权限。
+    /// 对应 Java: DataSourceProxyXA 初始化检查职责；Rust 正常宿主的显式部署扩展。
+    pub async fn verify_binding(&self) -> Result<(), DbError> {
+        let deadline = Instant::now() + self.native.source.operation_timeout();
+        let result = timeout_at(deadline, async {
+            let mut transaction = MySqlXaBranchStore::begin(&self.native.source).await?;
+            let checked = async {
+                let (uuid, database, detached): (String, Option<String>, i64) = sqlx::query_as(
+                    "SELECT @@server_uuid,DATABASE(),CAST(@@session.xa_detach_on_prepare AS SIGNED)",
+                ).fetch_one(&mut *transaction).await.map_err(|e| DbError::driver("XA deployment session", e))?;
+                if uuid != self.native.source.server_uuid.as_ref()
+                    || database.as_deref() != Some(self.native.source.database()) {
+                    return Err(DbError::RecoveryConflict);
+                }
+                if detached != 1 {
+                    return Err(DbError::Unsupported { feature: "XA detached preparation required" });
+                }
+                for table in [MySqlXaBranchStore::TABLE,
+                    crate::mysql_xa_commit_witness::MySqlXaCommitWitness::TABLE,
+                    crate::mysql_xa_prepare_evidence::MySqlXaPrepareEvidence::TABLE,
+                    crate::mysql_xa_session_fence::MySqlXaSessionFence::ENROLLMENT,
+                    crate::mysql_xa_session_fence::MySqlXaSessionFence::GUARD] {
+                    MySqlXaBranchStore::validate_table(&mut transaction, &self.native.source, table).await?;
+                }
+                Ok(())
+            }.await;
+            let rollback = transaction.rollback().await.map_err(|e| DbError::driver("XA deployment rollback", e));
+            checked.and(rollback)
+        }).await;
+        if Instant::now() >= deadline {
+            return Err(DbError::Deadline {
+                operation: "XA deployment binding",
+            });
+        }
+        result.map_err(|_| DbError::Deadline {
+            operation: "XA deployment binding",
+        })?
+    }
     /// 参数为正式 RM、原 XID 与原可选应用数据；单次登记获得真实编号并持久防重放记录后开始 XA。
     /// 不发送 PhaseOne_Done；未知登记不合成编号，任何控制 COMMIT 未确认均不开始原生分支。
     pub async fn register_and_start(

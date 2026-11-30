@@ -22,7 +22,8 @@ pub struct HostConfig {
     pub(crate) log_sampler: Option<seata_observability::StructuredLogSampler>,
     pub(crate) client: ClientConfig,
     pub(crate) database: MySqlOptions,
-    pub(crate) profile: MySqlJdbcProfile,
+    pub(crate) profile: Option<MySqlJdbcProfile>,
+    pub(crate) transaction_mode: crate::HostTransactionMode,
     pub(crate) journal_path: PathBuf,
     pub(crate) journal_options: JournalOptions,
     pub(crate) metrics: MetricsServerConfig,
@@ -44,6 +45,19 @@ impl HostConfig {
         if settings.schema_version != 1 {
             return Err(HostError::config("host_schema"));
         }
+        if settings.transaction_mode == crate::HostTransactionMode::Xa && !cfg!(feature = "xa") {
+            return Err(HostError::config("transaction_mode"));
+        }
+        if settings.transaction_mode == crate::HostTransactionMode::Xa
+            && settings.database.maximum_connections < 2
+        {
+            return Err(HostError::config("database_configuration"));
+        }
+        if settings.transaction_mode == crate::HostTransactionMode::Xa
+            && (settings.database.jdbc_profile.is_some() || settings.at_permissions.is_some())
+        {
+            return Err(HostError::config("xa_at_configuration"));
+        }
         if let Some(logging) = &settings.structured_logs {
             logging.validate()?;
         }
@@ -64,8 +78,18 @@ impl HostConfig {
         if !client.tm_enabled() && settings.owner_stop_scope_env.is_some() {
             return Err(HostError::config("tm_stop_scope"));
         }
-        let profile = MySqlJdbcProfile::from_storage_code(settings.database.jdbc_profile)
-            .ok_or_else(|| HostError::config("jdbc_profile"))?;
+        let profile = match settings.transaction_mode {
+            crate::HostTransactionMode::At => Some(
+                MySqlJdbcProfile::from_storage_code(
+                    settings
+                        .database
+                        .jdbc_profile
+                        .ok_or_else(|| HostError::config("host_document"))?,
+                )
+                .ok_or_else(|| HostError::config("jdbc_profile"))?,
+            ),
+            crate::HostTransactionMode::Xa => None,
+        };
         let journal_path = settings.journal.path;
         if !journal_path.is_absolute() || !journal_path.parent().is_some_and(Path::is_dir) {
             return Err(HostError::config("journal_path"));
@@ -113,9 +137,12 @@ impl HostConfig {
                 )
             })
             .and_then(|o| o.operation_timeout(Duration::from_millis(db.operation_timeout_ms)))
-            .map_err(|_| HostError::config("database_configuration"))?
-            .with_java_tc_mysql_db_lock_profile()
-            .require_at_jdbc_profile_binding();
+            .map_err(|_| HostError::config("database_configuration"))?;
+        if settings.transaction_mode == crate::HostTransactionMode::At {
+            database = database
+                .with_java_tc_mysql_db_lock_profile()
+                .require_at_jdbc_profile_binding();
+        }
         if db.no_auto_value_on_zero {
             database = database.with_no_auto_value_on_zero();
         }
@@ -189,6 +216,7 @@ impl HostConfig {
             client,
             database,
             profile,
+            transaction_mode: settings.transaction_mode,
             journal_path,
             journal_options,
             metrics,

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "transaction_mode": "xa",
+  "database": {
+    "host": "mysql.internal.example",
+    "port": 3306,
+    "user": "seata_xa_rm",
+    "password_env": "SEATA_MYSQL_PASSWORD",
+    "database": "application_database",
+    "maximum_connections": 4,
+    "acquire_timeout_ms": 2000,
+    "operation_timeout_ms": 5000,
+    "no_auto_value_on_zero": false,
+    "tls": {
+      "mode": "verify_identity",
+      "ca_pem": "E:/seata/credentials/mysql-ca.pem",
+      "client_certificate_pem": "E:/seata/credentials/mysql-client.pem",
+      "client_private_key_pem": "E:/seata/credentials/mysql-client.key.pem"
+    }
+  },
+  "journal": {
+    "path": "E:/seata/xa-state/branches.log",
+    "max_branches": 1024,
+    "max_file_bytes": 16777216,
+    "max_record_bytes": 65536,
+    "max_leases": 128
+  },
+  "metrics": {
+    "address": "127.0.0.1:9000",
+    "token_env": "SEATA_METRICS_TOKEN"
+  }
+}

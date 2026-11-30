@@ -58,7 +58,10 @@ impl MySqlRmHost {
         if control.is_closed() {
             return Err(cancel_source(source).await);
         }
-        if source.verify_at_binding(config.profile).await.is_err() {
+        if HostDatabaseHealth::verify_binding(&source, config.profile, config.transaction_mode)
+            .await
+            .is_err()
+        {
             let mut error = HostError::runtime("database_binding");
             error.database_cleanup_failed = source.close().await.is_err();
             return Err(error);
@@ -75,11 +78,34 @@ impl MySqlRmHost {
                 return Err(error);
             }
         };
-        let registration = MySqlDataSourceManager::new(source.clone(), config.profile)
+        let resource: Result<Arc<dyn seata_rm::BranchResource>, seata_db_mysql::DbError> =
+            match config.transaction_mode {
+                crate::HostTransactionMode::At => match config.profile {
+                    Some(profile) => MySqlDataSourceManager::new(source.clone(), profile)
+                        .map(|manager| Arc::new(manager) as Arc<dyn seata_rm::BranchResource>),
+                    None => Err(seata_db_mysql::DbError::Invalid {
+                        reason: "AT host requires JDBC profile",
+                    }),
+                },
+                crate::HostTransactionMode::Xa => {
+                    #[cfg(feature = "xa")]
+                    {
+                        seata_db_mysql::MySqlXaResourceManager::new(source.clone())
+                            .map(|manager| Arc::new(manager) as Arc<dyn seata_rm::BranchResource>)
+                    }
+                    #[cfg(not(feature = "xa"))]
+                    {
+                        Err(seata_db_mysql::DbError::Unsupported {
+                            feature: "XA host feature disabled",
+                        })
+                    }
+                }
+            };
+        let registration = resource
             .map_err(|_| HostError::runtime("resource_manager"))
             .and_then(|manager| {
                 catalog
-                    .register(Arc::new(manager))
+                    .register(manager)
                     .map_err(|_| HostError::runtime("resource_catalog"))
             });
         if let Err(mut error) = registration {
@@ -129,8 +155,13 @@ impl MySqlRmHost {
             error.database_cleanup_failed = source.close().await.is_err();
             return Err(error);
         }
-        let database_health =
-            HostDatabaseHealth::start(source.clone(), config.profile, config.at_permissions).await;
+        let database_health = HostDatabaseHealth::start(
+            source.clone(),
+            config.profile,
+            config.transaction_mode,
+            config.at_permissions,
+        )
+        .await;
         if control.is_closed() {
             database_health.shutdown().await;
             let mut error = HostError::runtime("startup_cancelled");
@@ -146,10 +177,13 @@ impl MySqlRmHost {
                 .map(|tm| tm.connection_sampler()),
             client.resource_manager().map(|rm| rm.connection_sampler()),
         )
-        .with_readiness(readiness.clone())
-        .with_mysql_recovery(source.recovery_metrics_sampler())
-        .with_mysql_undo(source.undo_metrics_sampler())
-        .with_mysql_phase_one(source.phase_one_metrics_sampler());
+        .with_readiness(readiness.clone());
+        if config.transaction_mode == crate::HostTransactionMode::At {
+            sources = sources
+                .with_mysql_recovery(source.recovery_metrics_sampler())
+                .with_mysql_undo(source.undo_metrics_sampler())
+                .with_mysql_phase_one(source.phase_one_metrics_sampler());
+        }
         if let Some(logs) = config.log_sampler {
             sources = sources.with_structured_logs(logs);
         }

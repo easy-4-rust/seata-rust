@@ -1,3 +1,4 @@
+use crate::HostTransactionMode;
 use seata_at::MySqlJdbcProfile;
 use seata_db_mysql::{MySqlAtAccessPlan, MySqlDataSource};
 use seata_observability::ReadinessDependency;
@@ -17,16 +18,17 @@ impl HostDatabaseHealth {
     /// 参数为原数据源与 JDBC 配置；完成首个有界采样并返回观察任务拥有者。
     pub(crate) async fn start(
         source: MySqlDataSource,
-        profile: MySqlJdbcProfile,
+        profile: Option<MySqlJdbcProfile>,
+        mode: HostTransactionMode,
         access: Option<(MySqlAtAccessPlan, Duration)>,
     ) -> Self {
         let dependency = ReadinessDependency::new();
-        Self::check(&source, profile, &access, &dependency).await;
+        Self::check(&source, profile, mode, &access, &dependency).await;
         let state = dependency.clone();
         let worker = tokio::spawn(async move {
             loop {
                 sleep(Duration::from_secs(1)).await;
-                Self::check(&source, profile, &access, &state).await;
+                Self::check(&source, profile, mode, &access, &state).await;
             }
         });
         Self {
@@ -37,7 +39,8 @@ impl HostDatabaseHealth {
 
     async fn check(
         source: &MySqlDataSource,
-        profile: MySqlJdbcProfile,
+        profile: Option<MySqlJdbcProfile>,
+        mode: HostTransactionMode,
         access: &Option<(MySqlAtAccessPlan, Duration)>,
         state: &ReadinessDependency,
     ) {
@@ -46,10 +49,11 @@ impl HostDatabaseHealth {
             .map(|(_, duration)| *duration)
             .unwrap_or(Duration::from_secs(2));
         let check = async {
-            if let Some((plan, _)) = access {
-                source.verify_at_rm_access(profile, plan).await
-            } else {
-                source.verify_at_binding(profile).await
+            match (mode, profile, access) {
+                (HostTransactionMode::At, Some(profile), Some((plan, _))) => {
+                    source.verify_at_rm_access(profile, plan).await
+                }
+                _ => Self::verify_binding(source, profile, mode).await,
             }
         };
         let started = tokio::time::Instant::now();
@@ -57,6 +61,36 @@ impl HostDatabaseHealth {
             state.mark_healthy_for(duration + Duration::from_secs(1));
         } else {
             state.mark_unhealthy();
+        }
+    }
+
+    /// 参数为原数据源、AT 可选配置和明确资源模式；只核对所选模式绑定，不产生分支权限。
+    pub(crate) async fn verify_binding(
+        source: &MySqlDataSource,
+        profile: Option<MySqlJdbcProfile>,
+        mode: HostTransactionMode,
+    ) -> Result<(), seata_db_mysql::DbError> {
+        match mode {
+            HostTransactionMode::At => match profile {
+                Some(profile) => source.verify_at_binding(profile).await,
+                None => Err(seata_db_mysql::DbError::Invalid {
+                    reason: "AT host requires JDBC profile",
+                }),
+            },
+            HostTransactionMode::Xa => {
+                #[cfg(feature = "xa")]
+                {
+                    seata_db_mysql::MySqlXaResourceManager::new(source.clone())?
+                        .verify_binding()
+                        .await
+                }
+                #[cfg(not(feature = "xa"))]
+                {
+                    Err(seata_db_mysql::DbError::Unsupported {
+                        feature: "XA host feature disabled",
+                    })
+                }
+            }
         }
     }
 

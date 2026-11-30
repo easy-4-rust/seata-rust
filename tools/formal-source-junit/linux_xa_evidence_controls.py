@@ -56,7 +56,7 @@ def main():
         elif name=='callback':
             path=packet/prefix/'proxy-events.json';save(path,[r for r in load(path) if not (r.get('event')=='wire' and r.get('payload_type')==3)])
         elif name=='journal_identity':
-            path=packet/prefix/'observations/java-journal/branches.log';data=bytearray(path.read_bytes())
+            path=packet/prefix/('observations/host-journal/branches.log' if load(packet/'result.json').get('normal_host') else 'observations/java-journal/branches.log');data=bytearray(path.read_bytes())
             size=int.from_bytes(data[8:12],'big');record=bytearray(data[12:12+size]);length=int.from_bytes(record[11:13],'big')
             offset=13+length;branch=int.from_bytes(record[offset:offset+8],'big',signed=True)
             record[offset:offset+8]=(branch+1).to_bytes(8,'big',signed=True)

@@ -1,0 +1,35 @@
+warning: unexpected `cfg` condition value: `xa`
+   --> examples\mysql_rm_host\tests\check_config.rs:126:13
+    |
+126 |     if cfg!(feature = "xa") {
+    |             ^^^^^^^^^^^^^^ help: remove the condition
+    |
+    = note: no expected values for `feature`
+    = help: consider adding `xa` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `seata-mysql-rm-host` (test "check_config") generated 1 warning
+    Finished `test` profile [unoptimized] target(s) in 0.29s
+     Running tests\check_config.rs (E:/workspaces/workspace-github-easy-4-rust/.seata-target-nodebug\debug\deps\check_config-d8bc10d644099c5b.exe)
+
+running 1 test
+test xa_mode_is_explicit_and_feature_gated_without_static_side_effects ... FAILED
+
+failures:
+
+---- xa_mode_is_explicit_and_feature_gated_without_static_side_effects stdout ----
+
+thread 'xa_mode_is_explicit_and_feature_gated_without_static_side_effects' (52176) panicked at examples\mysql_rm_host\tests\check_config.rs:132:9:
+assertion `left == right` failed
+  left: String("host_document")
+ right: "transaction_mode"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    xa_mode_is_explicit_and_feature_gated_without_static_side_effects
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 2.16s
+
+error: test failed, to rerun pass `-p seata-mysql-rm-host --test check_config`
