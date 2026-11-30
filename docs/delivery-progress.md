@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[搬迁 SDK 宿主原 TC 恢复联试](phase-2/evidence/sdk-host-runtime/README.md)补齐真实运行：两版包内正常 GNU 宿主、包内十六项迁移/授权/配置资产实际完成四笔原 TC 事务，X509/mTLS、UID 隔离、100 次真实权限拒绝、原 Undo/SHA/锁/回调及同分支恢复核验通过。八项重算摘要证据篡改拒绝，原包/副本基线通过。E 盘私钥/数据库保留，自有容器清理；Windows TLS 各 9 passed / 5 ignored，相关严格检查通过。未改生产 Rust、依赖或默认 COMMIT，完整工作区本轮未重跑，生产写入器/证书/长期负载及全计划继续开放。
+
 [SDK 显式宿主部署材料](phase-2/evidence/sdk-host-deployment/README.md)新增 `--with-host-deployment`：固定授权模板、配置示例和提交固定的部署指南进入可复现源码包，默认范围保持。重算摘要的部分配置及导出期间已观察到的源变更拒绝，17 项测试通过；真实包重复 ZIP 一致，搬迁后双 Rust 的 Windows/GNU 四个正常宿主构建/CLI、独立 Git 原对象及随包验证器核验通过。本轮没有数据库事务、部署服务、新依赖或完整 Rust 工作区重跑，不关闭生产部署、写入器和全计划门禁。
 
 [正常宿主 Windows 早到停止事件](phase-2/evidence/host-windows-signals/README.md)已修复：构造时同步安装 Ctrl-C/Ctrl-Break，首次 wait 前的事件不再因监听器未安装而退出，取消后沿原接收器继续等待。两版四个真实旧路径失败、四个新路径成功；Unix 四项真实信号回归及八项重算摘要证据反例通过。宿主包各 11 passed / 3 ignored、双平台严格检查通过，无数据库/TC 事务且未重跑完整工作区。部署示例补齐数据库 X509 PEM 身份、业务权限健康清单及当前 Linux 证据；完整生产服务/写入器及全部计划继续开放。
