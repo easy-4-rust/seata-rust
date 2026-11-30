@@ -1,0 +1,98 @@
+[
+  {
+    "label": "create",
+    "args": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "xa-linux-diagnosis-6641f9a1",
+      "--label",
+      "seata.xa-diagnosis.owner=database-6641f9a1",
+      "--mount",
+      "type=bind,source=E:\\codex-builds\\linux-xa-20261130_164506_6641f9a1\\data,target=/var/lib/mysql",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=seata-mysql-fixture-only",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start",
+    "args": [
+      "docker",
+      "start",
+      "xa-linux-diagnosis-6641f9a1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "logical-state",
+    "args": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "xa-linux-diagnosis-6641f9a1",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT xid,status FROM global_table; SELECT xid,branch_id,status FROM branch_table; SELECT COUNT(*) FROM lock_table; SELECT id,v FROM xa_managed; XA RECOVER CONVERT XID; SELECT HEX(xid),branch_id,phase,completed FROM seata_rs_xa_branch_v1; SELECT @@server_uuid,@@autocommit,@@transaction_isolation;"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "native-commands",
+    "args": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "xa-linux-diagnosis-6641f9a1",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT command_type,argument FROM mysql.general_log WHERE command_type='Query' AND argument LIKE 'XA %' ORDER BY event_time,thread_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect",
+    "args": [
+      "docker",
+      "inspect",
+      "xa-linux-diagnosis-6641f9a1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "stop",
+    "args": [
+      "docker",
+      "stop",
+      "--time",
+      "20",
+      "f3b17732a9f293892b98b49182ed54e68625fc38b012c6268cc623090bd08fc2"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "remove",
+    "args": [
+      "docker",
+      "rm",
+      "f3b17732a9f293892b98b49182ed54e68625fc38b012c6268cc623090bd08fc2"
+    ],
+    "exit_code": 0
+  }
+]

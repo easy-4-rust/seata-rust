@@ -1,0 +1,24 @@
+--- a/server/src/main/java/org/apache/seata/server/session/SessionHolder.java
++++ b/server/src/main/java/org/apache/seata/server/session/SessionHolder.java
+@@ -427,10 +427,12 @@
+      */
+     public static boolean distributedLockAndExecute(String key, NoArgsFunc func) {
+         boolean lock = false;
++        boolean executed = false;
+         try {
+             lock = acquireDistributedLock(key);
+             if (lock) {
+                 func.call();
++                executed = true;
+             }
+         } catch (Exception e) {
+             LOGGER.error("Exception running function with key = {}", key, e);
+@@ -443,7 +445,7 @@
+                 }
+             }
+         }
+-        return lock;
++        return executed;
+     }
+ 
+     public static void destroy() {

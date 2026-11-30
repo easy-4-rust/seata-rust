@@ -1,0 +1,60 @@
+17:00:24.754 [main] INFO org.apache.seata.common.loader.EnhancedServiceLoader$InnerEnhancedServiceLoader -- Ignore load compatible class io.seata.config.ExtConfigurationProvider, because is not assignable from origin type org.apache.seata.config.ExtConfigurationProvider
+17:00:24.817 [main] INFO org.apache.seata.config.ConfigurationFactory -- load Configuration from :FileConfiguration$$EnhancerByCGLIB$$9e6bf6fd
+17:00:24.825 [main] ERROR org.apache.seata.spring.boot.autoconfigure.provider.SpringBootConfigurationProvider -- Get config 'seata.server.distributedLockExpireTime' default value from the property object failed:
+org.apache.seata.common.exception.ShouldNeverHappenException: PropertyClass for prefix: [seata.server] should not be null.
+	at org.apache.seata.spring.boot.autoconfigure.provider.SpringBootConfigurationProvider.getDefaultValueFromPropertyObject(SpringBootConfigurationProvider.java:123)
+	at org.apache.seata.spring.boot.autoconfigure.provider.SpringBootConfigurationProvider.lambda$provide$0(SpringBootConfigurationProvider.java:95)
+	at org.apache.seata.config.FileConfiguration$$EnhancerByCGLIB$$9e6bf6fd.getConfig(<generated>)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at org.apache.seata.config.ConfigurationCache.lambda$proxy$0(ConfigurationCache.java:92)
+	at jdk.proxy2/jdk.proxy2.$Proxy2.getConfig(Unknown Source)
+	at org.apache.seata.config.FileConfiguration.addConfigListener(FileConfiguration.java:258)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at org.apache.seata.spring.boot.autoconfigure.provider.SpringBootConfigurationProvider.lambda$provide$0(SpringBootConfigurationProvider.java:112)
+	at org.apache.seata.config.FileConfiguration$$EnhancerByCGLIB$$9e6bf6fd.addConfigListener(<generated>)
+	at org.apache.seata.config.ConfigurationCache.lambda$proxy$0(ConfigurationCache.java:90)
+	at jdk.proxy2/jdk.proxy2.$Proxy2.getLong(Unknown Source)
+	at org.apache.seata.server.session.SessionHolder.<clinit>(SessionHolder.java:76)
+	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized0(Native Method)
+	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized(Unsafe.java:1155)
+	at java.base/jdk.internal.reflect.UnsafeFieldAccessorFactory.newFieldAccessor(UnsafeFieldAccessorFactory.java:42)
+	at java.base/jdk.internal.reflect.ReflectionFactory.newFieldAccessor(ReflectionFactory.java:185)
+	at java.base/java.lang.reflect.Field.acquireFieldAccessor(Field.java:1132)
+	at java.base/java.lang.reflect.Field.getFieldAccessor(Field.java:1113)
+	at java.base/java.lang.reflect.Field.get(Field.java:425)
+	at io.seatarust.compat.tc.TcRetryGuardActor.main(TcRetryGuardActor.java:51)
+17:00:24.834 [main] ERROR org.apache.seata.server.session.SessionHolder -- Exception running function with key = acquire-failure
+java.lang.IllegalStateException: owned acquire failure
+	at io.seatarust.compat.tc.TcRetryGuardActor$1.acquireLock(TcRetryGuardActor.java:39)
+	at org.apache.seata.server.session.SessionHolder.acquireDistributedLock(SessionHolder.java:407)
+	at org.apache.seata.server.session.SessionHolder.distributedLockAndExecute(SessionHolder.java:432)
+	at io.seatarust.compat.tc.TcRetryGuardActor.main(TcRetryGuardActor.java:61)
+17:00:24.834 [main] WARN org.apache.seata.server.session.SessionHolder -- release distribute lock failure, message = owned release failure
+java.lang.IllegalStateException: owned release failure
+	at io.seatarust.compat.tc.TcRetryGuardActor$1.releaseLock(TcRetryGuardActor.java:45)
+	at org.apache.seata.server.session.SessionHolder.releaseDistributedLock(SessionHolder.java:417)
+	at org.apache.seata.server.session.SessionHolder.distributedLockAndExecute(SessionHolder.java:442)
+	at io.seatarust.compat.tc.TcRetryGuardActor.main(TcRetryGuardActor.java:65)
+17:00:24.834 [main] ERROR org.apache.seata.server.session.SessionHolder -- Exception running function with key = callback-failure
+java.lang.IllegalStateException: owned database interruption
+	at io.seatarust.compat.tc.TcRetryGuardActor.lambda$main$0(TcRetryGuardActor.java:69)
+	at org.apache.seata.server.session.SessionHolder.distributedLockAndExecute(SessionHolder.java:434)
+	at io.seatarust.compat.tc.TcRetryGuardActor.main(TcRetryGuardActor.java:68)
+17:00:24.836 [pool-1-thread-1] ERROR org.apache.seata.server.session.SessionHolder -- Exception running function with key = scheduled
+java.lang.IllegalStateException: first scan interrupted
+	at io.seatarust.compat.tc.TcRetryGuardActor.lambda$main$1(TcRetryGuardActor.java:79)
+	at org.apache.seata.server.session.SessionHolder.distributedLockAndExecute(SessionHolder.java:434)
+	at io.seatarust.compat.tc.TcRetryGuardActor.lambda$main$2(TcRetryGuardActor.java:78)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:304)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:842)
+TC_RETRY_GUARD_ACTOR_VERIFIED cases=6

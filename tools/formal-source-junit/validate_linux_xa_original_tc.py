@@ -29,8 +29,9 @@ def verify(out):
     for name,digest in catalog.items():need(sha(out/name)==digest,'Catalog bytes differ')
     result = load(out/'result.json')
     modes=result.get('modes',['normal'])
-    need(modes in [['normal'],['normal','duplicate','reconnect']],'GNU XA fault modes differ')
+    need(modes in [['normal'],['normal','duplicate','reconnect'],['normal','restart','crash']],'GNU XA fault modes differ')
     need(result['status']=='passed' and result['versions']==['1.99','1.85'] and result['directions']==['commit','rollback'] and result['globals']==4*len(modes) and result['whole_plan_complete'] is False,'GNU XA scope differs')
+    need((modes==['normal','restart','crash'])==bool(result.get('database_faults')),'Database fault selection differs')
     inputs = load(out/'source-inputs.json')
     need(('tools/formal-source-junit/validate_linux_xa_end_trace.py' in inputs)==bool(result.get('typed_end_trace')), 'Typed End trace selection differs')
     with zipfile.ZipFile(out/'source.zip') as archive:
@@ -65,6 +66,8 @@ def verify(out):
             state=load(case/'client-started.json');ended=load(case/'client-ended.json')
             need(state['State']['Running'] and state['State']['Pid']>0 and ended['State']['ExitCode']==0 and not ended['State']['Running'],'Actual GNU process did not complete')
             need(state['Config']['User']=='65532:65532' and state['HostConfig']['ReadonlyRootfs'] and state['HostConfig']['CapDrop']==['ALL'] and 'no-new-privileges' in state['HostConfig']['SecurityOpt'],'GNU process isolation differs')
+            network_owner=load(out/('network-anchor.json' if result.get('database_faults') else 'mysql-started.json'))
+            need(state['HostConfig']['NetworkMode']=='container:'+network_owner['Id'],'GNU client network namespace differs')
             mounts={m['Destination']:m for m in state['Mounts']}
             need(not mounts['/artifacts']['RW'] and mounts['/seata-owned-runtime/xa']['RW'],'GNU artifact/runtime mounts differ')
             expected_source=str(Path(result['work'])/label).replace('\\','/').lower()
@@ -88,7 +91,7 @@ def verify(out):
             final_auxiliary += [auxiliary_row('016',0 if commit else 2,0),auxiliary_row('017',0,0)]
             if commit:final_auxiliary.append(auxiliary_row('018',0,0))
             need(fact('held-auxiliary')==held_auxiliary and fact('auxiliary')==b'\n'.join(final_auxiliary),'XA protocol tables or physical binding differ')
-            if mode=='normal':frames=[wire.decode(row) for row in load(case/'proxy-events.json') if row.get('event')=='wire']
+            if mode in ['normal','restart','crash']:frames=[wire.decode(row) for row in load(case/'proxy-events.json') if row.get('event')=='wire']
             else:
                 from validate_linux_xa_callback_faults import parse
                 frames,summaries,events=parse(case,wire,mode)
@@ -100,7 +103,7 @@ def verify(out):
             registration=only(11);response=only(12)
             need(registration['xid']==xid and registration['branch_type']==3 and registration['resource']==resource and registration['lock_key']=='' and registration['application_data']=='','Original registration fields differ')
             need(response['branch_id']==branch and response['result']==1 and response['error']==0 and response['id']==registration['id'] and response['connection']==registration['connection'],'Original registration receipt differs')
-            if mode=='normal':
+            if mode in ['normal','restart','crash']:
                 callbacks=[r for r in frames if r['code']==(3 if commit else 5)]
                 replies=[r for r in frames if r['code']==(4 if commit else 6)]
                 key=lambda r:(r['connection'],r['id'])
@@ -115,6 +118,9 @@ def verify(out):
             else:
                 from validate_linux_xa_callback_faults import callbacks
                 callbacks(out,case,frames,summaries,events,mode,commit,xid,branch,resource)
+            if mode in ['restart','crash']:
+                from validate_linux_xa_database_fault import verify_database
+                verify_database(out,case,mode,checkpoint,frames,commit)
             end=only(7 if commit else 9)
             need(end['xid']==xid,'Original global end differs')
             need(len([r for r in frames if r['code']==1])==1,'Original global Begin repeated')
@@ -133,7 +139,7 @@ def verify(out):
                 initial=proof['global_status'] if mode=='normal' else proof['initial_global_status']
                 need(initial==(trace['status'] if trace['kind']=='observed' else None),'Typed observation and original initial status disagree')
             native=[]
-            for line in fact('native-commands').decode().splitlines():
+            for line in ((fact('native-before-restart')+b'\n') if mode in ['restart','crash'] else b'').decode().splitlines()+fact('native-commands').decode().splitlines():
                 _,argument=line.split('\t',1)
                 if not argument.startswith('XA RECOVER'):native.append(argument)
             suffix="X'"+xid.encode().hex().upper()+"',X'"+qualifier.hex().upper()+"',9752"
@@ -150,8 +156,8 @@ def verify(out):
             need(states==[1,3],'Original journal Pending/Completed differs')
             cases.append(label)
     cleanup=load(out/'cleanup.json')
-    need(len(cleanup)==2+result['globals'] and all(r['verified_owner']==result['owner'] for r in cleanup),'Owned container cleanup differs')
-    print(json.dumps(dict(status='verified',globals=len(cases),scope='GNU/Linux original TC XA selected normal/fault modes; production remains open')))
+    need(len(cleanup)==2+int(bool(result.get('database_faults')))+result['globals'] and all(r['verified_owner']==result['owner'] for r in cleanup),'Owned container cleanup differs')
+    print(json.dumps(dict(status='verified',globals=len(cases),scope=('GNU/Linux XA explicit test TC retry overlay' if result.get('tc_retry_guard') else 'GNU/Linux original TC XA selected normal/fault modes')+'; production remains open')))
 
 
 if __name__=='__main__':

@@ -1,0 +1,66 @@
+test_foreign_owner_cannot_be_stopped (strict_guard_controls.DatabaseFaultGuardTests.test_foreign_owner_cannot_be_stopped) ... ERROR
+test_replacement_container_cannot_be_stopped (strict_guard_controls.DatabaseFaultGuardTests.test_replacement_container_cannot_be_stopped) ... ERROR
+test_wrong_data_directory_cannot_be_stopped (strict_guard_controls.DatabaseFaultGuardTests.test_wrong_data_directory_cannot_be_stopped) ... ERROR
+test_wrong_network_namespace_cannot_be_stopped (strict_guard_controls.DatabaseFaultGuardTests.test_wrong_network_namespace_cannot_be_stopped) ... ERROR
+
+======================================================================
+ERROR: test_foreign_owner_cannot_be_stopped (strict_guard_controls.DatabaseFaultGuardTests.test_foreign_owner_cannot_be_stopped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:/Temp/test_xa_database_fault_guard_strict.py", line 27, in test_foreign_owner_cannot_be_stopped
+    self.reject(lambda rows:rows['mysql']['Config']['Labels'].update({'seata.xa-linux.owner':'foreign'}))
+  File "D:/Temp/test_xa_database_fault_guard_strict.py", line 23, in reject
+    restart_database(evidence,case,'case','crash','mysql','tc','client','anchor','own','mysql-image',
+  File "<stdin>", line 3, in unsafe
+  File "D:/Temp/test_xa_database_fault_guard_strict.py", line 21, in forbidden
+    def forbidden(*args,**kwargs):raise RuntimeError('Guard allowed external command or checkpoint mutation')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Guard allowed external command or checkpoint mutation
+
+======================================================================
+ERROR: test_replacement_container_cannot_be_stopped (strict_guard_controls.DatabaseFaultGuardTests.test_replacement_container_cannot_be_stopped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:/Temp/test_xa_database_fault_guard_strict.py", line 30, in test_replacement_container_cannot_be_stopped
+    self.reject(lambda rows:rows['mysql'].update(Id='replacement'))
+  File "D:/Temp/test_xa_database_fault_guard_strict.py", line 23, in reject
+    restart_database(evidence,case,'case','crash','mysql','tc','client','anchor','own','mysql-image',
+  File "<stdin>", line 3, in unsafe
+  File "D:/Temp/test_xa_database_fault_guard_strict.py", line 21, in forbidden
+    def forbidden(*args,**kwargs):raise RuntimeError('Guard allowed external command or checkpoint mutation')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Guard allowed external command or checkpoint mutation
+
+======================================================================
+ERROR: test_wrong_data_directory_cannot_be_stopped (strict_guard_controls.DatabaseFaultGuardTests.test_wrong_data_directory_cannot_be_stopped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:/Temp/test_xa_database_fault_guard_strict.py", line 33, in test_wrong_data_directory_cannot_be_stopped
+    self.reject(lambda rows:rows['mysql']['Mounts'][0].update(Source='E:/unrelated-data'))
+  File "D:/Temp/test_xa_database_fault_guard_strict.py", line 23, in reject
+    restart_database(evidence,case,'case','crash','mysql','tc','client','anchor','own','mysql-image',
+  File "<stdin>", line 3, in unsafe
+  File "D:/Temp/test_xa_database_fault_guard_strict.py", line 21, in forbidden
+    def forbidden(*args,**kwargs):raise RuntimeError('Guard allowed external command or checkpoint mutation')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Guard allowed external command or checkpoint mutation
+
+======================================================================
+ERROR: test_wrong_network_namespace_cannot_be_stopped (strict_guard_controls.DatabaseFaultGuardTests.test_wrong_network_namespace_cannot_be_stopped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:/Temp/test_xa_database_fault_guard_strict.py", line 36, in test_wrong_network_namespace_cannot_be_stopped
+    self.reject(lambda rows:rows['mysql']['HostConfig'].update(NetworkMode='container:foreign'))
+  File "D:/Temp/test_xa_database_fault_guard_strict.py", line 23, in reject
+    restart_database(evidence,case,'case','crash','mysql','tc','client','anchor','own','mysql-image',
+  File "<stdin>", line 3, in unsafe
+  File "D:/Temp/test_xa_database_fault_guard_strict.py", line 21, in forbidden
+All four unsafe-dispatch controls failed as required; no actual external command executed
+    def forbidden(*args,**kwargs):raise RuntimeError('Guard allowed external command or checkpoint mutation')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Guard allowed external command or checkpoint mutation
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+FAILED (errors=4)

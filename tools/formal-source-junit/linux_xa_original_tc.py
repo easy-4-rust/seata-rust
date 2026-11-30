@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import time
 import uuid
 import zipfile
@@ -35,19 +36,24 @@ def main():
     parser.add_argument('--build-185', type=Path)
     parser.add_argument('--red', action='store_true')
     parser.add_argument('--callback-faults', action='store_true')
+    parser.add_argument('--database-faults', action='store_true')
+    parser.add_argument('--tc-retry-guard',type=Path)
     parser.add_argument('--typed-end-trace', action='store_true')
     parser.add_argument('--tm-request-timeout-ms',type=int,choices=[5000,15000,30000],default=15000)
     parser.add_argument('--work-root', type=Path, default=Path('E:/codex-builds'))
     args = parser.parse_args()
     assert args.red or args.build_185, 'Both compiler versions required'
-    assert not(args.red and args.callback_faults)
-    assert not args.typed_end_trace or args.callback_faults
+    assert not(args.red and (args.callback_faults or args.database_faults))
+    assert not(args.callback_faults and args.database_faults)
+    assert not args.database_faults or args.typed_end_trace
+    assert not args.tc_retry_guard or args.database_faults
+    assert not args.typed_end_trace or args.callback_faults or args.database_faults
     assert args.tm_request_timeout_ms==15000 or args.typed_end_trace
-    modes=['normal','duplicate','reconnect'] if args.callback_faults else ['normal']
+    modes=['normal','restart','crash'] if args.database_faults else (['normal','duplicate','reconnect'] if args.callback_faults else ['normal'])
     token = time.strftime('%Y%m%d_%H%M%S_')+uuid.uuid4().hex[:8]
     assert args.work_root.resolve() in [Path('D:/codex-builds').resolve(),Path('E:/codex-builds').resolve()]
     work = args.work_root/('linux-xa-'+token)
-    out = ROOT/'docs/phase-4/evidence'/('xa-linux-typed-end' if args.typed_end_trace else ('xa-linux-callback-faults' if args.callback_faults else 'xa-linux'))/token
+    out = ROOT/'docs/phase-4/evidence'/('xa-linux-database-retry-guard' if args.tc_retry_guard else ('xa-linux-database-faults' if args.database_faults else ('xa-linux-typed-end' if args.typed_end_trace else ('xa-linux-callback-faults' if args.callback_faults else 'xa-linux'))))/token
     for folder in [out, work/'runtime/tmp', work/'data', work/'artifacts']:
         folder.mkdir(parents=True)
     env = os.environ | dict(TEMP=str(work/'runtime/tmp'), TMP=str(work/'runtime/tmp'),
@@ -102,11 +108,22 @@ def main():
     jar = prior.reg.ORACLE/'server/target/seata-server.jar'
     assert sha(jar)==prior.reg.JAR_SHA
     assert command('java-pin',['git','-C',prior.reg.ORACLE,'rev-parse','HEAD']).stdout.decode().strip()==prior.reg.PIN
+    guard_mounts=[]
+    if args.tc_retry_guard:
+        from tc_retry_guard_overlay import sha as guard_sha, PATCH, ACTOR
+        binding=json.loads(args.tc_retry_guard.read_bytes())
+        assert binding['status']=='EXPERIMENTAL_OVERLAY_REGRESSION_VERIFIED' and binding['pin']==prior.reg.PIN
+        assert binding['original_jar_sha256']==prior.reg.JAR_SHA and binding['patch_sha256']==guard_sha(PATCH) and binding['actor_sha256']==guard_sha(ACTOR)
+        assert binding['test_overlay_only'] is True and binding['unmodified_TC_gate_passed'] is False
+        assert Path(binding['jar']).resolve().drive.upper() in ['D:','E:'] and sha(Path(binding['jar']))==binding['jar_sha256']
+        target=work/'artifacts/tc-retry-guard.jar';shutil.copyfile(binding['jar'],target)
+        binding['mounted_jar']=str(target);save(out/'tc-retry-guard-binding.json',binding)
+        guard_mounts=['--mount',f'type=bind,source={target},target=/tc-retry-guard.jar,readonly']
     driver = prior.BASE/'dependencies.json'
     dependencies = json.loads(driver.read_bytes())
     driver_row, = [r for r in dependencies if Path(r['path']).name=='mysql-connector-java-8.0.27.jar']
     driver = Path(driver_row['path']);assert sha(driver)==driver_row['sha256']
-    if args.callback_faults:
+    if args.callback_faults or args.database_faults:
         original=command('original-terminal-source',['git','-C',prior.reg.ORACLE,'show',prior.reg.PIN+':server/src/main/java/org/apache/seata/server/coordinator/DefaultCore.java']).stdout
         (out/'original-DefaultCore.java').write_bytes(original)
     save(out/'java-dependencies.json',[dict(path=str(jar),sha256=sha(jar)),dict(path=str(driver),sha256=sha(driver))])
@@ -118,6 +135,10 @@ def main():
         source_paths += ['tools/formal-source-junit/linux_xa_fault_relay.py','tools/formal-source-junit/validate_linux_xa_callback_faults.py','tools/formal-rm-java/rm_proxy.py','docs/phase-4/linux-xa-callback-faults-contract.md']
     if args.typed_end_trace:
         source_paths += ['tools/formal-source-junit/validate_linux_xa_end_trace.py','tools/formal-source-junit/validate_linux_xa_typed_matrix.py','tools/formal-source-junit/linux_xa_typed_end_controls.py','tools/formal-source-junit/test_xa_typed_end_causality.py','docs/phase-4/linux-xa-typed-end-contract.md']
+    if args.database_faults:
+        source_paths += ['tools/formal-source-junit/linux_xa_database_fault.py','tools/formal-source-junit/linux_xa_database_fault_controls.py','tools/formal-source-junit/test_xa_database_fault_guard.py','tools/formal-source-junit/validate_linux_xa_database_fault.py','tools/formal-source-junit/validate_linux_xa_environment.py','docs/phase-4/linux-xa-database-faults-contract.md']
+    if args.tc_retry_guard:
+        source_paths += ['tools/formal-source-junit/tc_retry_guard_overlay.py','tools/formal-source-junit/linux_xa_tc_retry_guard_controls.py','tools/formal-source-junit/validate_tc_retry_guard_failure.py','compatibility/seata-java/tc-retry-guard/session_holder_retry.patch','compatibility/seata-java/tc-retry-guard/src/test/java/io/seatarust/compat/tc/TcRetryGuardActor.java']
     inputs = {name:sha(ROOT/name) for name in sorted(set(source_paths))}
     save(out/'source-inputs.json',inputs)
     with zipfile.ZipFile(out/'source.zip','w',compression=zipfile.ZIP_DEFLATED) as archive:
@@ -125,9 +146,15 @@ def main():
     db = 'xa-linux-db-'+token.lower()
     tc = 'xa-linux-tc-'+token.lower()
     tc_port = prior.port()
+    anchor='xa-linux-network-'+token.lower()
+    namespace=db
     try:
+        if args.database_faults:
+            create(anchor,UBUNTU,['-p',f'127.0.0.1:{tc_port}:8091','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--user','65532:65532','--entrypoint','sleep'],['infinity'])
+            namespace=anchor
+            save(out/'network-anchor.json',inspect(anchor))
         create(db,MYSQL,['--mount',f'type=bind,source={work/"data"},target=/var/lib/mysql',
-            '-p',f'127.0.0.1:{tc_port}:8091','-e','MYSQL_ROOT_PASSWORD='+prior.PASSWORD,
+            *(['--network','container:'+anchor] if args.database_faults else ['-p',f'127.0.0.1:{tc_port}:8091']),'-e','MYSQL_ROOT_PASSWORD='+prior.PASSWORD,
             '-e','MYSQL_ROOT_HOST=%','-e','MYSQL_DATABASE=admission'],[])
         sql_base = ['docker','exec','-e','MYSQL_PWD='+prior.PASSWORD,db,'mysql',
             '--default-character-set=utf8mb4','-h127.0.0.1','-uroot','-r','-N','-B','admission','-e']
@@ -149,11 +176,11 @@ def main():
         config = re.sub(r'jdbc:mysql://127\.0\.0\.1:\d+/admission','jdbc:mysql://127.0.0.1:3306/admission',config)
         (work/'runtime/application.yml').write_text(config,encoding='utf-8')
         (out/'application.yml').write_text(config,encoding='utf-8')
-        create(tc,JRE,['--network','container:'+db,'--mount',f'type=bind,source={work/"runtime"},target=/runtime',
+        create(tc,JRE,['--network','container:'+namespace,'--mount',f'type=bind,source={work/"runtime"},target=/runtime',
             '--mount',f'type=bind,source={jar},target=/seata-server.jar,readonly',
-            '--mount',f'type=bind,source={driver},target=/mysql-driver.jar,readonly','--entrypoint','java'],
-            ['-XX:ActiveProcessorCount=2','-Xmx512m','-Duser.timezone=UTC','-Djava.io.tmpdir=/runtime/tmp',
-             '-Duser.home=/runtime','-Dspring.config.location=file:/runtime/application.yml','-Dloader.path=/mysql-driver.jar',
+            '--mount',f'type=bind,source={driver},target=/mysql-driver.jar,readonly',*guard_mounts,'--entrypoint','java'],
+            [*(['-Xlog:class+load=info:file=/runtime/retry-class-load.log'] if args.tc_retry_guard else []),'-XX:ActiveProcessorCount=2','-Xmx512m','-Duser.timezone=UTC','-Djava.io.tmpdir=/runtime/tmp',
+             '-Duser.home=/runtime','-Dspring.config.location=file:/runtime/application.yml','-Dloader.path='+('/tc-retry-guard.jar,' if args.tc_retry_guard else '')+'/mysql-driver.jar',
              '-cp','/seata-server.jar','org.springframework.boot.loader.launch.PropertiesLauncher','-h','127.0.0.1'])
         wait(lambda:b'service listen port: 8091' in command('tc-startup-'+str(len(commands)),['docker','logs',tc]).stdout,tc)
         save(out/'tc-started.json',inspect(tc))
@@ -164,7 +191,7 @@ def main():
                 case = work/label;case.mkdir()
                 evidence = out/label;evidence.mkdir()
                 relay_port = prior.port();tm_port=relay_port
-                if mode=='normal':relay = RecoveryWireProxy(evidence,relay_port,tc_port)
+                if mode in ['normal','restart','crash']:relay = RecoveryWireProxy(evidence,relay_port,tc_port)
                 else:
                     from linux_xa_fault_relay import XaFaultRelay
                     tm_port=prior.port();assert tm_port!=relay_port
@@ -173,20 +200,22 @@ def main():
                 sql(label+'-general-log-start',"SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON")
                 name = 'xa-linux-client-'+label.replace('.','-')+'-'+token.lower()
                 test = 'original_java_tc_'+('commits' if direction=='commit' else 'rolls_back')+'_managed_xa_original_branch'
-                create(name,UBUNTU,['--network','container:'+db,'--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
+                create(name,UBUNTU,['--network','container:'+namespace,'--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
                     '--user','65532:65532','--mount',f'type=bind,source={work/"artifacts"},target=/artifacts,readonly',
                     '--mount',f'type=bind,source={case},target=/seata-owned-runtime/xa',
-                    '-e','SEATA_XA_OUT=/seata-owned-runtime/xa','-e','SEATA_XA_PREPARED_HANDSHAKE=1',
+                    '-e','SEATA_XA_OUT=/seata-owned-runtime/xa',
+                    *([] if mode in ['restart','crash'] else ['-e','SEATA_XA_PREPARED_HANDSHAKE=1']),
                     '-e','SEATA_MYSQL_PORT=3306','-e','SEATA_MYSQL_DATABASE=admission','-e','SEATA_MYSQL_PASSWORD='+prior.PASSWORD,
                     '-e',f'SEATA_RM_ENDPOINT={host_ip}:{relay_port}','-e',f'SEATA_TM_ENDPOINT={host_ip}:{tm_port}',
                     *(['-e','SEATA_XA_JAVA_FAULT='+mode] if mode!='normal' else []),
-                    *(['-e','SEATA_XA_NATIVE_IDLE=1'] if args.callback_faults else []),
+                    *(['-e','SEATA_XA_NATIVE_IDLE=1'] if args.callback_faults or args.database_faults else []),
                     *(['-e','SEATA_XA_TM_REQUEST_TIMEOUT_MS='+str(args.tm_request_timeout_ms)] if args.typed_end_trace else [])],
                     ['/artifacts/client-'+version,test,'--ignored','--exact','--nocapture'])
                 save(evidence/'client-started.json',inspect(name))
                 if not args.red:
-                    wait(lambda:(case/'proof/platform-prepared.ready').is_file(),name)
-                    if mode!='normal':
+                    checkpoint_name='database-checkpoint-ready' if mode in ['restart','crash'] else 'platform-prepared.ready'
+                    wait(lambda:(case/'proof'/checkpoint_name).is_file(),name)
+                    if mode in ['duplicate','reconnect']:
                         def heartbeats_observed():
                             for role in ['RM','TM']:
                                 path=evidence/(role+'-frames.jsonl')
@@ -196,7 +225,8 @@ def main():
                                 if not all(any(row.get('event')=='frame' and row.get('kind') is None and row.get('request_type')==kind for row in events) for kind in [3,4]):return False
                             return True
                         wait(heartbeats_observed,name,10)
-                    checkpoint = json.loads((case/'proof/platform-prepared.json').read_bytes())
+                    checkpoint = json.loads((case/'proof'/('before-database-restart.json' if mode in ['restart','crash'] else 'platform-prepared.json')).read_bytes())
+                    if mode in ['restart','crash']:checkpoint.update(branch_type=3,phase='Commit' if direction=='commit' else 'Rollback')
                     save(evidence/'checkpoint.json',checkpoint)
                     sql(label+'-prepared', 'XA RECOVER CONVERT XID')
                     sql(label+'-held-business','SELECT id,v FROM xa_managed ORDER BY id')
@@ -204,7 +234,11 @@ def main():
                     sql(label+'-held-locks','SELECT COUNT(*) FROM lock_table')
                     sql(label+'-held-control','SELECT HEX(xid),branch_id,phase,completed FROM seata_rs_xa_branch_v1')
                     sql(label+'-held-auxiliary',auxiliary)
-                    (case/'proof/platform-prepared.resume').write_bytes(b'resume-original-branch\n')
+                    if mode in ['restart','crash']:
+                        sql(label+'-held-global','SELECT xid,status FROM global_table ORDER BY xid')
+                        from linux_xa_database_fault import restart_database
+                        restart_database(evidence,case,label,mode,db,tc,name,anchor,token,MYSQL,command,inspect,sql,ready,wait,relay,auxiliary,save)
+                    else:(case/'proof/platform-prepared.resume').write_bytes(b'resume-original-branch\n')
                 wait(lambda:not inspect(name)['State']['Running'],db,90)
                 ended = inspect(name);save(evidence/'client-ended.json',ended)
                 logs = command(label+'-client-logs',['docker','logs',name])
@@ -233,8 +267,9 @@ def main():
         for name,digest in inputs.items():assert sha(ROOT/name)==digest,('source drift',name)
         save(out/'result.json',dict(status='expected_old_path_rejection' if args.red else 'passed',
             versions=list(artifacts),directions=['commit'] if args.red else ['commit','rollback'],
-            globals=0 if args.red else len(artifacts)*2*len(modes),work=str(work),owner=token,modes=modes,typed_end_trace=args.typed_end_trace,tm_request_timeout_ms=args.tm_request_timeout_ms,whole_plan_complete=False))
+            globals=0 if args.red else len(artifacts)*2*len(modes),work=str(work),owner=token,modes=modes,database_faults=args.database_faults,tc_retry_guard=bool(args.tc_retry_guard),unmodified_TC_gate_passed=False,typed_end_trace=args.typed_end_trace,tm_request_timeout_ms=args.tm_request_timeout_ms,whole_plan_complete=False))
     finally:
+        failure=sys.exc_info()[1]
         relay_error=None
         if relay:
             try:relay.close()
@@ -248,6 +283,13 @@ def main():
             command('remove-'+name,['docker','rm',name])
             cleanup.append(dict(name=name,image=image,verified_owner=token))
         save(out/'cleanup.json',cleanup)
+        if args.tc_retry_guard and (work/'runtime/retry-class-load.log').exists():shutil.copyfile(work/'runtime/retry-class-load.log',out/'tc-retry-class-load.log')
+        if failure is not None:
+            save(out/'run-failure.json',dict(error_type=type(failure).__name__,message=str(failure),whole_plan_complete=False))
+            for owned_case in work.iterdir():
+                target=out/owned_case.name/'observations'
+                if owned_case.is_dir() and (owned_case/'proof').is_dir() and target.parent.is_dir() and not target.exists():shutil.copytree(owned_case,target)
+            save(out/'catalog.json',{p.relative_to(out).as_posix():sha(p) for p in sorted(out.rglob('*')) if p.is_file() and p.name!='catalog.json'})
         if relay_error:
             save(out/'proxy-cleanup-failure.json',dict(error=relay_error))
             raise RuntimeError('Owned fault proxy did not complete; owned containers cleaned')
