@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[单层派生 COUNT 逗号分页](phase-2/evidence/rbatis-derived-pagination/README.md)已补齐：保留派生结果集的内层窗口，正确重排原 offset/count 占位符，字符串中的括号/关键词不参与词法匹配。双 Rust 原 TC 十二笔事务中的四十八次模板调用、Windows/隔离基线/GNU 各十次数据库测试通过，十八项编译源码反例和八项证据反例拒绝。完整默认工作区各 937 passed / 281 ignored、双平台严格检查与搬迁 SDK 四配置通过；SDK 数据库事务数为零。新 TC 夹具工作目录使用 E 盘，原 D 盘现场保留。未改普通 COUNT 边界、依赖、默认 COMMIT 或 Undo/SHA 格式；完整模板/插件、GNU 原 TC、WP05–07 及后续全计划继续。
+
 [rbatis HTML 与手写分页模板](phase-2/evidence/rbatis-html-pagination/README.md)：原 HTML Page 自动分页、HTML/Python 手写 COUNT(1)/LIMIT offset,count 已通过密封 AST 等价计划接入；保留普通 SELECT/COUNT 的旧边界，参数换序、统计前预算与字面量谓词通过验证。两版真实原 TC 十二笔事务中执行三十六次未提交事务模板读取，原 Undo/SHA/锁/回调通过；Windows 原工作区、隔离副本与 GNU 数据库测试各八次通过，十六项编译源码反例和八项证据反例拒绝。完整默认工作区各 935 passed / 280 ignored、双平台严格检查及搬迁 SDK 四配置通过；SDK 不计数据库事务。未新增依赖或放开默认 COMMIT，完整模板/插件、GNU 原 TC 联试、WP05–07 与后续全计划继续开放。
 
 [rbatis 分页并发与 GNU 验收](phase-2/evidence/rbatis-native-pagination/SEQUENCE.md)：两版 Windows 在独立 MySQL 观察者确认真实元数据锁等待后重叠调用，第二次立即拒绝，解锁后首次完成也不能恢复已拒绝序列，原事务仍可读/回滚。原工作区、隔离副本和 GNU 的数据库测试各六项通过，八个编译故障程序及八项重算摘要证据反例拒绝；受影响 crate 各 8 passed / 5 ignored，双平台严格检查通过。生产 Rust/依赖未改，前次十二笔原 TC 证据重核，本次没有新增 TC 事务。完整 HTML/自定义模板/插件、GNU 原 TC 全链路及完整 WP05–07/后续计划继续开放。

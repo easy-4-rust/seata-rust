@@ -1,5 +1,7 @@
 # 原生 HTML 与手写分页模板验收
 
+后续[单层派生 COUNT 逗号分页](../rbatis-derived-pagination/README.md)已补齐该受限形状并重新验证原 TC、双平台、参数顺序和 SDK。下文剩余范围中的单层派生项由此更新；进一步嵌套、更多 SQL 形状和完整生态仍开放。
+
 对应 [rbatis 契约](../../rbatis-mysql-contract.md)的 HTML/手写模板增量，产品源提交 `c6e03e2f9`。使用原 `#[rbatis::html_sql]` 的 `Page<T>` 自动分页、原 `htmlsql_select_page!` 和带 do_count 分支的 `pysql_select_page!`；没有创建另一业务池或自行实现宏。
 
 ## 已实现
