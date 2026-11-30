@@ -31,7 +31,10 @@ def verify(out):
             assert mounts["/journal"]["RW"] and not mounts["/runtime"]["RW"] and not mounts["/b"]["RW"]
             source = Path(mounts["/journal"]["Source"])
             assert source.name == "journal" and source.parent.name == direction
-            assert source.drive.upper() == "D:"
+            if (out/"sdk-deployment.json").is_file():
+                assert source==Path("E:/codex-builds")/("linux-rm-host-"+out.name)/"runtime"/direction/"journal"
+            else:
+                assert source.drive.upper() == "D:"
             settings = base.load(out / direction / (generation + "-host.json"))
             assert settings["journal"]["path"] == "/journal/branches.log"
             fields = dict(line.split(":", 1) for line in (out / (label + "-isolation-status.stdout")).read_text().splitlines() if ":" in line)

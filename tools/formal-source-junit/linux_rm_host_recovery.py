@@ -37,6 +37,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-json", type=Path, required=True)
     parser.add_argument("--build-log", type=Path, required=True)
+    parser.add_argument("--deployment-evidence", type=Path)
     parser.add_argument("--database-tls", action="store_true")
     parser.add_argument("--tc-mtls", action="store_true")
     parser.add_argument("--version", choices=["1.99", "1.85"], default="1.99")
@@ -50,6 +51,8 @@ def main():
     parser.add_argument("--startup-io-probe", action="store_true")
     parser.add_argument("--expect-startup-io-red", action="store_true")
     args = parser.parse_args()
+    if args.deployment_evidence:
+        assert args.least_privilege and not any([args.structured_logs,args.startup_control_tests,args.startup_io_probe]), "SDK runtime requires the isolated TLS/grants profile"
     assert not args.isolated_host or (args.tc_mtls and args.database_tls), "isolation requires both TLS profiles"
     assert not args.least_privilege or args.isolated_host, "separated grants require the isolated TLS profile"
     assert not args.structured_logs or args.least_privilege, "logging profile requires separated privileges"
@@ -76,8 +79,13 @@ def main():
     if args.startup_io_probe:
         group = "linux-host-startup-io"
     out = ROOT / "docs/phase-2/evidence" / group / token
-    work = Path("D:/codex-builds") / ("linux-rm-host-" + token)
+    if args.deployment_evidence:out=ROOT/"docs/phase-2/evidence/sdk-host-runtime"/token
+    work = Path("E:/codex-builds" if args.deployment_evidence else "D:/codex-builds") / ("linux-rm-host-" + token)
     out.mkdir(parents=True)
+    sdk_bundle=None
+    if args.deployment_evidence:
+        from sdk_host_bundle import SdkHostBundle
+        sdk_bundle=SdkHostBundle(args.deployment_evidence,args.version,out)
     for name in ["data", "runtime", "runtime/tmp", "runtime/logs"]:
         (work / name).mkdir(parents=True, exist_ok=True)
     print(out, flush=True)
@@ -148,6 +156,7 @@ def main():
         assert matches and len({r["executable"] for r in matches}) == 1
         row = matches[0]
         binary = Path(row["executable"])
+        if sdk_bundle and name=="seata-mysql-rm-host":binary=sdk_bundle.host_binary(row)
         raw = binary.read_bytes()
         assert raw[:6] == b"\x7fELF\x02\x01"
         markers = sorted(set(value.decode() for value in re.findall(rb"rustc version[^\x00\n]*", raw)))
@@ -174,6 +183,7 @@ def main():
         files += ["tools/formal-source-junit/linux_rm_host_privileges.py", "tools/formal-source-junit/rm_host_least_privilege.py",
                   "docs/phase-2/linux-rm-host-privileges-contract.md", "docs/phase-1/mysql-rm-host-privileges-contract.md",
                   *["deploy/mysql/" + name for name in ["at_rm_grants.sql.in", "at_writer_grants.sql.in", "at_metadata_grants.sql.in"]]]
+    if sdk_bundle:files += ["tools/formal-source-junit/sdk_host_bundle.py","tools/formal-source-junit/validate_host_deployment_sdk.py","tools/export_sdk.py","docs/phase-2/sdk-host-runtime-contract.md"]
     if args.structured_logs:
         files += ["docs/phase-1/mysql-rm-host-logging-contract.md"]
     if args.log_rotation:
@@ -221,7 +231,7 @@ def main():
                           "004_seata_rs_at_first_phase_witness.sql", "005_seata_rs_at_resource_binding.sql", "006_seata_rs_at_commit_attempt.sql",
                           "007_seata_rs_at_commit_report_started.sql", "011_seata_rs_at_tinyint_profile_binding.sql",
                           "013_seata_rs_at_undo_checksum.sql", "021_seata_rs_at_jdbc_profile_binding.sql"]:
-            ddl += (prior.MIGRATIONS / migration).read_bytes() + b"\n"
+            ddl += (sdk_bundle.read("crates/seata_db_mysql/migrations/"+migration) if sdk_bundle else (prior.MIGRATIONS / migration).read_bytes()) + b"\n"
         resource = "jdbc:mysql://127.0.0.1:3306/admission"
         ddl += f"INSERT INTO seata_rs_at_resource_binding(slot,resource_id,tinyint1_is_bit,jdbc_profile) VALUES(1,X'{resource.encode().hex()}',1,1);".encode()
         command("apply-schema", ["docker", "exec", "-i", "-e", "MYSQL_PWD=" + prior.PASSWORD, db, "mysql", "-uroot", "admission"], ddl)
@@ -236,7 +246,9 @@ def main():
             tls.refusals(db, sql, Path(artifacts["seata-mysql-rm-host"]["path"]), host_ip)
         if args.least_privilege:
             import linux_rm_host_privileges as privileges
-            privileges.configure(command, sql, sql_base, out, work, db)
+            if sdk_bundle:
+                for name in ["crates/seata_db_mysql/migrations/012_seata_rs_at_constraint_flags.sql",*["deploy/mysql/"+name for name in ["at_metadata_grants.sql.in","at_writer_grants.sql.in","at_rm_grants.sql.in"]]]:sdk_bundle.read(name)
+            privileges.configure(command, sql, sql_base, out, work, db, source_root=sdk_bundle.root if sdk_bundle else None)
         template = ROOT / "docs/phase-2/evidence/exact-temporal-rust-owner-java/20261128_133635_d5470cdb/application.yml"
         config = re.sub(r"service-port: \d+", "service-port: 8091", template.read_text())
         config = re.sub(r"path: .*?/logs", "path: /runtime/logs", config)
@@ -285,7 +297,7 @@ def main():
                 endpoint = f"{host_ip}:{proxy_port}"
             producer = "linux-rm-producer-" + direction + "-" + token.lower()
             common = ["--network", "container:" + db, "--mount", f"type=bind,source={work / 'runtime'},target=/runtime"]
-            client = json.loads((ROOT / "crates/seata_client/tests/data/client_config.json").read_bytes())
+            client = json.loads(sdk_bundle.read("crates/seata_client/examples/client_config.json") if sdk_bundle else (ROOT / "crates/seata_client/tests/data/client_config.json").read_bytes())
             client.update(roles="rm", startup_timeout_ms=10000)
             client["identity"].update(application_id="rm-host-rust", transaction_service_group="cross_lock")
             client["network"]["endpoint"] = endpoint
@@ -293,6 +305,8 @@ def main():
                 jdbc_profile=1, maximum_connections=4, acquire_timeout_ms=3000, operation_timeout_ms=20000, no_auto_value_on_zero=False,
                 tls=dict(mode="insecure_loopback")), journal=dict(path=f"/runtime/{direction}/branches.log", max_branches=128, max_file_bytes=8388608,
                 max_record_bytes=65536, max_leases=16), metrics=dict(address="127.0.0.1:0", token_env="SEATA_HOST_TOKEN"))
+            if sdk_bundle:
+                template=json.loads(sdk_bundle.read("examples/mysql_rm_host/host_config.example.json"));template.update(settings);settings=template
             if tls:
                 settings["database"].update(user="host_tls_one", tls=tls.settings())
             if args.isolated_host:
@@ -501,6 +515,7 @@ def main():
         command("java-oracle", [prior.reg.JAVA, "-Duser.timezone=UTC", "-Djava.io.tmpdir=D:/Temp", "-cp", str(classes) + os.pathsep + cp, "SqlMatrixUndoOracle", out])
         assert len(json.loads((out / "java-oracle.json").read_bytes())["cases"]) == 2
         assert frozen == {name: sha(ROOT / name) for name in frozen}
+        if sdk_bundle:sdk_bundle.finish()
         save(out / "result.json", dict(status="passed", versions=[args.version], directions=["commit", "rollback"], globals=2,
              database_tls=args.database_tls,
              isolated_host=args.isolated_host,

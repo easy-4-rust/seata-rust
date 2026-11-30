@@ -5,12 +5,15 @@ use rcgen::{
 };
 use std::path::Path;
 
-/// 自有 MySQL 宿主联试证书；私钥只导出到明确的 D 盘运行目录。
+/// 自有 MySQL 宿主联试证书；私钥只导出到明确的 D/E 盘运行目录。
 pub struct MySqlHostPki;
 impl MySqlHostPki {
     /// 参数为自有运行目录；返回真实 IP 身份、错误 SAN 及无关根的客户端材料。
     pub fn export(folder: &Path) {
-        assert!(folder.is_absolute() && folder.starts_with("D:/codex-builds"));
+        assert!(
+            folder.is_absolute()
+                && (folder.starts_with("D:/codex-builds") || folder.starts_with("E:/codex-builds"))
+        );
         std::fs::create_dir_all(folder).unwrap();
         for prefix in ["", "other-"] {
             let mut params = CertificateParams::default();

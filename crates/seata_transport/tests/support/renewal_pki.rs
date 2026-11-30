@@ -5,11 +5,14 @@ use rcgen::{
 };
 use std::path::Path;
 
-/// 同一根/SAN 下两套不同客户端密钥的续期夹具，仅导出至运行器指定的 D 盘目录。
+/// 同一根/SAN 下两套不同客户端密钥的续期夹具，仅导出至运行器指定的 D/E 盘目录。
 pub struct RenewalPki;
 impl RenewalPki {
     pub fn export(folder: &Path) {
-        assert!(folder.is_absolute() && folder.starts_with("D:/codex-builds"));
+        assert!(
+            folder.is_absolute()
+                && (folder.starts_with("D:/codex-builds") || folder.starts_with("E:/codex-builds"))
+        );
         std::fs::create_dir_all(folder).unwrap();
         let mut params = CertificateParams::default();
         params

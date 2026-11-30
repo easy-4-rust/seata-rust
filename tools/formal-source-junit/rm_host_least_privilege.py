@@ -46,9 +46,12 @@ def check_boundaries(user, out, work, env, container):
             need(value.returncode != 0 and re.search(r'ERROR (1044|1142|1143|1227|1370)\b', row['stderr']), 'Runtime account has forbidden privilege: ' + user + '/' + name)
 
 
-def configure(command, sql, out, work, env, container):
+def configure(command, sql, out, work, env, container, source_root=None):
     command('least-accounts', sql + ["CREATE USER 'host_tls_writer'@'%' IDENTIFIED BY '" + PASSWORD + "' REQUIRE X509; CREATE USER 'host_metadata'@'%' ACCOUNT LOCK; CREATE TABLE rm_host_records(id INT PRIMARY KEY,v INT NOT NULL) ENGINE=InnoDB; CREATE TABLE lp_ddl_probe(id INT) ENGINE=InnoDB"])
-    body = (MIGRATIONS / '012_seata_rs_at_constraint_flags.sql').read_text(encoding='utf-8')
+    migration_root=source_root/'crates/seata_db_mysql/migrations' if source_root else MIGRATIONS
+    body = (migration_root / '012_seata_rs_at_constraint_flags.sql').read_text(encoding='utf-8')
+    import hashlib
+    provenance=[dict(path=str(migration_root/'012_seata_rs_at_constraint_flags.sql'),sha256=hashlib.sha256((migration_root/'012_seata_rs_at_constraint_flags.sql').read_bytes()).hexdigest())]
     old = 'CREATE PROCEDURE seata_rs_at_constraint_flags_v1'
     need(body.count(old) == 1, '012 procedure declaration differs')
     body = body.replace(old, "CREATE DEFINER='host_metadata'@'%' PROCEDURE seata_rs_at_constraint_flags_v1")
@@ -62,7 +65,10 @@ def configure(command, sql, out, work, env, container):
         command('least-revoke-' + user, sql + ["REVOKE ALL PRIVILEGES, GRANT OPTION FROM '" + user + "'@'%'"])
     for name, extra in [('at_metadata_grants.sql.in', {}), ('at_writer_grants.sql.in', {}), ('at_rm_grants.sql.in', dict(RM_USER='host_tls_one')), ('at_rm_grants.sql.in', dict(RM_USER='host_tls_two'))]:
         settings = values | extra
-        text = re.sub(r'\{\{([A-Z_]+)\}\}', lambda m: settings[m[1]], (ROOT / 'deploy/mysql' / name).read_text(encoding='utf-8'))
+        source=(source_root or ROOT) / 'deploy/mysql' / name
+        text = re.sub(r'\{\{([A-Z_]+)\}\}', lambda m: settings[m[1]], source.read_text(encoding='utf-8'))
+        provenance.append(dict(path=str(source),sha256=hashlib.sha256(source.read_bytes()).hexdigest()))
+        save(out/'privileges/template-sources.json',provenance)
         need('{{' not in text and '}}' not in text, 'Unexpanded deployment token')
         label = name.removesuffix('.sql.in') + ('-' + extra['RM_USER'] if extra else '')
         put(out / 'privileges' / (label + '.sql'), text)

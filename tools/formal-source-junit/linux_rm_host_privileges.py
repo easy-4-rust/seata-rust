@@ -5,14 +5,14 @@ import os
 import rm_host_least_privilege as shared
 
 
-def configure(command, sql, sql_base, out, work, container):
+def configure(command, sql, sql_base, out, work, container, source_root=None):
     # 旧宽权限身份的无害写探针应成功；同一探针在新授权下必须真实拒绝。
     command("least-broad-binding-write", ["docker", "exec", "-e", "MYSQL_PWD=" + shared.PASSWORD, container,
         "mysql", "--ssl-mode=VERIFY_IDENTITY", "--ssl-ca=/seata-tls/ca.pem", "--ssl-cert=/seata-tls/client.pem",
         "--ssl-key=/seata-tls/client.key.pem", "-h127.0.0.1", "-uhost_tls_one", "admission", "-e",
         "UPDATE admission.seata_rs_at_resource_binding SET jdbc_profile=jdbc_profile WHERE slot=1"])
     env = os.environ | dict(TEMP="D:/Temp", TMP="D:/Temp", DOCKER_CONFIG="D:/Temp/seata-docker-config")
-    shared.configure(command, sql_base, out, work, env, container)
+    shared.configure(command, sql_base, out, work, env, container, source_root=source_root)
 
 
 def revoke(sql, direction):

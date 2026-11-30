@@ -362,7 +362,10 @@ async fn registered_pool_reconnects_with_tls_before_repeating_only_session_regis
 #[ignore = "owned Java TC TLS fixture material exporter"]
 fn export_java_tls_material() {
     let folder = std::path::PathBuf::from(std::env::var("SEATA_TRANSPORT_TLS_MATERIAL").unwrap());
-    assert!(folder.is_absolute() && folder.starts_with("D:/codex-builds"));
+    assert!(
+        folder.is_absolute()
+            && (folder.starts_with("D:/codex-builds") || folder.starts_with("E:/codex-builds"))
+    );
     std::fs::create_dir_all(&folder).unwrap();
     let pki = tls_peer::Pki::new();
     for (name, bytes) in [

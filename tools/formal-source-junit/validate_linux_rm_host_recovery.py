@@ -123,12 +123,18 @@ def verify(out):
             assert state["Config"]["Entrypoint"] == ["/b/" + Path(artifacts["seata-mysql-rm-host"]["path"]).name]
             assert not any("stdin-shutdown" in arg for arg in state["Config"]["Cmd"])
             mounts = {m["Destination"]: m for m in state["Mounts"]}
-            assert mounts["/runtime"]["Source"].replace("\\", "/").upper().startswith("D:/")
+            runtime_source=mounts["/runtime"]["Source"].replace("\\", "/").upper()
+            if (out/"sdk-deployment.json").is_file():
+                assert runtime_source==("E:/codex-builds/linux-rm-host-"+out.name+"/runtime").upper()
+            else:
+                assert runtime_source.startswith("D:/")
             assert mounts["/runtime"]["RW"] == (not result.get("isolated_host", False)) and not mounts["/b"]["RW"]
             started = load(folder / (generation + "-started.json"))
             assert started["pid"] == 1 and started["event"] == "started"
             sockets = (out / (direction + "-" + generation + "-linux-sockets.stdout")).read_text()
-            assert "socket:[" in sockets and "seata-mysql-rm-" in sockets.splitlines()[0]
+            expected_comm=Path(artifacts["seata-mysql-rm-host"]["path"]).name[:15]
+            process_stat=re.match(r"^1 \(([^)]+)\) [A-Z] ",sockets.splitlines()[0])
+            assert "socket:[" in sockets and process_stat and process_stat[1]==expected_comm
         killed = load(folder / "killed.json")
         assert killed["kernel_pid"] == first["State"]["Pid"]
         assert killed["state"]["Id"] == first["Id"]
