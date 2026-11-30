@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[XA 数据库服务器证书/信任根切换](phase-4/evidence/xa-linux-certificates/README.md)：双 GNU/双 TLS 原 TC 八笔通过，四次 Pending 接管含错误密钥重载失败保持旧 TLS、共享 CA A+B 下服务器切换 B、旧信任宿主拒绝及 B-only 新宿主完成原分支。32 次新建 CLI 探测及八次原 JDBC 新连接通过；JDBC 实际 SSLSocket 核对 B 叶证书，运行账号固定原 issuer，四次未授权 B 客户端拒绝。148 项语义削弱拒绝，失败首轮保留，97 个自有容器清理复查为零。生产 Rust/依赖未改，十二个 ELF 和 1,373 个 Rust/Cargo 输入复用 bb433a4c5 字节；Java 观察器新编译运行。只验证不同 issuer DN 的直接签发 profile，到期/吊销/客户端根迁移及完整生产和 Phase5–7 继续开放，工作区/Windows/本机 Rust 单元与 Clippy 本轮未重跑。
+
 [XA 数据库双密码轮换](phase-4/evidence/xa-linux-credentials/README.md)：双 GNU/双 TLS 原 TC 八笔通过，四次原 Pending 接管包含废弃密码正常宿主在数据库连接阶段拒绝、原日志/Prepared 保持、新凭据恢复。48 次新建 TLS 认证涵盖重叠、退役和夹具恢复，16 次真实 1045 拒绝；授权前后相同，125 项语义削弱拒绝，60 个自有容器清理复查为零。生产 Rust/依赖未改，十二个 ELF 与 1,373 个 Rust/Cargo 输入与 1667e499e 相同，本轮重新运行现场；完整工作区/Windows/本机 Rust 单元与 Clippy 未重跑。运维指南明确迁移后退役、无热更新与已有连接撤销保证。证书/复制传播/长期负载、完整生产门禁和 Phase5–7 继续开放。
 
 [XA 显式权限健康与撤权恢复](phase-4/evidence/xa-linux-rm-access/README.md)：新增有界只准备权限 API 及可选宿主启动/readiness 检查，默认 AT 与原绑定语义保持。双 GNU 双 TLS 原 TC 八笔通过；二十六项组件撤权、两次取消、两次超时、四个同 PID 原 Pending 撤权/恢复通过，失败 Prepare 以独立会话、原分支读取、phase 列拒绝与回调关联。110 项语义削弱拒绝，RED 与四份不合格现场保留，188 个自有容器清理复查为零。本机每版数据库 68 项、宿主 XA 19 项、默认配置 7 项及相关严格检查通过，完整工作区/Windows 实际事务本轮未重跑。完整 Phase 4/WP05/WP07、原 TC 数据库故障与 Phase 5–7 继续开放。

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "docker",
+    "exec",
+    "-e",
+    "MYSQL_PWD=seata-mysql-fixture-only",
+    "xa-linux-db-20261130_210220_952b4a1e",
+    "mysql",
+    "-h127.0.0.1",
+    "-uroot",
+    "-r",
+    "-N",
+    "-B",
+    "admission",
+    "-e",
+    "SET GLOBAL ssl_cert='/seata-tls/other-server.pem'; SET GLOBAL ssl_key='/seata-tls/server.key.pem'; ALTER INSTANCE RELOAD TLS"
+  ],
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "ERROR 3888 (HY000) at line 1: Failed to set up SSL because of the following SSL library error: Unable to get private key\n"
+}

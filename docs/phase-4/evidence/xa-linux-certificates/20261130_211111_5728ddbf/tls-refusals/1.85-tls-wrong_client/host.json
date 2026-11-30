@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "transaction_mode": "xa",
+  "database": {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "user": "host_tls_one",
+    "password_env": "SEATA_HOST_PASSWORD",
+    "database": "admission",
+    "maximum_connections": 2,
+    "acquire_timeout_ms": 2000,
+    "operation_timeout_ms": 5000,
+    "no_auto_value_on_zero": false,
+    "tls": {
+      "mode": "verify_identity",
+      "ca_pem": "/seata-tls/ca.pem",
+      "client_certificate_pem": "/seata-tls/other-client.pem",
+      "client_private_key_pem": "/seata-tls/other-client.key.pem"
+    }
+  },
+  "journal": {
+    "path": "/journal/branches.log",
+    "max_branches": 32,
+    "max_file_bytes": 1048576,
+    "max_record_bytes": 65536,
+    "max_leases": 32
+  },
+  "metrics": {
+    "address": "127.0.0.1:0",
+    "token_env": "SEATA_HOST_TOKEN"
+  }
+}

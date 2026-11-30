@@ -35,7 +35,7 @@ def database_tls(out):
                 for index in range(1,3 if mode=='recover' else 2):
                     settings=load(case/f'host-{index}-configuration.json');state=load(case/f'host-{index}-started.json')
                     need(settings['transaction_mode']=='xa' and settings['database']['user']==('host_tls_one' if index==1 else 'host_tls_two')
-                         and settings['database']['tls']==dict(mode='verify_identity',ca_pem='/seata-tls/ca.pem',client_certificate_pem='/seata-tls/client.pem',client_private_key_pem='/seata-tls/client.key.pem'),'Actual XA host database TLS configuration differs')
+                         and settings['database']['tls']==dict(mode='verify_identity',ca_pem='/seata-tls/other-ca.pem' if result.get('database_certificates') and index==2 else '/seata-tls/ca.pem',client_certificate_pem='/seata-tls/client.pem',client_private_key_pem='/seata-tls/client.key.pem'),'Actual XA host database TLS configuration differs')
                     mount=next(row for row in state['Mounts'] if row['Destination']=='/seata-tls')
                     need(not mount['RW'] and normalized(mount['Source'])==normalized(work/'runtime/mysql-tls'),'XA host certificate mount differs')
                 state=load(case/'client-started.json')

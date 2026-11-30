@@ -96,7 +96,7 @@ def refusal(out, case, proof, old):
          'XA retired credential host isolation differs')
     config = load(case / 'credential-refusal-host.json')
     need(config['transaction_mode'] == 'xa' and config['database']['user'] == 'host_tls_two'
-         and config['database']['tls'] == load(case / 'host-2-configuration.json')['database']['tls']
+         and config['database']['tls'] == (load(case / 'host-2-configuration.json')['database']['tls'] | ({'ca_pem': '/seata-tls/ca.pem'} if result.get('database_certificates') else {}))
          and config['xa_permissions'] == {'check_timeout_ms': 2000}, 'XA credential refusal configuration differs')
     need(proof['error'] == expected and load(out / (case.name + '-credential-refusal-logs.stderr')) == expected
          and (out / (case.name + '-credential-refusal-logs.stdout')).read_bytes() == b'',

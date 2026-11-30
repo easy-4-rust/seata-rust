@@ -8,10 +8,11 @@ TOKEN='xa-normal-host-probe-token-1234567890'
 
 
 class NormalXaHost:
-    def __init__(self,root,out,case,version,mode,db,image,namespace,host_ip,relay_port,owner,command,inspect,create,wait,sql,save,env,password,database_tls=None,tc_mtls=None,xa_access=False,database_credentials=False):
+    def __init__(self,root,out,case,version,mode,db,image,namespace,host_ip,relay_port,owner,command,inspect,create,wait,sql,save,env,password,database_tls=None,tc_mtls=None,xa_access=False,database_credentials=False,database_certificates=False):
         self.out,self.case,self.version,self.mode=out,case,version,mode
         self.db,self.image,self.namespace,self.owner=db,image,namespace,owner
         self.command,self.inspect,self.create,self.wait,self.sql,self.save=command,inspect,create,wait,sql,save
+        self.database_certificates=database_certificates;self.certificates=None;self.database_ca='/seata-tls/ca.pem'
         self.database_credentials=database_credentials;self.credentials=None;self.database_password=password
         self.xa_access=xa_access
         self.tc_mtls=tc_mtls
@@ -45,7 +46,7 @@ class NormalXaHost:
     def start(self):
         index=len(self.hosts)+1;name=f'xa-normal-host-{self.case.name.replace(".","-")}-{index}-{self.owner.lower()}'
         if self.database_tls:
-            document=json.loads((self.config/'host.json').read_bytes());document['database']['user']='host_tls_one' if index==1 else 'host_tls_two'
+            document=json.loads((self.config/'host.json').read_bytes());document['database']['user']='host_tls_one' if index==1 else 'host_tls_two';document['database']['tls']['ca_pem']=self.database_ca
             self.save(self.config/'host.json',document)
         if self.tc_mtls:
             document=json.loads((self.config/'host.json').read_bytes());document['tc_tls']=self.tc_mtls.owner.settings(index)
@@ -115,6 +116,9 @@ class NormalXaHost:
         if self.database_credentials:
             from linux_xa_credentials import XaCredentials
             self.credentials=XaCredentials(self);self.credentials.rotate()
+        if self.database_certificates:
+            from linux_xa_certificates import XaCertificates
+            self.certificates=XaCertificates(self);self.certificates.rotate()
         self.start()
         fault=None
         if self.xa_access:
@@ -138,4 +142,5 @@ class NormalXaHost:
         ended=self.inspect(name);self.save(self.out/'host-final.json',ended)
         assert ended['State']['ExitCode']==0 and not ended['State']['Running']
         self.command(self.case.name+'-host-final-logs',['docker','logs',name])
+        if self.certificates:self.certificates.restore()
         if self.credentials:self.credentials.restore()

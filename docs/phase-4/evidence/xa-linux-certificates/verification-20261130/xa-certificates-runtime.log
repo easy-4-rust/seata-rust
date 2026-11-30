@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_xa_original_tc.py", line 406, in main
+    if host_session:host_session.recover()
+                    ^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_xa_normal_host.py", line 121, in recover
+    self.certificates=XaCertificates(self);self.certificates.rotate()
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_xa_certificates.py", line 49, in rotate
+    h.sql(h.case.name + '-certificate-reload-b', "SET GLOBAL ssl_cert='/seata-tls/other-server.pem'; SET GLOBAL ssl_key='/seata-tls/other-server.key.pem'; ALTER INSTANCE RELOAD TLS")
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_xa_original_tc.py", line 258, in sql
+    return command(label,sql_base+[statement]).stdout
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_xa_original_tc.py", line 96, in command
+    assert value.returncode == expected, (label, (value.stdout+value.stderr)[-2500:])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('1.99-recover-commit-certificate-reload-b', b'ERROR 3888 (HY000) at line 1: Failed to set up SSL because of the following SSL library error: Invalid certificates\n')
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_xa_original_tc.py", line 474, in <module>
+    main()
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_xa_original_tc.py", line 468, in main
+    raise RuntimeError('Owned fault proxy did not complete; owned containers cleaned')
+RuntimeError: Owned fault proxy did not complete; owned containers cleaned

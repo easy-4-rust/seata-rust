@@ -1,0 +1,76 @@
+{
+  "contract": "mysql-rm-host-xa-certificates-contract.md",
+  "status": "selected_database_server_root_rollover_verified",
+  "evidence_level": "V5_HOST",
+  "source_parity_full": false,
+  "qualified_packet": "evidence/xa-linux-certificates/20261130_211111_5728ddbf",
+  "certificates": {
+    "status": "verified",
+    "globals": 8,
+    "server_root_takeovers": 4,
+    "failed_reload_rollbacks": 4,
+    "fresh_native_tls_probes": 32,
+    "native_tls_refusals": 16,
+    "new_client_issuer_refusals": 4,
+    "fresh_original_JDBC_probes": 8,
+    "JDBC_tls_refusals": 4,
+    "old_trust_host_refusals": 4,
+    "whole_plan_complete": false
+  },
+  "credentials": {
+    "status": "verified",
+    "globals": 8,
+    "credential_takeovers": 4,
+    "fresh_tls_authentications": 48,
+    "real_authentication_denials": 16,
+    "old_credential_host_refusals": 4,
+    "whole_plan_complete": false
+  },
+  "permission_health": {
+    "status": "verified",
+    "globals": 8,
+    "permission_revocations": 26,
+    "cancelled_probes": 2,
+    "timed_out_probes": 2,
+    "runtime_denials": 4,
+    "whole_plan_complete": false
+  },
+  "semantic_controls": {
+    "access": 15,
+    "certificates": 23,
+    "credentials": 15,
+    "database-tls": 14,
+    "evidence": 14,
+    "normal-host": 18,
+    "privilege": 21,
+    "retirement": 12,
+    "tc-mtls": 16
+  },
+  "semantic_control_count": 148,
+  "production_rust_changed": false,
+  "dependencies_changed": false,
+  "java_test_observer_added": true,
+  "reused_rust_basis_commit": "bb433a4c58bf83f74e860f290bafe34acbabb2bc",
+  "reused_elfs": 12,
+  "unchanged_Rust_Cargo_inputs": 1373,
+  "python_tests_executed": {
+    "delivery_audit": 10,
+    "maintenance_frames": 14
+  },
+  "rust_workspace_this_increment": "not_run",
+  "native_rust_unit_clippy_this_increment": "not_run",
+  "windows_transactions_this_increment": "not_run",
+  "diagnostic_packet": "evidence/xa-linux-certificates/20261130_210220_952b4a1e",
+  "diagnostic_qualified_globals": 0,
+  "owned_containers_removed": 97,
+  "qualified_containers_removed": 72,
+  "limits": [
+    "distinct A/B issuer DNs and direct-signing fixture only; ISSUER is a name constraint, not a certificate fingerprint",
+    "server shared CA overlap is A+B; runtime accounts pin approved original client issuer",
+    "no expiry/revocation/full client-root migration acceptance",
+    "TC mTLS remains an owned test terminator, not native Java TC TLS",
+    "replication/load/original TC database faults and complete WP05/WP07/Phase4/Phase5-7 remain open"
+  ],
+  "unmodified_TC_gate_passed": false,
+  "whole_plan_complete": false
+}
