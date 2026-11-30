@@ -24,8 +24,13 @@ impl HostCommand {
         let mut client = None;
         let mut host = None;
         let mut stdin = false;
+        let mut check_config = false;
         let mut args = args.into_iter();
         while let Some(arg) = args.next() {
+            if arg == "--check-config" && !check_config {
+                check_config = true;
+                continue;
+            }
             if arg == "--stdin-shutdown" && !stdin {
                 stdin = true;
                 continue;
@@ -46,15 +51,19 @@ impl HostCommand {
             }
             *slot = Some(value);
         }
+        if check_config && stdin {
+            return Err(HostError::usage());
+        }
         Ok(Self::Run(HostArguments {
             client_config: client.ok_or_else(HostError::usage)?,
             host_config: host.ok_or_else(HostError::usage)?,
             stdin_shutdown: stdin,
+            check_config,
         }))
     }
 
     /// 无参数；返回稳定的无颜色帮助文本。
     pub fn help() -> &'static str {
-        "seata-mysql-rm-host --client-config ABSOLUTE_PATH --host-config ABSOLUTE_PATH [--stdin-shutdown]\nseata-mysql-rm-host --help\nseata-mysql-rm-host --version\n"
+        "seata-mysql-rm-host --client-config ABSOLUTE_PATH --host-config ABSOLUTE_PATH [--check-config | --stdin-shutdown]\nseata-mysql-rm-host --help\nseata-mysql-rm-host --version\n"
     }
 }

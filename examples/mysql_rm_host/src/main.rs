@@ -25,6 +25,13 @@ fn main() -> ExitCode {
             "\n"
         )),
         HostCommand::Run(args) => {
+            // 静态检查复用正常加载器，不创建运行时、监听器或任何持久日志。
+            if args.check_config() {
+                return match HostConfig::load(&args) {
+                    Ok(_) => output("{\"schema_version\":1,\"event\":\"configuration_validated\",\"static_only\":true}\n"),
+                    Err(error) => fail(error),
+                };
+            }
             let runtime = match tokio::runtime::Builder::new_multi_thread()
                 .enable_all()
                 .worker_threads(2)

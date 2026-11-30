@@ -9,6 +9,8 @@ cargo +1.85.0 build --locked -p seata-mysql-rm-host
 & 'E:/seata/bin/seata-mysql-rm-host.exe' --client-config 'E:/seata/config/client.json' --host-config 'E:/seata/config/host.json'
 ```
 
+部署前可在同一命令后加 `--check-config`：复用正常配置加载器，静态检查成功后退出 0，并仅输出 `configuration_validated`（`static_only: true`）事件。此模式不连接 MySQL/TC、不占用探针端口、不打开或修改分支/进程日志；不能与 `--stdin-shutdown` 合用。它不证明远端权限、证书握手、日志可写性或运行就绪，仍须执行正常启动及健康验收。配置和环境凭据错误继续退出 78。
+
 客户端配置沿用 [SDK 示例](../../crates/seata_client/examples/client_config.json)，选择 `rm` 或 `tm_and_rm`；宿主配置见 [host_config.example.json](host_config.example.json)。示例中的文件、SAN、JDBC 配置、端口、用户及业务表清单须替换成部署实际值。两份配置职责独立，不进行搜索或隐式覆盖。`tc_tls` 必须与客户端的 `mutual_tls` 匹配；选择显式 plaintext 时省略该字段。
 
 预先应用正式 MySQL 迁移、填写资源/JDBC 绑定、创建真实业务表及日志父目录，按[分离账号授权模板](../../deploy/mysql/README.md)配置账号。宿主不会建表、改绑定或创建分支日志的父目录。启动在有界事务中检查资源、TINYINT 和完整 JDBC 绑定并回滚；后续周期检查仍在原数据源上采样。

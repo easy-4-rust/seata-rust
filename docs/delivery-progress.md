@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[宿主部署前静态检查](phase-2/evidence/host-preflight/README.md)新增 `--check-config`，复用正常加载器，在运行资源创建前返回固定静态事件；不连接数据库/TC、不占用探针或修改日志。旧实现两个目标行为 RED，最终 Windows 两版宿主包各 15 passed / 3 ignored，GNU 两版隔离容器各 4 passed，四组严格检查通过。覆盖配置/凭据/数据库 TLS 身份和 TC DER 拒绝及零副作用；本轮没有远端事务、证书握手或完整工作区重跑，不关闭生产/写入器及后续计划门禁。
+
 [搬迁 SDK 宿主原 TC 恢复联试](phase-2/evidence/sdk-host-runtime/README.md)补齐真实运行：两版包内正常 GNU 宿主、包内十六项迁移/授权/配置资产实际完成四笔原 TC 事务，X509/mTLS、UID 隔离、100 次真实权限拒绝、原 Undo/SHA/锁/回调及同分支恢复核验通过。八项重算摘要证据篡改拒绝，原包/副本基线通过。E 盘私钥/数据库保留，自有容器清理；Windows TLS 各 9 passed / 5 ignored，相关严格检查通过。未改生产 Rust、依赖或默认 COMMIT，完整工作区本轮未重跑，生产写入器/证书/长期负载及全计划继续开放。
 
 [SDK 显式宿主部署材料](phase-2/evidence/sdk-host-deployment/README.md)新增 `--with-host-deployment`：固定授权模板、配置示例和提交固定的部署指南进入可复现源码包，默认范围保持。重算摘要的部分配置及导出期间已观察到的源变更拒绝，17 项测试通过；真实包重复 ZIP 一致，搬迁后双 Rust 的 Windows/GNU 四个正常宿主构建/CLI、独立 Git 原对象及随包验证器核验通过。本轮没有数据库事务、部署服务、新依赖或完整 Rust 工作区重跑，不关闭生产部署、写入器和全计划门禁。

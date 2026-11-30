@@ -42,3 +42,11 @@ Unix 停止控制在 `ProcessControl::new` 返回前安装 SIGINT/SIGTERM 接收
 5. 正常关闭第二宿主，验证停止事件、退出码、监听关闭及日志可重开，原分支 Completed、Pending 为零。恢复过程保留原 Java Undo parser 对照和完整帧证据。
 
 正常宿主不启用 `experimental_changed_commit`；生产者测试显式选择该既有功能，不能借功能合并把默认业务 COMMIT 门禁打开。完整生产部署、权限撤销、持续负载、告警与 Linux 运行证据继续按 WP07 单独验收。
+
+## 部署前静态检查
+
+`--client-config PATH --host-config PATH --check-config` 复用正常启动的 `HostConfig::load`，在创建 Tokio 运行时、安装停止控制或开启进程日志前完成。成功时退出 0，stderr 为空，stdout 仅输出一行 `{"schema_version":1,"event":"configuration_validated","static_only":true}`。失败继续使用原固定阶段诊断和退出码 78，不输出成功事件，不回显路径、身份、环境变量值或底层错误。
+
+检查覆盖正常加载器的文档、角色、预算、显式环境凭据、TLS 策略及材料读取/解析。它不连接数据库或 TC，不绑定指标端口，不读取/修复分支日志，不创建日志、租约或轮转文件。因此静态成功不证明远端认证、权限、迁移、证书握手、日志可写性/独占性或运行就绪；仍须执行正常启动与健康验收。
+
+该标志可放在配置参数前后，两个绝对配置路径仍必需；重复标志或与 `--stdin-shutdown` 同时出现均按用法错误退出 64。验收使用真实宿主子进程，监测数据库/TC/指标监听器没有接受连接，并检查既有日志字节与目录条目未变。
