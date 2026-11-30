@@ -22,11 +22,13 @@ def verify(out, full):
     need(names == {p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file() and p.name != 'catalog.json'}, 'Catalog coverage differs')
     result = json.loads((out / 'result.json').read_bytes()); versions, directions = result['versions'], result['directions']
     scalar=result.get('matrix_kind','initial')=='scalar_functions'
+    numeric=result.get('matrix_kind')=='numeric_functions'
     case_expression=result.get('matrix_kind')=='case_expressions'
     selection=result.get('matrix_kind')=='dml_selection'
-    need(result.get('matrix_kind','initial') in ['initial','scalar_functions','case_expressions','dml_selection'],'Unknown matrix kind')
-    accepted,rejected,no_match=(16,26,4) if scalar else (48,36,7)
+    need(result.get('matrix_kind','initial') in ['initial','scalar_functions','case_expressions','dml_selection','numeric_functions'],'Unknown matrix kind')
+    accepted,rejected,no_match=(16,26,4) if scalar or numeric else (48,36,7)
     reference_prefix='scalar-function' if scalar else 'write-like'
+    if numeric:reference_prefix='numeric-function'
     if case_expression:accepted,rejected,no_match=16,26,4;reference_prefix='case-expression'
     if selection:accepted,rejected,no_match=16,26,4;reference_prefix='dml-selection'
     if full: need(versions == ['1.99', '1.85'] and directions == ['commit', 'rollback'], 'Full matrix missing')
@@ -36,15 +38,15 @@ def verify(out, full):
     for row in json.loads((out / 'source-inputs.json').read_bytes()):
         need(sha(ROOT / row['path']) == row['sha256'] == sha(out / 'source' / row['path']), 'Executed source differs')
     for row in json.loads((out / 'dependencies.json').read_bytes()): need(sha(Path(row['path'])) == row['sha256'], 'Java dependency differs')
-    asset='mysql_dml_selection_matrix.json' if selection else ('mysql_case_expression_matrix.json' if case_expression else ('mysql_scalar_function_matrix.json' if scalar else 'mysql_sql_matrix.json'))
+    asset='mysql_numeric_function_matrix.json' if numeric else ('mysql_dml_selection_matrix.json' if selection else ('mysql_case_expression_matrix.json' if case_expression else ('mysql_scalar_function_matrix.json' if scalar else 'mysql_sql_matrix.json')))
     matrix = json.loads((ROOT / ('crates/seata_db_mysql/tests/data/'+asset)).read_bytes())
     cases = {c['id']: c for c in matrix['accepted']}; need(len(cases) == accepted and len(matrix['rejected']) == rejected, 'Matrix asset differs')
     reference = json.loads((out / ('java-'+reference_prefix+'-reference.json')).read_bytes())
     need(reference['no_match'] == no_match and reference['collation'] == 'utf8mb4_0900_ai_ci', 'Original JDBC no-match/collation differs')
-    case_prefix='selection_' if selection else ('case_' if case_expression else ('func_' if scalar else 'like_'))
-    need(len(reference['cases']) == (16 if scalar or case_expression or selection else 20) and {r['id'] for r in reference['cases']} == {id for id in cases if id.startswith(case_prefix)}, 'Original Druid coverage differs')
+    case_prefix='selection_' if selection else ('case_' if case_expression else ('func_' if scalar or numeric else 'like_'))
+    need(len(reference['cases']) == (16 if scalar or numeric or case_expression or selection else 20) and {r['id'] for r in reference['cases']} == {id for id in cases if id.startswith(case_prefix)}, 'Original Druid coverage differs')
     for row in reference['cases']:
-        need(row['table'].replace('`','') == 'sql_matrix_records' and (scalar or case_expression or selection or 'LIKE' in row['where'].upper()) and row['rollback_restored'] is True
+        need(row['table'].replace('`','') == 'sql_matrix_records' and (scalar or numeric or case_expression or selection or 'LIKE' in row['where'].upper()) and row['rollback_restored'] is True
              and row['rows'] == cases[row['id']]['expected'] and row['affected'] > 0, 'Original Druid/JDBC result differs')
         if selection:need(row['selected']==cases[row['id']]['selected'] and row['order'] and 'ORDER BY' in row['order'].upper(),'Original parameter-aware Druid selection differs')
     for version in versions:

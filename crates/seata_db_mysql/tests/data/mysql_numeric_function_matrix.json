@@ -1,0 +1,544 @@
+{
+  "seed": [
+    [
+      1,
+      12,
+      "one"
+    ],
+    [
+      2,
+      20,
+      "two"
+    ],
+    [
+      3,
+      null,
+      null
+    ],
+    [
+      4,
+      40,
+      "four"
+    ]
+  ],
+  "accepted": [
+    {
+      "id": "func_ceil_negative",
+      "sql": "UPDATE sql_matrix_records SET v=CEIL(-v/5) WHERE id=1",
+      "params": [],
+      "expected": [
+        [
+          1,
+          -2,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_ceiling_positive",
+      "sql": "UPDATE sql_matrix_records SET v=CEILING(v/5) WHERE id=1",
+      "params": [],
+      "expected": [
+        [
+          1,
+          3,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_floor_negative",
+      "sql": "UPDATE sql_matrix_records SET v=FLOOR(-v/5) WHERE id=1",
+      "params": [],
+      "expected": [
+        [
+          1,
+          -3,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_sign_zero",
+      "sql": "UPDATE sql_matrix_records SET v=SIGN(v-12) WHERE id=1",
+      "params": [],
+      "expected": [
+        [
+          1,
+          0,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_sign_negative",
+      "sql": "UPDATE sql_matrix_records SET v=SIGN(-v) WHERE id=2",
+      "params": [],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          -1,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_sign_null",
+      "sql": "UPDATE sql_matrix_records SET v=COALESCE(SIGN(v),?) WHERE id=?",
+      "params": [
+        7,
+        3
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          7,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_round_one",
+      "sql": "UPDATE sql_matrix_records SET v=ROUND(v/5) WHERE id=1",
+      "params": [],
+      "expected": [
+        [
+          1,
+          2,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_round_scale",
+      "sql": "UPDATE sql_matrix_records SET v=ROUND(v,?) WHERE id=?",
+      "params": [
+        -1,
+        1
+      ],
+      "expected": [
+        [
+          1,
+          10,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_truncate_negative",
+      "sql": "UPDATE sql_matrix_records SET v=TRUNCATE(-v/5,0) WHERE id=1",
+      "params": [],
+      "expected": [
+        [
+          1,
+          -2,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_truncate_scale",
+      "sql": "UPDATE sql_matrix_records SET v=TRUNCATE(v,?) WHERE id=?",
+      "params": [
+        -1,
+        1
+      ],
+      "expected": [
+        [
+          1,
+          10,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_nullif_equal",
+      "sql": "UPDATE sql_matrix_records SET v=NULLIF(v,?) WHERE id=?",
+      "params": [
+        12,
+        1
+      ],
+      "expected": [
+        [
+          1,
+          null,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_nullif_different",
+      "sql": "UPDATE sql_matrix_records SET v=NULLIF(v,?)+? WHERE id=?",
+      "params": [
+        11,
+        1,
+        1
+      ],
+      "expected": [
+        [
+          1,
+          13,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_nullif_null",
+      "sql": "UPDATE sql_matrix_records SET v=COALESCE(NULLIF(v,?),?) WHERE id=?",
+      "params": [
+        0,
+        19,
+        3
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          19,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_changed_predicate",
+      "sql": "UPDATE sql_matrix_records SET v=ROUND(v,?) WHERE CEIL(v/?)=?",
+      "params": [
+        -1,
+        5,
+        3
+      ],
+      "expected": [
+        [
+          1,
+          10,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_delete_sign",
+      "sql": "DELETE FROM sql_matrix_records WHERE SIGN(v-?)=? AND FLOOR(id/?)=?",
+      "params": [
+        21,
+        -1,
+        1,
+        2
+      ],
+      "expected": [
+        [
+          1,
+          12,
+          "one"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    },
+    {
+      "id": "func_nested_alias",
+      "sql": "UPDATE sql_matrix_records a SET v=ROUND(CEILING(a.v/?)+TRUNCATE(?,?),?) WHERE a.id=?",
+      "params": [
+        5,
+        17,
+        -1,
+        0,
+        1
+      ],
+      "expected": [
+        [
+          1,
+          13,
+          "one"
+        ],
+        [
+          2,
+          20,
+          "two"
+        ],
+        [
+          3,
+          null,
+          null
+        ],
+        [
+          4,
+          40,
+          "four"
+        ]
+      ]
+    }
+  ],
+  "rejected": [
+    "UPDATE sql_matrix_records SET v=CEIL() WHERE id=1",
+    "UPDATE sql_matrix_records SET v=CEIL(v,0) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=CEILING() WHERE id=1",
+    "UPDATE sql_matrix_records SET v=CEILING(v,0) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=FLOOR() WHERE id=1",
+    "UPDATE sql_matrix_records SET v=FLOOR(v,0) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=SIGN() WHERE id=1",
+    "UPDATE sql_matrix_records SET v=SIGN(v,0) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ROUND() WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ROUND(v,0,1) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=TRUNCATE(v) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=TRUNCATE(v,0,1) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=NULLIF(v) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=NULLIF(v,0,1) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=other.ROUND(v) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=`ROUND`(v) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ROUND(DISTINCT v) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ROUND(ALL v) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ROUND(*) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ROUND(v) OVER () WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ROUND(v ORDER BY id) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ROUND(v) FILTER (WHERE id=1) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=NULLIF(v,SLEEP(1)) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=ROUND((SELECT 1)) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=CEIL(v TO DAY) WHERE id=1",
+    "UPDATE sql_matrix_records SET v=FLOOR(v TO YEAR) WHERE id=1"
+  ],
+  "execution_rejected": [
+    "UPDATE sql_matrix_records SET id=CEIL(9) WHERE id=1"
+  ],
+  "no_match": [
+    {
+      "sql": "UPDATE sql_matrix_records SET v=999 WHERE CEIL(v/5)=999",
+      "params": []
+    },
+    {
+      "sql": "DELETE FROM sql_matrix_records WHERE NULLIF(v,v) IS NOT NULL",
+      "params": []
+    },
+    {
+      "sql": "UPDATE sql_matrix_records SET note=? WHERE ROUND(v,?)=?",
+      "params": [
+        "never",
+        0,
+        999
+      ]
+    },
+    {
+      "sql": "DELETE FROM sql_matrix_records WHERE FLOOR(id/?)>?",
+      "params": [
+        1,
+        99
+      ]
+    }
+  ]
+}

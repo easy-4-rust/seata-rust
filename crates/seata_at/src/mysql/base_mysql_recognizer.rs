@@ -1,6 +1,7 @@
 use crate::SqlError;
 use sqlparser::ast::{
-    BinaryOperator, Expr, Ident, ObjectName, TableFactor, TableWithJoins, UnaryOperator, Value,
+    BinaryOperator, CeilFloorKind, DateTimeField, Expr, Ident, ObjectName, TableFactor,
+    TableWithJoins, UnaryOperator, Value,
 };
 use std::collections::HashSet;
 
@@ -211,6 +212,17 @@ impl BaseMySqlRecognizer {
                 }
                 child(expr)?;
                 Self::expression(pattern, parameters, depth + 1, None)?;
+            }
+            Expr::Ceil {
+                expr,
+                field: CeilFloorKind::DateTimeField(DateTimeField::NoDateTime),
+            }
+            | Expr::Floor {
+                expr,
+                field: CeilFloorKind::DateTimeField(DateTimeField::NoDateTime),
+            } if qualifier.is_some() => {
+                // 解析器将 CEIL/FLOOR 单独建模；只接收 MySQL 的单参数形状。
+                Self::expression(expr, parameters, depth + 1, qualifier)?;
             }
             Expr::Function(function) if qualifier.is_some() => {
                 for argument in

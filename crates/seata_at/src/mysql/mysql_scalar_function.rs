@@ -30,8 +30,9 @@ impl MySqlScalarFunction {
         }
         let count = arguments.args.len();
         let valid = match name.value.to_ascii_uppercase().as_str() {
-            "ABS" => count == 1,
-            "IFNULL" => count == 2,
+            "ABS" | "CEIL" | "CEILING" | "FLOOR" | "SIGN" => count == 1,
+            "IFNULL" | "TRUNCATE" | "NULLIF" => count == 2,
+            "ROUND" => (1..=2).contains(&count),
             "COALESCE" => (2..=16).contains(&count),
             _ => false,
         };
