@@ -13,20 +13,25 @@ from verify_tcc_host import wire
 def save(path,value):path.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
 
 
-def run(out):
+def run(out,control_root=Path("E:/codex-builds")):
     baseline=verify(out)
-    root=Path('E:/codex-builds')/('tcc-report-loss-controls-'+uuid.uuid4().hex[:12]);root.mkdir()
+    control_root=Path(control_root).resolve()
+    if control_root not in [Path('D:/codex-builds').resolve(),Path('E:/codex-builds').resolve()]:raise ValueError('Invalid owned control root')
+    rejected=json.loads((out/'result.json').read_bytes()).get('report_fault')=='report_reject'
+    root=control_root/('tcc-report-loss-controls-'+uuid.uuid4().hex[:12]);root.mkdir()
     case='199-rollback-normal'
     def evidence(folder,kind):
         path=folder/case/'proxy-events.json';rows=json.loads(path.read_bytes())
         if kind=='delivered':
             row=next(r for r in rows if r.get('payload_type')==14);row['delivery_count']=1;row['action']='forward'
+            if rejected:
+                raw=bytes.fromhex(row['frame_hex']);head=int.from_bytes(raw[7:9],'big');raw=bytearray(raw[:head]+b'\x00\x0e\x01\x00');raw[3:7]=len(raw).to_bytes(4,'big');row.update(frame_hex=raw.hex(),sha256=hashlib.sha256(raw).hexdigest())
         elif kind=='replayed':
             row=next(r for r in rows if r.get('payload_type')==13);rows.append(row.copy())
         else:
             row=next(r for r in rows if r.get('payload_type')==5 and wire.decode(r)['resource']=='tcc-host-reporting')
             branch=next(b for b in json.loads((folder/case/'tried.json').read_bytes())['branches'] if b['resource_id']=='tcc-host-reporting')
-            frame=bytes.fromhex(row['frame_hex']);head=int.from_bytes(frame[7:9],'big');current=wire.decode(row)['application_data'].encode();original=branch['application_data'].encode()
+            frame=bytes.fromhex(row['frame_hex']);head=int.from_bytes(frame[7:9],'big');current=wire.decode(row)['application_data'].encode();original=branch['reported_application_data' if rejected else 'application_data'].encode()
             raw=bytearray(frame[:head]+frame[head:-(len(current)+4)]+len(original).to_bytes(4,'big')+original);raw[3:7]=len(raw).to_bytes(4,'big')
             row.update(frame_hex=raw.hex(),sha256=hashlib.sha256(raw).hexdigest())
         save(path,rows)
@@ -43,9 +48,9 @@ def run(out):
         thread=next(line.split('\t')[0] for line in lines if line.split('\t')[1]=='Execute' and bytes.fromhex(line.split('\t')[2])==b'INSERT INTO tcc_managed(id,v) VALUES(2,7)')
         index=next(i for i,line in enumerate(lines) if line.split('\t')==[thread,'Query',b'ROLLBACK'.hex().upper()])
         lines[index]='\t'.join([thread,'Query',b'COMMIT'.hex().upper()]);path.write_text('\n'.join(lines)+'\n')
-    variants=[('success-delivered',lambda p:evidence(p,'delivered'),'Actual successful report response was not lost once'),
+    variants=[('rejection-as-success' if rejected else 'success-delivered',lambda p:evidence(p,'delivered'),'Original TC FailedStore response missing' if rejected else 'Actual successful report response was not lost once'),
               ('unknown-type-lost',typed,'Unknown report result lost or Try committed'),
-              ('report-replayed',lambda p:evidence(p,'replayed'),'Unknown report replayed or missing'),
+              ('report-replayed',lambda p:evidence(p,'replayed'),'Report replayed or missing'),
               ('stale-callback',lambda p:evidence(p,'stale'),'Original Cancel identity/current context changed'),
               ('empty-rollback-as-cancel',fence,'Same branch empty rollback/Fence differs'),
               ('unconfirmed-try-committed',commit,'Unconfirmed Try committed or effect replayed')]
@@ -58,7 +63,7 @@ def run(out):
             if str(error)!=reason:raise RuntimeError(name+': '+str(error)) from error
         else:raise RuntimeError('Corrupt report-loss evidence accepted: '+name)
         rows.append(dict(name=name,rejected=True,reason=reason,catalog_recomputed=True))
-        assert target.resolve().is_relative_to(Path('E:/codex-builds').resolve())
+        assert target.resolve().is_relative_to(control_root)
         value=subprocess.run(['compact','/C','/S:'+str(target),'/I','/Q'],capture_output=True)
         if value.returncode:raise RuntimeError('Owned evidence compression failed')
     result=dict(baseline=baseline,retained_work=str(root),controls=rows,rejected=len(rows));save(root/'result.json',result);return result

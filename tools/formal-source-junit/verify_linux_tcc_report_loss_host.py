@@ -18,7 +18,8 @@ def verify_case(out,version,direction,mode,context_report):
     need(tried['pid']==completed['pid']==1 and tried['branches']==completed['branches'],'Original producer/receipt changed')
     result=json.loads((out/'result.json').read_bytes())
     cancelled=result.get('report_fault')=='report_cancel'
-    need(tried['try_committed'] is False and tried['report_error_unknown'] is (not cancelled) and tried.get('try_future_cancelled',False) is cancelled and tried['original_receipt_retained'] is True and tried['producer_rm_closed'] is True,'Unknown report result lost or Try committed')
+    rejected=result.get('report_fault')=='report_reject'
+    need(tried['try_committed'] is False and tried['report_error_unknown'] is (not cancelled and not rejected) and tried.get('report_definitely_rejected',False) is rejected and tried.get('try_future_cancelled',False) is cancelled and tried['original_receipt_retained'] is True and tried['producer_rm_closed'] is True,'Unknown report result lost or Try committed')
     branches={int(b['branch_id']):b for b in tried['branches']}
     need(len(branches)==2 and {b['resource_id'] for b in branches.values()}=={'tcc-host-static','tcc-host-reporting'},'Two original actions missing')
     dynamic=next(b for b in branches.values() if b['resource_id']=='tcc-host-reporting')
@@ -51,18 +52,34 @@ def verify_case(out,version,direction,mode,context_report):
     need({r['resource'] for r in registered}=={b['resource_id'] for b in branches.values()} and all(r['xid']==tried['xid'] and r['branch_type']==1 and r['lock_key']=='' and r['application_data']==next(b['application_data'] for b in branches.values() if b['resource_id']==r['resource']) for r in registered),'Original registration identity/data changed')
     need({r['branch_id'] for r in frames if r['direction']=='tc-to-sdk' and r['code']==12}==set(branches),'Original successful receipt branch IDs changed')
     reports=[r for r in outbound if r['code']==13]
-    need(len(reports)==1,'Unknown report replayed or missing')
+    need(len(reports)==1,'Report replayed or missing')
     report=reports[0]
     need(report['xid']==dynamic['xid'] and report['branch_id']==int(dynamic['branch_id']) and report['status']==1 and report['branch_type']==1 and report['application_data']==versions[1],'Original Registered report changed')
     acks=[r for r in frames if r['direction']=='tc-to-sdk' and r['code']==14]
-    need(len(acks)==1 and acks[0]['connection']==report['connection'] and acks[0]['id']==report['id'] and acks[0]['result']==1 and acks[0]['action']=='drop_and_close' and acks[0]['delivery_count']==0,'Actual successful report response was not lost once')
-    proxy=load('proxy-result.json')
-    need(proxy['fault']==('report_cancel' if cancelled else 'report_lost') and proxy['errors']==[] and proxy['fault_injection'] is True and proxy['field_translation'] is False and proxy['synthetic_responses']==0 and proxy['report_responses_dropped']==1 and proxy['old_connections_closed']==[report['connection']],'Fault correlation/closure evidence differs')
+    if rejected:
+        need(len(acks)==1 and acks[0]['connection']==report['connection'] and acks[0]['id']==report['id'] and acks[0]['result']==0 and acks[0]['error']==18 and 'UPDATE command denied' in acks[0]['message'] and acks[0]['action']=='forward' and acks[0]['delivery_count']==1,'Original TC FailedStore response missing')
+        proxy=load('proxy-result.json');observed=load('report-response-observed.json');held=load('report-request-held.json')
+        need(proxy['errors']==[] and proxy['field_translation'] is False and proxy['fault_injection'] is False and proxy['synthetic_responses']==0 and proxy['request_gating'] is True and proxy['requests_gated']==1,'Transparent original rejection evidence differs')
+        need(observed['connection']==report['connection'] and observed['request_id']==report['id'] and observed['result']==0 and observed['error']==18 and observed['frame_hex']==next(r['frame_hex'] for r in rows if r.get('payload_type')==14) and held['frame_hex']==next(r['frame_hex'] for r in rows if r.get('payload_type')==13),'Original request/response gate correlation differs')
+        need(dynamic['tc_application_data']==versions[0],'Rejected report was promoted to TC current data')
+        tc_rows=[line.split('\t') for line in (out/(label+'-tc-data-after-reject.stdout')).read_text().splitlines()]
+        need(len(tc_rows)==2 and all(bytes.fromhex(x).decode()==tried['xid'] and int(bid) in branches and bt=='TCC' and status=='1' and bytes.fromhex(app).decode()==branches[int(bid)]['application_data'] for x,bid,bt,status,app in tc_rows),'Rejected report changed TC persisted data')
+        commands=json.loads((out/'commands.json').read_bytes());by_name={r['label']:r for r in commands}
+        need(by_name[label+'-tc-write-denied']['exit_code']!=0 and b'ERROR 1142' in (out/(label+'-tc-write-denied.stderr')).read_bytes() and by_name[label+'-tc-write-restored']['exit_code']==0,'Actual TC account revoke/restore boundary missing')
+        revoked=(out/(label+'-tc-revoked-grants.stdout')).read_text().splitlines();restored=(out/(label+'-tc-restored-grants.stdout')).read_text().splitlines()
+        before=[r for r in revoked if 'ON `admission`.`branch_table`' in r];after=[r for r in restored if 'ON `admission`.`branch_table`' in r]
+        need(len(before)==len(after)==1 and 'UPDATE' not in before[0] and 'UPDATE' in after[0] and all('ON `admission`.*' not in r and 'ALL PRIVILEGES' not in r for r in revoked+restored),'TC table-only privilege fault differs')
+        sessions=[line.split('\t') for line in (out/(label+'-tc-account-sessions.stdout')).read_text().splitlines()]
+        need(sessions and all(int(identifier)>0 and user=='tc_report_writer' for identifier,user in sessions),'Physical original TC account not observed')
+    else:
+        need(len(acks)==1 and acks[0]['connection']==report['connection'] and acks[0]['id']==report['id'] and acks[0]['result']==1 and acks[0]['action']=='drop_and_close' and acks[0]['delivery_count']==0,'Actual successful report response was not lost once')
+        proxy=load('proxy-result.json')
+        need(proxy['fault']==('report_cancel' if cancelled else 'report_lost') and proxy['errors']==[] and proxy['fault_injection'] is True and proxy['field_translation'] is False and proxy['synthetic_responses']==0 and proxy['report_responses_dropped']==1 and proxy['old_connections_closed']==[report['connection']],'Fault correlation/closure evidence differs')
     callbacks=[r for r in frames if r['direction']=='tc-to-sdk' and r['code'] in [3,5]]
     need({r['branch_id'] for r in callbacks}==set(branches),'Original TC did not cancel both branches')
     for row in callbacks:
         b=branches[row['branch_id']]
-        need(row['code']==5 and row['branch_type']==1 and row['xid']==b['xid'] and row['resource']==b['resource_id'] and row['application_data']==b.get('reported_application_data',b['application_data']) and row['action']=='forward' and row['delivery_count']==1,'Original Cancel identity/current context changed')
+        need(row['code']==5 and row['branch_type']==1 and row['xid']==b['xid'] and row['resource']==b['resource_id'] and row['application_data']==b.get('tc_application_data',b.get('reported_application_data',b['application_data'])) and row['action']=='forward' and row['delivery_count']==1,'Original Cancel identity/current context changed')
     replies=[r for r in outbound if r['code']==6 and r['status']==8]
     need({r['branch_id'] for r in replies}==set(branches),'Successful Cancel replies missing')
     records=journal((case/'host.log').read_bytes())
@@ -110,12 +127,12 @@ def verify_case(out,version,direction,mode,context_report):
         need(wait['business_wait_observed'] is True and len(abandoned)==1 and abandoned[0][0]==wait['connection_id'] and abandoned[0][1]==b'DELETE FROM tcc_managed WHERE id=1','Abandoned attempt not bound to business wait')
         need((out/(label+'-abandoned-session-count.stdout')).read_text().strip()=='0' and (out/(label+'-killed-business.stdout')).read_text().strip()=='1\t7','Killed attempt committed business or left session')
     else:need(not abandoned,'Normal case abandoned extra business DML')
-    return dict(globals=1,branches=2,context_reports=1,lost_report_responses=1,cancelled_report_waits=int(cancelled),takeovers=int(mode=='recover'),health_transitions=4)
+    return dict(globals=1,branches=2,context_reports=1,lost_report_responses=int(not rejected),cancelled_report_waits=int(cancelled),definite_report_rejections=int(rejected),takeovers=int(mode=='recover'),health_transitions=4)
 
 
 def verify(out,full=True):
     result=json.loads((out/'result.json').read_bytes())
-    need((result['report_lost'] is True or result.get('report_fault')=='report_cancel') and result['directions']==['rollback'] and result['context_report'] in ['delayed','immediate'],'Unexpected loss scope')
+    need((result['report_lost'] is True or result.get('report_fault') in ['report_cancel','report_reject']) and result['directions']==['rollback'] and result['context_report'] in ['delayed','immediate'],'Unexpected loss scope')
     if full:need(result['versions']==['199','185'] and result['modes']==['normal','recover'] and result['globals']==4,'Full dual-Rust report-loss host matrix missing')
     original=shared.verify_case
     try:

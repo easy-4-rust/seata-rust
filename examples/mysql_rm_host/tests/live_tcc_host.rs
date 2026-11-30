@@ -64,7 +64,8 @@ async fn marker(name: &str) {
 async fn original_tc_two_action_producer() {
     let report_lost = std::env::var("SEATA_TCC_HOST_REPORT_LOST").is_ok();
     let report_cancel = std::env::var("SEATA_TCC_HOST_REPORT_CANCEL").is_ok();
-    let report_fault = report_lost || report_cancel;
+    let report_rejected = std::env::var("SEATA_TCC_HOST_REPORT_REJECT").is_ok();
+    let report_fault = report_lost || report_cancel || report_rejected;
     let context_report = std::env::var("SEATA_TCC_HOST_CONTEXT_REPORT").ok();
     assert!(context_report
         .as_deref()
@@ -169,7 +170,7 @@ async fn original_tc_two_action_producer() {
             let attempted = manager
                 .register_and_try(&rm.client(), global.xid().as_str(), Some(app.clone()))
                 .await;
-            if report_lost && index == 1 {
+            if (report_lost || report_rejected) && index == 1 {
                 let error = attempted.unwrap_err();
                 let original = error.registered_branch().unwrap().clone();
                 let seata_db_mysql::MySqlTccTryError::ContextReport {
@@ -184,7 +185,13 @@ async fn original_tc_two_action_producer() {
                 let seata_db_mysql::MySqlTccContextReportError::Rpc(reason) = *reason else {
                     panic!("expected original report RPC failure")
                 };
-                assert!(reason.is_unknown_outcome());
+                assert_eq!(reason.is_unknown_outcome(), report_lost);
+                if report_rejected {
+                    assert!(matches!(
+                        reason,
+                        seata_rm::RmCallError::DefiniteRejected { .. }
+                    ));
+                }
                 original
             } else {
                 attempted.unwrap()
@@ -217,7 +224,17 @@ async fn original_tc_two_action_producer() {
                 .fetch_one(&mut admin)
                 .await
                 .unwrap();
-                assert_eq!(tc_data, latest);
+                assert_eq!(
+                    tc_data,
+                    if report_rejected {
+                        app.clone()
+                    } else {
+                        latest.clone()
+                    }
+                );
+                if report_rejected {
+                    branch["tc_application_data"] = tc_data.into();
+                }
                 assert_ne!(latest, app);
                 branch["reported_application_data"] = latest.into();
                 branch["reported_versions"] = serde_json::json!(versions
@@ -240,7 +257,7 @@ async fn original_tc_two_action_producer() {
     rm.shutdown().await.unwrap();
     save(
         "tried.json",
-        serde_json::json!({"pid":std::process::id(),"xid":global.xid().as_str(),"branches":branches,"try_committed":!report_fault,"report_error_unknown":report_lost,"try_future_cancelled":report_cancel,"original_receipt_retained":true,"producer_rm_closed":true}),
+        serde_json::json!({"pid":std::process::id(),"xid":global.xid().as_str(),"branches":branches,"try_committed":!report_fault,"report_error_unknown":report_lost,"report_definitely_rejected":report_rejected,"try_future_cancelled":report_cancel,"original_receipt_retained":true,"producer_rm_closed":true}),
     );
     marker("end").await;
     let rollback = std::env::var("SEATA_TCC_HOST_DIRECTION").unwrap() == "rollback";

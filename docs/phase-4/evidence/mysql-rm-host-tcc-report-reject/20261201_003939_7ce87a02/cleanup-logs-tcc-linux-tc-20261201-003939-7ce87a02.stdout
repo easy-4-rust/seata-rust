@@ -1,0 +1,122 @@
+███████╗███████╗ █████╗ ████████╗ █████╗
+██╔════╝██╔════╝██╔══██╗╚══██╔══╝██╔══██╗
+███████╗█████╗  ███████║   ██║   ███████║
+╚════██║██╔══╝  ██╔══██║   ██║   ██╔══██║
+███████║███████╗██║  ██║   ██║   ██║  ██║
+╚══════╝╚══════╝╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝
+
+
+16:40:04.657  INFO --- [                     main] [der$InnerEnhancedServiceLoader] [lExtensionDefinition]  [] : Ignore load compatible class io.seata.config.ExtConfigurationProvider, because is not assignable from origin type org.apache.seata.config.ExtConfigurationProvider
+16:40:04.729  INFO --- [                     main] [ta.config.ConfigurationFactory] [                load]  [] : load Configuration from :FileConfiguration$$EnhancerByCGLIB$$9e6bf6fd
+16:40:04.763  INFO --- [                     main] [seata.server.ServerApplication] [         logStarting]  [] : Starting ServerApplication v2.8.0-SNAPSHOT using Java 17.0.21.1 with PID 1 (/seata-server.jar started by root in /)
+16:40:04.763  INFO --- [                     main] [seata.server.ServerApplication] [ogStartupProfileInfo]  [] : No active profile set, falling back to 1 default profile: "default"
+16:40:05.900  WARN --- [                     main] [read.ThreadPoolExecutorFactory] [        loadOptional]  [] : Virtual thread pool SPI provider 'virtual' is not available on the classpath. Virtual threads cannot be used.
+16:40:05.928  INFO --- [                     main] [rver.lock.LockerManagerFactory] [                init]  [] : use lock store mode: db
+16:40:06.097  INFO --- [                     main] [seata.server.ServerApplication] [          logStarted]  [] : Started ServerApplication in 2.56 seconds (process running for 4.822)
+16:40:06.353  INFO --- [                     main] [a.server.session.SessionHolder] [                init]  [] : use session store mode: db
+16:40:06.638  INFO --- [                     main] [aba.druid.pool.DruidDataSource] [                init]  [] : {dataSource-1} inited
+16:40:06.804  INFO --- [                     main] [rpc.netty.NettyServerBootstrap] [               start]  [] : Server started, service listen port: 8091
+16:40:06.820  INFO --- [                     main] [ache.seata.server.ServerRunner] [                 run]  [] : 
+ you can visit seata console UI on namingserver. 
+ log path: /runtime/logs.
+16:40:06.820  INFO --- [                     main] [ache.seata.server.ServerRunner] [                 run]  [] : seata server started in 719 millSeconds
+16:40:19.078  INFO --- [rverHandlerThread_1_1_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='tcc-host-static', version='1.1.0', applicationId='ltcc-7ce87a02-199-rn', transactionServiceGroup='rm-group', extraData='rm-public-fixture'},channel:[id: 0x08fae2b0, L:/172.17.0.2:8091 - R:/172.17.0.1:44210],client version:1.1.0
+16:40:19.081  INFO --- [tyServerEPollWorker_1_2_4] [rocessor.server.RegTmProcessor] [      onRegTmMessage]  [] : TM register success,message:RegisterTMRequest{version='1.1.0', applicationId='ltcc-7ce87a02-199-rn', transactionServiceGroup='rm-group', extraData='rm-public-fixture'},channel:[id: 0x49d89728, L:/172.17.0.2:8091 - R:/172.17.0.1:44214],client version:1.1.0,client protocol-version:null
+16:40:19.082  INFO --- [rverHandlerThread_1_2_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='tcc-host-reporting', version='1.1.0', applicationId='ltcc-7ce87a02-199-rn', transactionServiceGroup='rm-group', extraData='rm-public-fixture'},channel:[id: 0x08fae2b0, L:/172.17.0.2:8091 - R:/172.17.0.1:44210],client version:1.1.0
+16:40:19.086  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='normal-tcc-host', timeout=120000}, clientIp: 172.17.0.1, vgroup: rm-group
+16:40:19.105  INFO --- [rverHandlerThread_1_3_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [172.17.0.2:8091:1144764723451633665] : Begin new global transaction applicationId: ltcc-7ce87a02-199-rn,transactionServiceGroup: rm-group, transactionName: normal-tcc-host,timeout:120000,xid:172.17.0.2:8091:1144764723451633665
+16:40:19.105  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='172.17.0.2:8091:1144764723451633665', extraData='null', resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: rm-group
+16:40:19.110  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='172.17.0.2:8091:1144764723451633665', branchType=TCC, resourceId='tcc-host-static', lockKey='null', applicationData='{"actionContext":{"useTCCFence":true,"id":1,"amount":7}}'}, clientIp: 172.17.0.1, vgroup: rm-group
+16:40:19.123  INFO --- [rverHandlerThread_1_4_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [172.17.0.2:8091:1144764723451633665] : Register branch successfully, xid = 172.17.0.2:8091:1144764723451633665, branchId = 1144764723451633667, resourceId = tcc-host-static ,lockKeys = null
+16:40:19.124  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=1144764723451633667, resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: rm-group
+16:40:19.247  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='172.17.0.2:8091:1144764723451633665', branchType=TCC, resourceId='tcc-host-reporting', lockKey='null', applicationData='{"actionContext":{"useTCCFence":true,"id":2,"amount":7}}'}, clientIp: 172.17.0.1, vgroup: rm-group
+16:40:19.253  INFO --- [rverHandlerThread_1_5_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [172.17.0.2:8091:1144764723451633665] : Register branch successfully, xid = 172.17.0.2:8091:1144764723451633665, branchId = 1144764723451633669, resourceId = tcc-host-reporting ,lockKeys = null
+16:40:19.253  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=1144764723451633669, resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: rm-group
+16:40:19.878  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchReportRequest{xid='172.17.0.2:8091:1144764723451633665', branchId=1144764723451633669, resourceId='null', status=Registered, applicationData='{"actionContext":{"amount":9,"array":"[1,2]","id":2,"object":"{\"a\":1,\"precise\":1.23000000000000000000000000001}","precise":1.23000000000000000000000000001,"useTCCFence":true}}', branchType=TCC}, clientIp: 172.17.0.1, vgroup: rm-group
+16:40:19.892 ERROR --- [rverHandlerThread_1_6_500] [aba.druid.pool.DruidDataSource] [    handleFatalError]  [172.17.0.2:8091:1144764723451633665] : {conn-10002} discard
+==> 
+java.sql.SQLSyntaxErrorException: UPDATE command denied to user 'tc_report_writer'@'127.0.0.1' for table 'branch_table'
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:120)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:122)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeInternal(ClientPreparedStatement.java:953)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1098)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1046)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeLargeUpdate(ClientPreparedStatement.java:1371)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdate(ClientPreparedStatement.java:1031)
+	at com.alibaba.druid.pool.DruidPooledPreparedStatement.executeUpdate(DruidPooledPreparedStatement.java:241)
+	at org.apache.seata.server.storage.db.store.LogStoreDataBaseDAO.updateBranchTransactionDO(LogStoreDataBaseDAO.java:386)
+	at org.apache.seata.server.storage.db.store.DataBaseTransactionStoreManager.writeSession(DataBaseTransactionStoreManager.java:116)
+	at org.apache.seata.server.storage.db.session.DataBaseSessionManager.updateBranchSessionStatus(DataBaseSessionManager.java:111)
+	at org.apache.seata.server.session.AbstractSessionManager.onBranchStatusChange(AbstractSessionManager.java:140)
+	at org.apache.seata.server.session.GlobalSession.changeBranchStatus(GlobalSession.java:262)
+	at org.apache.seata.server.coordinator.AbstractCore.branchReport(AbstractCore.java:179)
+	at org.apache.seata.server.coordinator.DefaultCore.branchReport(DefaultCore.java:120)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.doBranchReport(DefaultCoordinator.java:387)
+	at org.apache.seata.server.AbstractTCInboundHandler$5.execute(AbstractTCInboundHandler.java:245)
+	at org.apache.seata.server.AbstractTCInboundHandler$5.execute(AbstractTCInboundHandler.java:240)
+	at org.apache.seata.core.exception.AbstractExceptionHandler.exceptionHandleTemplate(AbstractExceptionHandler.java:128)
+	at org.apache.seata.server.AbstractTCInboundHandler.handle(AbstractTCInboundHandler.java:239)
+	at org.apache.seata.core.protocol.transaction.BranchReportRequest.handle(BranchReportRequest.java:157)
+	at org.apache.seata.server.limit.AbstractTransactionRequestHandler.next(AbstractTransactionRequestHandler.java:44)
+	at org.apache.seata.server.limit.ratelimit.RateLimiterHandler.handle(RateLimiterHandler.java:75)
+	at org.apache.seata.server.limit.LimitRequestDecorator.handle(LimitRequestDecorator.java:44)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.onRequest(DefaultCoordinator.java:806)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.onRequestMessage(ServerOnRequestProcessor.java:216)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.process(ServerOnRequestProcessor.java:126)
+	at org.apache.seata.core.rpc.netty.AbstractNettyRemoting.lambda$processMessage$2(AbstractNettyRemoting.java:315)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Unknown Source)
+ <==
+16:40:19.897 ERROR --- [rverHandlerThread_1_6_500] [ption.AbstractExceptionHandler] [eptionHandleTemplate]  [172.17.0.2:8091:1144764723451633665] : Catch TransactionException while do RPC, request: BranchReportRequest{xid='172.17.0.2:8091:1144764723451633665', branchId=1144764723451633669, resourceId='null', status=Registered, applicationData='{"actionContext":{"amount":9,"array":"[1,2]","id":2,"object":"{\"a\":1,\"precise\":1.23000000000000000000000000001}","precise":1.23000000000000000000000000001,"useTCCFence":true}}', branchType=TCC}
+==> 
+org.apache.seata.core.exception.TransactionException: branch report request failed. xid=172.17.0.2:8091:1144764723451633665, branchId=1144764723451633669, msg=UPDATE command denied to user 'tc_report_writer'@'127.0.0.1' for table 'branch_table'
+	at org.apache.seata.server.AbstractTCInboundHandler$5.execute(AbstractTCInboundHandler.java:249)
+	at org.apache.seata.server.AbstractTCInboundHandler$5.execute(AbstractTCInboundHandler.java:240)
+	at org.apache.seata.core.exception.AbstractExceptionHandler.exceptionHandleTemplate(AbstractExceptionHandler.java:128)
+	at org.apache.seata.server.AbstractTCInboundHandler.handle(AbstractTCInboundHandler.java:239)
+	at org.apache.seata.core.protocol.transaction.BranchReportRequest.handle(BranchReportRequest.java:157)
+	at org.apache.seata.server.limit.AbstractTransactionRequestHandler.next(AbstractTransactionRequestHandler.java:44)
+	at org.apache.seata.server.limit.ratelimit.RateLimiterHandler.handle(RateLimiterHandler.java:75)
+	at org.apache.seata.server.limit.LimitRequestDecorator.handle(LimitRequestDecorator.java:44)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.onRequest(DefaultCoordinator.java:806)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.onRequestMessage(ServerOnRequestProcessor.java:216)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.process(ServerOnRequestProcessor.java:126)
+	at org.apache.seata.core.rpc.netty.AbstractNettyRemoting.lambda$processMessage$2(AbstractNettyRemoting.java:315)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: org.apache.seata.common.exception.StoreException: UPDATE command denied to user 'tc_report_writer'@'127.0.0.1' for table 'branch_table'
+	at org.apache.seata.server.storage.db.store.LogStoreDataBaseDAO.updateBranchTransactionDO(LogStoreDataBaseDAO.java:388)
+	at org.apache.seata.server.storage.db.store.DataBaseTransactionStoreManager.writeSession(DataBaseTransactionStoreManager.java:116)
+	at org.apache.seata.server.storage.db.session.DataBaseSessionManager.updateBranchSessionStatus(DataBaseSessionManager.java:111)
+	at org.apache.seata.server.session.AbstractSessionManager.onBranchStatusChange(AbstractSessionManager.java:140)
+	at org.apache.seata.server.session.GlobalSession.changeBranchStatus(GlobalSession.java:262)
+	at org.apache.seata.server.coordinator.AbstractCore.branchReport(AbstractCore.java:179)
+	at org.apache.seata.server.coordinator.DefaultCore.branchReport(DefaultCore.java:120)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.doBranchReport(DefaultCoordinator.java:387)
+	at org.apache.seata.server.AbstractTCInboundHandler$5.execute(AbstractTCInboundHandler.java:245)
+	... 15 common frames omitted
+Caused by: java.sql.SQLSyntaxErrorException: UPDATE command denied to user 'tc_report_writer'@'127.0.0.1' for table 'branch_table'
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:120)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:122)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeInternal(ClientPreparedStatement.java:953)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1098)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1046)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeLargeUpdate(ClientPreparedStatement.java:1371)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdate(ClientPreparedStatement.java:1031)
+	at com.alibaba.druid.pool.DruidPooledPreparedStatement.executeUpdate(DruidPooledPreparedStatement.java:241)
+	at org.apache.seata.server.storage.db.store.LogStoreDataBaseDAO.updateBranchTransactionDO(LogStoreDataBaseDAO.java:386)
+	... 23 common frames omitted
+ <==
+16:40:19.897  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchReportResponse{resultCode=Failed, msg='TransactionException[branch report request failed. xid=172.17.0.2:8091:1144764723451633665, branchId=1144764723451633669, msg=UPDATE command denied to user 'tc_report_writer'@'127.0.0.1' for table 'branch_table']'}, clientIp: 172.17.0.1, vgroup: rm-group
+16:40:19.909  INFO --- [tyServerEPollWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:44210 to server channel inactive.
+16:40:19.910  INFO --- [tyServerEPollWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x08fae2b0, L:/172.17.0.2:8091 ! R:/172.17.0.1:44210]context:RpcContext{applicationId='ltcc-7ce87a02-199-rn', transactionServiceGroup='rm-group', clientId='ltcc-7ce87a02-199-rn:172.17.0.1:44210', channel=[id: 0x08fae2b0, L:/172.17.0.2:8091 ! R:/172.17.0.1:44210], resourceSets=[]}
+16:40:21.067  INFO --- [rverHandlerThread_1_7_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='tcc-host-static', version='1.1.0', applicationId='ltcc-7ce87a02-199-rn', transactionServiceGroup='rm-group', extraData='null'},channel:[id: 0x50c659d5, L:/172.17.0.2:8091 - R:/172.17.0.1:44220],client version:1.1.0
+16:40:21.068  INFO --- [rverHandlerThread_1_8_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='tcc-host-reporting', version='1.1.0', applicationId='ltcc-7ce87a02-199-rn', transactionServiceGroup='rm-group', extraData='null'},channel:[id: 0x50c659d5, L:/172.17.0.2:8091 - R:/172.17.0.1:44220],client version:1.1.0
+16:40:21.238  INFO --- [tyServerEPollWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:44214 to server channel inactive.
+16:40:21.238  INFO --- [tyServerEPollWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x49d89728, L:/172.17.0.2:8091 ! R:/172.17.0.1:44214]context:RpcContext{applicationId='ltcc-7ce87a02-199-rn', transactionServiceGroup='rm-group', clientId='ltcc-7ce87a02-199-rn:172.17.0.1:44214', channel=[id: 0x49d89728, L:/172.17.0.2:8091 ! R:/172.17.0.1:44214], resourceSets=null}
+16:40:21.238  INFO --- [tyServerEPollWorker_1_3_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:44220 to server channel inactive.
+16:40:21.238  INFO --- [tyServerEPollWorker_1_3_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x50c659d5, L:/172.17.0.2:8091 ! R:/172.17.0.1:44220]context:RpcContext{applicationId='ltcc-7ce87a02-199-rn', transactionServiceGroup='rm-group', clientId='ltcc-7ce87a02-199-rn:172.17.0.1:44220', channel=[id: 0x50c659d5, L:/172.17.0.2:8091 ! R:/172.17.0.1:44220], resourceSets=[]}

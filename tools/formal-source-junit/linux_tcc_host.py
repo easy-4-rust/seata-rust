@@ -36,14 +36,16 @@ def save(path, value):
     path.write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
 
 
-def main(versions, directions, modes, context_report=None, report_lost=False, fault=None):
+def main(versions, directions, modes, context_report=None, report_lost=False, fault=None, work_root=Path("E:/codex-builds")):
     report_fault = fault or ('report_lost' if report_lost else None)
-    need(report_fault in [None,'report_lost','report_cancel'], 'Unknown report fault')
+    need(report_fault in [None,'report_lost','report_cancel','report_reject'], 'Unknown report fault')
     report_lost = bool(report_fault)
     need(not report_lost or (context_report in ['delayed','immediate'] and directions == ['rollback']), 'Report faults require context-report rollback matrix')
     token = time.strftime('%Y%m%d_%H%M%S_') + uuid.uuid4().hex[:8]
-    out = ROOT / 'docs/phase-4/evidence' / ('mysql-rm-host-tcc-report-faults' if fault else 'mysql-rm-host-tcc-report-loss' if report_lost else 'mysql-rm-host-tcc-dynamic' if context_report else 'mysql-rm-host-tcc-linux') / token
-    work = Path('E:/codex-builds') / (('linux-tcc-dynamic-' if context_report else 'linux-tcc-') + token)
+    out = ROOT / 'docs/phase-4/evidence' / ('mysql-rm-host-tcc-report-reject' if report_fault == 'report_reject' else 'mysql-rm-host-tcc-report-faults' if fault else 'mysql-rm-host-tcc-report-loss' if report_lost else 'mysql-rm-host-tcc-dynamic' if context_report else 'mysql-rm-host-tcc-linux') / token
+    work_root=Path(work_root).resolve()
+    need(work_root.drive.upper() in ['D:','E:'],'Runtime work root must stay on development drives')
+    work = work_root / (('linux-tcc-dynamic-' if context_report else 'linux-tcc-') + token)
     preparation = DYNAMIC_PREP if context_report else PREP
     for path in [out, work / 'data', work / 'runtime/tmp', work / 'artifacts']:
         path.mkdir(parents=True)
@@ -121,6 +123,8 @@ def main(versions, directions, modes, context_report=None, report_lost=False, fa
         sources += [ROOT / 'tools/formal-source-junit/tcc_report_loss_proxy.py', ROOT / 'tools/formal-rm-java/tcc_dynamic_proxy.py', ROOT / 'tools/formal-rm-java/rm_proxy.py', ROOT / 'tools/formal-source-junit/verify_linux_tcc_report_loss_host.py']
     if fault:
         sources += [ROOT / 'tools/formal-source-junit/tcc_report_faults_matrix.py',ROOT / 'tools/formal-source-junit/tcc_report_loss_host_controls.py']
+    if report_fault == 'report_reject':
+        sources += [ROOT / 'tools/formal-source-junit/tcc_report_gate_proxy.py',ROOT / 'tools/formal-source-junit/tcc_report_reject_matrix.py']
     source_rows = [dict(path=p.relative_to(ROOT).as_posix(), sha256=sha(p)) for p in sources]
     save(out / 'source-inputs.json', source_rows)
     with zipfile.ZipFile(out / 'source-inputs.zip', 'w', compression=zipfile.ZIP_DEFLATED) as archive:
@@ -161,10 +165,17 @@ def main(versions, directions, modes, context_report=None, report_lost=False, fa
             time.sleep(.3)
         schema = command('original-server-schema', ['git', '-C', reg.ORACLE, 'show', reg.PIN + ':script/server/db/mysql.sql']).stdout
         command('apply-server-schema', ['docker', 'exec', '-i', '-e', 'MYSQL_PWD=' + PASSWORD, database, 'mysql', '-uroot', 'admission'], schema)
+        if report_fault == 'report_reject':
+            grants=';'.join("GRANT SELECT,INSERT,UPDATE,DELETE ON admission."+table+" TO 'tc_report_writer'@'%'" for table in ['global_table','branch_table','lock_table','distributed_lock','vgroup_table'])
+            command('tc-dedicated-account',mysql+["CREATE USER 'tc_report_writer'@'%' IDENTIFIED BY '"+PASSWORD+"';"+grants])
+            command('tc-initial-grants',mysql+["SHOW GRANTS FOR 'tc_report_writer'@'%'"])
         template = (ROOT / 'docs/phase-2/evidence/exact-temporal-rust-owner-java/20261128_133635_d5470cdb/application.yml').read_text()
         template = re.sub(r'service-port: \d+', 'service-port: 8091', template)
         template = re.sub(r'path: .*?/logs', 'path: /runtime/logs', template)
         template = re.sub(r'jdbc:mysql://127\.0\.0\.1:\d+/admission', 'jdbc:mysql://127.0.0.1:3306/admission', template)
+        if report_fault == 'report_reject':
+            need(template.count('      user: root') == 1,'Original TC user configuration missing')
+            template=template.replace('      user: root','      user: tc_report_writer')
         (work / 'runtime/application.yml').write_text(template, encoding='utf-8')
         (out / 'application.yml').write_text(template, encoding='utf-8')
         tc = 'tcc-linux-tc-' + token.replace('_', '-')
@@ -218,7 +229,10 @@ def main(versions, directions, modes, context_report=None, report_lost=False, fa
                     case, evidence = work / label, out / label
                     case.mkdir(); evidence.mkdir()
                     listener = port()
-                    if report_lost:
+                    if report_fault == 'report_reject':
+                        from tcc_report_gate_proxy import TccReportGateProxy
+                        relay = TccReportGateProxy(evidence,listener,tc_port,case/'report-request-held.json',case/'release-report-request')
+                    elif report_lost:
                         from tcc_report_loss_proxy import TccReportLossProxy
                         relay = TccReportLossProxy(evidence, listener, tc_port, mode=report_fault, hold_file=case/'report-held.json', release_file=case/'release-report')
                     else:
@@ -231,11 +245,27 @@ def main(versions, directions, modes, context_report=None, report_lost=False, fa
                     if context_report:
                         extra['SEATA_TCC_HOST_CONTEXT_REPORT'] = context_report
                     if report_lost:
-                        extra['SEATA_TCC_HOST_REPORT_CANCEL' if report_fault == 'report_cancel' else 'SEATA_TCC_HOST_REPORT_LOST'] = '1'
+                        extra[{'report_cancel':'SEATA_TCC_HOST_REPORT_CANCEL','report_reject':'SEATA_TCC_HOST_REPORT_REJECT','report_lost':'SEATA_TCC_HOST_REPORT_LOST'}[report_fault]] = '1'
                     command(label + '-logging', mysql + ["SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"])
                     producer = 'ltcc-producer-' + label + '-' + token[-8:]
                     producer_started = actor(producer, 'actor-' + version, case, extra, 'original_tc_two_action_producer')
                     save(evidence / 'producer-started.json', producer_started)
+                    if report_fault == 'report_reject':
+                        wait_file(case/'report-request-held.json',producer)
+                        command(label+'-tc-revoke-update',mysql+["REVOKE UPDATE ON admission.branch_table FROM 'tc_report_writer'@'%'"])
+                        command(label+'-tc-revoked-grants',mysql+["SHOW GRANTS FOR 'tc_report_writer'@'%'"])
+                        tc_probe_argv=['docker','exec','-e','MYSQL_PWD='+PASSWORD,database,'mysql','-h127.0.0.1','-utc_report_writer','-N','-B','admission','-e',"UPDATE branch_table SET status=status WHERE 1=0"]
+                        denied=command(label+'-tc-write-denied',tc_probe_argv,expected=None)
+                        need(denied.returncode!=0 and b'ERROR 1142' in denied.stderr,'Original TC account update not denied')
+                        (case/'release-report-request').write_bytes(b'revoked-update')
+                        wait_file(evidence/'report-response-observed.json',producer)
+                        response=json.loads((evidence/'report-response-observed.json').read_bytes())
+                        need(response['result']==0,'Original TC did not clearly reject report')
+                        command(label+'-tc-account-sessions',mysql+["SELECT PROCESSLIST_ID,PROCESSLIST_USER FROM performance_schema.threads WHERE PROCESSLIST_USER='tc_report_writer' ORDER BY PROCESSLIST_ID"])
+                        command(label+'-tc-data-after-reject',mysql+['SELECT HEX(xid),branch_id,branch_type,status,HEX(application_data) FROM branch_table ORDER BY branch_id'])
+                        command(label+'-tc-restore-update',mysql+["GRANT UPDATE ON admission.branch_table TO 'tc_report_writer'@'%'"])
+                        command(label+'-tc-restored-grants',mysql+["SHOW GRANTS FOR 'tc_report_writer'@'%'"])
+                        command(label+'-tc-write-restored',tc_probe_argv)
                     if report_fault == 'report_cancel':
                         wait_file(case/'report-held.json', producer)
                         # 原 TC 成功响应已在代理中持有，此时独立查看已报告参数和未提交业务。
@@ -369,6 +399,7 @@ if __name__ == '__main__':
     parser.add_argument('--mode', choices=['normal', 'recover'])
     parser.add_argument('--context-report', choices=['immediate','delayed'])
     parser.add_argument('--report-lost', action='store_true')
-    parser.add_argument('--fault',choices=['report_lost','report_cancel'])
+    parser.add_argument('--fault',choices=['report_lost','report_cancel','report_reject'])
+    parser.add_argument('--work-root',type=Path,default=Path('E:/codex-builds'))
     args = parser.parse_args()
-    main([args.rust] if args.rust else ['199', '185'], [args.direction] if args.direction else ['commit', 'rollback'], [args.mode] if args.mode else ['normal', 'recover'], args.context_report, args.report_lost, args.fault)
+    main([args.rust] if args.rust else ['199', '185'], [args.direction] if args.direction else ['commit', 'rollback'], [args.mode] if args.mode else ['normal', 'recover'], args.context_report, args.report_lost, args.fault, args.work_root)
