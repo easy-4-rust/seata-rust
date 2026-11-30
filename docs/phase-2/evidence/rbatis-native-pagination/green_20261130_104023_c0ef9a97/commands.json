@@ -1,0 +1,174 @@
+[
+  {
+    "label": "create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "seata-page-20261130-104023-c0ef9a97",
+      "--label",
+      "seata.fixture.owner=20261130_104023_c0ef9a97",
+      "--mount",
+      "type=bind,source=E:/codex-builds/seata-rbatis-page-20261130_104023_c0ef9a97/mysql,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:56149:3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=page_fixture_only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start",
+    "argv": [
+      "docker",
+      "start",
+      "e0ec9337b185dee2e4a1a13a464c1bb1926c23faccb2c469878114656b3f000b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "ready",
+    "argv": [
+      "docker",
+      "exec",
+      "e0ec9337b185dee2e4a1a13a464c1bb1926c23faccb2c469878114656b3f000b",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-ppage_fixture_only",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_fixture_only",
+      "e0ec9337b185dee2e4a1a13a464c1bb1926c23faccb2c469878114656b3f000b",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE page_199"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-native",
+    "argv": [
+      "E:\\codex-builds\\seata-rbatis-page-20261130_104023_c0ef9a97\\pagination-199.exe",
+      "native_page_macro_uses_original_at_transaction",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_fixture_only",
+      "e0ec9337b185dee2e4a1a13a464c1bb1926c23faccb2c469878114656b3f000b",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT id,note FROM page_199.orm_page_items ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_fixture_only",
+      "e0ec9337b185dee2e4a1a13a464c1bb1926c23faccb2c469878114656b3f000b",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE page_185"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-native",
+    "argv": [
+      "E:\\codex-builds\\seata-rbatis-page-20261130_104023_c0ef9a97\\pagination-185.exe",
+      "native_page_macro_uses_original_at_transaction",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "185-independent-rows",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_fixture_only",
+      "e0ec9337b185dee2e4a1a13a464c1bb1926c23faccb2c469878114656b3f000b",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "SELECT id,note FROM page_185.orm_page_items ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-owner",
+    "argv": [
+      "docker",
+      "inspect",
+      "e0ec9337b185dee2e4a1a13a464c1bb1926c23faccb2c469878114656b3f000b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "stop",
+    "argv": [
+      "docker",
+      "stop",
+      "--time=15",
+      "e0ec9337b185dee2e4a1a13a464c1bb1926c23faccb2c469878114656b3f000b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "remove-owned-container",
+    "argv": [
+      "docker",
+      "rm",
+      "e0ec9337b185dee2e4a1a13a464c1bb1926c23faccb2c469878114656b3f000b"
+    ],
+    "exit_code": 0
+  }
+]

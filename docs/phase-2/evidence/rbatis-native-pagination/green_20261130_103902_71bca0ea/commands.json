@@ -1,0 +1,106 @@
+[
+  {
+    "label": "create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "seata-page-20261130-103902-71bca0ea",
+      "--label",
+      "seata.fixture.owner=20261130_103902_71bca0ea",
+      "--mount",
+      "type=bind,source=E:/codex-builds/seata-rbatis-page-20261130_103902_71bca0ea/mysql,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:56539:3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=page_fixture_only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start",
+    "argv": [
+      "docker",
+      "start",
+      "db89393c6db5c4121cbf8b8333e6eb9f2d68477513637b28f8c3696b6b491565"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "ready",
+    "argv": [
+      "docker",
+      "exec",
+      "db89393c6db5c4121cbf8b8333e6eb9f2d68477513637b28f8c3696b6b491565",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-ppage_fixture_only",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-schema",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=page_fixture_only",
+      "db89393c6db5c4121cbf8b8333e6eb9f2d68477513637b28f8c3696b6b491565",
+      "mysql",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "-e",
+      "CREATE DATABASE page_199"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "199-native",
+    "argv": [
+      "E:\\codex-builds\\seata-rbatis-page-20261130_103902_71bca0ea\\pagination-199.exe",
+      "native_page_macro_uses_original_at_transaction",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 101
+  },
+  {
+    "label": "inspect-owner",
+    "argv": [
+      "docker",
+      "inspect",
+      "db89393c6db5c4121cbf8b8333e6eb9f2d68477513637b28f8c3696b6b491565"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "stop",
+    "argv": [
+      "docker",
+      "stop",
+      "--time=15",
+      "db89393c6db5c4121cbf8b8333e6eb9f2d68477513637b28f8c3696b6b491565"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "remove-owned-container",
+    "argv": [
+      "docker",
+      "rm",
+      "db89393c6db5c4121cbf8b8333e6eb9f2d68477513637b28f8c3696b6b491565"
+    ],
+    "exit_code": 0
+  }
+]
