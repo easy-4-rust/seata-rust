@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[Linux TCC 宿主与 AT/XA 回归](phase-4/evidence/mysql-rm-host-tcc-linux/README.md)：双 GNU、原 Linux Java TC/MySQL 的 TCC 八笔事务、十六分支、四次真实业务锁等待强杀及三十二次 readiness 切换通过，原上下文版本 0/SHA 和提交边界独立核对。十项 GNU 组件、六十二个只读探测会话及二十三项重算摘要语义反例通过；固定 ELF 后 AT 四笔 Undo 改写/恢复和 XA 八笔原分支回归另通过。897 个生产 Rust/Cargo 文件与 723edfdca 相同，本轮仅修正 Unix 测试 lint、运行器观察与产物隔离；双平台相关严格检查及 Windows 各三项目标测试通过，完整工作区未重跑。160 个跟踪容器含诊断轮次清理复查为零，失败现场保留。动态上下文更新、TCC 最小授权/TLS/负载、原 TC 数据库故障总门禁及完整 WP05/WP07/Phase4、Phase5–7 继续开放。
+
 [正常 TCC 宿主显式业务绑定](phase-4/evidence/mysql-rm-host-tcc-runtime/README.md)：新增有界真实动作集合、专用配置加载与启动入口，复用正式 Fence/上下文协议、日志和关闭控制；默认 CLI 明确拒绝无业务对象的 TCC 配置。Windows 双 Rust 原 TC 八笔全局事务、十六分支、四次 Pending 强杀接管及三十二次 schema readiness 切换通过；十一项重算摘要的语义篡改拒绝。[部署检查](phase-4/evidence/mysql-rm-host-tcc-binding/README.md)另核对六类结构损坏、真实取消/超时退休、六十二个只读探测会话及十四项证据反例。双版全功能工作区各 977 passed / 458 ignored，相关严格 Clippy 与默认宿主各 19 passed / 3 ignored 通过。早期夹具失败保留；Linux TCC、AT/XA 实际事务回归、最小授权/TLS/负载和完整 WP05/WP07/Phase4、Phase5–7 保持开放。
 
 [XA 数据库服务器证书/信任根切换](phase-4/evidence/xa-linux-certificates/README.md)：双 GNU/双 TLS 原 TC 八笔通过，四次 Pending 接管含错误密钥重载失败保持旧 TLS、共享 CA A+B 下服务器切换 B、旧信任宿主拒绝及 B-only 新宿主完成原分支。32 次新建 CLI 探测及八次原 JDBC 新连接通过；JDBC 实际 SSLSocket 核对 B 叶证书，运行账号固定原 issuer，四次未授权 B 客户端拒绝。148 项语义削弱拒绝，失败首轮保留，97 个自有容器清理复查为零。生产 Rust/依赖未改，十二个 ELF 和 1,373 个 Rust/Cargo 输入复用 bb433a4c5 字节；Java 观察器新编译运行。只验证不同 issuer DN 的直接签发 profile，到期/吊销/客户端根迁移及完整生产和 Phase5–7 继续开放，工作区/Windows/本机 Rust 单元与 Clippy 本轮未重跑。

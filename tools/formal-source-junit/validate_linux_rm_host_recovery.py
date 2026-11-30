@@ -127,7 +127,10 @@ def verify(out):
             if (out/"sdk-deployment.json").is_file():
                 assert runtime_source==("E:/codex-builds/linux-rm-host-"+out.name+"/runtime").upper()
             else:
-                assert runtime_source.startswith("D:/")
+                assert runtime_source in {
+                    (drive + ":/codex-builds/linux-rm-host-" + out.name + "/runtime").upper()
+                    for drive in ["D", "E"]
+                }
             assert mounts["/runtime"]["RW"] == (not result.get("isolated_host", False)) and not mounts["/b"]["RW"]
             started = load(folder / (generation + "-started.json"))
             assert started["pid"] == 1 and started["event"] == "started"

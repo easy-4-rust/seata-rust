@@ -37,6 +37,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-json", type=Path, required=True)
     parser.add_argument("--build-log", type=Path, required=True)
+    parser.add_argument("--work-root", type=Path)
     parser.add_argument("--deployment-evidence", type=Path)
     parser.add_argument("--database-tls", action="store_true")
     parser.add_argument("--tc-mtls", action="store_true")
@@ -80,7 +81,9 @@ def main():
         group = "linux-host-startup-io"
     out = ROOT / "docs/phase-2/evidence" / group / token
     if args.deployment_evidence:out=ROOT/"docs/phase-2/evidence/sdk-host-runtime"/token
-    work = Path("E:/codex-builds" if args.deployment_evidence else "D:/codex-builds") / ("linux-rm-host-" + token)
+    work_root = args.work_root or Path("E:/codex-builds" if args.deployment_evidence else "D:/codex-builds")
+    assert work_root.resolve() in [Path("D:/codex-builds").resolve(), Path("E:/codex-builds").resolve()]
+    work = work_root / ("linux-rm-host-" + token)
     out.mkdir(parents=True)
     sdk_bundle=None
     if args.deployment_evidence:
@@ -161,7 +164,15 @@ def main():
         assert raw[:6] == b"\x7fELF\x02\x01"
         markers = sorted(set(value.decode() for value in re.findall(rb"rustc version[^\x00\n]*", raw)))
         assert len(markers) == 1 and markers[0].startswith("rustc version " + args.version + ".0 ")
-        artifacts[name] = dict(path=str(binary), sha256=sha(binary), compiler_marker=markers[0])
+        compiled_path = str(binary)
+        if not (sdk_bundle and name == "seata-mysql-rm-host"):
+            # 运行只绑定启动前保存的原字节，后续 Cargo 构建不能替换已登记的宿主。
+            directory = work / "artifacts"
+            directory.mkdir(exist_ok=True)
+            binary = directory / name
+            binary.write_bytes(raw)
+        artifacts[name] = dict(path=str(binary), sha256=hashlib.sha256(raw).hexdigest(),
+                               compiler_marker=markers[0], original_compiled_path=compiled_path)
     split = next(i for i, row in enumerate(rows) if row.get("reason") == "build-finished")
     host_db, = [r for r in rows[:split] if r.get("reason") == "compiler-artifact" and r["target"]["name"] == "sqlx_mysql"]
     # The host's seata-db-mysql graph must be built without the writer-only feature.

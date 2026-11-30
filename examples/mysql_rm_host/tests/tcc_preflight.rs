@@ -51,7 +51,7 @@ async fn tcc_configuration_and_binding_rejections_do_not_connect_or_open_journal
     let root = PathBuf::from("E:/codex-builds");
     #[cfg(not(windows))]
     let root = PathBuf::from(
-        std::env::var_os("SEATA_PREFLIGHT_TEST_ROOT").expect("owned component mount required"),
+        std::env::var_os("SEATA_PREFLIGHT_TEST_ROOT").unwrap(),
     );
     assert!(root.is_absolute());
     let folder = root.join(format!(

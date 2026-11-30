@@ -1,0 +1,38 @@
+[
+  {
+    "label": "initial-ready-0",
+    "path": "/readyz",
+    "expected": 200,
+    "status_line": "HTTP/1.1 200 OK"
+  },
+  {
+    "label": "damaged-ready-1",
+    "path": "/readyz",
+    "expected": 503,
+    "status_line": "HTTP/1.1 200 OK"
+  },
+  {
+    "label": "damaged-ready-2",
+    "path": "/readyz",
+    "expected": 503,
+    "status_line": "HTTP/1.1 503 Service Unavailable"
+  },
+  {
+    "label": "restored-ready-3",
+    "path": "/readyz",
+    "expected": 200,
+    "status_line": "HTTP/1.1 200 OK"
+  },
+  {
+    "label": "final-ready-4",
+    "path": "/readyz",
+    "expected": 200,
+    "status_line": "HTTP/1.1 200 OK"
+  },
+  {
+    "label": "final-metrics-5",
+    "path": "/metrics",
+    "expected": 200,
+    "status_line": "HTTP/1.1 200 OK"
+  }
+]

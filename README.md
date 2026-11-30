@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[Linux TCC 宿主与 AT/XA 回归](docs/phase-4/evidence/mysql-rm-host-tcc-linux/README.md)：双 GNU、原 Linux Java TC/MySQL 的 TCC 八笔事务、十六分支、四次真实业务锁等待强杀及三十二次 readiness 切换通过，原上下文版本 0/SHA 和提交边界独立核对。十项 GNU 组件、六十二个只读探测会话及二十三项重算摘要语义反例通过；固定 ELF 后 AT 四笔 Undo 改写/恢复和 XA 八笔原分支回归另通过。897 个生产 Rust/Cargo 文件与 723edfdca 相同，本轮仅修正 Unix 测试 lint、运行器观察与产物隔离；双平台相关严格检查及 Windows 各三项目标测试通过，完整工作区未重跑。160 个跟踪容器含诊断轮次清理复查为零，失败现场保留。动态上下文更新、TCC 最小授权/TLS/负载、原 TC 数据库故障总门禁及完整 WP05/WP07/Phase4、Phase5–7 继续开放。
+
 [正常 TCC 宿主显式业务绑定](docs/phase-4/evidence/mysql-rm-host-tcc-runtime/README.md)：新增有界真实动作集合、专用配置加载与启动入口，复用正式 Fence/上下文协议、日志和关闭控制；默认 CLI 明确拒绝无业务对象的 TCC 配置。Windows 双 Rust 原 TC 八笔全局事务、十六分支、四次 Pending 强杀接管及三十二次 schema readiness 切换通过；十一项重算摘要的语义篡改拒绝。[部署检查](docs/phase-4/evidence/mysql-rm-host-tcc-binding/README.md)另核对六类结构损坏、真实取消/超时退休、六十二个只读探测会话及十四项证据反例。双版全功能工作区各 977 passed / 458 ignored，相关严格 Clippy 与默认宿主各 19 passed / 3 ignored 通过。早期夹具失败保留；Linux TCC、AT/XA 实际事务回归、最小授权/TLS/负载和完整 WP05/WP07/Phase4、Phase5–7 保持开放。
 
 [MySQL 数值及 NULLIF 表达式](docs/phase-2/evidence/mysql-numeric-functions/README.md)新增有界 CEIL/CEILING/FLOOR/SIGN/ROUND/TRUNCATE/NULLIF 的 SET/WHERE 支持。双 Rust 原 TC 64 笔提交/补偿、原 Java Druid/JDBC/Undo 对照通过；各 941 passed / 281 ignored、双平台四包严格检查及 GNU 28 项通过，八个源码反例和八项证据反例拒绝。默认有变化 COMMIT、完整 SQL/写入器及全计划门禁继续开放。
