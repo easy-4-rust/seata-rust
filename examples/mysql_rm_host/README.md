@@ -21,6 +21,8 @@ cargo +1.85.0 build --locked -p seata-mysql-rm-host
 
 同一 Bearer 令牌访问 `/metrics`、`/livez` 和 `/readyz`。就绪要求启用角色原生登记、未排空及数据库采样有效；显式配置 `at_permissions` 时还要求该权限采样成功。它是有时效的健康结果，不代表所有写入器已受控或任何事务已完成。`/livez` 不因数据库采样失败而自动失败。
 
-Windows Ctrl-C 与 Unix SIGINT/SIGTERM 请求有序停止：先撤销就绪，再关闭客户端、监听器、数据库。受控父进程可显式传入 `--stdin-shutdown` 后发送 `shutdown\n`、CRLF 或关闭 stdin；其他行拒绝。默认不读取 stdin。业务 Pending 保留，停止不重发业务全局结束。需要结构化日志及显式轮转时按[日志轮转指南](../../docs/phase-2/mysql-rm-host-log-rotation-guide.md)配置，轮转目录与分支日志分别管理。
+Windows Ctrl-C/Ctrl-Break 与 Unix SIGINT/SIGTERM 请求有序停止：先撤销就绪，再关闭客户端、监听器、数据库。ProcessControl 在启用 signal 驱动的 Tokio 运行时中构造，返回前安装接收器，保留首次等待前到达的事件；取消等待后仍可复用。参见[双版本真实 OS 验证](../../docs/phase-2/evidence/host-windows-signals/README.md)。它不接管 Windows 服务控制管理器或注销/系统关机事件。
+
+受控父进程可显式传入 `--stdin-shutdown` 后发送 `shutdown\n`、CRLF 或关闭 stdin；其他行拒绝。默认不读取 stdin。业务 Pending 保留，停止不重发业务全局结束。需要结构化日志及显式轮转时按[日志轮转指南](../../docs/phase-2/mysql-rm-host-log-rotation-guide.md)配置，轮转目录与分支日志分别管理。
 
 Windows 双 Rust 与原 TC 运行证据按[宿主契约](../../docs/phase-1/mysql-rm-host-contract.md)验收。Linux 已有[原 TC 强杀/重启](../../docs/phase-2/evidence/linux-rm-host-recovery/README.md)、[数据库 TLS](../../docs/phase-2/evidence/linux-rm-host-database-tls/README.md)、[分离授权及撤权恢复](../../docs/phase-2/evidence/linux-rm-host-privileges/README.md)和[日志轮转](../../docs/phase-2/evidence/linux-host-log-rotation/README.md)的选定现场；各包的平台、工具链和范围以原记录为准。这些不替代完整生产部署、全部写入器封闭、证书生命周期、长期负载及 WP07 总验收。

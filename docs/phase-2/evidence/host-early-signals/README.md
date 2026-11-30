@@ -1,5 +1,7 @@
 # 正常 RM 宿主首次等待前信号与双 Rust Linux 恢复
 
+后续 [Windows 早到事件修复](../host-windows-signals/README.md)已补齐构造时 Ctrl-C/Ctrl-Break 注册。当前 Unix 回归为 [Rust 1.99](20261130_132921_1af92b86/result.json) 和 [Rust 1.85](20261130_132924_b4a7b276/result.json)：四项真实信号及取消后复用通过，执行 E 盘独立保留 ELF。该回归不含数据库或原 TC 事务；下文保留原 Unix 实施阶段的源码与统计，不能把当时“Windows 保留原实现”视为当前状态。
+
 对应 [宿主契约](../../../phase-1/mysql-rm-host-contract.md)，延续 WP07 验收，不另建规格体系。唯一生产修改为 ProcessControl：Unix 构造时立即注册 SIGINT，和已有 SIGTERM 一样保存首次 wait 前送达的事件。取消一次 wait 后仍可继续等待。Windows 保留原实现；协议、Java Undo、SQL、依赖锁及默认实验提交门槛未改。
 
 旧实现将 ctrl_c Future 装箱，但首次轮询前尚未注册 SIGINT。真实 Linux PID 1 在 ready 后、首次轮询前接收信号：[旧版现场](20261130_045650_a0bcf338/result.json) SIGINT 超时退出 101，SIGTERM 对照退出 0。修复后 [Rust 1.99](20261130_051513_7f33b6b9/result.json) 与 [Rust 1.85](20261130_051513_c3761822/result.json) 的 SIGINT/SIGTERM 四项均退出 0；每项另取消一次 wait 后接收第二个真实信号。没有把早期中间通过现场重复计数。
