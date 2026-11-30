@@ -1,8 +1,12 @@
 //! 正常 TCC 宿主与独立阶段一生产者；控制器负责原 TC、强杀及物理终态核验。
 #![cfg(feature = "tcc")]
 #![allow(clippy::unwrap_used)]
+#[path = "../../../crates/seata_db_mysql/tests/support/tcc_dynamic_action.rs"]
+mod dynamic;
 #[path = "../../../crates/seata_db_mysql/tests/support/tcc_managed_fixture.rs"]
 mod fixture;
+#[path = "support/tcc_host_dynamic_action.rs"]
+mod host_dynamic;
 use seata_db_mysql::MySqlTccResourceManager;
 use seata_mysql_rm_host::{HostCommand, HostConfig, HostTccAction, MySqlRmHost};
 use seata_rm::{BranchResource, FileBranchStore, JournalOptions, ResourceCatalog, ResourceManager};
@@ -10,6 +14,15 @@ use seata_tm::{TransactionConfig, TransactionManager};
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 const NAMES: [&str; 2] = ["tcc-host-static", "tcc-host-reporting"];
+
+fn action(index: usize, report: Option<&str>) -> Arc<dyn seata_tcc::TccBusinessAction> {
+    if index == 1 {
+        if let Some(mode) = report {
+            return Arc::new(host_dynamic::TccHostDynamicAction::new(mode == "immediate"));
+        }
+    }
+    Arc::new(fixture::Action::default())
+}
 
 fn registration() -> seata_transport::RegistrationIdentity {
     seata_transport::RegistrationIdentity::new(
@@ -48,6 +61,10 @@ async fn marker(name: &str) {
 #[tokio::test]
 #[ignore = "requires exclusively owned original TC and independently controlled normal host"]
 async fn original_tc_two_action_producer() {
+    let context_report = std::env::var("SEATA_TCC_HOST_CONTEXT_REPORT").ok();
+    assert!(context_report
+        .as_deref()
+        .is_none_or(|value| matches!(value, "immediate" | "delayed")));
     assert_eq!(std::env::var("SEATA_MYSQL_DATABASE").unwrap(), "admission");
     let (mut admin, source, unused) = fixture::seed().await;
     drop(unused);
@@ -68,7 +85,7 @@ async fn original_tc_two_action_producer() {
             let manager = MySqlTccResourceManager::new(
                 source.clone(),
                 name.into(),
-                Arc::new(fixture::Action::default()),
+                action(index, context_report.as_deref()),
             )
             .unwrap();
             Arc::new(if index == 1 {
@@ -115,7 +132,40 @@ async fn original_tc_two_action_producer() {
             .register_and_try(&rm.client(), global.xid().as_str(), Some(app.clone()))
             .await
             .unwrap();
-        branches.push(serde_json::json!({"xid":receipt.identity().xid(),"branch_id":receipt.identity().branch_id().to_string(),"resource_id":manager.key().resource_id(),"application_data":app}));
+        let mut branch = serde_json::json!({"xid":receipt.identity().xid(),"branch_id":receipt.identity().branch_id().to_string(),"resource_id":manager.key().resource_id(),"application_data":app});
+        if index == 1 {
+            if let Some(mode) = context_report.as_deref() {
+                let versions:Vec<(u16,Vec<u8>)>=sqlx::query_as("SELECT revision,application_data FROM seata_rs_tcc_context_v1 WHERE xid=? AND branch_id=? ORDER BY revision")
+                    .bind(receipt.identity().xid().as_bytes()).bind(receipt.identity().branch_id()).fetch_all(&mut admin).await.unwrap();
+                let reports = if mode == "immediate" { 2 } else { 1 };
+                assert_eq!(
+                    versions.len(),
+                    reports + 1,
+                    "normal host dynamic context report missing"
+                );
+                assert!(versions
+                    .iter()
+                    .enumerate()
+                    .all(|(i, (revision, _))| usize::from(*revision) == i));
+                let latest = String::from_utf8(versions.last().unwrap().1.clone()).unwrap();
+                let tc_data: String = sqlx::query_scalar(
+                    "SELECT application_data FROM branch_table WHERE branch_id=?",
+                )
+                .bind(receipt.identity().branch_id())
+                .fetch_one(&mut admin)
+                .await
+                .unwrap();
+                assert_eq!(tc_data, latest);
+                assert_ne!(latest, app);
+                branch["reported_application_data"] = latest.into();
+                branch["reported_versions"] = serde_json::json!(versions
+                    .into_iter()
+                    .map(|(_, data)| String::from_utf8(data).unwrap())
+                    .collect::<Vec<_>>());
+                branch["context_report"] = mode.into();
+            }
+        }
+        branches.push(branch);
     }
     assert_eq!(fixture::business(&mut admin).await, vec![(1, 7), (2, 7)]);
     rm.shutdown().await.unwrap();
@@ -162,7 +212,7 @@ async fn original_tc_two_action_producer() {
         if rollback {
             vec![]
         } else {
-            vec![(1, 14), (2, 14)]
+            vec![(1, 14), (2, if context_report.is_some() { 18 } else { 14 })]
         }
     );
     save(
@@ -176,6 +226,7 @@ async fn original_tc_two_action_producer() {
 #[tokio::test]
 #[ignore = "requires exclusively owned deployment documents and controller lifetime"]
 async fn serve_normal_tcc_host() {
+    let context_report = std::env::var("SEATA_TCC_HOST_CONTEXT_REPORT").ok();
     let role = std::env::var("SEATA_TCC_HOST_ROLE").unwrap();
     let config_path = out().join("host.json");
     let client_path = out().join("client.json");
@@ -194,7 +245,7 @@ async fn serve_normal_tcc_host() {
         .enumerate()
         .map(|(index, name)| {
             let binding =
-                HostTccAction::new(name.into(), Arc::new(fixture::Action::default())).unwrap();
+                HostTccAction::new(name.into(), action(index, context_report.as_deref())).unwrap();
             if index == 1 {
                 binding.with_context_reporting()
             } else {

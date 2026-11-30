@@ -20,6 +20,7 @@ JRE = 'sha256:541b08fc7f494edf14e436ff6bfb55767e4a115c87bfc547b8c5de957b58737f'
 TOKEN = 'normal-tcc-host-token-12345678901234567890'
 PASSWORD = 'seata-mysql-fixture-only'
 PREP = Path('E:/codex-builds/tcc-linux-preparation-20261130')
+DYNAMIC_PREP = Path('E:/codex-builds/tcc-dynamic-preparation-20261130')
 
 
 def need(ok, reason):
@@ -35,10 +36,11 @@ def save(path, value):
     path.write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
 
 
-def main(versions, directions, modes):
+def main(versions, directions, modes, context_report=None):
     token = time.strftime('%Y%m%d_%H%M%S_') + uuid.uuid4().hex[:8]
-    out = ROOT / 'docs/phase-4/evidence/mysql-rm-host-tcc-linux' / token
-    work = Path('E:/codex-builds') / ('linux-tcc-' + token)
+    out = ROOT / 'docs/phase-4/evidence' / ('mysql-rm-host-tcc-dynamic' if context_report else 'mysql-rm-host-tcc-linux') / token
+    work = Path('E:/codex-builds') / (('linux-tcc-dynamic-' if context_report else 'linux-tcc-') + token)
+    preparation = DYNAMIC_PREP if context_report else PREP
     for path in [out, work / 'data', work / 'runtime/tmp', work / 'artifacts']:
         path.mkdir(parents=True)
     env = os.environ | dict(DOCKER_CONFIG='D:/Temp/seata-docker-config', TEMP=str(work / 'runtime/tmp'), TMP=str(work / 'runtime/tmp'))
@@ -118,10 +120,10 @@ def main(versions, directions, modes):
             archive.writestr(path.relative_to(ROOT).as_posix(), path.read_bytes())
     artifacts = {}
     for version in versions:
-        for label, manifest, target in [('actor', PREP / f'host-{version}.jsonl', 'live_tcc_host'),
-                                        ('preflight', PREP / f'host-{version}.jsonl', 'tcc_preflight'),
-                                        ('mode', PREP / f'host-{version}.jsonl', 'tcc_mode'),
-                                        ('binding', PREP / f'binding-{version}.jsonl', 'live_tcc_binding')]:
+        for label, manifest, target in [('actor', preparation / f'host-{version}.jsonl', 'live_tcc_host'),
+                                        ('preflight', preparation / f'host-{version}.jsonl', 'tcc_preflight'),
+                                        ('mode', preparation / f'host-{version}.jsonl', 'tcc_mode'),
+                                        ('binding', preparation / f'binding-{version}.jsonl', 'live_tcc_binding')]:
             rows = [json.loads(line) for line in manifest.read_bytes().splitlines() if line.startswith(b'{')]
             matches = [r for r in rows if r.get('executable') and r['target']['name'] == target]
             need(len(matches) == 1, 'Unique GNU artifact missing')
@@ -213,6 +215,8 @@ def main(versions, directions, modes):
                                  SEATA_TCC_HOST_APPLICATION_ID='ltcc-' + token[-8:] + '-' + version + '-' + direction[0] + mode[0],
                                  SEATA_MYSQL_PORT='3306', SEATA_MYSQL_DATABASE='admission', SEATA_MYSQL_PASSWORD=PASSWORD,
                                  SEATA_RM_ENDPOINT=f'{host_ip}:{listener}', SEATA_TM_ENDPOINT=f'{host_ip}:{listener}', SEATA_TCC_HOST_TOKEN=TOKEN)
+                    if context_report:
+                        extra['SEATA_TCC_HOST_CONTEXT_REPORT'] = context_report
                     command(label + '-logging', mysql + ["SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"])
                     producer = 'ltcc-producer-' + label + '-' + token[-8:]
                     producer_started = actor(producer, 'actor-' + version, case, extra, 'original_tc_two_action_producer')
@@ -299,7 +303,7 @@ def main(versions, directions, modes):
         for row in source_rows:
             need(sha(ROOT / row['path']) == row['sha256'], 'Executed source changed: ' + row['path'])
         save(out / 'result.json', dict(status='LINUX_TCC_HOST_MATRIX_PASSED', versions=versions, directions=directions, modes=modes,
-             globals=len(versions)*len(directions)*len(modes), all_linux_tc_and_actors=True, full_host_gate=False))
+             globals=len(versions)*len(directions)*len(modes), context_report=context_report, all_linux_tc_and_actors=True, full_host_gate=False))
     finally:
         if relay:
             relay.close()
@@ -327,5 +331,6 @@ if __name__ == '__main__':
     parser.add_argument('--rust', choices=['199', '185'])
     parser.add_argument('--direction', choices=['commit', 'rollback'])
     parser.add_argument('--mode', choices=['normal', 'recover'])
+    parser.add_argument('--context-report', choices=['immediate','delayed'])
     args = parser.parse_args()
-    main([args.rust] if args.rust else ['199', '185'], [args.direction] if args.direction else ['commit', 'rollback'], [args.mode] if args.mode else ['normal', 'recover'])
+    main([args.rust] if args.rust else ['199', '185'], [args.direction] if args.direction else ['commit', 'rollback'], [args.mode] if args.mode else ['normal', 'recover'], args.context_report)
