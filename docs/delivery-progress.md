@@ -1,5 +1,7 @@
 # Seata-Rust 全计划交付跟踪
 
+[rbatis GNU 客户端／原 Java TC 联试](phase-2/evidence/rbatis-gnu-java-tc/README.md)已补齐选定分页路径：两版 GNU ELF 在真实隔离容器中完成十二笔原 TC 全局事务、四十八次模板及十二次原生分页调用，原 Undo/SHA/锁/回调和物理终态通过独立核对。Windows 回归另十二笔通过；九项重算摘要后的证据篡改拒绝，两版分类和严格检查通过，自有容器清理核验通过。原 Java TC 本身仍在 Windows 运行。未改产品源码、依赖或默认 COMMIT，完整 GNU 故障/长期负载与 WP05–07 等全计划门禁继续。
+
 [全计划逐项核对入口](full-plan-audit.md)新增可复现的来源清单与变更检测：保留架构路线八个 Phase、八个 WP、49 个路线条目、88 个 WP 验收项及两个主规格的全部非空原文。十项工具测试通过；已勾选不自动转为实际验收证据，来源变化及缺失后续阶段/工作包会拒绝。当前源文档仍有 35 个未勾选项，此轮没有关闭生产门禁或新增数据库现场，完整目标保持开放。
 
 [单层派生 COUNT 逗号分页](phase-2/evidence/rbatis-derived-pagination/README.md)已补齐：保留派生结果集的内层窗口，正确重排原 offset/count 占位符，字符串中的括号/关键词不参与词法匹配。双 Rust 原 TC 十二笔事务中的四十八次模板调用、Windows/隔离基线/GNU 各十次数据库测试通过，十八项编译源码反例和八项证据反例拒绝。完整默认工作区各 937 passed / 281 ignored、双平台严格检查与搬迁 SDK 四配置通过；SDK 数据库事务数为零。新 TC 夹具工作目录使用 E 盘，原 D 盘现场保留。未改普通 COUNT 边界、依赖、默认 COMMIT 或 Undo/SHA 格式；完整模板/插件、GNU 原 TC、WP05–07 及后续全计划继续。
