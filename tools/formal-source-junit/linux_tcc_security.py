@@ -16,7 +16,7 @@ class LinuxTccSecurity(LinuxMySqlTls):
         self.run,self.save=command,save
         # 服务端密钥在 TC runtime 与业务进程的挂载范围之外。
         self.material=work/'mysql-server-tls'
-        self.client_material=work/'tcc-client-tls';self.refusal_material=work/'tcc-refusal-tls'
+        self.client_material=work/'tcc-client-tls';self.renewed_client_material=work/'tcc-client-tls-b';self.refusal_material=work/'tcc-refusal-tls'
         self.passwords={user:secrets.token_hex(24) for user in [*TccSecurityGrants.USERS,'tcc_tc']}
         self.active_passwords=self.passwords.copy();self.rotated_secrets={}
         self.save(out/'credential-bindings.json',dict(identities={user:hashlib.sha256(value.encode()).hexdigest() for user,value in self.passwords.items()},evidence_redacted=True))
@@ -45,8 +45,9 @@ class LinuxTccSecurity(LinuxMySqlTls):
         trust=self.work/'runtime/mysql-tls';trust.mkdir()
         for name in ['ca.pem','trust.p12']:shutil.copyfile(self.material/name,trust/name)
 
-    def client_options(self,refusal=False):
-        folder=self.refusal_material if refusal else self.client_material
+    def client_options(self,refusal=False,renewed=False):
+        if refusal and renewed:raise ValueError('Renewed trust cannot receive refusal credentials')
+        folder=self.refusal_material if refusal else self.renewed_client_material if renewed else self.client_material
         return ['--mount',f'type=bind,source={folder},target=/seata-tls,readonly','-e','SEATA_JAVA_MYSQL_TLS=/seata-tls']
 
     def host_settings(self):

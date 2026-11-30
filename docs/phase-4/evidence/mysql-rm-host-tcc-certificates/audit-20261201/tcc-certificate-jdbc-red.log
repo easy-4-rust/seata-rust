@@ -1,0 +1,31 @@
+test_ambiguous_multiline_jdbc_is_rejected (test_tcc_certificate_material.CertificateMaterial.test_ambiguous_multiline_jdbc_is_rejected) ... FAIL
+test_multiline_jdbc_preserves_exact_overlap_and_old_urls (test_tcc_certificate_material.CertificateMaterial.test_multiline_jdbc_preserves_exact_overlap_and_old_urls) ... ERROR
+test_original_trust_remains_default (test_tcc_certificate_material.CertificateMaterial.test_original_trust_remains_default) ... ok
+test_renewal_cannot_mount_refusal_credentials (test_tcc_certificate_material.CertificateMaterial.test_renewal_cannot_mount_refusal_credentials) ... ok
+test_renewed_trust_mount_is_client_only_and_readonly (test_tcc_certificate_material.CertificateMaterial.test_renewed_trust_mount_is_client_only_and_readonly) ... ok
+test_unknown_jdbc_trust_is_rejected (test_tcc_certificate_material.CertificateMaterial.test_unknown_jdbc_trust_is_rejected) ... ok
+
+======================================================================
+ERROR: test_multiline_jdbc_preserves_exact_overlap_and_old_urls (test_tcc_certificate_material.CertificateMaterial.test_multiline_jdbc_preserves_exact_overlap_and_old_urls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\test_tcc_certificate_material.py", line 29, in test_multiline_jdbc_preserves_exact_overlap_and_old_urls
+    self.assertEqual(jdbc_url(document,'overlap'),url)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\linux_tcc_certificates.py", line 25, in jdbc_url
+    raise ValueError('Ambiguous or non-verifying JDBC URL')
+ValueError: Ambiguous or non-verifying JDBC URL
+
+======================================================================
+FAIL: test_ambiguous_multiline_jdbc_is_rejected (test_tcc_certificate_material.CertificateMaterial.test_ambiguous_multiline_jdbc_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\test_tcc_certificate_material.py", line 34, in test_ambiguous_multiline_jdbc_is_rejected
+    with self.assertRaises(ValueError):jdbc_url(line+line,'overlap')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+FAILED (failures=1, errors=1)

@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools/formal-source-junit\tcc_certificates_controls.py", line 72, in run
+    try:verify(target)
+        ^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools/formal-source-junit\verify_tcc_certificates.py", line 114, in verify
+    for trust in ['old','overlap']:jdbc(out,case,a,trust,identity,work,commands,out.name)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools/formal-source-junit\verify_tcc_certificates.py", line 53, in jdbc
+    need('sslMode=VERIFY_IDENTITY' in expected and state['Image']==started['Image']==JRE and state['Id']==started['Id'] and state['Config']==started['Config'] and state['Mounts']==started['Mounts'] and state['Config']['Labels']['seata.tcc.linux.owner']==owner and not state['State']['Running'] and state['State']['ExitCode']==(0 if trust=='overlap' else 2) and state['Config']['User']=='65532:65532' and state['HostConfig']['ReadonlyRootfs'] is True and state['HostConfig']['CapDrop']==['ALL'] and 'no-new-privileges' in state['HostConfig']['SecurityOpt'] and state['State']['StartedAt']==started['State']['StartedAt'] and not state['State']['StartedAt'].startswith('0001-') and datetime.fromisoformat(state['State']['StartedAt'])<datetime.fromisoformat(state['State']['FinishedAt']) and state['Config']['Entrypoint']==['java'] and state['Config']['Cmd']==['-cp','/probe:/mysql-driver.jar','XaCertificateJdbcProbe',expected,'root','seata-mysql-fixture-only'],'TCC fresh JDBC process differs')
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools/formal-source-junit\verify_linux_tcc_host.py", line 18, in need
+    raise ValueError(reason)
+ValueError: TCC fresh JDBC process differs
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools/formal-source-junit\tcc_certificates_controls.py", line 74, in run
+    if str(error)!=reason:raise RuntimeError(name+': '+str(error)) from error
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: stale-host-uses-b: TCC fresh JDBC process differs

@@ -11,8 +11,9 @@ from verify_tcc_credentials import verify
 def save(path,value):path.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
 
 
-def run(out):
-    baseline=verify(out);root=Path('D:/codex-builds')/('tcc-credential-controls-'+uuid.uuid4().hex[:12]);root.mkdir()
+def run(out,verifier=None):
+    check=verifier or verify
+    baseline=check(out);root=Path('D:/codex-builds')/('tcc-credential-controls-'+uuid.uuid4().hex[:12]);root.mkdir()
     result=subprocess.run(['compact','/C','/I','/Q',str(root)],capture_output=True);assert result.returncode==0
     case='199-commit-recover'
     def document(folder,name,mutate):
@@ -52,7 +53,7 @@ def run(out):
     for name,mutate,reason in cases:
         target=root/name;shutil.copytree(out,target);mutate(target)
         save(target/'catalog.json',[dict(path=p.relative_to(target).as_posix(),sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in sorted(target.rglob('*')) if p.is_file() and p.name!='catalog.json'])
-        try:verify(target)
+        try:check(target)
         except ValueError as error:
             if str(error)!=reason:raise RuntimeError(name+': '+str(error)) from error
         else:raise RuntimeError('Corrupt credential evidence accepted: '+name)
