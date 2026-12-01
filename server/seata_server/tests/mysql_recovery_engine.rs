@@ -177,6 +177,10 @@ async fn persisted_phase_two_recovery_refuses_late_branch_registration() {
         .execute(&pool)
         .await
         .unwrap();
+    sqlx::raw_sql(include_str!("../migrations/003_retry_schedule.sql"))
+        .execute(&pool)
+        .await
+        .unwrap();
     let store = MySqlTransactionStore::new(pool.clone());
     let global = GlobalSession::new(
         "127.0.0.1:8091:3001".into(),

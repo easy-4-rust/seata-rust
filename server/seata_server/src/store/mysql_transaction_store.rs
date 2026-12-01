@@ -155,6 +155,7 @@ impl MySqlTransactionStore {
             .execute(&mut *tx)
             .await
             .map_err(database)?;
+        crate::schedule::retry_task_store::RetryTaskStore::sync(&mut tx, &command, next).await?;
         if let Err(error) = sqlx::query(
             "INSERT INTO seata_rs_tc_receipt_v1(operation_id,xid,digest,revision) VALUES(?,?,?,?)",
         )

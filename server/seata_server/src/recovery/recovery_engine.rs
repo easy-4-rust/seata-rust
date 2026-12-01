@@ -183,7 +183,8 @@ impl<I: BranchInvoker> RecoveryEngine<I> {
         Ok(())
     }
 
-    async fn recover_locked(
+    /// 参数为原 XID 和已取得的同一恢复保护；供调度器复用保护，避免重复取得自身锁。
+    pub(crate) async fn recover_locked(
         &self,
         xid: &str,
         guard: &mut RecoveryGuard,

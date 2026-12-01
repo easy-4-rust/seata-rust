@@ -37,6 +37,10 @@ async fn lost_commit_ack_reconciles_original_receipt_without_second_write() {
         .execute(&direct)
         .await
         .unwrap();
+    sqlx::raw_sql(include_str!("../migrations/003_retry_schedule.sql"))
+        .execute(&direct)
+        .await
+        .unwrap();
     let proxy = commit_ack_proxy::CommitAckProxy::start(port).await;
     let through = MySqlPoolOptions::new()
         .max_connections(1)

@@ -64,6 +64,10 @@ async fn atomic_at_registration_rejects_foreign_global_row_owner() {
         .execute(&pool)
         .await
         .unwrap();
+    sqlx::raw_sql(include_str!("../migrations/003_retry_schedule.sql"))
+        .execute(&pool)
+        .await
+        .unwrap();
     let store = MySqlTransactionStore::new(pool.clone());
     for id in [1001, 1002] {
         store

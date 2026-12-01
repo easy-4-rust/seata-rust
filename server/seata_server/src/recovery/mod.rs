@@ -5,6 +5,7 @@ mod recovery_direction;
 mod recovery_engine;
 mod recovery_error;
 mod recovery_guard;
+pub(crate) use recovery_guard::RecoveryGuard;
 mod recovery_outcome;
 pub use branch_call_error::BranchCallError;
 pub use branch_invoker::BranchInvoker;

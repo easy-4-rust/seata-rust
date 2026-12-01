@@ -38,6 +38,10 @@ async fn at_registration_commit_ack_loss_keeps_locks_branch_and_receipt_atomic()
         .execute(&direct)
         .await
         .unwrap();
+    sqlx::raw_sql(include_str!("../migrations/003_retry_schedule.sql"))
+        .execute(&direct)
+        .await
+        .unwrap();
     let proxy = commit_ack_proxy::CommitAckProxy::start(port).await;
     let through = MySqlPoolOptions::new()
         .max_connections(1)
