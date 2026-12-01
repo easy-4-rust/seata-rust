@@ -1,0 +1,272 @@
+[
+  {
+    "package": "seata-protocol",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-protocol",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "package": "seata-transport",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-transport",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "package": "seata-tm",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-tm",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "package": "seata-rm",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-rm",
+      "--",
+      "--check"
+    ],
+    "exit_code": 1,
+    "stdout": "Diff in \\\\?\\E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_rm\\src\\manager\\mod.rs:12:\n mod rm_call_metrics_sampler;\n pub use rm_call_metrics_sampler::RmCallMetricsSampler;\n \n-mod callback_write_event;\n #[cfg(test)]\n mod callback_identity_tests;\n+mod callback_write_event;\n \n",
+    "stderr": ""
+  },
+  {
+    "package": "seata-at",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-at",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "package": "seata-datasource",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-datasource",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "package": "seata-sqlparser",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-sqlparser",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "package": "seata-db-mysql",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-db-mysql",
+      "--",
+      "--check"
+    ],
+    "exit_code": 1,
+    "stdout": "Diff in \\\\?\\E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_db_mysql\\tests\\live_tcc.rs:13:\n mod dynamic_cases;\n #[path = \"support/tcc_dynamic_integrity_cases.rs\"]\n mod dynamic_integrity_cases;\n+#[path = \"support/tcc_dynamic_process_cases.rs\"]\n+mod dynamic_process_cases;\n #[path = \"support/tcc_dynamic_setup_cases.rs\"]\n mod dynamic_setup_cases;\n #[path = \"support/tcc_managed_fixture.rs\"]\nDiff in \\\\?\\E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_db_mysql\\tests\\live_tcc.rs:21:\n mod peer;\n #[path = \"support/tcc_managed_process_cases.rs\"]\n mod process_cases;\n-#[path = \"support/tcc_dynamic_process_cases.rs\"]\n-mod dynamic_process_cases;\n #[path = \"support/tcc_managed_registration_cases.rs\"]\n mod registration_cases;\n use seata_db_mysql::MySqlTccResourceManager;\nDiff in \\\\?\\E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_db_mysql\\tests\\support\\tcc_managed_peer.rs:72:\n     .await;\n }\n /// \u53c2\u6570\u4e3a\u539f\u8fde\u63a5\u53ca\u539f\u767b\u8bb0\u8eab\u4efd\uff1b\u8fd4\u56de Registered \u62a5\u544a\u8bf7\u6c42\u53f7\u548c\u5b8c\u6574\u65b0\u5e94\u7528\u6570\u636e\u3002\n-pub async fn read_context_report(socket: &mut TcpStream, identity: &BranchIdentity) -> (i32,String) {\n-    let request=peer::read(socket).await;\n-    let Some(Message::BranchReportRequest(fields))=request.body else {panic!(\"context report missing\")};\n-    assert_eq!(fields.xid.as_deref(),Some(identity.xid()));assert_eq!(fields.branch_id,identity.branch_id());\n-    assert_eq!(fields.branch_type,BranchType::Tcc);assert_eq!(fields.status,seata_protocol::BranchStatus::Registered);assert_eq!(fields.resource_id,None);\n-    (request.id,fields.application_data.unwrap())\n+pub async fn read_context_report(\n+    socket: &mut TcpStream,\n+    identity: &BranchIdentity,\n+) -> (i32, String) {\n+    let request = peer::read(socket).await;\n+    let Some(Message::BranchReportRequest(fields)) = request.body else {\n+        panic!(\"context report missing\")\n+    };\n+    assert_eq!(fields.xid.as_deref(), Some(identity.xid()));\n+    assert_eq!(fields.branch_id, identity.branch_id());\n+    assert_eq!(fields.branch_type, BranchType::Tcc);\n+    assert_eq!(fields.status, seata_protocol::BranchStatus::Registered);\n+    assert_eq!(fields.resource_id, None);\n+    (request.id, fields.application_data.unwrap())\n }\n /// \u53c2\u6570\u4e3a\u539f\u8fde\u63a5\u3001\u539f\u8bf7\u6c42\u53f7\u53ca\u7ed3\u679c\u7801\uff1b\u53ea\u56de\u590d\u5bf9\u5e94\u7684\u62a5\u544a\u54cd\u5e94\u3002\n-pub async fn reply_context_report(socket: &mut TcpStream,id:i32,code:ResultCode) {\n-    let mut response=peer::success();response.result_code=code;\n-    peer::write(socket,peer::reply(id,Message::BranchReportResponse(seata_protocol::transaction::BranchReportResponse{response}))).await;\n+pub async fn reply_context_report(socket: &mut TcpStream, id: i32, code: ResultCode) {\n+    let mut response = peer::success();\n+    response.result_code = code;\n+    peer::write(\n+        socket,\n+        peer::reply(\n+            id,\n+            Message::BranchReportResponse(seata_protocol::transaction::BranchReportResponse {\n+                response,\n+            }),\n+        ),\n+    )\n+    .await;\n }\n /// \u53c2\u6570\u4e3a\u539f\u8fde\u63a5\u548c\u8bf7\u6c42\u53f7\uff1b\u56de\u590d\u660e\u786e Failed\uff0c\u4e0d\u7b7e\u53d1\u6210\u529f\u5206\u652f\u56de\u6267\u3002\n pub async fn reject_registration(socket: &mut TcpStream, id: i32) {\nDiff in \\\\?\\E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_db_mysql\\tests\\support\\tcc_managed_peer.rs:120:\n     identity: &BranchIdentity,\n     phase: BranchPhase,\n ) -> (ResultCode, u8) {\n-    callback_with_read_timeout(socket,id,identity,phase,std::time::Duration::from_secs(3)).await\n+    callback_with_read_timeout(\n+        socket,\n+        id,\n+        identity,\n+        phase,\n+        std::time::Duration::from_secs(3),\n+    )\n+    .await\n }\n /// \u53c2\u6570\u4e3a\u539f\u5206\u652f\u3001\u65b9\u5411\u53ca\u5bf9\u7aef\u8bfb\u53d6\u9884\u7b97\uff1b\u8fd4\u56de\u771f\u5b9e\u54cd\u5e94\uff0cTC \u91cd\u8bd5\u7531\u8c03\u7528\u8005\u663e\u5f0f\u63a7\u5236\u3002\n-pub async fn callback_with_read_timeout(socket: &mut TcpStream,id:i32,identity:&BranchIdentity,phase:BranchPhase,read_timeout:std::time::Duration) -> (ResultCode,u8) {\n+pub async fn callback_with_read_timeout(\n+    socket: &mut TcpStream,\n+    id: i32,\n+    identity: &BranchIdentity,\n+    phase: BranchPhase,\n+    read_timeout: std::time::Duration,\n+) -> (ResultCode, u8) {\n     let body = match phase {\n         BranchPhase::Commit => Message::BranchCommitRequest(BranchCommitRequest {\n             xid: identity.xid().into(),\nDiff in \\\\?\\E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_db_mysql\\tests\\support\\tcc_managed_peer.rs:143:\n     let mut frame = peer::reply(id, body);\n     frame.message_type = RequestType::RequestSync;\n     peer::write(socket, frame).await;\n-    let response = peer::read_with_timeout(socket,read_timeout).await;\n+    let response = peer::read_with_timeout(socket, read_timeout).await;\n     assert_eq!(response.id, id);\n     match response.body.unwrap() {\n         Message::BranchCommitResponse(value) => {\nDiff in \\\\?\\E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_db_mysql\\tests\\live_undo_retention_java.rs:8:\n use seata_rm::{BranchResource, FileBranchStore, JournalOptions, ResourceCatalog, ResourceManager};\n use seata_tm::{TransactionConfig, TransactionManager};\n use seata_transport::{\n-    ConnectionConfig, ConnectionIdleConfig, ConnectionPoolConfig, ReconnectPolicy, RegistrationIdentity,\n+    ConnectionConfig, ConnectionIdleConfig, ConnectionPoolConfig, ReconnectPolicy,\n+    RegistrationIdentity,\n };\n use std::{\n     path::{Path, PathBuf},\nDiff in \\\\?\\E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\crates\\seata_db_mysql\\tests\\live_undo_retention_java.rs:32:\n             Duration::from_secs(10),\n         )\n         .unwrap()\n-        .with_idle(ConnectionIdleConfig::new(Duration::from_secs(5), Duration::from_secs(30)).unwrap()),\n+        .with_idle(\n+            ConnectionIdleConfig::new(Duration::from_secs(5), Duration::from_secs(30)).unwrap(),\n+        ),\n         1,\n         64,\n         ReconnectPolicy::new(\n",
+    "stderr": ""
+  },
+  {
+    "package": "seata-tcc",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-tcc",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "package": "seata-xa",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-xa",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "package": "seata-test",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-test",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "package": "seata-observability",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-observability",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "package": "seata-client",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-client",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "package": "seata-orm-rbatis",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-orm-rbatis",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "package": "seata-orm-seaorm",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-orm-seaorm",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "package": "seata-axum",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-axum",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "package": "seata-mysql-rm-host",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-mysql-rm-host",
+      "--",
+      "--check"
+    ],
+    "exit_code": 1,
+    "stdout": "Diff in \\\\?\\E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\examples\\mysql_rm_host\\tests\\tcc_preflight.rs:50:\n     #[cfg(windows)]\n     let root = PathBuf::from(\"E:/codex-builds\");\n     #[cfg(not(windows))]\n-    let root = PathBuf::from(\n-        std::env::var_os(\"SEATA_PREFLIGHT_TEST_ROOT\").unwrap(),\n-    );\n+    let root = PathBuf::from(std::env::var_os(\"SEATA_PREFLIGHT_TEST_ROOT\").unwrap());\n     assert!(root.is_absolute());\n     let folder = root.join(format!(\n         \"tcc-host-preflight-{}-{}\",\n",
+    "stderr": ""
+  },
+  {
+    "package": "seata-server",
+    "argv": [
+      "cargo",
+      "+stable",
+      "fmt",
+      "-p",
+      "seata-server",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

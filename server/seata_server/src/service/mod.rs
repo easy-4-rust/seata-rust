@@ -23,3 +23,5 @@ mod tc_tls_config;
 pub use tc_tls_config::TcTlsConfig;
 
 mod tc_credential_auth;
+
+mod tc_batch;

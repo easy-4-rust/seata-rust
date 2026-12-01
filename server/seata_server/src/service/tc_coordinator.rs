@@ -1,9 +1,10 @@
-use super::tc_principal::TcPrincipal;
+use super::{tc_batch::TcBatch, tc_principal::TcPrincipal};
 use crate::{
     recovery::RecoveryGuard, BranchSession, GlobalSession, LockManager, MySqlTransactionStore,
     RecoveryEngine, RmChannelRegistry, StoreCommand, StoreError, TcIdGenerator, TcRole,
     TcServiceError, TransactionStore,
 };
+use seata_protocol::protocol::MergeResultMessage;
 use seata_protocol::transaction::{
     AbstractTransactionResponse, BranchRegisterResponse, BranchReportResponse, GlobalBeginResponse,
     GlobalCommitResponse, GlobalLockQueryResponse, GlobalRollbackResponse, GlobalStatusResponse,
@@ -12,6 +13,7 @@ use seata_protocol::{
     BranchStatus, BranchType, GlobalStatus, Message, ResultCode, TransactionExceptionCode,
 };
 use seata_transport::ResourceKey;
+use sha2::{Digest, Sha256};
 use std::{collections::HashSet, net::SocketAddr, time::Duration};
 
 /// 已注册身份约束下的原生事务协调；先持久决议，再复用原恢复核心。
@@ -64,6 +66,45 @@ impl TcCoordinator {
     }
     /// 参数为经注册身份、资源集合、原操作/摘要及消息；未知结果返回错误以关闭通道。
     pub(crate) async fn dispatch(
+        &self,
+        principal: &TcPrincipal,
+        resources: &HashSet<ResourceKey>,
+        operation: &str,
+        digest: [u8; 32],
+        message: Message,
+    ) -> Result<Message, TcServiceError> {
+        if let Message::MergedWarpMessage(batch) = message {
+            if !TcBatch::valid(&batch) {
+                return Err(TcServiceError::Invalid);
+            }
+            let mut replies = Vec::with_capacity(batch.msgs.len());
+            for (index, (child, child_id)) in batch.msgs.into_iter().zip(batch.msg_ids).enumerate()
+            {
+                // 原父帧、顺序与有符号子编号共同绑定回执，禁止改写一个子请求再重用操作 ID。
+                let mut hash = Sha256::new();
+                hash.update(b"seata-rust.tc-child.v1");
+                hash.update(digest);
+                hash.update((index as u64).to_be_bytes());
+                hash.update(child_id.to_be_bytes());
+                replies.push(
+                    self.dispatch_single(
+                        principal,
+                        resources,
+                        &format!("{operation}:child:{child_id}"),
+                        hash.finalize().into(),
+                        child,
+                    )
+                    .await?,
+                );
+            }
+            return Ok(Message::MergeResultMessage(MergeResultMessage {
+                msgs: Some(replies),
+            }));
+        }
+        self.dispatch_single(principal, resources, operation, digest, message)
+            .await
+    }
+    async fn dispatch_single(
         &self,
         principal: &TcPrincipal,
         resources: &HashSet<ResourceKey>,

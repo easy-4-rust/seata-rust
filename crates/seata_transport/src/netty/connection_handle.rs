@@ -82,7 +82,11 @@ impl ConnectionHandle {
                 reason: "Tokio I/O and time runtime required",
             }));
         }
-        if request.message_type != RequestType::RequestSync {
+        // 原 Java 合并器使用 oneway 父信封等待合并结果；该例外不授予普通 oneway 回复能力。
+        let java_merge = request.message_type == RequestType::RequestOneway
+            && matches!(request.body, Some(Message::MergedWarpMessage(_)))
+            && matches!(body, Message::MergeResultMessage(_));
+        if request.message_type != RequestType::RequestSync && !java_merge {
             return Err(local(TransportError::UnexpectedResponse {
                 reason: "only synchronous request envelopes can receive ordinary replies",
             }));

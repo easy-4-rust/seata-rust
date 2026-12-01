@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "listen": "127.0.0.1:64448",
+  "mysql": {
+    "host": "127.0.0.1",
+    "port": 64447,
+    "database": "tc_store",
+    "user": "root",
+    "password_file": "password",
+    "allow_loopback_plaintext": true,
+    "ca_pem_file": null
+  },
+  "tls": {
+    "client_ca_der_files": [
+      "pki/root.der"
+    ],
+    "certificate_der_files": [
+      "pki/server.der"
+    ],
+    "private_key_der_file": "pki/server.key.der"
+  },
+  "credentials": [
+    {
+      "application_id": "java-sdk",
+      "group": "interop",
+      "client_id": "java-tm-instance",
+      "role": "tm",
+      "auth_mode": "peer_certificate",
+      "peer_certificate_sha256": "79aa4e25591a96b3d67390af35a0f5d0a68c26d4e4abb5cc8fb97bb8d0c1a3ff",
+      "resources": []
+    }
+  ],
+  "budgets": {
+    "maximum_connections": 16,
+    "maximum_requests": 128,
+    "maximum_pending": 8,
+    "maximum_frame_bytes": 65536,
+    "io_timeout_ms": 3000,
+    "shutdown_timeout_ms": 5000,
+    "database_connections": 8
+  },
+  "retry": {
+    "base_ms": 20,
+    "maximum_ms": 1000,
+    "maximum_attempts": 20,
+    "concurrent": 2,
+    "batch_size": 8,
+    "interval_ms": 20
+  }
+}

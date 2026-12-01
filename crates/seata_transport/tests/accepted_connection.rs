@@ -144,3 +144,54 @@ fn accepted_stream_requires_runtime_before_spawning_any_tasks() {
     let (stream, _peer) = tokio::io::duplex(1024);
     assert!(TcpConnection::from_stream(stream, peer::config(8)).is_err());
 }
+
+#[tokio::test]
+async fn java_merged_oneway_has_only_a_matching_merge_reply_capability() {
+    use seata_protocol::{
+        protocol::{MergeResultMessage, MergedWarpMessage},
+        RequestType,
+    };
+    use tokio::net::TcpStream;
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let mut peer = TcpStream::connect(listener.local_addr().unwrap())
+        .await
+        .unwrap();
+    let mut server =
+        TcpConnection::accept(listener.accept().await.unwrap().0, peer::config(8)).unwrap();
+    let mut frame = peer::reply(
+        73,
+        Message::MergedWarpMessage(MergedWarpMessage {
+            msgs: vec![peer::begin("original-child")],
+            msg_ids: vec![-7],
+        }),
+    );
+    frame.message_type = RequestType::RequestOneway;
+    peer::write(&mut peer, frame).await;
+    server
+        .next_request()
+        .await
+        .unwrap()
+        .respond(
+            Message::MergeResultMessage(MergeResultMessage {
+                msgs: Some(vec![peer::begin_result("tc:original-child")]),
+            }),
+            Duration::from_secs(2),
+        )
+        .await
+        .unwrap();
+    let reply = peer::read(&mut peer).await;
+    assert_eq!(reply.id, 73);
+    assert_eq!(reply.message_type, RequestType::Response);
+    assert!(matches!(reply.body, Some(Message::MergeResultMessage(_))));
+    let mut frame = peer::reply(74, peer::begin("ordinary-oneway"));
+    frame.message_type = RequestType::RequestOneway;
+    peer::write(&mut peer, frame).await;
+    assert!(server
+        .next_request()
+        .await
+        .unwrap()
+        .respond(peer::begin_result("forbidden"), Duration::from_secs(2))
+        .await
+        .is_err());
+    server.shutdown().await.unwrap();
+}

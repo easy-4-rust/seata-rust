@@ -1,5 +1,6 @@
 use super::{
-    tc_coordinator::TcCoordinator, tc_listener_security::TcListenerSecurity, tc_session::TcSession,
+    tc_batch::TcBatch, tc_coordinator::TcCoordinator, tc_listener_security::TcListenerSecurity,
+    tc_session::TcSession,
 };
 use crate::{
     MySqlTransactionStore, RmChannelKey, RmChannelRegistry, StoreError, TcAccessPolicy,
@@ -7,7 +8,7 @@ use crate::{
 };
 use seata_protocol::protocol::{RegisterRMResponse, RegisterTMResponse};
 use seata_protocol::v1::ProtocolEncoderV1;
-use seata_protocol::{Message, RequestType};
+use seata_protocol::Message;
 use seata_transport::{ConnectionHandle, TcpConnection};
 use sha2::{Digest, Sha256};
 use std::{collections::HashSet, sync::Arc};
@@ -189,10 +190,7 @@ impl TcServer {
                 break;
             };
             let frame = event.message();
-            if frame.message_type != RequestType::RequestSync
-                || session.requests.len() >= self.config.maximum_requests
-                || !session.requests.insert(frame.id)
-            {
+            if !TcBatch::reserve(frame, &mut session.requests, self.config.maximum_requests) {
                 break;
             }
             let Some(message) = frame.body.clone() else {
