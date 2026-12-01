@@ -1,0 +1,599 @@
+[
+  {
+    "label": "rustc-1.99-0",
+    "argv": [
+      "rustc",
+      "+1.99.0",
+      "-Vv"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.99-live_tcc_host-1",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-mysql-rm-host",
+      "--features",
+      "tcc",
+      "--test",
+      "live_tcc_host",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.99-live_tcc_journal_replay-2",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-mysql-rm-host",
+      "--features",
+      "tcc",
+      "--test",
+      "live_tcc_journal_replay",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "replay-units-1.99-3",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_095950_5bb58df1\\artifacts\\1.99-live_tcc_journal_replay.exe",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "rustc-1.85-4",
+    "argv": [
+      "rustc",
+      "+1.85.0",
+      "-Vv"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.85-live_tcc_host-5",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-mysql-rm-host",
+      "--features",
+      "tcc",
+      "--test",
+      "live_tcc_host",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.85-live_tcc_journal_replay-6",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-mysql-rm-host",
+      "--features",
+      "tcc",
+      "--test",
+      "live_tcc_journal_replay",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "replay-units-1.85-7",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_095950_5bb58df1\\artifacts\\1.85-live_tcc_journal_replay.exe",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-8",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc250-recovery-db-20261201-095950-5bb58df1",
+      "--label",
+      "seata.tc250.recovery.owner=20261201_095950_5bb58df1",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-tcc-recovery-20261201_095950_5bb58df1\\data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:63319:3306",
+      "-p",
+      "127.0.0.1:63320:8091",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=admission",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-9",
+    "argv": [
+      "docker",
+      "start",
+      "tc250-recovery-db-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-10",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-db-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-ready-11",
+    "argv": [
+      "docker",
+      "exec",
+      "tc250-recovery-db-20261201-095950-5bb58df1",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-pseata-mysql-fixture-only",
+      "--connect-timeout=2",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "apply-schema-12",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-095950-5bb58df1",
+      "mysql",
+      "-uroot",
+      "admission"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-13",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc250-recovery-server-20261201-095950-5bb58df1",
+      "--label",
+      "seata.tc250.recovery.owner=20261201_095950_5bb58df1",
+      "--network",
+      "container:tc250-recovery-db-20261201-095950-5bb58df1",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-tcc-recovery-20261201_095950_5bb58df1\\runtime,target=/runtime",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\seata-official-250-preparation-20261201\\original-server,target=/original-server,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\java-writer-jdbc-profile-20261128_124805_b9ba7380\\mysql-connector-java-8.0.27.jar,target=/mysql-driver.jar,readonly",
+      "--entrypoint",
+      "java",
+      "sha256:541b08fc7f494edf14e436ff6bfb55767e4a115c87bfc547b8c5de957b58737f",
+      "-XX:ActiveProcessorCount=2",
+      "-Xmx512m",
+      "-Duser.timezone=UTC",
+      "-Djava.io.tmpdir=/runtime/tmp",
+      "-Duser.home=/runtime",
+      "-Dspring.config.location=file:/runtime/application.yml",
+      "-Dloader.path=/original-server/lib,/mysql-driver.jar",
+      "-cp",
+      "/original-server/target/seata-server.jar",
+      "org.springframework.boot.loader.PropertiesLauncher",
+      "-h",
+      "127.0.0.1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-14",
+    "argv": [
+      "docker",
+      "start",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-15",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-16",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-17",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-18",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-19",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-20",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-21",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-22",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-23",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-24",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-25",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-26",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-27",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-28",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-29",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-30",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-31",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-32",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-33",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-34",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-35",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-36",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-37",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-38",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-39",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-40",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-41",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-42",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-enable-log-43",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-095950-5bb58df1",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-44",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tc250-recovery-server-20261201-095950-5bb58df1-45",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tc250-recovery-server-20261201-095950-5bb58df1-46",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tc250-recovery-server-20261201-095950-5bb58df1-47",
+    "argv": [
+      "docker",
+      "rm",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-absence-tc250-recovery-server-20261201-095950-5bb58df1-48",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-49",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-db-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tc250-recovery-db-20261201-095950-5bb58df1-50",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-db-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tc250-recovery-db-20261201-095950-5bb58df1-51",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc250-recovery-db-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tc250-recovery-db-20261201-095950-5bb58df1-52",
+    "argv": [
+      "docker",
+      "rm",
+      "tc250-recovery-db-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-absence-tc250-recovery-db-20261201-095950-5bb58df1-53",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-db-20261201-095950-5bb58df1"
+    ],
+    "exit_code": 1
+  }
+]

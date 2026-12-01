@@ -1,0 +1,2620 @@
+[
+  {
+    "label": "rustc-1.99-0",
+    "argv": [
+      "rustc",
+      "+1.99.0",
+      "-Vv"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.99-live_tcc_host-1",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-mysql-rm-host",
+      "--features",
+      "tcc",
+      "--test",
+      "live_tcc_host",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.99-live_tcc_journal_replay-2",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-mysql-rm-host",
+      "--features",
+      "tcc",
+      "--test",
+      "live_tcc_journal_replay",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "replay-units-1.99-3",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.99-live_tcc_journal_replay.exe",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "rustc-1.85-4",
+    "argv": [
+      "rustc",
+      "+1.85.0",
+      "-Vv"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.85-live_tcc_host-5",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-mysql-rm-host",
+      "--features",
+      "tcc",
+      "--test",
+      "live_tcc_host",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.85-live_tcc_journal_replay-6",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-mysql-rm-host",
+      "--features",
+      "tcc",
+      "--test",
+      "live_tcc_journal_replay",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "replay-units-1.85-7",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.85-live_tcc_journal_replay.exe",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-8",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "--label",
+      "seata.tc250.recovery.owner=20261201_100159_d7933f50",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:55828:3306",
+      "-p",
+      "127.0.0.1:55829:8091",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=admission",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-9",
+    "argv": [
+      "docker",
+      "start",
+      "tc250-recovery-db-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-10",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-db-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-ready-11",
+    "argv": [
+      "docker",
+      "exec",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-pseata-mysql-fixture-only",
+      "--connect-timeout=2",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "apply-schema-12",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "-uroot",
+      "admission"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-13",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc250-recovery-server-20261201-100159-d7933f50",
+      "--label",
+      "seata.tc250.recovery.owner=20261201_100159_d7933f50",
+      "--network",
+      "container:tc250-recovery-db-20261201-100159-d7933f50",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\runtime,target=/runtime",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\seata-official-250-preparation-20261201\\original-server,target=/original-server,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\java-writer-jdbc-profile-20261128_124805_b9ba7380\\mysql-connector-java-8.0.27.jar,target=/mysql-driver.jar,readonly",
+      "--entrypoint",
+      "java",
+      "sha256:541b08fc7f494edf14e436ff6bfb55767e4a115c87bfc547b8c5de957b58737f",
+      "-XX:ActiveProcessorCount=2",
+      "-Xmx512m",
+      "-Duser.timezone=UTC",
+      "-Djava.io.tmpdir=/runtime/tmp",
+      "-Duser.home=/runtime",
+      "-Dspring.config.location=file:/runtime/application.yml",
+      "-Dloader.path=/original-server/lib,/mysql-driver.jar",
+      "-cp",
+      "/original-server/target/seata-server.jar",
+      "org.springframework.boot.loader.PropertiesLauncher",
+      "-h",
+      "127.0.0.1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-14",
+    "argv": [
+      "docker",
+      "start",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-15",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-16",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-17",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-18",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-19",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-20",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-21",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-22",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-23",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-24",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-25",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-26",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-27",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-28",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-29",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-30",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-31",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-32",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-33",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-34",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-35",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-36",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-37",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-38",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-39",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-40",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-41",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-42",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-43",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-44",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-enable-log-45",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-business-wait-46",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT DISTINCT t.PROCESSLIST_ID FROM performance_schema.data_lock_waits w JOIN performance_schema.threads t ON t.THREAD_ID=w.REQUESTING_THREAD_ID JOIN performance_schema.data_locks l ON l.ENGINE_LOCK_ID=w.REQUESTING_ENGINE_LOCK_ID AND l.ENGINE=w.ENGINE WHERE l.OBJECT_SCHEMA='admission' AND l.OBJECT_NAME='tcc_managed' AND t.PROCESSLIST_ID IS NOT NULL"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-killed-business-47",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-killed-fence-48",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT status FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-formal-pending-49",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.99-live_tcc_journal_replay.exe",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-abandoned-session-count-50",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT COUNT(*) FROM performance_schema.threads WHERE PROCESSLIST_ID IN (40)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-final-fence-51",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,HEX(resource_id),status,HEX(application_data),schema_version FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-final-business-52",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-final-tc-53",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-final-context-54",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,revision,HEX(resource_id),HEX(registration_data),HEX(application_data),HEX(server_uuid),schema_version,HEX(checksum) FROM seata_rs_tcc_context_v1 ORDER BY branch_id,revision"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-formal-completed-55",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.99-live_tcc_journal_replay.exe",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-logging-stop-56",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-actual-queries-57",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-rollback-enable-log-58",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-rollback-business-wait-59",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT DISTINCT t.PROCESSLIST_ID FROM performance_schema.data_lock_waits w JOIN performance_schema.threads t ON t.THREAD_ID=w.REQUESTING_THREAD_ID JOIN performance_schema.data_locks l ON l.ENGINE_LOCK_ID=w.REQUESTING_ENGINE_LOCK_ID AND l.ENGINE=w.ENGINE WHERE l.OBJECT_SCHEMA='admission' AND l.OBJECT_NAME='tcc_managed' AND t.PROCESSLIST_ID IS NOT NULL"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-rollback-killed-business-60",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-rollback-killed-fence-61",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT status FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-rollback-formal-pending-62",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.99-live_tcc_journal_replay.exe",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-rollback-abandoned-session-count-63",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT COUNT(*) FROM performance_schema.threads WHERE PROCESSLIST_ID IN (144)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-rollback-final-fence-64",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,HEX(resource_id),status,HEX(application_data),schema_version FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-rollback-final-business-65",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-rollback-final-tc-66",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-rollback-final-context-67",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,revision,HEX(resource_id),HEX(registration_data),HEX(application_data),HEX(server_uuid),schema_version,HEX(checksum) FROM seata_rs_tcc_context_v1 ORDER BY branch_id,revision"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-rollback-formal-completed-68",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.99-live_tcc_journal_replay.exe",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-rollback-logging-stop-69",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-rollback-actual-queries-70",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-commit-enable-log-71",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-commit-business-wait-72",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT DISTINCT t.PROCESSLIST_ID FROM performance_schema.data_lock_waits w JOIN performance_schema.threads t ON t.THREAD_ID=w.REQUESTING_THREAD_ID JOIN performance_schema.data_locks l ON l.ENGINE_LOCK_ID=w.REQUESTING_ENGINE_LOCK_ID AND l.ENGINE=w.ENGINE WHERE l.OBJECT_SCHEMA='admission' AND l.OBJECT_NAME='tcc_managed' AND t.PROCESSLIST_ID IS NOT NULL"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-commit-killed-business-73",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-commit-killed-fence-74",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT status FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-commit-formal-pending-75",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.99-live_tcc_journal_replay.exe",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-commit-abandoned-session-count-76",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT COUNT(*) FROM performance_schema.threads WHERE PROCESSLIST_ID IN (253)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-commit-final-fence-77",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,HEX(resource_id),status,HEX(application_data),schema_version FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-commit-final-business-78",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-commit-final-tc-79",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-commit-final-context-80",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,revision,HEX(resource_id),HEX(registration_data),HEX(application_data),HEX(server_uuid),schema_version,HEX(checksum) FROM seata_rs_tcc_context_v1 ORDER BY branch_id,revision"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-commit-formal-completed-81",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.99-live_tcc_journal_replay.exe",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-commit-logging-stop-82",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-commit-actual-queries-83",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-rollback-enable-log-84",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-rollback-business-wait-85",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT DISTINCT t.PROCESSLIST_ID FROM performance_schema.data_lock_waits w JOIN performance_schema.threads t ON t.THREAD_ID=w.REQUESTING_THREAD_ID JOIN performance_schema.data_locks l ON l.ENGINE_LOCK_ID=w.REQUESTING_ENGINE_LOCK_ID AND l.ENGINE=w.ENGINE WHERE l.OBJECT_SCHEMA='admission' AND l.OBJECT_NAME='tcc_managed' AND t.PROCESSLIST_ID IS NOT NULL"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-rollback-killed-business-86",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-rollback-killed-fence-87",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT status FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-rollback-formal-pending-88",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.99-live_tcc_journal_replay.exe",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-rollback-abandoned-session-count-89",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT COUNT(*) FROM performance_schema.threads WHERE PROCESSLIST_ID IN (360)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-rollback-final-fence-90",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,HEX(resource_id),status,HEX(application_data),schema_version FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-rollback-final-business-91",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-rollback-final-tc-92",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-rollback-final-context-93",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,revision,HEX(resource_id),HEX(registration_data),HEX(application_data),HEX(server_uuid),schema_version,HEX(checksum) FROM seata_rs_tcc_context_v1 ORDER BY branch_id,revision"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-rollback-formal-completed-94",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.99-live_tcc_journal_replay.exe",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-rollback-logging-stop-95",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-immediate-rollback-actual-queries-96",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-commit-enable-log-97",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-commit-business-wait-98",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT DISTINCT t.PROCESSLIST_ID FROM performance_schema.data_lock_waits w JOIN performance_schema.threads t ON t.THREAD_ID=w.REQUESTING_THREAD_ID JOIN performance_schema.data_locks l ON l.ENGINE_LOCK_ID=w.REQUESTING_ENGINE_LOCK_ID AND l.ENGINE=w.ENGINE WHERE l.OBJECT_SCHEMA='admission' AND l.OBJECT_NAME='tcc_managed' AND t.PROCESSLIST_ID IS NOT NULL"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-commit-killed-business-99",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-commit-killed-fence-100",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT status FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-commit-formal-pending-101",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.85-live_tcc_journal_replay.exe",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-commit-abandoned-session-count-102",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT COUNT(*) FROM performance_schema.threads WHERE PROCESSLIST_ID IN (466)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-commit-final-fence-103",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,HEX(resource_id),status,HEX(application_data),schema_version FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-commit-final-business-104",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-commit-final-tc-105",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-commit-final-context-106",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,revision,HEX(resource_id),HEX(registration_data),HEX(application_data),HEX(server_uuid),schema_version,HEX(checksum) FROM seata_rs_tcc_context_v1 ORDER BY branch_id,revision"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-commit-formal-completed-107",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.85-live_tcc_journal_replay.exe",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-commit-logging-stop-108",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-commit-actual-queries-109",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-rollback-enable-log-110",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-rollback-business-wait-111",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT DISTINCT t.PROCESSLIST_ID FROM performance_schema.data_lock_waits w JOIN performance_schema.threads t ON t.THREAD_ID=w.REQUESTING_THREAD_ID JOIN performance_schema.data_locks l ON l.ENGINE_LOCK_ID=w.REQUESTING_ENGINE_LOCK_ID AND l.ENGINE=w.ENGINE WHERE l.OBJECT_SCHEMA='admission' AND l.OBJECT_NAME='tcc_managed' AND t.PROCESSLIST_ID IS NOT NULL"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-rollback-killed-business-112",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-rollback-killed-fence-113",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT status FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-rollback-formal-pending-114",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.85-live_tcc_journal_replay.exe",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-rollback-abandoned-session-count-115",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT COUNT(*) FROM performance_schema.threads WHERE PROCESSLIST_ID IN (570)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-rollback-final-fence-116",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,HEX(resource_id),status,HEX(application_data),schema_version FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-rollback-final-business-117",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-rollback-final-tc-118",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-rollback-final-context-119",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,revision,HEX(resource_id),HEX(registration_data),HEX(application_data),HEX(server_uuid),schema_version,HEX(checksum) FROM seata_rs_tcc_context_v1 ORDER BY branch_id,revision"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-rollback-formal-completed-120",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.85-live_tcc_journal_replay.exe",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-rollback-logging-stop-121",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-delayed-rollback-actual-queries-122",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-commit-enable-log-123",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-commit-business-wait-124",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT DISTINCT t.PROCESSLIST_ID FROM performance_schema.data_lock_waits w JOIN performance_schema.threads t ON t.THREAD_ID=w.REQUESTING_THREAD_ID JOIN performance_schema.data_locks l ON l.ENGINE_LOCK_ID=w.REQUESTING_ENGINE_LOCK_ID AND l.ENGINE=w.ENGINE WHERE l.OBJECT_SCHEMA='admission' AND l.OBJECT_NAME='tcc_managed' AND t.PROCESSLIST_ID IS NOT NULL"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-commit-killed-business-125",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-commit-killed-fence-126",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT status FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-commit-formal-pending-127",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.85-live_tcc_journal_replay.exe",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-commit-abandoned-session-count-128",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT COUNT(*) FROM performance_schema.threads WHERE PROCESSLIST_ID IN (679)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-commit-final-fence-129",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,HEX(resource_id),status,HEX(application_data),schema_version FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-commit-final-business-130",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-commit-final-tc-131",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-commit-final-context-132",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,revision,HEX(resource_id),HEX(registration_data),HEX(application_data),HEX(server_uuid),schema_version,HEX(checksum) FROM seata_rs_tcc_context_v1 ORDER BY branch_id,revision"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-commit-formal-completed-133",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.85-live_tcc_journal_replay.exe",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-commit-logging-stop-134",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-commit-actual-queries-135",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-rollback-enable-log-136",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-rollback-business-wait-137",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT DISTINCT t.PROCESSLIST_ID FROM performance_schema.data_lock_waits w JOIN performance_schema.threads t ON t.THREAD_ID=w.REQUESTING_THREAD_ID JOIN performance_schema.data_locks l ON l.ENGINE_LOCK_ID=w.REQUESTING_ENGINE_LOCK_ID AND l.ENGINE=w.ENGINE WHERE l.OBJECT_SCHEMA='admission' AND l.OBJECT_NAME='tcc_managed' AND t.PROCESSLIST_ID IS NOT NULL"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-rollback-killed-business-138",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-rollback-killed-fence-139",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT status FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-rollback-formal-pending-140",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.85-live_tcc_journal_replay.exe",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-rollback-abandoned-session-count-141",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT COUNT(*) FROM performance_schema.threads WHERE PROCESSLIST_ID IN (786)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-rollback-final-fence-142",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,HEX(resource_id),status,HEX(application_data),schema_version FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-rollback-final-business-143",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-rollback-final-tc-144",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-rollback-final-context-145",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(xid),branch_id,revision,HEX(resource_id),HEX(registration_data),HEX(application_data),HEX(server_uuid),schema_version,HEX(checksum) FROM seata_rs_tcc_context_v1 ORDER BY branch_id,revision"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-rollback-formal-completed-146",
+    "argv": [
+      "D:\\codex-builds\\tc250-tcc-recovery-20261201_100159_d7933f50\\artifacts\\1.85-live_tcc_journal_replay.exe",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-rollback-logging-stop-147",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-immediate-rollback-actual-queries-148",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-100159-d7933f50",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log ORDER BY event_time,thread_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-149",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tc250-recovery-server-20261201-100159-d7933f50-150",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tc250-recovery-server-20261201-100159-d7933f50-151",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tc250-recovery-server-20261201-100159-d7933f50-152",
+    "argv": [
+      "docker",
+      "rm",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-absence-tc250-recovery-server-20261201-100159-d7933f50-153",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-100159-d7933f50"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-154",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-db-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tc250-recovery-db-20261201-100159-d7933f50-155",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-db-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tc250-recovery-db-20261201-100159-d7933f50-156",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc250-recovery-db-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tc250-recovery-db-20261201-100159-d7933f50-157",
+    "argv": [
+      "docker",
+      "rm",
+      "tc250-recovery-db-20261201-100159-d7933f50"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-absence-tc250-recovery-db-20261201-100159-d7933f50-158",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-db-20261201-100159-d7933f50"
+    ],
+    "exit_code": 1
+  }
+]

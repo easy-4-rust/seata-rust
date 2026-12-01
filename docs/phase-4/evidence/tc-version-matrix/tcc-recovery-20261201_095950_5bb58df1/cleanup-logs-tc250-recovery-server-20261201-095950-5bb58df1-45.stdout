@@ -1,0 +1,70 @@
+███████╗███████╗ █████╗ ████████╗ █████╗
+██╔════╝██╔════╝██╔══██╗╚══██╔══╝██╔══██╗
+███████╗█████╗  ███████║   ██║   ███████║
+╚════██║██╔══╝  ██╔══██║   ██║   ██╔══██║
+███████║███████╗██║  ██║   ██║   ██║  ██║
+╚══════╝╚══════╝╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝
+
+
+02:00:30.637  INFO --- [                     main] [der$InnerEnhancedServiceLoader] [lExtensionDefinition]  [] : Ignore load compatible class io.seata.config.ExtConfigurationProvider, because is not assignable from origin type org.apache.seata.config.ExtConfigurationProvider
+02:00:30.735  INFO --- [                     main] [ta.config.ConfigurationFactory] [                load]  [] : load Configuration from :FileConfiguration$$EnhancerByCGLIB$$6e15d955
+02:00:30.773  INFO --- [                     main] [seata.server.ServerApplication] [         logStarting]  [] : Starting ServerApplication v2.5.0 using Java 17.0.21.1 on 843b804461e6 with PID 1 (/original-server/target/seata-server.jar started by root in /)
+02:00:30.773  INFO --- [                     main] [seata.server.ServerApplication] [ogStartupProfileInfo]  [] : No active profile set, falling back to 1 default profile: "default"
+02:00:32.929  INFO --- [                     main] [rver.lock.LockerManagerFactory] [                init]  [] : use lock store mode: db
+02:00:33.320  INFO --- [                     main] [seata.server.ServerApplication] [          logStarted]  [] : Started ServerApplication in 3.898 seconds (JVM running for 5.825)
+02:00:33.590  INFO --- [                     main] [a.server.session.SessionHolder] [                init]  [] : use session store mode: db
+02:00:33.879  INFO --- [                     main] [aba.druid.pool.DruidDataSource] [                init]  [] : {dataSource-1} inited
+02:00:34.033  INFO --- [                     main] [rpc.netty.NettyServerBootstrap] [               start]  [] : Server started, service listen port: 8091
+02:00:34.052  INFO --- [                     main] [ache.seata.server.ServerRunner] [                 run]  [] : 
+ you can visit seata console UI on namingserver. 
+ log path: /runtime/logs.
+02:00:34.052  INFO --- [                     main] [ache.seata.server.ServerRunner] [                 run]  [] : seata server started in 731 millSeconds
+02:00:34.706  INFO --- [rverHandlerThread_1_1_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='tcc-host-static', version='1.1.0', applicationId='tc250-5bb58df1-1.99-delayed-commit', transactionServiceGroup='rm-group', extraData='rm-public-fixture'},channel:[id: 0x5a1a1c83, L:/172.17.0.2:8091 - R:/172.17.0.1:40786],client version:1.1.0
+02:00:34.710  INFO --- [ettyServerNIOWorker_1_2_4] [rocessor.server.RegTmProcessor] [      onRegTmMessage]  [] : TM register success,message:RegisterTMRequest{version='1.1.0', applicationId='tc250-5bb58df1-1.99-delayed-commit', transactionServiceGroup='rm-group', extraData='rm-public-fixture'},channel:[id: 0x9b0fc43d, L:/172.17.0.2:8091 - R:/172.17.0.1:40798],client version:1.1.0,client protocol-version:null
+02:00:34.711  INFO --- [rverHandlerThread_1_2_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='tcc-host-reporting', version='1.1.0', applicationId='tc250-5bb58df1-1.99-delayed-commit', transactionServiceGroup='rm-group', extraData='rm-public-fixture'},channel:[id: 0x5a1a1c83, L:/172.17.0.2:8091 - R:/172.17.0.1:40786],client version:1.1.0
+02:00:34.715  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='normal-tcc-host', timeout=120000}, clientIp: 172.17.0.1, vgroup: rm-group
+02:00:34.747 ERROR --- [rverHandlerThread_1_3_500] [ption.AbstractExceptionHandler] [eptionHandleTemplate]  [172.17.0.2:8091:1396966440321478657] : Catch TransactionException while do RPC, request: GlobalBeginRequest{transactionName='normal-tcc-host', timeout=120000}
+==> 
+org.apache.seata.core.exception.TransactionException: begin global request failed. xid=null, msg=Data truncation: Data too long for column 'application_id' at row 1
+	at org.apache.seata.server.AbstractTCInboundHandler$1.execute(AbstractTCInboundHandler.java:70)
+	at org.apache.seata.server.AbstractTCInboundHandler$1.execute(AbstractTCInboundHandler.java:61)
+	at org.apache.seata.core.exception.AbstractExceptionHandler.exceptionHandleTemplate(AbstractExceptionHandler.java:128)
+	at org.apache.seata.server.AbstractTCInboundHandler.handle(AbstractTCInboundHandler.java:60)
+	at org.apache.seata.core.protocol.transaction.GlobalBeginRequest.handle(GlobalBeginRequest.java:75)
+	at org.apache.seata.server.limit.AbstractTransactionRequestHandler.next(AbstractTransactionRequestHandler.java:44)
+	at org.apache.seata.server.limit.ratelimit.RateLimiterHandler.handle(RateLimiterHandler.java:75)
+	at org.apache.seata.server.limit.LimitRequestDecorator.handle(LimitRequestDecorator.java:44)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.onRequest(DefaultCoordinator.java:805)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.onRequestMessage(ServerOnRequestProcessor.java:216)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.process(ServerOnRequestProcessor.java:125)
+	at org.apache.seata.core.rpc.netty.AbstractNettyRemoting.lambda$processMessage$2(AbstractNettyRemoting.java:313)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: org.apache.seata.common.exception.StoreException: Data truncation: Data too long for column 'application_id' at row 1
+	at org.apache.seata.server.storage.db.store.LogStoreDataBaseDAO.insertGlobalTransactionDO(LogStoreDataBaseDAO.java:219)
+	at org.apache.seata.server.storage.db.store.DataBaseTransactionStoreManager.writeSession(DataBaseTransactionStoreManager.java:101)
+	at org.apache.seata.server.storage.db.session.DataBaseSessionManager.addGlobalSession(DataBaseSessionManager.java:64)
+	at org.apache.seata.server.session.AbstractSessionManager.onBegin(AbstractSessionManager.java:128)
+	at org.apache.seata.server.session.GlobalSession.begin(GlobalSession.java:241)
+	at org.apache.seata.server.coordinator.DefaultCore.begin(DefaultCore.java:228)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.doGlobalBegin(DefaultCoordinator.java:323)
+	at org.apache.seata.server.AbstractTCInboundHandler$1.execute(AbstractTCInboundHandler.java:66)
+	... 15 common frames omitted
+Caused by: com.mysql.cj.jdbc.exceptions.MysqlDataTruncation: Data truncation: Data too long for column 'application_id' at row 1
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:104)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeInternal(ClientPreparedStatement.java:953)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1098)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1046)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeLargeUpdate(ClientPreparedStatement.java:1371)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdate(ClientPreparedStatement.java:1031)
+	at com.alibaba.druid.pool.DruidPooledPreparedStatement.executeUpdate(DruidPooledPreparedStatement.java:241)
+	at org.apache.seata.server.storage.db.store.LogStoreDataBaseDAO.insertGlobalTransactionDO(LogStoreDataBaseDAO.java:217)
+	... 22 common frames omitted
+ <==
+02:00:34.749  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='null', extraData='null', resultCode=Failed, msg='TransactionException[begin global request failed. xid=null, msg=Data truncation: Data too long for column 'application_id' at row 1]'}, clientIp: 172.17.0.1, vgroup: rm-group
+02:00:34.753  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:40798 to server channel inactive.
+02:00:34.753  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:40786 to server channel inactive.
+02:00:34.753  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x9b0fc43d, L:/172.17.0.2:8091 ! R:/172.17.0.1:40798]context:RpcContext{applicationId='tc250-5bb58df1-1.99-delayed-commit', transactionServiceGroup='rm-group', clientId='tc250-5bb58df1-1.99-delayed-commit:172.17.0.1:40798', channel=[id: 0x9b0fc43d, L:/172.17.0.2:8091 ! R:/172.17.0.1:40798], resourceSets=null}
+02:00:34.753  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x5a1a1c83, L:/172.17.0.2:8091 ! R:/172.17.0.1:40786]context:RpcContext{applicationId='tc250-5bb58df1-1.99-delayed-commit', transactionServiceGroup='rm-group', clientId='tc250-5bb58df1-1.99-delayed-commit:172.17.0.1:40786', channel=[id: 0x5a1a1c83, L:/172.17.0.2:8091 ! R:/172.17.0.1:40786], resourceSets=[]}

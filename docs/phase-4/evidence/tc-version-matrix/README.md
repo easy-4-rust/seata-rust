@@ -1,5 +1,34 @@
 # 固定 Java TC 版本兼容矩阵
 
+## Windows TCC 正常宿主接管
+
+对应 [TCC 恢复契约](../../tc-250-tcc-recovery-contract.md)。Rust 1.99/1.85 × delayed/immediate × commit/rollback 八组，共八笔全局事务、十六个原分支；八次真实强杀后，同一日志由第二正常宿主接管，原 TC 自行重试完成。独立核对十二次上下文报告、二十条持久上下文版本、232 条原始帧、32 条内核归属连接及 56 份原始 2.5.0 标识响应。
+
+八次唯一 End 调用均实际返回超时型 `UnknownOutcome`，没有捕获同步成功响应。完成证据来自原 TC 后续针对同一 XID/branch 的成功回调、实际 Fence 终态、实际业务值与原 TC 活跃记录清空。每个阶段一生产者已关闭 RM，Begin/Register/End 不重发。
+
+```mermaid
+flowchart LR
+    A["两个原 Try 提交<br/>静态动作 + 动态报告"] --> B["原 TC 唯一 End<br/>超时型 UnknownOutcome"]
+    B --> C["宿主持久 Pending<br/>真实业务行锁等待"]
+    C --> D["实际强杀并确认<br/>旧 SQL 会话退役"]
+    D --> E["第二宿主重开原日志<br/>原 TC 重试两个原分支"]
+    E --> F["Fence / 业务终态<br/>Completed 正式重开"]
+```
+
+动态回调原帧必须携带最新报告内容；资源管理器校验最新上下文后，将身份恢复为原注册身份用于 Fence 和恢复日志。Pending 与 Completed 各八次正式 Rust FileBranchStore 重开，分别核对八个、十六个完整分支身份，重开前后原日志字节不变。被强杀的八个 SQL 会话各有一次已发出但未提交的业务 DML；实际业务仍为 Try 值。恢复后存活会话各动作执行一次终态 DML，不能把一般查询日志中的全部 DML 尝试当成已提交写入。
+
+[运行包](tcc-recovery-20261201_100159_d7933f50/result.json)保留真实命令、源码、构建产物映射、原帧、SQL、配置及日志。首次 [失败现场](tcc-recovery-20261201_095950_5bb58df1/commands.json)因夹具 application_id 超过原 2.5.0 的 VARCHAR(32) 被 Begin 明确拒绝，计零笔成功事务；原服务端、原表结构和断言均未放宽。夹具改为短名称后，两项名称测试及实际八组运行通过。重开辅助测试每个 Rust 版本两项通过，并各实际运行八次忽略的现场重开测试。
+
+[独立汇总](audit-tcc-recovery-20261201_100159_d7933f50/independent-validation.json)与[167 项完整证据反例](audit-tcc-recovery-20261201_100159_d7933f50/counterexamples.json)覆盖全部八组的重算摘要原帧、原版本、最新报告/回调、物理上下文校验和/版本/引擎 UUID、实际等待/强杀、有效 CRC 日志、正式重开产物及实际 SQL。反例以完整包实例化并逐项拒绝，还原后的完整副本通过；归档阶段再次执行全部反例。两版目标 Clippy 使用 `-D warnings` 通过。两个运行容器按完整 owner 标签独立复查为空。
+
+复验（`--controls` 会在保留的 D 盘现场实际重构全部反例，需要原执行产物与依赖）：
+
+```powershell
+python -B tools/formal-source-junit/verify_tc250_tcc_publication.py docs/phase-4/evidence/tc-version-matrix/audit-tcc-recovery-20261201_100159_d7933f50 --controls
+```
+
+本增量使用 Windows、回环明文及 root 数据库夹具。生产 Rust/Cargo 897 文件不变，完整工作区本轮未重跑。历史证据的源码快照对应各自提交，不以新增测试后的当前文件清单替换历史清单。XA 的 2.5.0 恢复、GNU、安全/故障组合、完整版本矩阵、WP05/WP07/Phase4、生产门禁及 Phase5–7 继续开放。
+
 ## Windows AT 正常宿主强杀与原分支恢复
 
 对应 [宿主恢复契约](../../tc-250-host-recovery-contract.md)。原始 TC 2.5.0 上的双 Rust 提交/回滚共四笔恢复通过独立核验：四次实际强杀、四次正式存储 Pending 重开、同一第二宿主上的十份可重试拒绝和四份成功响应，以及四次 Completed 重开。20 条连接由 Windows 内核 `GetExtendedTcpTable` 绑定到实际生产者及两代宿主 PID，118 条原始协议帧逐一核对，20 份标识响应均声明原始 `2.5.0`。

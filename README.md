@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[原始 TC 2.5.0 双版本 TCC 宿主恢复](docs/phase-4/evidence/tc-version-matrix/README.md)：delayed/immediate × commit/rollback 共八笔事务、十六个分支，八次强杀后由原 TC 重试完成；十二次报告、二十条上下文版本、232 条原帧及十六次正式日志重开通过独立核验。八次原 End 均为超时型 UnknownOutcome，终态由后续原回调与实际 Fence/业务状态证明。167 项完整证据反例生成及归档复验、双版本目标严格检查通过，897 个生产文件不变。XA 恢复、GNU、安全组合和全计划继续开放。
+
 [原始 TC 2.5.0 双版本 AT 宿主强杀恢复](docs/phase-4/evidence/tc-version-matrix/README.md)：四笔原生 rbatis 事务在持久 Pending 后实际强杀；改写 Undo 后出现十份原可重试拒绝，恢复原字节后由同一第二宿主完成四个原分支。20 条内核归属连接、118 条原帧、正式日志重开与四份原始 Java Undo 核验通过；34 项完整证据反例复验、七项检查器测试及双版本目标严格检查通过。897 个生产文件不变。TCC/XA 恢复、GNU、安全组合和全部计划继续开放。
 
 [原始 TC 2.5.0 双版本 Windows 正常矩阵](docs/phase-4/evidence/tc-version-matrix/README.md)：AT/原生 rbatis、TCC、XA 的 commit/rollback 共 12 组、20 笔事务与 20 分支通过原帧及物理终态核验；12 份 Undo 经原始 Java 2.5.0 parser 及精确小数复核。29 项完整反例生成和复验、9 项 Python 测试、双版本实际目标严格检查通过；897 个生产文件不变。原发布物/旧版入口保持，三个额外客户端 JAR 仅用于独立 oracle。恢复、GNU、安全组合、完整版本矩阵及全部计划继续开放。
