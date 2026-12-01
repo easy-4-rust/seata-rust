@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[原始 TC 2.5.0 双版本 GNU 正常矩阵](docs/phase-4/evidence/tc-version-matrix/README.md)：真实 ELF 的 AT/原生 rbatis、TCC、XA 提交/回滚十二组、二十个唯一原分支，942 条原帧及十二份原 Java Undo 精确语义核验通过。保留失败现场，以合格七组加剩余五组汇总，未重跑那七组业务；六条 GNU/Windows 目标严格检查通过，897 个生产文件不变。GNU 恢复、安全组合、完整版本矩阵及全部计划继续开放。
+
 [原始 TC 2.5.0 双版本 XA 宿主恢复](docs/phase-4/evidence/tc-version-matrix/README.md)：四笔原事务、四次强杀后由第二正常宿主接管，第三宿主重开 Completed；139 条原帧、20 条内核归属连接、原生 XA 方向/命令和物理终态通过独立核验。四次 End 保留实际未知结果，三份迟到 FailedStore/Finished 原失败另行保留。100 项完整证据反例生成及归档复验、双版本四条目标严格检查、三个身份测试通过，897 个生产文件不变。GNU、安全组合、完整版本矩阵和全计划继续开放。
 
 [原始 TC 2.5.0 双版本 TCC 宿主恢复](docs/phase-4/evidence/tc-version-matrix/README.md)：delayed/immediate × commit/rollback 共八笔事务、十六个分支，八次强杀后由原 TC 重试完成；十二次报告、二十条上下文版本、232 条原帧及十六次正式日志重开通过独立核验。八次原 End 均为超时型 UnknownOutcome，终态由后续原回调与实际 Fence/业务状态证明。167 项完整证据反例生成及归档复验、双版本目标严格检查通过，897 个生产文件不变。XA 恢复、GNU、安全组合和全计划继续开放。

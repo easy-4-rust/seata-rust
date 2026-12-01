@@ -1,5 +1,41 @@
 # 固定 Java TC 版本兼容矩阵
 
+## GNU 正常兼容矩阵
+
+对应 [GNU 矩阵契约](../../tc-250-gnu-matrix-contract.md)。Rust 1.99/1.85 的真实 x86_64-unknown-linux-gnu ELF 客户端，AT/原生 rbatis、TCC、XA × commit/rollback 共十二组、二十笔原全局事务与二十个原分支通过独立核对。942 条原帧、24 份原始 2.5.0 标识响应、二十个互不重复的原 XID/branch 均保留。每个 AT 组包含原生 rbatis 三种实体操作，原子 Undo/SHA、原 TC 锁及提交/补偿后的业务值分别由独立 SQL 核对；TCC 检查 Fence/业务原子终态，XA 检查原生 START/END/PREPARE/结束方向和未决集合。
+
+| GNU Rust | AT/rbatis 事务 / 分支 | TCC 事务 / 分支 | XA 事务 / 分支 | 合计 |
+|---|---:|---:|---:|---:|
+| 1.99 | 6 / 6 | 2 / 2 | 2 / 2 | 10 / 10 |
+| 1.85 | 6 / 6 | 2 / 2 | 2 / 2 | 10 / 10 |
+
+[汇总证据](gnu-bundle-20261201_112057_3ee9327c/assembly.json)明确连接两份不可变来源：[七组合格部分](gnu-normal-20261201_111616_1baba05a/cases.json)为十三笔事务，[剩余五组](gnu-remainder-20261201_112057_3ee9327c/cases.json)为七笔事务。完整来源包、各自的源码/编译器/镜像/容器、命令、SQL、原帧、目录摘要和失败记录全部保留；选中案例另作逐字节相等副本供 Java oracle 读取。汇总状态为 assembled，不能冒充单次执行；`runtime_transactions_repeated=false` 表示汇总动作不发起新事务，也表示补齐没有重跑那七个成功组，不表示排查历史中只有二十笔事务。
+
+```mermaid
+flowchart LR
+    A["真实 GNU ELF<br/>Rust 1.99 / 1.85"] --> B["原 TC 2.5.0<br/>原旧入口 / 只读依赖"]
+    B --> C["第一来源合格部分<br/>7 组 / 13 事务"]
+    C --> D["共享文件 JSON 尚未写完<br/>保留失败和成功组"]
+    D --> E["只补剩余 5 组<br/>7 事务 / 不重发成功业务"]
+    C --> F["原字节汇总<br/>12 组 / 20 个唯一原分支"]
+    E --> F
+    F --> G["独立 SQL / 原帧 / 日志<br/>原 Java Undo / 反例复验"]
+```
+
+最初 [路径限制失败现场](gnu-normal-20261201_110956_33d1633d/failure.json)已完成两个 AT 组共六笔事务，随后 TCC 测试夹具仍按 Windows D/E 判断路径而拒绝。它们不重复计入最终二十笔。TCC 夹具现仅对 Linux 接受精确的 `/seata-owned-runtime/xa`，Windows 原 D/E 条件保持；两版 Windows 路径单测各两项、两版 GNU 容器路径单测各两项通过，补跑时另复验 1.85 两项。第二来源的未合格第八组则保留 JSON 读取时序失败。新观察器等待完整 JSON；两个回归测试覆盖写入未完成及永久非法输入，原物理 AT 断言体逐字节等价核对，仅改变交接读取时机。
+
+所有六个实际客户端均核对 ELF64、小端、内嵌 Rust release 和原编译输出；1.99 使用既有 stable 别名，实际 release 明确为 1.99.0。两个 ELF 准入测试拒绝宿主格式、错误位宽/端序及版本。既有 linker、编译器及 GNU 标准库来源/摘要另存，未安装或升级工具链。业务客户端实际为非 root、只读根目录、cap-drop ALL、no-new-privileges、有界 PID/内存；唯一可写挂载来自 D 盘现场，数据库使用容器内实际 3306 资源绑定及既有步长 7/偏移 3 夹具配置。
+
+[独立归档](audit-gnu-bundle-20261201_112057_3ee9327c/independent-validation.json)保留原始 Java 2.5.0 parser 对十二份原 Undo 的读取/重编码及精确数值语义核验，额外客户端 JAR 仅用于 oracle。60 项完整双来源证据反例和归档复验覆盖平台/构建、原版本、身份、Undo、Fence、XA 方向、隔离与清理。两份选中来源运行共有 22 个容器（包括路径单测及其中失败组），加上最初失败轮次共 28 个；三组完整 owner 独立复查为空。
+
+复验（`--controls` 利用保留的 D 盘差分实际重构完整双来源反例，需要原执行产物、依赖及现场）：
+
+```powershell
+python -B tools/formal-source-junit/verify_tc250_gnu_publication.py docs/phase-4/evidence/tc-version-matrix/audit-gnu-bundle-20261201_112057_3ee9327c --controls
+```
+
+四条 GNU 客户端目标及两条 Windows 夹具目标严格检查通过。生产 Rust/Cargo 897 文件保持原字节，变更集中在控制器、检查器和 TCC 测试夹具；完整工作区本轮未重跑。历史证据对应其原提交与源码快照，新增夹具逻辑不改写旧现场。GNU 恢复、安全/故障组合、完整版本矩阵、WP05/WP07/Phase4、生产门禁及 Phase5–7 继续开放。
+
 ## Windows XA 正常宿主接管
 
 对应 [XA 恢复契约](../../tc-250-xa-recovery-contract.md)。Rust 1.99/1.85 × commit/rollback 四组共四笔原全局事务、四个原 XA 分支；四次真实强杀、四次 Pending 接管和四次 Completed 再次重开通过独立核对。139 条原帧、20 条 Windows 内核归属连接、20 份原 2.5.0 标识响应及四次原生 XA 结束命令均保留并核验。

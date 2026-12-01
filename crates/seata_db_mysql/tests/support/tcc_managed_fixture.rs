@@ -168,13 +168,19 @@ pub fn registration(java: bool) -> RegistrationIdentity {
     )
     .unwrap()
 }
-/// 参数为固定证据名；返回仅位于 D/E 的自有输出目录，禁止写开发工作区外其他盘。
+/// 参数为待检查目录；返回是否属于 Windows D/E 或 Linux 精确的控制器挂载。
+pub fn owned_output_directory(path: &std::path::Path) -> bool {
+    path.is_absolute()
+        && if cfg!(windows) {
+            path.to_string_lossy().starts_with("D:") || path.to_string_lossy().starts_with("E:")
+        } else {
+            path == std::path::Path::new("/seata-owned-runtime/xa")
+        }
+}
+/// 参数为固定证据名；返回 D/E 目录或绑定 D/E 现场的 Linux 精确挂载内的证据子目录。
 pub fn folder(name: &str) -> PathBuf {
     let out = PathBuf::from(std::env::var_os("SEATA_XA_OUT").unwrap());
-    assert!(
-        out.is_absolute()
-            && (out.to_string_lossy().starts_with("D:") || out.to_string_lossy().starts_with("E:"))
-    );
+    assert!(owned_output_directory(&out));
     let path = out.join(name);
     std::fs::create_dir_all(&path).unwrap();
     path
@@ -197,4 +203,38 @@ pub async fn business(admin: &mut sqlx::MySqlConnection) -> Vec<(i32, i32)> {
         .fetch_all(admin)
         .await
         .unwrap()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    #[test]
+    fn owned_output_directory_accepts_only_current_platform_roots() {
+        if cfg!(windows) {
+            assert!(super::owned_output_directory(Path::new(
+                "D:/codex-builds/tcc"
+            )));
+            assert!(super::owned_output_directory(Path::new(
+                "E:/codex-builds/tcc"
+            )));
+        } else {
+            assert!(super::owned_output_directory(Path::new(
+                "/seata-owned-runtime/xa"
+            )));
+            assert!(!super::owned_output_directory(Path::new(
+                "/seata-owned-runtime/xa-extra"
+            )));
+            assert!(!super::owned_output_directory(Path::new(
+                "/seata-owned-runtime/xa/child"
+            )));
+        }
+    }
+
+    #[test]
+    fn owned_output_directory_rejects_other_drives_and_unowned_paths() {
+        for value in ["C:/tcc", "F:/tcc", "/tmp/tcc", "relative"] {
+            assert!(!super::owned_output_directory(Path::new(value)));
+        }
+    }
 }
