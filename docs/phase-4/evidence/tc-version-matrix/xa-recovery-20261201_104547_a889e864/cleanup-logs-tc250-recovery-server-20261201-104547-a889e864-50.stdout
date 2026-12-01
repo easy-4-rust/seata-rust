@@ -1,0 +1,40 @@
+███████╗███████╗ █████╗ ████████╗ █████╗
+██╔════╝██╔════╝██╔══██╗╚══██╔══╝██╔══██╗
+███████╗█████╗  ███████║   ██║   ███████║
+╚════██║██╔══╝  ██╔══██║   ██║   ██╔══██║
+███████║███████╗██║  ██║   ██║   ██║  ██║
+╚══════╝╚══════╝╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝
+
+
+02:46:34.441  INFO --- [                     main] [der$InnerEnhancedServiceLoader] [lExtensionDefinition]  [] : Ignore load compatible class io.seata.config.ExtConfigurationProvider, because is not assignable from origin type org.apache.seata.config.ExtConfigurationProvider
+02:46:34.551  INFO --- [                     main] [ta.config.ConfigurationFactory] [                load]  [] : load Configuration from :FileConfiguration$$EnhancerByCGLIB$$6e15d955
+02:46:34.585  INFO --- [                     main] [seata.server.ServerApplication] [         logStarting]  [] : Starting ServerApplication v2.5.0 using Java 17.0.21.1 on 8c505ca1c25e with PID 1 (/original-server/target/seata-server.jar started by root in /)
+02:46:34.585  INFO --- [                     main] [seata.server.ServerApplication] [ogStartupProfileInfo]  [] : No active profile set, falling back to 1 default profile: "default"
+02:46:36.670  INFO --- [                     main] [rver.lock.LockerManagerFactory] [                init]  [] : use lock store mode: db
+02:46:37.081  INFO --- [                     main] [seata.server.ServerApplication] [          logStarted]  [] : Started ServerApplication in 3.828 seconds (JVM running for 5.727)
+02:46:37.324  INFO --- [                     main] [a.server.session.SessionHolder] [                init]  [] : use session store mode: db
+02:46:37.626  INFO --- [                     main] [aba.druid.pool.DruidDataSource] [                init]  [] : {dataSource-1} inited
+02:46:37.780  INFO --- [                     main] [rpc.netty.NettyServerBootstrap] [               start]  [] : Server started, service listen port: 8091
+02:46:37.798  INFO --- [                     main] [ache.seata.server.ServerRunner] [                 run]  [] : 
+ you can visit seata console UI on namingserver. 
+ log path: /runtime/logs.
+02:46:37.798  INFO --- [                     main] [ache.seata.server.ServerRunner] [                 run]  [] : seata server started in 716 millSeconds
+02:46:38.722  INFO --- [rverHandlerThread_1_1_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:52147/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='phase0-local-only'},channel:[id: 0x46531164, L:/172.17.0.2:8091 - R:/172.17.0.1:51984],client version:1.1.0
+02:46:38.724  INFO --- [ettyServerNIOWorker_1_2_4] [rocessor.server.RegTmProcessor] [      onRegTmMessage]  [] : TM register success,message:RegisterTMRequest{version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='phase0-local-only'},channel:[id: 0xd43a9288, L:/172.17.0.2:8091 - R:/172.17.0.1:51996],client version:1.1.0,client protocol-version:null
+02:46:38.727  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='native-managed-xa-host', timeout=120000}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:46:38.750  INFO --- [rverHandlerThread_1_2_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [172.17.0.2:8091:2252650380842172417] : Begin new global transaction applicationId: phase0-auth,transactionServiceGroup: default_tx_group, transactionName: native-managed-xa-host,timeout:120000,xid:172.17.0.2:8091:2252650380842172417
+02:46:38.751  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='172.17.0.2:8091:2252650380842172417', extraData='null', resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:46:38.756  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='172.17.0.2:8091:2252650380842172417', branchType=XA, resourceId='jdbc:mysql://127.0.0.1:52147/admission', lockKey='null', applicationData='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:46:38.770  INFO --- [rverHandlerThread_1_3_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [172.17.0.2:8091:2252650380842172417] : Register branch successfully, xid = 172.17.0.2:8091:2252650380842172417, branchId = 2252650380842172419, resourceId = jdbc:mysql://127.0.0.1:52147/admission ,lockKeys = null
+02:46:38.770  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=2252650380842172419, resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:46:39.033  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:51984 to server channel inactive.
+02:46:39.033  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x46531164, L:/172.17.0.2:8091 ! R:/172.17.0.1:51984]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:51984', channel=[id: 0x46531164, L:/172.17.0.2:8091 ! R:/172.17.0.1:51984], resourceSets=[]}
+02:46:40.119  INFO --- [rverHandlerThread_1_4_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:52147/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='null'},channel:[id: 0xb9f19f68, L:/172.17.0.2:8091 - R:/172.17.0.1:52010],client version:1.1.0
+02:46:40.368  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalCommitRequest{xid='172.17.0.2:8091:2252650380842172417', extraData='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:46:40.391  INFO --- [rverHandlerThread_1_5_500] [.core.rpc.netty.ChannelManager] [          getChannel]  [172.17.0.2:8091:2252650380842172417] : Choose [id: 0xb9f19f68, L:/172.17.0.2:8091 - R:/172.17.0.1:52010] on the same IP[172.17.0.1] as alternative of phase0-auth:172.17.0.1:51984
+02:46:40.543  INFO --- [ettyServerNIOWorker_1_3_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:52010 to server channel inactive.
+02:46:40.543  INFO --- [ettyServerNIOWorker_1_3_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xb9f19f68, L:/172.17.0.2:8091 ! R:/172.17.0.1:52010]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:52010', channel=[id: 0xb9f19f68, L:/172.17.0.2:8091 ! R:/172.17.0.1:52010], resourceSets=[]}
+02:46:40.569  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:51996 to server channel inactive.
+02:46:40.570  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xd43a9288, L:/172.17.0.2:8091 ! R:/172.17.0.1:51996]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:51996', channel=[id: 0xd43a9288, L:/172.17.0.2:8091 ! R:/172.17.0.1:51996], resourceSets=null}
+02:46:40.754 ERROR --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [               error]  [172.17.0.2:8091:2252650380842172417] : Committing branch transaction exception:retrying=true, BR:2252650380842172419/2252650380842172417, Global commit continue
+02:46:40.755  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [      doGlobalCommit]  [172.17.0.2:8091:2252650380842172417] : Committing global transaction is NOT done, xid = 172.17.0.2:8091:2252650380842172417.

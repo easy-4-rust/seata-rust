@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[原始 TC 2.5.0 双版本 XA 宿主恢复](docs/phase-4/evidence/tc-version-matrix/README.md)：四笔原事务、四次强杀后由第二正常宿主接管，第三宿主重开 Completed；139 条原帧、20 条内核归属连接、原生 XA 方向/命令和物理终态通过独立核验。四次 End 保留实际未知结果，三份迟到 FailedStore/Finished 原失败另行保留。100 项完整证据反例生成及归档复验、双版本四条目标严格检查、三个身份测试通过，897 个生产文件不变。GNU、安全组合、完整版本矩阵和全计划继续开放。
+
 [原始 TC 2.5.0 双版本 TCC 宿主恢复](docs/phase-4/evidence/tc-version-matrix/README.md)：delayed/immediate × commit/rollback 共八笔事务、十六个分支，八次强杀后由原 TC 重试完成；十二次报告、二十条上下文版本、232 条原帧及十六次正式日志重开通过独立核验。八次原 End 均为超时型 UnknownOutcome，终态由后续原回调与实际 Fence/业务状态证明。167 项完整证据反例生成及归档复验、双版本目标严格检查通过，897 个生产文件不变。XA 恢复、GNU、安全组合和全计划继续开放。
 
 [原始 TC 2.5.0 双版本 AT 宿主强杀恢复](docs/phase-4/evidence/tc-version-matrix/README.md)：四笔原生 rbatis 事务在持久 Pending 后实际强杀；改写 Undo 后出现十份原可重试拒绝，恢复原字节后由同一第二宿主完成四个原分支。20 条内核归属连接、118 条原帧、正式日志重开与四份原始 Java Undo 核验通过；34 项完整证据反例复验、七项检查器测试及双版本目标严格检查通过。897 个生产文件不变。TCC/XA 恢复、GNU、安全组合和全部计划继续开放。

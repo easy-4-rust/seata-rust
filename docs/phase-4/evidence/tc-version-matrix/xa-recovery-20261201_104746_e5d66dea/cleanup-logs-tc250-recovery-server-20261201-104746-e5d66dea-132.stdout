@@ -1,0 +1,318 @@
+███████╗███████╗ █████╗ ████████╗ █████╗
+██╔════╝██╔════╝██╔══██╗╚══██╔══╝██╔══██╗
+███████╗█████╗  ███████║   ██║   ███████║
+╚════██║██╔══╝  ██╔══██║   ██║   ██╔══██║
+███████║███████╗██║  ██║   ██║   ██║  ██║
+╚══════╝╚══════╝╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝
+
+
+02:48:10.727  INFO --- [                     main] [der$InnerEnhancedServiceLoader] [lExtensionDefinition]  [] : Ignore load compatible class io.seata.config.ExtConfigurationProvider, because is not assignable from origin type org.apache.seata.config.ExtConfigurationProvider
+02:48:10.867  INFO --- [                     main] [ta.config.ConfigurationFactory] [                load]  [] : load Configuration from :FileConfiguration$$EnhancerByCGLIB$$6e15d955
+02:48:10.925  INFO --- [                     main] [seata.server.ServerApplication] [         logStarting]  [] : Starting ServerApplication v2.5.0 using Java 17.0.21.1 on 29ed9935adbc with PID 1 (/original-server/target/seata-server.jar started by root in /)
+02:48:10.926  INFO --- [                     main] [seata.server.ServerApplication] [ogStartupProfileInfo]  [] : No active profile set, falling back to 1 default profile: "default"
+02:48:12.803  INFO --- [                     main] [rver.lock.LockerManagerFactory] [                init]  [] : use lock store mode: db
+02:48:13.195  INFO --- [                     main] [seata.server.ServerApplication] [          logStarted]  [] : Started ServerApplication in 3.632 seconds (JVM running for 5.458)
+02:48:13.467  INFO --- [                     main] [a.server.session.SessionHolder] [                init]  [] : use session store mode: db
+02:48:13.752  INFO --- [                     main] [aba.druid.pool.DruidDataSource] [                init]  [] : {dataSource-1} inited
+02:48:13.904  INFO --- [                     main] [rpc.netty.NettyServerBootstrap] [               start]  [] : Server started, service listen port: 8091
+02:48:13.921  INFO --- [                     main] [ache.seata.server.ServerRunner] [                 run]  [] : 
+ you can visit seata console UI on namingserver. 
+ log path: /runtime/logs.
+02:48:13.921  INFO --- [                     main] [ache.seata.server.ServerRunner] [                 run]  [] : seata server started in 724 millSeconds
+02:48:14.800  INFO --- [rverHandlerThread_1_1_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:65441/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='phase0-local-only'},channel:[id: 0xac29541f, L:/172.17.0.2:8091 - R:/172.17.0.1:57234],client version:1.1.0
+02:48:14.804  INFO --- [ettyServerNIOWorker_1_2_4] [rocessor.server.RegTmProcessor] [      onRegTmMessage]  [] : TM register success,message:RegisterTMRequest{version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='phase0-local-only'},channel:[id: 0xe45860dd, L:/172.17.0.2:8091 - R:/172.17.0.1:57250],client version:1.1.0,client protocol-version:null
+02:48:14.807  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='native-managed-xa-host', timeout=120000}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:14.840  INFO --- [rverHandlerThread_1_2_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [172.17.0.2:8091:7008451587739209729] : Begin new global transaction applicationId: phase0-auth,transactionServiceGroup: default_tx_group, transactionName: native-managed-xa-host,timeout:120000,xid:172.17.0.2:8091:7008451587739209729
+02:48:14.841  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='172.17.0.2:8091:7008451587739209729', extraData='null', resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:14.846  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='172.17.0.2:8091:7008451587739209729', branchType=XA, resourceId='jdbc:mysql://127.0.0.1:65441/admission', lockKey='null', applicationData='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:14.862  INFO --- [rverHandlerThread_1_3_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [172.17.0.2:8091:7008451587739209729] : Register branch successfully, xid = 172.17.0.2:8091:7008451587739209729, branchId = 7008451587739209731, resourceId = jdbc:mysql://127.0.0.1:65441/admission ,lockKeys = null
+02:48:14.862  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=7008451587739209731, resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:15.119  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:57234 to server channel inactive.
+02:48:15.120  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xac29541f, L:/172.17.0.2:8091 ! R:/172.17.0.1:57234]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:57234', channel=[id: 0xac29541f, L:/172.17.0.2:8091 ! R:/172.17.0.1:57234], resourceSets=[]}
+02:48:16.431  INFO --- [rverHandlerThread_1_4_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:65441/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='null'},channel:[id: 0xea807842, L:/172.17.0.2:8091 - R:/172.17.0.1:57264],client version:1.1.0
+02:48:16.692  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalCommitRequest{xid='172.17.0.2:8091:7008451587739209729', extraData='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:16.707  INFO --- [rverHandlerThread_1_5_500] [.core.rpc.netty.ChannelManager] [          getChannel]  [172.17.0.2:8091:7008451587739209729] : Choose [id: 0xea807842, L:/172.17.0.2:8091 - R:/172.17.0.1:57264] on the same IP[172.17.0.1] as alternative of phase0-auth:172.17.0.1:57234
+02:48:16.872  INFO --- [ettyServerNIOWorker_1_3_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:57264 to server channel inactive.
+02:48:16.872  INFO --- [ettyServerNIOWorker_1_3_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xea807842, L:/172.17.0.2:8091 ! R:/172.17.0.1:57264]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:57264', channel=[id: 0xea807842, L:/172.17.0.2:8091 ! R:/172.17.0.1:57264], resourceSets=[]}
+02:48:16.883 ERROR --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [               error]  [172.17.0.2:8091:7008451587739209729] : [stacktrace]Committing branch transaction exception:retrying=true, BR:7008451587739209731/7008451587739209729, Global commit continue
+==> 
+org.apache.seata.core.exception.BranchTransactionException: Send branch commit failed, xid = 172.17.0.2:8091:7008451587739209729 branchId = 7008451587739209731
+	at org.apache.seata.server.coordinator.AbstractCore.branchCommit(AbstractCore.java:209)
+	at org.apache.seata.server.coordinator.DefaultCore.lambda$doGlobalCommit$1(DefaultCore.java:320)
+	at org.apache.seata.server.session.SessionHelper.forEach(SessionHelper.java:395)
+	at org.apache.seata.server.coordinator.DefaultCore.doGlobalCommit(DefaultCore.java:293)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.lambda$handleCommittingByScheduled$7(DefaultCoordinator.java:673)
+	at org.apache.seata.server.session.SessionHelper.lambda$forEach$0(SessionHelper.java:316)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(Unknown Source)
+	at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(Unknown Source)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(Unknown Source)
+	at java.base/java.util.stream.ForEachOps$ForEachTask.compute(Unknown Source)
+	at java.base/java.util.concurrent.CountedCompleter.exec(Unknown Source)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(Unknown Source)
+	at java.base/java.util.concurrent.ForkJoinTask.invoke(Unknown Source)
+	at java.base/java.util.stream.ForEachOps$ForEachOp.evaluateParallel(Unknown Source)
+	at java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateParallel(Unknown Source)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(Unknown Source)
+	at java.base/java.util.stream.ReferencePipeline.forEach(Unknown Source)
+	at java.base/java.util.stream.ReferencePipeline$Head.forEach(Unknown Source)
+	at org.apache.seata.server.session.SessionHelper.forEach(SessionHelper.java:312)
+	at org.apache.seata.server.session.SessionHelper.forEach(SessionHelper.java:333)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.handleCommittingByScheduled(DefaultCoordinator.java:663)
+	at org.apache.seata.server.session.SessionHolder.distributedLockAndExecute(SessionHolder.java:434)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.lambda$committingSchedule$8(DefaultCoordinator.java:689)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Unknown Source)
+	at java.base/java.util.concurrent.FutureTask.run(Unknown Source)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: java.io.IOException: rm client is not connected. dbkey:jdbc:mysql://127.0.0.1:65441/admission,clientId:phase0-auth:172.17.0.1:57234
+	at org.apache.seata.core.rpc.netty.AbstractNettyRemotingServer.sendSyncRequest(AbstractNettyRemotingServer.java:75)
+	at org.apache.seata.server.coordinator.AbstractCore.branchCommitSend(AbstractCore.java:220)
+	at org.apache.seata.server.coordinator.AbstractCore.branchCommit(AbstractCore.java:205)
+	... 29 common frames omitted
+ <==
+02:48:16.883  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [      doGlobalCommit]  [172.17.0.2:8091:7008451587739209729] : Committing global transaction is NOT done, xid = 172.17.0.2:8091:7008451587739209729.
+02:48:17.403  INFO --- [rverHandlerThread_1_6_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:65441/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='null'},channel:[id: 0xb91b6155, L:/172.17.0.2:8091 - R:/172.17.0.1:57278],client version:1.1.0
+02:48:17.895  INFO --- [       SyncProcessing_1_1] [.core.rpc.netty.ChannelManager] [          getChannel]  [172.17.0.2:8091:7008451587739209729] : Choose [id: 0xb91b6155, L:/172.17.0.2:8091 - R:/172.17.0.1:57278] on the same IP[172.17.0.1] as alternative of phase0-auth:172.17.0.1:57234
+02:48:17.985  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchCommitResponse{xid='172.17.0.2:8091:7008451587739209729', branchId=7008451587739209731, branchStatus=PhaseTwo_Committed, resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:17.992  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [bda$doGlobalCommit$1]  [172.17.0.2:8091:7008451587739209729] : Commit branch transaction successfully, xid = 172.17.0.2:8091:7008451587739209729 branchId = 7008451587739209731
+02:48:18.004  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [      doGlobalCommit]  [172.17.0.2:8091:7008451587739209729] : Committing global transaction is successfully done, xid = 172.17.0.2:8091:7008451587739209729.
+02:48:31.709 ERROR --- [rverHandlerThread_1_5_500] [pc.netty.AbstractNettyRemoting] [            sendSync]  [172.17.0.2:8091:7008451587739209729] : wait response error:null ,cost: 15001 ms,ip:/172.17.0.1:57264,request:BranchCommitRequest{xid='172.17.0.2:8091:7008451587739209729', branchId=7008451587739209731, branchType=XA, resourceId='jdbc:mysql://127.0.0.1:65441/admission', applicationData='null'}
+02:48:31.709 ERROR --- [rverHandlerThread_1_5_500] [server.coordinator.DefaultCore] [               error]  [172.17.0.2:8091:7008451587739209729] : Committing branch transaction exception:retrying=false, BR:7008451587739209731/7008451587739209729, Global commit failed
+02:48:31.716 ERROR --- [rverHandlerThread_1_5_500] [ption.AbstractExceptionHandler] [eptionHandleTemplate]  [172.17.0.2:8091:7008451587739209729] : Catch TransactionException while do RPC, request: GlobalCommitRequest{xid='172.17.0.2:8091:7008451587739209729', extraData='null'}
+==> 
+org.apache.seata.core.exception.TransactionException: global commit request failed. xid=172.17.0.2:8091:7008451587739209729, msg=updateGlobalSessionStatus failed.
+	at org.apache.seata.server.AbstractTCInboundHandler$2.execute(AbstractTCInboundHandler.java:108)
+	at org.apache.seata.server.AbstractTCInboundHandler$2.execute(AbstractTCInboundHandler.java:99)
+	at org.apache.seata.core.exception.AbstractExceptionHandler.exceptionHandleTemplate(AbstractExceptionHandler.java:128)
+	at org.apache.seata.server.AbstractTCInboundHandler.handle(AbstractTCInboundHandler.java:98)
+	at org.apache.seata.core.protocol.transaction.GlobalCommitRequest.handle(GlobalCommitRequest.java:34)
+	at org.apache.seata.server.limit.AbstractTransactionRequestHandler.next(AbstractTransactionRequestHandler.java:44)
+	at org.apache.seata.server.limit.ratelimit.RateLimiterHandler.handle(RateLimiterHandler.java:75)
+	at org.apache.seata.server.limit.LimitRequestDecorator.handle(LimitRequestDecorator.java:44)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.onRequest(DefaultCoordinator.java:805)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.onRequestMessage(ServerOnRequestProcessor.java:216)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.process(ServerOnRequestProcessor.java:125)
+	at org.apache.seata.core.rpc.netty.AbstractNettyRemoting.lambda$processMessage$2(AbstractNettyRemoting.java:313)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: org.apache.seata.common.exception.StoreException: updateGlobalSessionStatus failed.
+	at org.apache.seata.server.storage.db.session.DataBaseSessionManager.updateGlobalSessionStatus(DataBaseSessionManager.java:78)
+	at org.apache.seata.server.session.AbstractSessionManager.onStatusChange(AbstractSessionManager.java:133)
+	at org.apache.seata.server.session.GlobalSession.changeGlobalStatus(GlobalSession.java:252)
+	at org.apache.seata.server.session.GlobalSession.queueToRetryCommit(GlobalSession.java:879)
+	at org.apache.seata.server.coordinator.DefaultCore.lambda$doGlobalCommit$1(DefaultCore.java:372)
+	at org.apache.seata.server.session.SessionHelper.forEach(SessionHelper.java:395)
+	at org.apache.seata.server.coordinator.DefaultCore.doGlobalCommit(DefaultCore.java:293)
+	at org.apache.seata.server.coordinator.DefaultCore.commit(DefaultCore.java:268)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.doGlobalCommit(DefaultCoordinator.java:343)
+	at org.apache.seata.server.AbstractTCInboundHandler$2.execute(AbstractTCInboundHandler.java:104)
+	... 15 common frames omitted
+ <==
+02:48:31.718  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalCommitResponse{globalStatus=Finished, resultCode=Failed, msg='TransactionException[global commit request failed. xid=172.17.0.2:8091:7008451587739209729, msg=updateGlobalSessionStatus failed.]'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:31.723  INFO --- [ettyServerNIOWorker_1_2_4] [.rpc.netty.NettyRemotingServer] [      destroyChannel]  [] : will destroy channel:[id: 0xe45860dd, L:/172.17.0.2:8091 ! R:/172.17.0.1:57250],address:172.17.0.1:57250
+02:48:31.723  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [               close]  [] : ChannelHandlerContext(AbstractNettyRemotingServer$ServerHandler#0, [id: 0xe45860dd, L:/172.17.0.2:8091 ! R:/172.17.0.1:57250]) will closed
+02:48:31.723  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [               close]  [] : ChannelHandlerContext(AbstractNettyRemotingServer$ServerHandler#0, [id: 0xe45860dd, L:/172.17.0.2:8091 ! R:/172.17.0.1:57250]) will closed
+02:48:31.723  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:57250 to server channel inactive.
+02:48:31.723  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xe45860dd, L:/172.17.0.2:8091 ! R:/172.17.0.1:57250]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:57250', channel=[id: 0xe45860dd, L:/172.17.0.2:8091 ! R:/172.17.0.1:57250], resourceSets=null}
+02:48:32.875  INFO --- [ettyServerNIOWorker_1_4_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:57278 to server channel inactive.
+02:48:32.876  INFO --- [ettyServerNIOWorker_1_4_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xb91b6155, L:/172.17.0.2:8091 ! R:/172.17.0.1:57278]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:57278', channel=[id: 0xb91b6155, L:/172.17.0.2:8091 ! R:/172.17.0.1:57278], resourceSets=[]}
+02:48:33.049  INFO --- [rverHandlerThread_1_7_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:65441/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='null'},channel:[id: 0xdaf38f07, L:/172.17.0.2:8091 - R:/172.17.0.1:39890],client version:1.1.0
+02:48:33.211  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:39890 to server channel inactive.
+02:48:33.211  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xdaf38f07, L:/172.17.0.2:8091 ! R:/172.17.0.1:39890]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:39890', channel=[id: 0xdaf38f07, L:/172.17.0.2:8091 ! R:/172.17.0.1:39890], resourceSets=[]}
+02:48:34.211  INFO --- [rverHandlerThread_1_8_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:65441/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='phase0-local-only'},channel:[id: 0x73fa5123, L:/172.17.0.2:8091 - R:/172.17.0.1:39904],client version:1.1.0
+02:48:34.212  INFO --- [ettyServerNIOWorker_1_3_4] [rocessor.server.RegTmProcessor] [      onRegTmMessage]  [] : TM register success,message:RegisterTMRequest{version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='phase0-local-only'},channel:[id: 0xd7595a8f, L:/172.17.0.2:8091 - R:/172.17.0.1:39906],client version:1.1.0,client protocol-version:null
+02:48:34.213  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='native-managed-xa-host', timeout=120000}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:34.221  INFO --- [rverHandlerThread_1_9_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [172.17.0.2:8091:7008451587739209738] : Begin new global transaction applicationId: phase0-auth,transactionServiceGroup: default_tx_group, transactionName: native-managed-xa-host,timeout:120000,xid:172.17.0.2:8091:7008451587739209738
+02:48:34.221  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='172.17.0.2:8091:7008451587739209738', extraData='null', resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:34.226  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='172.17.0.2:8091:7008451587739209738', branchType=XA, resourceId='jdbc:mysql://127.0.0.1:65441/admission', lockKey='null', applicationData='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:34.229  INFO --- [verHandlerThread_1_10_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [172.17.0.2:8091:7008451587739209738] : Register branch successfully, xid = 172.17.0.2:8091:7008451587739209738, branchId = 7008451587739209740, resourceId = jdbc:mysql://127.0.0.1:65441/admission ,lockKeys = null
+02:48:34.231  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=7008451587739209740, resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:34.479  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:39904 to server channel inactive.
+02:48:34.479  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x73fa5123, L:/172.17.0.2:8091 ! R:/172.17.0.1:39904]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:39904', channel=[id: 0x73fa5123, L:/172.17.0.2:8091 ! R:/172.17.0.1:39904], resourceSets=[]}
+02:48:35.376  INFO --- [verHandlerThread_1_11_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:65441/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='null'},channel:[id: 0xd9edd9f8, L:/172.17.0.2:8091 - R:/172.17.0.1:54628],client version:1.1.0
+02:48:35.657  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalRollbackRequest{xid='172.17.0.2:8091:7008451587739209738', extraData='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:35.664  INFO --- [verHandlerThread_1_12_500] [.core.rpc.netty.ChannelManager] [          getChannel]  [172.17.0.2:8091:7008451587739209738] : Choose [id: 0xd9edd9f8, L:/172.17.0.2:8091 - R:/172.17.0.1:54628] on the same IP[172.17.0.1] as alternative of phase0-auth:172.17.0.1:39904
+02:48:35.802  INFO --- [ettyServerNIOWorker_1_4_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:54628 to server channel inactive.
+02:48:35.802  INFO --- [ettyServerNIOWorker_1_4_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xd9edd9f8, L:/172.17.0.2:8091 ! R:/172.17.0.1:54628]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:54628', channel=[id: 0xd9edd9f8, L:/172.17.0.2:8091 ! R:/172.17.0.1:54628], resourceSets=[]}
+02:48:36.072 ERROR --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [               error]  [172.17.0.2:8091:7008451587739209738] : Rollback branch transaction exception, xid = 172.17.0.2:8091:7008451587739209738 ,branchId = 7008451587739209740 ,retrying=true ,exception = Send branch rollback failed, xid = 172.17.0.2:8091:7008451587739209738 branchId = 7008451587739209740, global rollback failed
+02:48:36.072 ERROR --- [       SyncProcessing_1_1] [coordinator.DefaultCoordinator] [backingByScheduled$5]  [172.17.0.2:8091:7008451587739209738] : Failed to handle rollbacking [172.17.0.2:8091:7008451587739209738] Unknown org.apache.seata.core.exception.BranchTransactionException: Send branch rollback failed, xid = 172.17.0.2:8091:7008451587739209738 branchId = 7008451587739209740
+02:48:36.351  INFO --- [verHandlerThread_1_13_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:65441/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='null'},channel:[id: 0x1b495d64, L:/172.17.0.2:8091 - R:/172.17.0.1:54638],client version:1.1.0
+02:48:37.080  INFO --- [       SyncProcessing_1_1] [.core.rpc.netty.ChannelManager] [          getChannel]  [172.17.0.2:8091:7008451587739209738] : Choose [id: 0x1b495d64, L:/172.17.0.2:8091 - R:/172.17.0.1:54638] on the same IP[172.17.0.1] as alternative of phase0-auth:172.17.0.1:39904
+02:48:37.278  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRollbackResponse{xid='172.17.0.2:8091:7008451587739209738', branchId=7008451587739209740, branchStatus=PhaseTwo_Rollbacked, resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:37.283  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [a$doGlobalRollback$3]  [172.17.0.2:8091:7008451587739209738] : Rollback branch transaction successfully, xid = 172.17.0.2:8091:7008451587739209738 branchId = 7008451587739209740
+02:48:37.298  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [    doGlobalRollback]  [172.17.0.2:8091:7008451587739209738] : Rollback global transaction successfully, xid = 172.17.0.2:8091:7008451587739209738.
+02:48:50.664 ERROR --- [verHandlerThread_1_12_500] [pc.netty.AbstractNettyRemoting] [            sendSync]  [172.17.0.2:8091:7008451587739209738] : wait response error:null ,cost: 15000 ms,ip:/172.17.0.1:54628,request:BranchRollbackRequest{xid='172.17.0.2:8091:7008451587739209738', branchId=7008451587739209740, branchType=XA, resourceId='jdbc:mysql://127.0.0.1:65441/admission', applicationData='null'}
+02:48:50.664 ERROR --- [verHandlerThread_1_12_500] [server.coordinator.DefaultCore] [               error]  [172.17.0.2:8091:7008451587739209738] : Rollback branch transaction exception, xid = 172.17.0.2:8091:7008451587739209738 ,branchId = 7008451587739209740 ,retrying=false ,exception = Send branch rollback failed, xid = 172.17.0.2:8091:7008451587739209738 branchId = 7008451587739209740, global rollback failed
+02:48:50.665 ERROR --- [verHandlerThread_1_12_500] [ption.AbstractExceptionHandler] [eptionHandleTemplate]  [172.17.0.2:8091:7008451587739209738] : Catch TransactionException while do RPC, request: GlobalRollbackRequest{xid='172.17.0.2:8091:7008451587739209738', extraData='null'}
+==> 
+org.apache.seata.core.exception.TransactionException: global rollback request failed. xid=172.17.0.2:8091:7008451587739209738, msg=updateGlobalSessionStatus failed.
+	at org.apache.seata.server.AbstractTCInboundHandler$3.execute(AbstractTCInboundHandler.java:159)
+	at org.apache.seata.server.AbstractTCInboundHandler$3.execute(AbstractTCInboundHandler.java:150)
+	at org.apache.seata.core.exception.AbstractExceptionHandler.exceptionHandleTemplate(AbstractExceptionHandler.java:128)
+	at org.apache.seata.server.AbstractTCInboundHandler.handle(AbstractTCInboundHandler.java:149)
+	at org.apache.seata.core.protocol.transaction.GlobalRollbackRequest.handle(GlobalRollbackRequest.java:34)
+	at org.apache.seata.server.limit.AbstractTransactionRequestHandler.next(AbstractTransactionRequestHandler.java:44)
+	at org.apache.seata.server.limit.ratelimit.RateLimiterHandler.handle(RateLimiterHandler.java:75)
+	at org.apache.seata.server.limit.LimitRequestDecorator.handle(LimitRequestDecorator.java:44)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.onRequest(DefaultCoordinator.java:805)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.onRequestMessage(ServerOnRequestProcessor.java:216)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.process(ServerOnRequestProcessor.java:125)
+	at org.apache.seata.core.rpc.netty.AbstractNettyRemoting.lambda$processMessage$2(AbstractNettyRemoting.java:313)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: org.apache.seata.common.exception.StoreException: updateGlobalSessionStatus failed.
+	at org.apache.seata.server.storage.db.session.DataBaseSessionManager.updateGlobalSessionStatus(DataBaseSessionManager.java:78)
+	at org.apache.seata.server.session.AbstractSessionManager.onStatusChange(AbstractSessionManager.java:133)
+	at org.apache.seata.server.session.GlobalSession.changeGlobalStatus(GlobalSession.java:252)
+	at org.apache.seata.server.session.GlobalSession.queueToRetryRollback(GlobalSession.java:893)
+	at org.apache.seata.server.coordinator.DefaultCore.lambda$doGlobalRollback$3(DefaultCore.java:490)
+	at org.apache.seata.server.session.SessionHelper.forEach(SessionHelper.java:395)
+	at org.apache.seata.server.coordinator.DefaultCore.doGlobalRollback(DefaultCore.java:432)
+	at org.apache.seata.server.coordinator.DefaultCore.rollback(DefaultCore.java:418)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.doGlobalRollback(DefaultCoordinator.java:351)
+	at org.apache.seata.server.AbstractTCInboundHandler$3.execute(AbstractTCInboundHandler.java:155)
+	... 15 common frames omitted
+ <==
+02:48:50.666  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalRollbackResponse{globalStatus=Finished, resultCode=Failed, msg='TransactionException[global rollback request failed. xid=172.17.0.2:8091:7008451587739209738, msg=updateGlobalSessionStatus failed.]'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:50.669  INFO --- [ettyServerNIOWorker_1_3_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:39906 to server channel inactive.
+02:48:50.669  INFO --- [ettyServerNIOWorker_1_3_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xd7595a8f, L:/172.17.0.2:8091 ! R:/172.17.0.1:39906]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:39906', channel=[id: 0xd7595a8f, L:/172.17.0.2:8091 ! R:/172.17.0.1:39906], resourceSets=null}
+02:48:51.821  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:54638 to server channel inactive.
+02:48:51.821  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x1b495d64, L:/172.17.0.2:8091 ! R:/172.17.0.1:54638]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:54638', channel=[id: 0x1b495d64, L:/172.17.0.2:8091 ! R:/172.17.0.1:54638], resourceSets=[]}
+02:48:51.984  INFO --- [verHandlerThread_1_14_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:65441/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='null'},channel:[id: 0x5ee1d547, L:/172.17.0.2:8091 - R:/172.17.0.1:43150],client version:1.1.0
+02:48:52.148  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:43150 to server channel inactive.
+02:48:52.148  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x5ee1d547, L:/172.17.0.2:8091 ! R:/172.17.0.1:43150]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:43150', channel=[id: 0x5ee1d547, L:/172.17.0.2:8091 ! R:/172.17.0.1:43150], resourceSets=[]}
+02:48:53.330  INFO --- [verHandlerThread_1_15_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:65441/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='phase0-local-only'},channel:[id: 0xd50fec7a, L:/172.17.0.2:8091 - R:/172.17.0.1:43160],client version:1.1.0
+02:48:53.331  INFO --- [ettyServerNIOWorker_1_4_4] [rocessor.server.RegTmProcessor] [      onRegTmMessage]  [] : TM register success,message:RegisterTMRequest{version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='phase0-local-only'},channel:[id: 0x22054543, L:/172.17.0.2:8091 - R:/172.17.0.1:43168],client version:1.1.0,client protocol-version:null
+02:48:53.332  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='native-managed-xa-host', timeout=120000}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:53.337  INFO --- [verHandlerThread_1_16_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [172.17.0.2:8091:7008451587739209747] : Begin new global transaction applicationId: phase0-auth,transactionServiceGroup: default_tx_group, transactionName: native-managed-xa-host,timeout:120000,xid:172.17.0.2:8091:7008451587739209747
+02:48:53.337  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='172.17.0.2:8091:7008451587739209747', extraData='null', resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:53.343  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='172.17.0.2:8091:7008451587739209747', branchType=XA, resourceId='jdbc:mysql://127.0.0.1:65441/admission', lockKey='null', applicationData='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:53.345  INFO --- [verHandlerThread_1_17_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [172.17.0.2:8091:7008451587739209747] : Register branch successfully, xid = 172.17.0.2:8091:7008451587739209747, branchId = 7008451587739209749, resourceId = jdbc:mysql://127.0.0.1:65441/admission ,lockKeys = null
+02:48:53.348  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=7008451587739209749, resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:53.609  INFO --- [ettyServerNIOWorker_1_3_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:43160 to server channel inactive.
+02:48:53.610  INFO --- [ettyServerNIOWorker_1_3_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xd50fec7a, L:/172.17.0.2:8091 ! R:/172.17.0.1:43160]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:43160', channel=[id: 0xd50fec7a, L:/172.17.0.2:8091 ! R:/172.17.0.1:43160], resourceSets=[]}
+02:48:54.682  INFO --- [verHandlerThread_1_18_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:65441/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='null'},channel:[id: 0xf56311f6, L:/172.17.0.2:8091 - R:/172.17.0.1:54154],client version:1.1.0
+02:48:54.962  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalCommitRequest{xid='172.17.0.2:8091:7008451587739209747', extraData='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:54.969  INFO --- [verHandlerThread_1_19_500] [.core.rpc.netty.ChannelManager] [          getChannel]  [172.17.0.2:8091:7008451587739209747] : Choose [id: 0xf56311f6, L:/172.17.0.2:8091 - R:/172.17.0.1:54154] on the same IP[172.17.0.1] as alternative of phase0-auth:172.17.0.1:43160
+02:48:55.127  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:54154 to server channel inactive.
+02:48:55.127  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xf56311f6, L:/172.17.0.2:8091 ! R:/172.17.0.1:54154]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:54154', channel=[id: 0xf56311f6, L:/172.17.0.2:8091 ! R:/172.17.0.1:54154], resourceSets=[]}
+02:48:55.535 ERROR --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [               error]  [172.17.0.2:8091:7008451587739209747] : Committing branch transaction exception:retrying=true, BR:7008451587739209749/7008451587739209747, Global commit continue
+02:48:55.535  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [      doGlobalCommit]  [172.17.0.2:8091:7008451587739209747] : Committing global transaction is NOT done, xid = 172.17.0.2:8091:7008451587739209747.
+02:48:55.689  INFO --- [verHandlerThread_1_20_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:65441/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='null'},channel:[id: 0x36ad2653, L:/172.17.0.2:8091 - R:/172.17.0.1:54168],client version:1.1.0
+02:48:56.541  INFO --- [       SyncProcessing_1_1] [.core.rpc.netty.ChannelManager] [          getChannel]  [172.17.0.2:8091:7008451587739209747] : Choose [id: 0x36ad2653, L:/172.17.0.2:8091 - R:/172.17.0.1:54168] on the same IP[172.17.0.1] as alternative of phase0-auth:172.17.0.1:43160
+02:48:56.628  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchCommitResponse{xid='172.17.0.2:8091:7008451587739209747', branchId=7008451587739209749, branchStatus=PhaseTwo_Committed, resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:48:56.632  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [bda$doGlobalCommit$1]  [172.17.0.2:8091:7008451587739209747] : Commit branch transaction successfully, xid = 172.17.0.2:8091:7008451587739209747 branchId = 7008451587739209749
+02:48:56.643  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [      doGlobalCommit]  [172.17.0.2:8091:7008451587739209747] : Committing global transaction is successfully done, xid = 172.17.0.2:8091:7008451587739209747.
+02:49:09.970 ERROR --- [verHandlerThread_1_19_500] [pc.netty.AbstractNettyRemoting] [            sendSync]  [172.17.0.2:8091:7008451587739209747] : wait response error:null ,cost: 15000 ms,ip:/172.17.0.1:54154,request:BranchCommitRequest{xid='172.17.0.2:8091:7008451587739209747', branchId=7008451587739209749, branchType=XA, resourceId='jdbc:mysql://127.0.0.1:65441/admission', applicationData='null'}
+02:49:09.970 ERROR --- [verHandlerThread_1_19_500] [server.coordinator.DefaultCore] [               error]  [172.17.0.2:8091:7008451587739209747] : Committing branch transaction exception:retrying=false, BR:7008451587739209749/7008451587739209747, Global commit failed
+02:49:09.972 ERROR --- [verHandlerThread_1_19_500] [ption.AbstractExceptionHandler] [eptionHandleTemplate]  [172.17.0.2:8091:7008451587739209747] : Catch TransactionException while do RPC, request: GlobalCommitRequest{xid='172.17.0.2:8091:7008451587739209747', extraData='null'}
+==> 
+org.apache.seata.core.exception.TransactionException: global commit request failed. xid=172.17.0.2:8091:7008451587739209747, msg=updateGlobalSessionStatus failed.
+	at org.apache.seata.server.AbstractTCInboundHandler$2.execute(AbstractTCInboundHandler.java:108)
+	at org.apache.seata.server.AbstractTCInboundHandler$2.execute(AbstractTCInboundHandler.java:99)
+	at org.apache.seata.core.exception.AbstractExceptionHandler.exceptionHandleTemplate(AbstractExceptionHandler.java:128)
+	at org.apache.seata.server.AbstractTCInboundHandler.handle(AbstractTCInboundHandler.java:98)
+	at org.apache.seata.core.protocol.transaction.GlobalCommitRequest.handle(GlobalCommitRequest.java:34)
+	at org.apache.seata.server.limit.AbstractTransactionRequestHandler.next(AbstractTransactionRequestHandler.java:44)
+	at org.apache.seata.server.limit.ratelimit.RateLimiterHandler.handle(RateLimiterHandler.java:75)
+	at org.apache.seata.server.limit.LimitRequestDecorator.handle(LimitRequestDecorator.java:44)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.onRequest(DefaultCoordinator.java:805)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.onRequestMessage(ServerOnRequestProcessor.java:216)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.process(ServerOnRequestProcessor.java:125)
+	at org.apache.seata.core.rpc.netty.AbstractNettyRemoting.lambda$processMessage$2(AbstractNettyRemoting.java:313)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: org.apache.seata.common.exception.StoreException: updateGlobalSessionStatus failed.
+	at org.apache.seata.server.storage.db.session.DataBaseSessionManager.updateGlobalSessionStatus(DataBaseSessionManager.java:78)
+	at org.apache.seata.server.session.AbstractSessionManager.onStatusChange(AbstractSessionManager.java:133)
+	at org.apache.seata.server.session.GlobalSession.changeGlobalStatus(GlobalSession.java:252)
+	at org.apache.seata.server.session.GlobalSession.queueToRetryCommit(GlobalSession.java:879)
+	at org.apache.seata.server.coordinator.DefaultCore.lambda$doGlobalCommit$1(DefaultCore.java:372)
+	at org.apache.seata.server.session.SessionHelper.forEach(SessionHelper.java:395)
+	at org.apache.seata.server.coordinator.DefaultCore.doGlobalCommit(DefaultCore.java:293)
+	at org.apache.seata.server.coordinator.DefaultCore.commit(DefaultCore.java:268)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.doGlobalCommit(DefaultCoordinator.java:343)
+	at org.apache.seata.server.AbstractTCInboundHandler$2.execute(AbstractTCInboundHandler.java:104)
+	... 15 common frames omitted
+ <==
+02:49:09.973  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalCommitResponse{globalStatus=Finished, resultCode=Failed, msg='TransactionException[global commit request failed. xid=172.17.0.2:8091:7008451587739209747, msg=updateGlobalSessionStatus failed.]'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:49:09.975  INFO --- [ettyServerNIOWorker_1_4_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:43168 to server channel inactive.
+02:49:09.975  INFO --- [ettyServerNIOWorker_1_4_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x22054543, L:/172.17.0.2:8091 ! R:/172.17.0.1:43168]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:43168', channel=[id: 0x22054543, L:/172.17.0.2:8091 ! R:/172.17.0.1:43168], resourceSets=null}
+02:49:11.195  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:54168 to server channel inactive.
+02:49:11.195  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x36ad2653, L:/172.17.0.2:8091 ! R:/172.17.0.1:54168]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:54168', channel=[id: 0x36ad2653, L:/172.17.0.2:8091 ! R:/172.17.0.1:54168], resourceSets=[]}
+02:49:11.374  INFO --- [verHandlerThread_1_21_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:65441/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='null'},channel:[id: 0xe710fdd8, L:/172.17.0.2:8091 - R:/172.17.0.1:48820],client version:1.1.0
+02:49:11.497  INFO --- [ettyServerNIOWorker_1_3_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:48820 to server channel inactive.
+02:49:11.498  INFO --- [ettyServerNIOWorker_1_3_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xe710fdd8, L:/172.17.0.2:8091 ! R:/172.17.0.1:48820]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:48820', channel=[id: 0xe710fdd8, L:/172.17.0.2:8091 ! R:/172.17.0.1:48820], resourceSets=[]}
+02:49:12.606  INFO --- [verHandlerThread_1_22_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:65441/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='phase0-local-only'},channel:[id: 0x4749adc4, L:/172.17.0.2:8091 - R:/172.17.0.1:48832],client version:1.1.0
+02:49:12.607  INFO --- [ettyServerNIOWorker_1_1_4] [rocessor.server.RegTmProcessor] [      onRegTmMessage]  [] : TM register success,message:RegisterTMRequest{version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='phase0-local-only'},channel:[id: 0xd514040d, L:/172.17.0.2:8091 - R:/172.17.0.1:48834],client version:1.1.0,client protocol-version:null
+02:49:12.608  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='native-managed-xa-host', timeout=120000}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:49:12.613  INFO --- [verHandlerThread_1_23_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [172.17.0.2:8091:7008451587739209757] : Begin new global transaction applicationId: phase0-auth,transactionServiceGroup: default_tx_group, transactionName: native-managed-xa-host,timeout:120000,xid:172.17.0.2:8091:7008451587739209757
+02:49:12.613  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='172.17.0.2:8091:7008451587739209757', extraData='null', resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:49:12.618  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='172.17.0.2:8091:7008451587739209757', branchType=XA, resourceId='jdbc:mysql://127.0.0.1:65441/admission', lockKey='null', applicationData='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:49:12.620  INFO --- [verHandlerThread_1_24_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [172.17.0.2:8091:7008451587739209757] : Register branch successfully, xid = 172.17.0.2:8091:7008451587739209757, branchId = 7008451587739209759, resourceId = jdbc:mysql://127.0.0.1:65441/admission ,lockKeys = null
+02:49:12.624  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=7008451587739209759, resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:49:12.875  INFO --- [ettyServerNIOWorker_1_4_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:48832 to server channel inactive.
+02:49:12.875  INFO --- [ettyServerNIOWorker_1_4_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x4749adc4, L:/172.17.0.2:8091 ! R:/172.17.0.1:48832]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:48832', channel=[id: 0x4749adc4, L:/172.17.0.2:8091 ! R:/172.17.0.1:48832], resourceSets=[]}
+02:49:13.850  INFO --- [verHandlerThread_1_25_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:65441/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='null'},channel:[id: 0x7777c2f8, L:/172.17.0.2:8091 - R:/172.17.0.1:48846],client version:1.1.0
+02:49:14.111  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalRollbackRequest{xid='172.17.0.2:8091:7008451587739209757', extraData='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:49:14.119  INFO --- [verHandlerThread_1_26_500] [.core.rpc.netty.ChannelManager] [          getChannel]  [172.17.0.2:8091:7008451587739209757] : Choose [id: 0x7777c2f8, L:/172.17.0.2:8091 - R:/172.17.0.1:48846] on the same IP[172.17.0.1] as alternative of phase0-auth:172.17.0.1:48832
+02:49:14.263  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:48846 to server channel inactive.
+02:49:14.263  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x7777c2f8, L:/172.17.0.2:8091 ! R:/172.17.0.1:48846]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:48846', channel=[id: 0x7777c2f8, L:/172.17.0.2:8091 ! R:/172.17.0.1:48846], resourceSets=[]}
+02:49:14.670 ERROR --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [               error]  [172.17.0.2:8091:7008451587739209757] : Rollback branch transaction exception, xid = 172.17.0.2:8091:7008451587739209757 ,branchId = 7008451587739209759 ,retrying=true ,exception = Send branch rollback failed, xid = 172.17.0.2:8091:7008451587739209757 branchId = 7008451587739209759, global rollback failed
+02:49:14.670 ERROR --- [       SyncProcessing_1_1] [coordinator.DefaultCoordinator] [backingByScheduled$5]  [172.17.0.2:8091:7008451587739209757] : Failed to handle rollbacking [172.17.0.2:8091:7008451587739209757] Unknown org.apache.seata.core.exception.BranchTransactionException: Send branch rollback failed, xid = 172.17.0.2:8091:7008451587739209757 branchId = 7008451587739209759
+02:49:14.865  INFO --- [verHandlerThread_1_27_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:65441/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='null'},channel:[id: 0x74f2c952, L:/172.17.0.2:8091 - R:/172.17.0.1:45516],client version:1.1.0
+02:49:15.690  INFO --- [       SyncProcessing_1_1] [.core.rpc.netty.ChannelManager] [          getChannel]  [172.17.0.2:8091:7008451587739209757] : Choose [id: 0x74f2c952, L:/172.17.0.2:8091 - R:/172.17.0.1:45516] on the same IP[172.17.0.1] as alternative of phase0-auth:172.17.0.1:48832
+02:49:15.860  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRollbackResponse{xid='172.17.0.2:8091:7008451587739209757', branchId=7008451587739209759, branchStatus=PhaseTwo_Rollbacked, resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:49:15.864  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [a$doGlobalRollback$3]  [172.17.0.2:8091:7008451587739209757] : Rollback branch transaction successfully, xid = 172.17.0.2:8091:7008451587739209757 branchId = 7008451587739209759
+02:49:15.876  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [    doGlobalRollback]  [172.17.0.2:8091:7008451587739209757] : Rollback global transaction successfully, xid = 172.17.0.2:8091:7008451587739209757.
+02:49:29.119 ERROR --- [verHandlerThread_1_26_500] [pc.netty.AbstractNettyRemoting] [            sendSync]  [172.17.0.2:8091:7008451587739209757] : wait response error:null ,cost: 15000 ms,ip:/172.17.0.1:48846,request:BranchRollbackRequest{xid='172.17.0.2:8091:7008451587739209757', branchId=7008451587739209759, branchType=XA, resourceId='jdbc:mysql://127.0.0.1:65441/admission', applicationData='null'}
+02:49:29.119 ERROR --- [verHandlerThread_1_26_500] [server.coordinator.DefaultCore] [               error]  [172.17.0.2:8091:7008451587739209757] : Rollback branch transaction exception, xid = 172.17.0.2:8091:7008451587739209757 ,branchId = 7008451587739209759 ,retrying=false ,exception = Send branch rollback failed, xid = 172.17.0.2:8091:7008451587739209757 branchId = 7008451587739209759, global rollback failed
+02:49:29.120 ERROR --- [verHandlerThread_1_26_500] [ption.AbstractExceptionHandler] [eptionHandleTemplate]  [172.17.0.2:8091:7008451587739209757] : Catch TransactionException while do RPC, request: GlobalRollbackRequest{xid='172.17.0.2:8091:7008451587739209757', extraData='null'}
+==> 
+org.apache.seata.core.exception.TransactionException: global rollback request failed. xid=172.17.0.2:8091:7008451587739209757, msg=updateGlobalSessionStatus failed.
+	at org.apache.seata.server.AbstractTCInboundHandler$3.execute(AbstractTCInboundHandler.java:159)
+	at org.apache.seata.server.AbstractTCInboundHandler$3.execute(AbstractTCInboundHandler.java:150)
+	at org.apache.seata.core.exception.AbstractExceptionHandler.exceptionHandleTemplate(AbstractExceptionHandler.java:128)
+	at org.apache.seata.server.AbstractTCInboundHandler.handle(AbstractTCInboundHandler.java:149)
+	at org.apache.seata.core.protocol.transaction.GlobalRollbackRequest.handle(GlobalRollbackRequest.java:34)
+	at org.apache.seata.server.limit.AbstractTransactionRequestHandler.next(AbstractTransactionRequestHandler.java:44)
+	at org.apache.seata.server.limit.ratelimit.RateLimiterHandler.handle(RateLimiterHandler.java:75)
+	at org.apache.seata.server.limit.LimitRequestDecorator.handle(LimitRequestDecorator.java:44)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.onRequest(DefaultCoordinator.java:805)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.onRequestMessage(ServerOnRequestProcessor.java:216)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.process(ServerOnRequestProcessor.java:125)
+	at org.apache.seata.core.rpc.netty.AbstractNettyRemoting.lambda$processMessage$2(AbstractNettyRemoting.java:313)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: org.apache.seata.common.exception.StoreException: updateGlobalSessionStatus failed.
+	at org.apache.seata.server.storage.db.session.DataBaseSessionManager.updateGlobalSessionStatus(DataBaseSessionManager.java:78)
+	at org.apache.seata.server.session.AbstractSessionManager.onStatusChange(AbstractSessionManager.java:133)
+	at org.apache.seata.server.session.GlobalSession.changeGlobalStatus(GlobalSession.java:252)
+	at org.apache.seata.server.session.GlobalSession.queueToRetryRollback(GlobalSession.java:893)
+	at org.apache.seata.server.coordinator.DefaultCore.lambda$doGlobalRollback$3(DefaultCore.java:490)
+	at org.apache.seata.server.session.SessionHelper.forEach(SessionHelper.java:395)
+	at org.apache.seata.server.coordinator.DefaultCore.doGlobalRollback(DefaultCore.java:432)
+	at org.apache.seata.server.coordinator.DefaultCore.rollback(DefaultCore.java:418)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.doGlobalRollback(DefaultCoordinator.java:351)
+	at org.apache.seata.server.AbstractTCInboundHandler$3.execute(AbstractTCInboundHandler.java:155)
+	... 15 common frames omitted
+ <==
+02:49:29.121  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalRollbackResponse{globalStatus=Finished, resultCode=Failed, msg='TransactionException[global rollback request failed. xid=172.17.0.2:8091:7008451587739209757, msg=updateGlobalSessionStatus failed.]'}, clientIp: 172.17.0.1, vgroup: default_tx_group
+02:49:29.125  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:48834 to server channel inactive.
+02:49:29.126  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xd514040d, L:/172.17.0.2:8091 ! R:/172.17.0.1:48834]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:48834', channel=[id: 0xd514040d, L:/172.17.0.2:8091 ! R:/172.17.0.1:48834], resourceSets=null}
+02:49:30.277  INFO --- [ettyServerNIOWorker_1_3_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:45516 to server channel inactive.
+02:49:30.278  INFO --- [ettyServerNIOWorker_1_3_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x74f2c952, L:/172.17.0.2:8091 ! R:/172.17.0.1:45516]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:45516', channel=[id: 0x74f2c952, L:/172.17.0.2:8091 ! R:/172.17.0.1:45516], resourceSets=[]}
+02:49:30.455  INFO --- [verHandlerThread_1_28_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:65441/admission', version='1.1.0', applicationId='phase0-auth', transactionServiceGroup='default_tx_group', extraData='null'},channel:[id: 0xf93ca83b, L:/172.17.0.2:8091 - R:/172.17.0.1:43764],client version:1.1.0
+02:49:30.610  INFO --- [ettyServerNIOWorker_1_4_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:43764 to server channel inactive.
+02:49:30.610  INFO --- [ettyServerNIOWorker_1_4_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xf93ca83b, L:/172.17.0.2:8091 ! R:/172.17.0.1:43764]context:RpcContext{applicationId='phase0-auth', transactionServiceGroup='default_tx_group', clientId='phase0-auth:172.17.0.1:43764', channel=[id: 0xf93ca83b, L:/172.17.0.2:8091 ! R:/172.17.0.1:43764], resourceSets=[]}

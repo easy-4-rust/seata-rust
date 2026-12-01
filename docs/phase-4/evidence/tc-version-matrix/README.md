@@ -1,5 +1,42 @@
 # 固定 Java TC 版本兼容矩阵
 
+## Windows XA 正常宿主接管
+
+对应 [XA 恢复契约](../../tc-250-xa-recovery-contract.md)。Rust 1.99/1.85 × commit/rollback 四组共四笔原全局事务、四个原 XA 分支；四次真实强杀、四次 Pending 接管和四次 Completed 再次重开通过独立核对。139 条原帧、20 条 Windows 内核归属连接、20 份原 2.5.0 标识响应及四次原生 XA 结束命令均保留并核验。
+
+| Rust | 方向 | 合格事务 / 分支 | 应用层唯一 End 结果 | 后来捕获的原 End 响应 |
+|---|---|---:|---|---|
+| 1.99 | commit | 1 / 1 | UnknownOutcome | 未捕获 |
+| 1.99 | rollback | 1 / 1 | UnknownOutcome | FailedStore(18)，Finished(15) |
+| 1.85 | commit | 1 / 1 | UnknownOutcome | FailedStore(18)，Finished(15) |
+| 1.85 | rollback | 1 / 1 | UnknownOutcome | FailedStore(18)，Finished(15) |
+
+三份迟到响应的消息均报告 `updateGlobalSessionStatus failed`。这些原始失败作为 2.5.0 本夹具中的限制保留，不能写成同步 End 成功；四份正式 TM 结果和未知计数保持原状。后续完成证据来自原 TC 针对同一 XID/branch 的成功回调、精确原生结束方向/命令、完整物理协议表及业务状态，不从 Finished 或缺行推断成功。
+
+```mermaid
+flowchart LR
+    A["原生产者真实 Prepare<br/>独立核对原生 XID 四列"] --> B["关闭生产者 RM<br/>保留原 TM 与 Prepared"]
+    B --> C["第一正常宿主持久 Pending<br/>原控制行真实 SQL 等待"]
+    C --> D["实际强杀宿主<br/>Prepared 仍在 / 业务不可见"]
+    D --> E["第二正常宿主重开 Pending<br/>释放 gate / 原 TC 重试"]
+    E --> F["原生 COMMIT 或 ROLLBACK 一次<br/>物理控制、证据、见证核对"]
+    F --> G["第二宿主干净关闭<br/>第三宿主重开 Completed 并关闭"]
+```
+
+[合格运行包](xa-recovery-20261201_104746_e5d66dea/result.json)包含原身份、格式号 9752、gtrid/bqual 字节长度及完整字节、原 TC 登记、实际行锁等待、旧会话退役、原生 SQL、三代宿主事件、指标和原日志。第一宿主日志在强杀结束后读取，第二宿主干净退出后核对 Pending 前缀和 Completed 记录，第三宿主干净退出后核对重开未改原字节；不绕过 Windows 独占锁。生产者原恢复日志仅有头部，未替正常宿主处理回调。实际 SQL 只有一次原业务 INSERT，XA START/END/PREPARE 各一次，所选方向结束一次，无剩余 Prepared。
+
+[首次失败现场](xa-recovery-20261201_104547_a889e864/failure.json)已经执行一个实际 Prepare，随后控制器在宿主存活时读取独占日志被拒绝；它未计入合格四组，失败日志和两个容器清理记录保留。仅修正控制器取证时机后执行新的完整四组，未修改生产代码、独占锁、原服务端或方向断言。
+
+[独立汇总](audit-xa-recovery-20261201_104746_e5d66dea/independent-validation.json)及[100 项完整证据反例](audit-xa-recovery-20261201_104746_e5d66dea/counterexamples.json)保留完整包实例化、重算目录摘要、逐项拒绝和还原正例结果；归档阶段再次执行全部反例。独立 owner 查询确认两个运行容器均已清理。
+
+复验（`--controls` 会利用保留的 D 盘差分实际重构全部反例，需要原执行产物、原服务端依赖及现场）：
+
+```powershell
+python -B tools/formal-source-junit/verify_tc250_xa_publication.py docs/phase-4/evidence/tc-version-matrix/audit-xa-recovery-20261201_104746_e5d66dea --controls
+```
+
+宿主与原生产者在两个 Rust 版本的四条目标严格检查通过，三个原生身份测试通过。生产 Rust/Cargo 897 文件保持原字节，完整工作区本轮未重跑。本增量仍限 Windows、回环明文及 root 数据库夹具；GNU、安全/故障组合、完整 TC 版本矩阵、WP05/WP07/Phase4、生产门禁及 Phase5–7 继续开放。
+
 ## Windows TCC 正常宿主接管
 
 对应 [TCC 恢复契约](../../tc-250-tcc-recovery-contract.md)。Rust 1.99/1.85 × delayed/immediate × commit/rollback 八组，共八笔全局事务、十六个原分支；八次真实强杀后，同一日志由第二正常宿主接管，原 TC 自行重试完成。独立核对十二次上下文报告、二十条持久上下文版本、232 条原始帧、32 条内核归属连接及 56 份原始 2.5.0 标识响应。
