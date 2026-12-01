@@ -93,6 +93,31 @@ impl RmChannelRegistry {
             .map_err(|_| ChannelRegistryError::Unavailable)?
             .len())
     }
+    /// 参数为已由请求服务认证的同一实例资源和新代际；在单一目录锁内原子完成授权替换。
+    pub(crate) fn bind_authenticated(
+        &self,
+        keys: &[RmChannelKey],
+        connection: ConnectionHandle,
+    ) -> Result<(), ChannelRegistryError> {
+        if connection.snapshot().closed {
+            return Err(ChannelRegistryError::Closed);
+        }
+        let mut channels = self
+            .channels
+            .write()
+            .map_err(|_| ChannelRegistryError::Unavailable)?;
+        let added = keys
+            .iter()
+            .filter(|key| !channels.contains_key(*key))
+            .count();
+        if channels.len().saturating_add(added) > self.maximum {
+            return Err(ChannelRegistryError::Capacity);
+        }
+        for key in keys {
+            channels.insert(key.clone(), connection.clone());
+        }
+        Ok(())
+    }
 }
 impl BranchInvoker for RmChannelRegistry {
     async fn invoke(

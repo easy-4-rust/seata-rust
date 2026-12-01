@@ -102,6 +102,14 @@ impl GlobalSession {
     pub fn begin_time(&self) -> i64 {
         self.begin_time
     }
+    /// 无参数；返回原 nullable 发起应用，用于服务端结束权限校验。
+    pub fn application_id(&self) -> Option<&str> {
+        self.application_id.as_deref()
+    }
+    /// 无参数；返回原 nullable 服务组，不推断默认组。
+    pub fn transaction_service_group(&self) -> Option<&str> {
+        self.transaction_service_group.as_deref()
+    }
     /// 参数为待更新会话；返回不可变身份及登记参数是否一致。
     pub(crate) fn same_identity(&self, other: &Self) -> bool {
         self.xid == other.xid

@@ -4,6 +4,7 @@ mod channel;
 mod lock;
 mod recovery;
 mod schedule;
+mod service;
 mod session;
 mod store;
 mod store_error;
@@ -14,6 +15,9 @@ pub use recovery::{
     RecoveryError, RecoveryOutcome,
 };
 pub use schedule::{RetryPolicy, RetryScheduler, RetryTask, ScheduledResult, TimeoutManager};
+pub use service::{
+    TcAccessPolicy, TcCredential, TcIdGenerator, TcRole, TcServer, TcServerConfig, TcServiceError,
+};
 pub use session::{BranchSession, GlobalSession, SessionCondition};
 pub use store::{MySqlTransactionStore, StoreCommand, TransactionStore};
 pub use store_error::StoreError;

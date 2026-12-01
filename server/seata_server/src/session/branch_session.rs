@@ -103,6 +103,15 @@ impl BranchSession {
     pub fn application_data(&self) -> Option<&str> {
         self.application_data.as_deref()
     }
+    /// 参数为报告中的原 nullable 应用数据；返回只更新上下文的已校验分支。
+    pub fn with_application_data(
+        mut self,
+        application_data: Option<String>,
+    ) -> Result<Self, StoreError> {
+        self.application_data = application_data;
+        self.validate()?;
+        Ok(self)
+    }
     /// 无参数；返回原 nullable 资源 ID，不转换空串或 NULL。
     pub fn resource_id(&self) -> Option<&str> {
         self.resource_id.as_deref()

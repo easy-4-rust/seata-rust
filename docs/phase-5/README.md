@@ -89,7 +89,32 @@ flowchart LR
 
 该用例的注册/报告处理由受控宿主完成，全局由宿主直接持久化，尚未通过 TM Begin 创建；资源适配器是明确的动作计数夹具，RM 日志也不是 SQL Undo，不冒充真实业务 SQL 或完整独立 TC。新增四项接入传输测试和两项路由测试验证相同 wire ID、关闭、容量、跨身份/资源/类型拒绝、在途替换和迟到旧回复。双版本工作区各 963 passed / 289 ignored，传输 TLS 回归各 107 passed / 5 ignored，目标严格 Clippy 和格式检查通过。既有客户端收发/flush 逻辑逐字保留（规范三行换行），只新增流接管入口；其他 RM/客户端源码未改，服务端仅新增 RM 测试依赖。
 
-下一阶段仍需生产注册/认证与 TLS 接入、TM/RM 请求分发、持久发号、跨应用授权、候选重连策略和完整多语言独立 TC 验收；既有客户端 TLS 回归不等同于 TC 服务端 mTLS 注册验收。
+该通道增量当时仍缺生产注册/认证、请求分发及持久发号；后续已由下述请求服务补充首期回环实现。远程 TLS、完整重连及多语言独立 TC 验收仍开放；既有客户端 TLS 回归不等同于 TC 服务端 mTLS 注册验收。
+
+## TC 原生请求服务增量
+
+依据[原生请求服务契约](tc-request-service-contract.md)，新增 `TcServer`、显式 `TcAccessPolicy` 和 MySQL 持久 `TcIdGenerator`。正式 TM 现在通过原生 Begin 创建全局，正式 RM 通过注册、分支登记与报告参与，TC 再持久化提交/回滚决议并复用恢复核心；此前直接创建全局的通道测试继续作为回归保留。
+
+```mermaid
+flowchart LR
+    TM["正式 TM<br/>注册 / Begin / Commit / Rollback"] --> A["回环原生请求服务<br/>显式身份 / 角色 / 应用 / 组"]
+    RM["正式 RM<br/>注册 / Register / Report / LockQuery"] --> A
+    A --> ID["持久序列 / 原请求摘要回执"]
+    A --> DB["原全局 / 分支 / 行锁 / 版本 / 回执 / 任务"]
+    DB --> D["CAS 关闭 Begin<br/>保持原决议"] --> R["原恢复核心"]
+    A --> C["已认证实例 / 资源 / 类型目录"]
+    R --> C --> RM
+```
+
+[最终联试及独立 SQL 审计](evidence/mysql-request-service-20261201_164625_35e92056/audit.json)：Rust 1.99/1.85 共十六项实际 MySQL 用例通过。新服务用例覆盖错误凭据、注册前请求、角色/应用/组/资源越权、重复 wire ID 拒绝，以及正式 TM/RM 的 Begin、锁冲突、报告清空可选应用数据、提交、回滚和严格超时决议。原编号/摘要重放保持编号，改写摘要拒绝；再次执行迁移与独立重开不重置序列。RM 关闭后重开原日志验证两个 Completed，资源动作只有两次，日志不是 SQL Undo。
+
+独立 SQL 每版核对三个全局状态 Committed/Rollbacked/TimeoutRollbacked，版本 7/6/3、16 条元数据回执、7 条发号回执、三个关闭任务；分支/行锁/声明均为零。331 个执行来源与待提交字节一致，独占数据库容器已清理。默认完整工作区两版各 964 passed / 290 ignored，目标严格 Clippy 和格式检查通过。ignored 不计为已执行数据库验收；数据库现场由矩阵单独执行。旧客户端、RM 与第三方补丁未改，Cargo.lock 仅为服务端增加正式 TM 测试依赖。
+
+固定 Java 2.5.0 `DefaultCoordinator`、`DefaultCore`、`AbstractCore`、`RpcContext` 和 `ChannelManager` 用于请求职责、缺失全局 Finished、超时决议及可选报告字段的来源核对。Java 来源包 SHA-256 为 `65a6495a6f17aae8f7219dcc96ffd3303d9df33aec2fe55cc33d3e9656a15aa1`，标签提交 `989db47c77fcfdc60879821962be619ecbe6b70a`。数据库发号与稳定配置实例是 Rust 内部策略，不声称与 Java 编号算法或 ChannelManager 回退行为完全相同。
+
+边界：仅回环 TCP、显式注入固定凭据、每注册帧一个精确资源；不代表 Java 认证插件、远程生产 TLS 或业务 SQL 验收。后台调度由宿主调用 `retry_scheduler` 并监督启动/停止。004 迁移仅适用已审计的全新编号域，不以当前 MAX 推断已删除历史编号。注册/请求总量有界；取消或提交未知时关闭通道，不将其伪装为明确业务失败。
+
+仍需完成 TC mTLS/远程配置与启动入口、Java/Go/Rust 完整联试、合并请求与完整模式、旧编号/任务/锁升级、完整 Java 重试时长及 AT 异步策略、恢复元数据丢 COMMIT 响应与进程杀死恢复。Phase 5 及完整 Phase 6–7、全计划保持开放。
 
 ## SQLx 与 rbatis 的职责
 
@@ -109,4 +134,4 @@ TC 会话存储本次采用现有 SQLx MySQL 基础设施，直接表达同连�
 
 数据库载荷是自有版本化 JSON 格式；Java 字段与状态码映射保留，内部文件格式不冒充 Java 序列化。SHA-256 检测数据损坏，不认证恶意数据库管理员。当前 API 是存储边界，状态转换审批属于后续协调器。
 
-尚未完成：完整 Session Store/Lock Manager/Recovery Engine/调度能力审计、Java 回滚锁 fail-fast 和完整重试时长策略、历史 AT/调度升级、运维恢复、TC 网络服务及 Java/Go/Rust 客户端对独立 Rust TC 的联试。Phase 6 集群/基础设施与 Phase 7 生态仍保持原计划范围；不得用本增量结果标记整个 Phase 5 或全部计划完成。
+尚未完成：完整 Session Store/Lock Manager/Recovery Engine/调度能力审计、Java 回滚锁 fail-fast 和完整重试时长策略、历史 AT/调度升级、运维恢复、完整 TC 网络服务及 Java/Go/Rust 客户端对独立 Rust TC 的联试。Phase 6 集群/基础设施与 Phase 7 生态仍保持原计划范围；不得用本增量结果标记整个 Phase 5 或全部计划完成。
