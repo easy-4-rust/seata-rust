@@ -1,5 +1,48 @@
 # 固定 Java TC 版本兼容矩阵
 
+## GNU TCC 动态上下文与正常宿主强杀恢复
+
+对应 [GNU TCC 恢复契约](../../tc-250-gnu-tcc-recovery-contract.md)。使用原版 TC 2.5.0 和实际 GNU ELF，Rust 1.99/1.85 × delayed/immediate × commit/rollback 八组共八笔原全局事务、十六个分支。独立核对 240 条原帧、34 条原连接、58 份原 2.5.0 标识、十二次上下文上报与二十条持久上下文版本；没有改写协议或注入回调。
+
+| GNU Rust | 上报策略 | 方向 | 原事务 / 分支 | 原帧 | 原 End 的实际观察 |
+|---|---|---|---:|---:|---|
+| 1.99 | delayed | commit | 1 / 2 | 31 | 超时型 UnknownOutcome |
+| 1.99 | delayed | rollback | 1 / 2 | 28 | 超时型 UnknownOutcome |
+| 1.99 | immediate | commit | 1 / 2 | 30 | 超时型 UnknownOutcome |
+| 1.99 | immediate | rollback | 1 / 2 | 30 | 超时型 UnknownOutcome |
+| 1.85 | delayed | commit | 1 / 2 | 33 | 超时型 UnknownOutcome |
+| 1.85 | delayed | rollback | 1 / 2 | 28 | 超时型 UnknownOutcome |
+| 1.85 | immediate | commit | 1 / 2 | 30 | 超时型 UnknownOutcome |
+| 1.85 | immediate | rollback | 1 / 2 | 30 | 超时型 UnknownOutcome |
+
+[实际运行包](gnu-tcc-recovery-20261201_123244_8fa30d08/result.json)保存每组两个真实 Try、关闭生产者 RM 的 EOF、唯一原 End、第一宿主 Pending 和 performance_schema 业务行锁等待。随后实际 SIGKILL，退出 137、非 OOM；旧 SQL 会话消亡，未提交业务仍为 `(1,7),(2,7)`，Fence 仍为 Tried。第二宿主通过正式 `MySqlRmHost::start_tcc` 接管原日志；释放业务 gate 后，原 TC 重试同一分支，提交仅各写一次 `(1,14),(2,18)`，回滚仅各删除一次，原阻塞业务连接不得提交。
+
+```mermaid
+flowchart LR
+    A["两个真实 Try<br/>保留原身份 / 动态报告"] --> B["关闭生产者 RM<br/>正常 TCC 宿主 1 接管"]
+    B --> C["原 End / Pending<br/>确认真实业务行锁等待"]
+    C --> D["SIGKILL / 退出 137<br/>正式重开原 Pending 副本"]
+    D --> E["正常宿主 2 / 原 TC 重试<br/>Fence + 业务原子完成"]
+    E --> F["同容器 / 同内核 PID<br/>干净关闭 / 监听关闭"]
+    F --> G["独立 GNU 进程<br/>正式重开 Completed 副本"]
+```
+
+八份 Pending 和八份 Completed 副本均由独立 GNU Rust 进程通过正式 `FileBranchStore` 重开，分别核对八个已入日志 Pending 身份和十六个 Completed 身份，读取前后原字节保持。最终每分支日志为 Pending → Completed，原 Pending 前缀保留，Fence 原身份、上下文 revision、服务器 UUID 和 SHA-256 均与注册/报告精确匹配。带 Bearer 的原 HTTP 响应与派生指标逐字节相符。八次 End 均为真实超时未知结果，不能把它们改称同步提交/回滚成功。
+
+首轮 [未合格现场](gnu-tcc-recovery-20261201_122729_dbc1d64b/failure.json)保留：生产者完成标记在慢 Docker 状态查询期间落盘并正常退出，旧观察器未再读标记而误报。新 TCC 观察器在确认终态后重读完整 JSON，仍拒绝缺失/损坏标记；三项回归先有一项因实际竞态失败、修复后全部通过。首轮没有完整合格组，不计入八笔验收；九个自有容器已全部清理。
+
+双版本两个选定 GNU 目标严格检查通过。业务 actor 采用固定 Ubuntu 镜像、非 root、只读根、cap-drop ALL、no-new-privileges、PID/内存预算，使用同一 MySQL 网络空间；只读二进制和 D 盘自有运行目录可追溯。两代宿主容器 ID 和真实内核 PID 不同，各自容器内 PID 为 1；原连接以实际 EOF 和死亡切点区分，不声称使用 Windows 内核 socket PID 归属。测试夹具注册两个业务动作后调用正式宿主 API，生产依赖图仅启用 tcc，没有 experimental_changed_commit。数据库仍使用 root 明文夹具，未证明受限账户或 TLS 组合。
+
+[独立归档](audit-gnu-tcc-recovery-20261201_123244_8fa30d08/independent-validation.json)已通过 207 项完整重算摘要反例及实际归档复验，完整正例在还原后再次通过；包括原始版本、精确小数报告、最新回调、有效 CRC 日志、Fence/上下文校验和、实际 DML、强杀与第二进程连续性、正式重开和指标等。33 个检查器来源及 GNU 工具链固定，897 个生产 Rust/Cargo 文件与基线逐字节相符。完整工作区本轮未重跑。首轮九个与合格运行四十五个自有容器均已移除，两个完整 owner 的独立实际查询为空。
+
+复验需要保留的 D 盘执行产物、原发布物、工具链及反例现场：
+
+```powershell
+python -B tools/formal-source-junit/verify_tc250_gnu_tcc_publication.py docs/phase-4/evidence/tc-version-matrix/audit-gnu-tcc-recovery-20261201_123244_8fa30d08 --controls
+```
+
+GNU XA 恢复、安全/故障组合、完整版本矩阵、WP05/WP07/Phase4、生产门禁与 Phase5–7 保持开放。
+
 ## GNU AT 正常宿主强杀、改写拒绝与原分支恢复
 
 对应 [GNU AT 恢复契约](../../tc-250-gnu-at-recovery-contract.md)。原始 TC 2.5.0、Rust 1.99/1.85 的 commit/rollback 四组共四笔原事务、四个原分支，实际 SIGKILL 后由同一第二正常宿主完成。161 条原帧、20 条原连接、20 份原始版本标识、19 份可重试拒绝及四份成功回调均已独立核对；五份第一宿主未完成回调与真实退出记录相符。

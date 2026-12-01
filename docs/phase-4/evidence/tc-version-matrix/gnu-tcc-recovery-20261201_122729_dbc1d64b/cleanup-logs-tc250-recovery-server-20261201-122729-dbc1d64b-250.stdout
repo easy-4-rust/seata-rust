@@ -1,0 +1,121 @@
+███████╗███████╗ █████╗ ████████╗ █████╗
+██╔════╝██╔════╝██╔══██╗╚══██╔══╝██╔══██╗
+███████╗█████╗  ███████║   ██║   ███████║
+╚════██║██╔══╝  ██╔══██║   ██║   ██╔══██║
+███████║███████╗██║  ██║   ██║   ██║  ██║
+╚══════╝╚══════╝╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝
+
+
+04:30:43.472  INFO --- [                     main] [der$InnerEnhancedServiceLoader] [lExtensionDefinition]  [] : Ignore load compatible class io.seata.config.ExtConfigurationProvider, because is not assignable from origin type org.apache.seata.config.ExtConfigurationProvider
+04:30:43.565  INFO --- [                     main] [ta.config.ConfigurationFactory] [                load]  [] : load Configuration from :FileConfiguration$$EnhancerByCGLIB$$6e15d955
+04:30:43.605  INFO --- [                     main] [seata.server.ServerApplication] [         logStarting]  [] : Starting ServerApplication v2.5.0 using Java 17.0.21.1 on cee9b8d28185 with PID 1 (/original-server/target/seata-server.jar started by root in /)
+04:30:43.606  INFO --- [                     main] [seata.server.ServerApplication] [ogStartupProfileInfo]  [] : No active profile set, falling back to 1 default profile: "default"
+04:30:45.722  INFO --- [                     main] [rver.lock.LockerManagerFactory] [                init]  [] : use lock store mode: db
+04:30:46.091  INFO --- [                     main] [seata.server.ServerApplication] [          logStarted]  [] : Started ServerApplication in 4.214 seconds (JVM running for 6.36)
+04:30:46.343  INFO --- [                     main] [a.server.session.SessionHolder] [                init]  [] : use session store mode: db
+04:30:46.630  INFO --- [                     main] [aba.druid.pool.DruidDataSource] [                init]  [] : {dataSource-1} inited
+04:30:46.773  INFO --- [                     main] [rpc.netty.NettyServerBootstrap] [               start]  [] : Server started, service listen port: 8091
+04:30:46.793  INFO --- [                     main] [ache.seata.server.ServerRunner] [                 run]  [] : 
+ you can visit seata console UI on namingserver. 
+ log path: /runtime/logs.
+04:30:46.794  INFO --- [                     main] [ache.seata.server.ServerRunner] [                 run]  [] : seata server started in 701 millSeconds
+04:30:49.195  INFO --- [rverHandlerThread_1_1_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='tcc-host-static', version='1.1.0', applicationId='tc250-dbc1d64b-199-d-c', transactionServiceGroup='rm-group', extraData='rm-public-fixture'},channel:[id: 0x69298959, L:/172.17.0.2:8091 - R:/172.17.0.1:56894],client version:1.1.0
+04:30:49.198  INFO --- [ettyServerNIOWorker_1_2_4] [rocessor.server.RegTmProcessor] [      onRegTmMessage]  [] : TM register success,message:RegisterTMRequest{version='1.1.0', applicationId='tc250-dbc1d64b-199-d-c', transactionServiceGroup='rm-group', extraData='rm-public-fixture'},channel:[id: 0xccb716eb, L:/172.17.0.2:8091 - R:/172.17.0.1:56908],client version:1.1.0,client protocol-version:null
+04:30:49.199  INFO --- [rverHandlerThread_1_2_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='tcc-host-reporting', version='1.1.0', applicationId='tc250-dbc1d64b-199-d-c', transactionServiceGroup='rm-group', extraData='rm-public-fixture'},channel:[id: 0x69298959, L:/172.17.0.2:8091 - R:/172.17.0.1:56894],client version:1.1.0
+04:30:49.202  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='normal-tcc-host', timeout=120000}, clientIp: 172.17.0.1, vgroup: rm-group
+04:30:49.227  INFO --- [rverHandlerThread_1_3_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [172.17.0.2:8091:3396564711790080001] : Begin new global transaction applicationId: tc250-dbc1d64b-199-d-c,transactionServiceGroup: rm-group, transactionName: normal-tcc-host,timeout:120000,xid:172.17.0.2:8091:3396564711790080001
+04:30:49.229  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='172.17.0.2:8091:3396564711790080001', extraData='null', resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: rm-group
+04:30:49.234  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='172.17.0.2:8091:3396564711790080001', branchType=TCC, resourceId='tcc-host-static', lockKey='null', applicationData='{"actionContext":{"useTCCFence":true,"id":1,"amount":7}}'}, clientIp: 172.17.0.1, vgroup: rm-group
+04:30:49.251  INFO --- [rverHandlerThread_1_4_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [172.17.0.2:8091:3396564711790080001] : Register branch successfully, xid = 172.17.0.2:8091:3396564711790080001, branchId = 3396564711790080003, resourceId = tcc-host-static ,lockKeys = null
+04:30:49.251  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=3396564711790080003, resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: rm-group
+04:30:49.356  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchRegisterRequest{xid='172.17.0.2:8091:3396564711790080001', branchType=TCC, resourceId='tcc-host-reporting', lockKey='null', applicationData='{"actionContext":{"useTCCFence":true,"id":2,"amount":7}}'}, clientIp: 172.17.0.1, vgroup: rm-group
+04:30:49.363  INFO --- [rverHandlerThread_1_5_500] [erver.coordinator.AbstractCore] [bda$branchRegister$0]  [172.17.0.2:8091:3396564711790080001] : Register branch successfully, xid = 172.17.0.2:8091:3396564711790080001, branchId = 3396564711790080005, resourceId = tcc-host-reporting ,lockKeys = null
+04:30:49.363  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchRegisterResponse{branchId=3396564711790080005, resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: rm-group
+04:30:49.465  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchReportRequest{xid='172.17.0.2:8091:3396564711790080001', branchId=3396564711790080005, resourceId='null', status=Registered, applicationData='{"actionContext":{"amount":9,"array":"[1,2]","id":2,"object":"{\"a\":1,\"precise\":1.23000000000000000000000000001}","precise":1.23000000000000000000000000001,"useTCCFence":true}}', branchType=TCC}, clientIp: 172.17.0.1, vgroup: rm-group
+04:30:49.475  INFO --- [rverHandlerThread_1_6_500] [erver.coordinator.AbstractCore] [        branchReport]  [172.17.0.2:8091:3396564711790080001] : Report branch status successfully, xid = 172.17.0.2:8091:3396564711790080001, branchId = 3396564711790080005
+04:30:49.476  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: BranchReportResponse{resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: rm-group
+04:30:49.489  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:56894 to server channel inactive.
+04:30:49.489  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x69298959, L:/172.17.0.2:8091 ! R:/172.17.0.1:56894]context:RpcContext{applicationId='tc250-dbc1d64b-199-d-c', transactionServiceGroup='rm-group', clientId='tc250-dbc1d64b-199-d-c:172.17.0.1:56894', channel=[id: 0x69298959, L:/172.17.0.2:8091 ! R:/172.17.0.1:56894], resourceSets=[]}
+04:30:50.095  INFO --- [rverHandlerThread_1_7_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='tcc-host-static', version='1.1.0', applicationId='tc250-dbc1d64b-199-d-c', transactionServiceGroup='rm-group', extraData='null'},channel:[id: 0x9b488683, L:/172.17.0.2:8091 - R:/172.17.0.1:56916],client version:1.1.0
+04:30:50.097  INFO --- [rverHandlerThread_1_8_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='tcc-host-reporting', version='1.1.0', applicationId='tc250-dbc1d64b-199-d-c', transactionServiceGroup='rm-group', extraData='null'},channel:[id: 0x9b488683, L:/172.17.0.2:8091 - R:/172.17.0.1:56916],client version:1.1.0
+04:30:50.491  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalCommitRequest{xid='172.17.0.2:8091:3396564711790080001', extraData='null'}, clientIp: 172.17.0.1, vgroup: rm-group
+04:30:50.512  INFO --- [rverHandlerThread_1_9_500] [.core.rpc.netty.ChannelManager] [          getChannel]  [172.17.0.2:8091:3396564711790080001] : Choose [id: 0x9b488683, L:/172.17.0.2:8091 - R:/172.17.0.1:56916] on the same IP[172.17.0.1] as alternative of tc250-dbc1d64b-199-d-c:172.17.0.1:56894
+04:30:50.748  INFO --- [       SyncProcessing_1_1] [.core.rpc.netty.ChannelManager] [          getChannel]  [172.17.0.2:8091:3396564711790080001] : Choose [id: 0x9b488683, L:/172.17.0.2:8091 - R:/172.17.0.1:56916] on the same IP[172.17.0.1] as alternative of tc250-dbc1d64b-199-d-c:172.17.0.1:56894
+04:30:51.075  INFO --- [ettyServerNIOWorker_1_3_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:56916 to server channel inactive.
+04:30:51.075  INFO --- [ettyServerNIOWorker_1_3_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x9b488683, L:/172.17.0.2:8091 ! R:/172.17.0.1:56916]context:RpcContext{applicationId='tc250-dbc1d64b-199-d-c', transactionServiceGroup='rm-group', clientId='tc250-dbc1d64b-199-d-c:172.17.0.1:56916', channel=[id: 0x9b488683, L:/172.17.0.2:8091 ! R:/172.17.0.1:56916], resourceSets=[]}
+04:30:52.732  INFO --- [verHandlerThread_1_10_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='tcc-host-static', version='1.1.0', applicationId='tc250-dbc1d64b-199-d-c', transactionServiceGroup='rm-group', extraData='null'},channel:[id: 0x1b1d9f96, L:/172.17.0.2:8091 - R:/172.17.0.1:58498],client version:1.1.0
+04:30:52.733  INFO --- [verHandlerThread_1_11_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='tcc-host-reporting', version='1.1.0', applicationId='tc250-dbc1d64b-199-d-c', transactionServiceGroup='rm-group', extraData='null'},channel:[id: 0x1b1d9f96, L:/172.17.0.2:8091 - R:/172.17.0.1:58498],client version:1.1.0
+04:31:05.501  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [  userEventTriggered]  [] : channel:[id: 0xccb716eb, L:/172.17.0.2:8091 - R:/172.17.0.1:56908] read idle.
+04:31:05.501  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:56908 to server channel inactive.
+04:31:05.501  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xccb716eb, L:/172.17.0.2:8091 - R:/172.17.0.1:56908]context:RpcContext{applicationId='tc250-dbc1d64b-199-d-c', transactionServiceGroup='rm-group', clientId='tc250-dbc1d64b-199-d-c:172.17.0.1:56908', channel=[id: 0xccb716eb, L:/172.17.0.2:8091 - R:/172.17.0.1:56908], resourceSets=null}
+04:31:05.501  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [hannelHandlerContext]  [] : closeChannelHandlerContext channel:[id: 0xccb716eb, L:/172.17.0.2:8091 - R:/172.17.0.1:56908]
+04:31:05.501  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:56908 to server channel inactive.
+04:31:05.501  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xccb716eb, L:/172.17.0.2:8091 ! R:/172.17.0.1:56908]context:RpcContext{applicationId='tc250-dbc1d64b-199-d-c', transactionServiceGroup='rm-group', clientId='tc250-dbc1d64b-199-d-c:172.17.0.1:56908', channel=[id: 0xccb716eb, L:/172.17.0.2:8091 ! R:/172.17.0.1:56908], resourceSets=null}
+04:31:05.514 ERROR --- [rverHandlerThread_1_9_500] [pc.netty.AbstractNettyRemoting] [            sendSync]  [172.17.0.2:8091:3396564711790080001] : wait response error:null ,cost: 15001 ms,ip:/172.17.0.1:56916,request:BranchCommitRequest{xid='172.17.0.2:8091:3396564711790080001', branchId=3396564711790080003, branchType=TCC, resourceId='tcc-host-static', applicationData='{"actionContext":{"useTCCFence":true,"id":1,"amount":7}}'}
+04:31:05.517 ERROR --- [rverHandlerThread_1_9_500] [server.coordinator.DefaultCore] [               error]  [172.17.0.2:8091:3396564711790080001] : Committing branch transaction exception:retrying=false, BR:3396564711790080003/3396564711790080001, Global commit failed
+04:31:05.531 ERROR --- [rverHandlerThread_1_9_500] [ption.AbstractExceptionHandler] [eptionHandleTemplate]  [172.17.0.2:8091:3396564711790080001] : Catch TransactionException while do RPC, request: GlobalCommitRequest{xid='172.17.0.2:8091:3396564711790080001', extraData='null'}
+==> 
+org.apache.seata.core.exception.TransactionException: org.apache.seata.core.exception.BranchTransactionException: Send branch commit failed, xid = 172.17.0.2:8091:3396564711790080001 branchId = 3396564711790080003
+	at org.apache.seata.server.coordinator.DefaultCore.lambda$doGlobalCommit$1(DefaultCore.java:373)
+	at org.apache.seata.server.session.SessionHelper.forEach(SessionHelper.java:395)
+	at org.apache.seata.server.coordinator.DefaultCore.doGlobalCommit(DefaultCore.java:293)
+	at org.apache.seata.server.coordinator.DefaultCore.commit(DefaultCore.java:268)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.doGlobalCommit(DefaultCoordinator.java:343)
+	at org.apache.seata.server.AbstractTCInboundHandler$2.execute(AbstractTCInboundHandler.java:104)
+	at org.apache.seata.server.AbstractTCInboundHandler$2.execute(AbstractTCInboundHandler.java:99)
+	at org.apache.seata.core.exception.AbstractExceptionHandler.exceptionHandleTemplate(AbstractExceptionHandler.java:128)
+	at org.apache.seata.server.AbstractTCInboundHandler.handle(AbstractTCInboundHandler.java:98)
+	at org.apache.seata.core.protocol.transaction.GlobalCommitRequest.handle(GlobalCommitRequest.java:34)
+	at org.apache.seata.server.limit.AbstractTransactionRequestHandler.next(AbstractTransactionRequestHandler.java:44)
+	at org.apache.seata.server.limit.ratelimit.RateLimiterHandler.handle(RateLimiterHandler.java:75)
+	at org.apache.seata.server.limit.LimitRequestDecorator.handle(LimitRequestDecorator.java:44)
+	at org.apache.seata.server.coordinator.DefaultCoordinator.onRequest(DefaultCoordinator.java:805)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.onRequestMessage(ServerOnRequestProcessor.java:216)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.process(ServerOnRequestProcessor.java:125)
+	at org.apache.seata.core.rpc.netty.AbstractNettyRemoting.lambda$processMessage$2(AbstractNettyRemoting.java:313)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Unknown Source)
+Caused by: org.apache.seata.core.exception.BranchTransactionException: Send branch commit failed, xid = 172.17.0.2:8091:3396564711790080001 branchId = 3396564711790080003
+	at org.apache.seata.server.coordinator.AbstractCore.branchCommit(AbstractCore.java:209)
+	at org.apache.seata.server.coordinator.DefaultCore.lambda$doGlobalCommit$1(DefaultCore.java:320)
+	... 20 common frames omitted
+Caused by: java.util.concurrent.TimeoutException: null ,cost: 15001 ms
+	at org.apache.seata.core.protocol.MessageFuture.get(MessageFuture.java:65)
+	at org.apache.seata.core.rpc.netty.AbstractNettyRemoting.sendSync(AbstractNettyRemoting.java:220)
+	at org.apache.seata.core.rpc.netty.AbstractNettyRemotingServer.sendSyncRequest(AbstractNettyRemotingServer.java:78)
+	at org.apache.seata.server.coordinator.AbstractCore.branchCommitSend(AbstractCore.java:220)
+	at org.apache.seata.server.coordinator.AbstractCore.branchCommit(AbstractCore.java:205)
+	... 21 common frames omitted
+ <==
+04:31:05.533 ERROR --- [rverHandlerThread_1_9_500] [pc.netty.AbstractNettyRemoting] [bda$processMessage$2]  [172.17.0.2:8091:3396564711790080001] : 0104
+==> 
+java.lang.RuntimeException: channel is error.
+	at org.apache.seata.core.rpc.netty.AbstractNettyRemotingServer.sendAsyncResponse(AbstractNettyRemotingServer.java:114)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.onRequestMessage(ServerOnRequestProcessor.java:217)
+	at org.apache.seata.core.rpc.processor.server.ServerOnRequestProcessor.process(ServerOnRequestProcessor.java:125)
+	at org.apache.seata.core.rpc.netty.AbstractNettyRemoting.lambda$processMessage$2(AbstractNettyRemoting.java:313)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Unknown Source)
+ <==
+04:31:05.555  INFO --- [ettyServerNIOWorker_1_1_4] [rocessor.server.RegTmProcessor] [      onRegTmMessage]  [] : TM register success,message:RegisterTMRequest{version='1.1.0', applicationId='tc250-dbc1d64b-199-d-c', transactionServiceGroup='rm-group', extraData='rm-public-fixture'},channel:[id: 0xd2c46a4b, L:/172.17.0.2:8091 - R:/172.17.0.1:55510],client version:1.1.0,client protocol-version:null
+04:31:05.679  INFO --- [      RetryCommitting_1_1] [.core.rpc.netty.ChannelManager] [          getChannel]  [172.17.0.2:8091:3396564711790080001] : Choose [id: 0x1b1d9f96, L:/172.17.0.2:8091 - R:/172.17.0.1:58498] on the same IP[172.17.0.1] as alternative of tc250-dbc1d64b-199-d-c:172.17.0.1:56894
+04:31:05.742  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchCommitResponse{xid='172.17.0.2:8091:3396564711790080001', branchId=3396564711790080003, branchStatus=PhaseTwo_Committed, resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: rm-group
+04:31:05.749 ERROR --- [       SyncProcessing_1_1] [pc.netty.AbstractNettyRemoting] [            sendSync]  [172.17.0.2:8091:3396564711790080001] : wait response error:null ,cost: 15001 ms,ip:/172.17.0.1:56916,request:BranchCommitRequest{xid='172.17.0.2:8091:3396564711790080001', branchId=3396564711790080003, branchType=TCC, resourceId='tcc-host-static', applicationData='{"actionContext":{"useTCCFence":true,"id":1,"amount":7}}'}
+04:31:05.749 ERROR --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [               error]  [172.17.0.2:8091:3396564711790080001] : Committing branch transaction exception:retrying=true, BR:3396564711790080003/3396564711790080001, Global commit continue
+04:31:05.749  INFO --- [       SyncProcessing_1_1] [.core.rpc.netty.ChannelManager] [          getChannel]  [172.17.0.2:8091:3396564711790080001] : Choose [id: 0x1b1d9f96, L:/172.17.0.2:8091 - R:/172.17.0.1:58498] on the same IP[172.17.0.1] as alternative of tc250-dbc1d64b-199-d-c:172.17.0.1:56894
+04:31:05.749  INFO --- [      RetryCommitting_1_1] [server.coordinator.DefaultCore] [bda$doGlobalCommit$1]  [172.17.0.2:8091:3396564711790080001] : Commit branch transaction successfully, xid = 172.17.0.2:8091:3396564711790080001 branchId = 3396564711790080003
+04:31:05.749  INFO --- [      RetryCommitting_1_1] [.core.rpc.netty.ChannelManager] [          getChannel]  [172.17.0.2:8091:3396564711790080001] : Choose [id: 0x1b1d9f96, L:/172.17.0.2:8091 - R:/172.17.0.1:58498] on the same IP[172.17.0.1] as alternative of tc250-dbc1d64b-199-d-c:172.17.0.1:56894
+04:31:05.844  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchCommitResponse{xid='172.17.0.2:8091:3396564711790080001', branchId=3396564711790080005, branchStatus=PhaseTwo_Committed, resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: rm-group
+04:31:05.851  INFO --- [      RetryCommitting_1_1] [server.coordinator.DefaultCore] [bda$doGlobalCommit$1]  [172.17.0.2:8091:3396564711790080001] : Commit branch transaction successfully, xid = 172.17.0.2:8091:3396564711790080001 branchId = 3396564711790080005
+04:31:05.866  INFO --- [      RetryCommitting_1_1] [server.coordinator.DefaultCore] [      doGlobalCommit]  [172.17.0.2:8091:3396564711790080001] : Committing global transaction is successfully done, xid = 172.17.0.2:8091:3396564711790080001.
+04:31:05.879  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:55510 to server channel inactive.
+04:31:05.879  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xd2c46a4b, L:/172.17.0.2:8091 ! R:/172.17.0.1:55510]context:RpcContext{applicationId='tc250-dbc1d64b-199-d-c', transactionServiceGroup='rm-group', clientId='tc250-dbc1d64b-199-d-c:172.17.0.1:55510', channel=[id: 0xd2c46a4b, L:/172.17.0.2:8091 ! R:/172.17.0.1:55510], resourceSets=null}
+04:31:05.887  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: BranchCommitResponse{xid='172.17.0.2:8091:3396564711790080001', branchId=3396564711790080005, branchStatus=PhaseTwo_Committed, resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: rm-group
+04:31:05.888  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [bda$doGlobalCommit$1]  [172.17.0.2:8091:3396564711790080001] : Commit branch transaction successfully, xid = 172.17.0.2:8091:3396564711790080001 branchId = 3396564711790080005
+04:31:05.888  INFO --- [       SyncProcessing_1_1] [server.coordinator.DefaultCore] [      doGlobalCommit]  [172.17.0.2:8091:3396564711790080001] : Committing global transaction is NOT done, xid = 172.17.0.2:8091:3396564711790080001.
+04:31:05.954  INFO --- [ettyServerNIOWorker_1_4_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:58498 to server channel inactive.
+04:31:05.954  INFO --- [ettyServerNIOWorker_1_4_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x1b1d9f96, L:/172.17.0.2:8091 ! R:/172.17.0.1:58498]context:RpcContext{applicationId='tc250-dbc1d64b-199-d-c', transactionServiceGroup='rm-group', clientId='tc250-dbc1d64b-199-d-c:172.17.0.1:58498', channel=[id: 0x1b1d9f96, L:/172.17.0.2:8091 ! R:/172.17.0.1:58498], resourceSets=[]}

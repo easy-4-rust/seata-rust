@@ -1,0 +1,2848 @@
+[
+  {
+    "label": "rustc-1.99-0",
+    "argv": [
+      "rustc",
+      "+stable",
+      "-Vv"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "compiler-sysroot-1.99-1",
+    "argv": [
+      "rustc",
+      "+stable",
+      "--print",
+      "sysroot"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.99-live_tcc_host-2",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "--target",
+      "x86_64-unknown-linux-gnu",
+      "-p",
+      "seata-mysql-rm-host",
+      "--features",
+      "tcc",
+      "--test",
+      "live_tcc_host",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.99-live_tcc_journal_replay-3",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "--target",
+      "x86_64-unknown-linux-gnu",
+      "-p",
+      "seata-mysql-rm-host",
+      "--features",
+      "tcc",
+      "--test",
+      "live_tcc_journal_replay",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-4",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc250-gnu-tcc-replay-units-1-99-20261201-122729-dbc1d64b",
+      "--label",
+      "seata.tc250.recovery.owner=20261201_122729_dbc1d64b",
+      "--network",
+      "none",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-gnu-tcc-recovery-20261201_122729_dbc1d64b\\artifacts\\1.99-live_tcc_journal_replay,target=/test,readonly",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/test",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-5",
+    "argv": [
+      "docker",
+      "start",
+      "tc250-gnu-tcc-replay-units-1-99-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-6",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-replay-units-1-99-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "replay-units-wait-1.99-7",
+    "argv": [
+      "docker",
+      "wait",
+      "tc250-gnu-tcc-replay-units-1-99-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "replay-units-1.99-8",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-gnu-tcc-replay-units-1-99-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "rustc-1.85-9",
+    "argv": [
+      "rustc",
+      "+1.85.0",
+      "-Vv"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "compiler-sysroot-1.85-10",
+    "argv": [
+      "rustc",
+      "+1.85.0",
+      "--print",
+      "sysroot"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.85-live_tcc_host-11",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--offline",
+      "--locked",
+      "--target",
+      "x86_64-unknown-linux-gnu",
+      "-p",
+      "seata-mysql-rm-host",
+      "--features",
+      "tcc",
+      "--test",
+      "live_tcc_host",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.85-live_tcc_journal_replay-12",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--offline",
+      "--locked",
+      "--target",
+      "x86_64-unknown-linux-gnu",
+      "-p",
+      "seata-mysql-rm-host",
+      "--features",
+      "tcc",
+      "--test",
+      "live_tcc_journal_replay",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-13",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc250-gnu-tcc-replay-units-1-85-20261201-122729-dbc1d64b",
+      "--label",
+      "seata.tc250.recovery.owner=20261201_122729_dbc1d64b",
+      "--network",
+      "none",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-gnu-tcc-recovery-20261201_122729_dbc1d64b\\artifacts\\1.85-live_tcc_journal_replay,target=/test,readonly",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/test",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-14",
+    "argv": [
+      "docker",
+      "start",
+      "tc250-gnu-tcc-replay-units-1-85-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-15",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-replay-units-1-85-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "replay-units-wait-1.85-16",
+    "argv": [
+      "docker",
+      "wait",
+      "tc250-gnu-tcc-replay-units-1-85-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "replay-units-1.85-17",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-gnu-tcc-replay-units-1-85-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-18",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc250-recovery-db-20261201-122729-dbc1d64b",
+      "--label",
+      "seata.tc250.recovery.owner=20261201_122729_dbc1d64b",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-gnu-tcc-recovery-20261201_122729_dbc1d64b\\data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:53427:3306",
+      "-p",
+      "127.0.0.1:53428:8091",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=admission",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902",
+      "--auto-increment-increment=7",
+      "--auto-increment-offset=3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-19",
+    "argv": [
+      "docker",
+      "start",
+      "tc250-recovery-db-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-20",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-db-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-ready-21",
+    "argv": [
+      "docker",
+      "exec",
+      "tc250-recovery-db-20261201-122729-dbc1d64b",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-pseata-mysql-fixture-only",
+      "--connect-timeout=2",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "apply-schema-22",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-122729-dbc1d64b",
+      "mysql",
+      "-uroot",
+      "admission"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-23",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc250-recovery-server-20261201-122729-dbc1d64b",
+      "--label",
+      "seata.tc250.recovery.owner=20261201_122729_dbc1d64b",
+      "--network",
+      "container:tc250-recovery-db-20261201-122729-dbc1d64b",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-gnu-tcc-recovery-20261201_122729_dbc1d64b\\runtime,target=/runtime",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\seata-official-250-preparation-20261201\\original-server,target=/original-server,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\java-writer-jdbc-profile-20261128_124805_b9ba7380\\mysql-connector-java-8.0.27.jar,target=/mysql-driver.jar,readonly",
+      "--entrypoint",
+      "java",
+      "sha256:541b08fc7f494edf14e436ff6bfb55767e4a115c87bfc547b8c5de957b58737f",
+      "-XX:ActiveProcessorCount=2",
+      "-Xmx512m",
+      "-Duser.timezone=UTC",
+      "-Djava.io.tmpdir=/runtime/tmp",
+      "-Duser.home=/runtime",
+      "-Dspring.config.location=file:/runtime/application.yml",
+      "-Dloader.path=/original-server/lib,/mysql-driver.jar",
+      "-cp",
+      "/original-server/target/seata-server.jar",
+      "org.springframework.boot.loader.PropertiesLauncher",
+      "-h",
+      "127.0.0.1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-24",
+    "argv": [
+      "docker",
+      "start",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-25",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-26",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-27",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-28",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-29",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-30",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-31",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-32",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-33",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-34",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-35",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-36",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-37",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-38",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-39",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-40",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-41",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-42",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-43",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-44",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-45",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-46",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-47",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-48",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-49",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-50",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-51",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-52",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "gnu-resource-binding-53",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-122729-dbc1d64b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "UPDATE seata_rs_at_resource_binding SET resource_id=X'6a6462633a6d7973716c3a2f2f3132372e302e302e313a333330362f61646d697373696f6e' WHERE slot=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-54",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc250-gnu-resolver-20261201-122729-dbc1d64b",
+      "--label",
+      "seata.tc250.recovery.owner=20261201_122729_dbc1d64b",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "getent",
+      "ahostsv4",
+      "host.docker.internal"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-55",
+    "argv": [
+      "docker",
+      "start",
+      "tc250-gnu-resolver-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-56",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-resolver-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "resolver-wait-57",
+    "argv": [
+      "docker",
+      "wait",
+      "tc250-gnu-resolver-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "gnu-host-address-58",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-gnu-resolver-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-59",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-resolver-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-enable-log-60",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-122729-dbc1d64b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SET GLOBAL general_log=OFF; SET GLOBAL log_output='TABLE'; TRUNCATE TABLE mysql.general_log; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-61",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b",
+      "--label",
+      "seata.tc250.recovery.owner=20261201_122729_dbc1d64b",
+      "--network",
+      "container:tc250-recovery-db-20261201-122729-dbc1d64b",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--pids-limit",
+      "128",
+      "--memory",
+      "512m",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-gnu-tcc-recovery-20261201_122729_dbc1d64b\\artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-gnu-tcc-recovery-20261201_122729_dbc1d64b\\1.99-delayed-commit,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_RM_ENDPOINT=192.168.65.254:53590",
+      "-e",
+      "SEATA_TCC_HOST_APPLICATION_ID=tc250-dbc1d64b-199-d-c",
+      "-e",
+      "SEATA_TCC_HOST_CONTEXT_REPORT=delayed",
+      "-e",
+      "SEATA_TCC_HOST_DIRECTION=commit",
+      "-e",
+      "SEATA_TCC_HOST_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_TOKEN=tc250-owned-recovery-token-1234567890",
+      "-e",
+      "SEATA_TM_ENDPOINT=192.168.65.254:53590",
+      "-e",
+      "SEATA_XA_OUT=/seata-owned-runtime/xa",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/1.99-live_tcc_host",
+      "original_tc_two_action_producer",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-62",
+    "argv": [
+      "docker",
+      "start",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-63",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-64",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-65",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-66",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-67",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-68",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-69",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-70",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-71",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-72",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-73",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-74",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b",
+      "--label",
+      "seata.tc250.recovery.owner=20261201_122729_dbc1d64b",
+      "--network",
+      "container:tc250-recovery-db-20261201-122729-dbc1d64b",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--pids-limit",
+      "128",
+      "--memory",
+      "512m",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-gnu-tcc-recovery-20261201_122729_dbc1d64b\\artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-gnu-tcc-recovery-20261201_122729_dbc1d64b\\1.99-delayed-commit,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_RM_ENDPOINT=192.168.65.254:53590",
+      "-e",
+      "SEATA_TCC_HOST_APPLICATION_ID=tc250-dbc1d64b-199-d-c",
+      "-e",
+      "SEATA_TCC_HOST_CONTEXT_REPORT=delayed",
+      "-e",
+      "SEATA_TCC_HOST_DIRECTION=commit",
+      "-e",
+      "SEATA_TCC_HOST_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_ROLE=host",
+      "-e",
+      "SEATA_TCC_HOST_TOKEN=tc250-owned-recovery-token-1234567890",
+      "-e",
+      "SEATA_TM_ENDPOINT=192.168.65.254:53590",
+      "-e",
+      "SEATA_XA_OUT=/seata-owned-runtime/xa",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/1.99-live_tcc_host",
+      "serve_normal_tcc_host",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-75",
+    "argv": [
+      "docker",
+      "start",
+      "tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-76",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-77",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-78",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-host-ready-79",
+    "argv": [
+      "docker",
+      "exec",
+      "tc250-recovery-server-20261201-122729-dbc1d64b",
+      "bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33487; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer tc250-owned-recovery-token-1234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-pending-probe-80",
+    "argv": [
+      "docker",
+      "exec",
+      "tc250-recovery-server-20261201-122729-dbc1d64b",
+      "bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33487; printf 'GET /metrics HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer tc250-owned-recovery-token-1234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-pending-metrics-81",
+    "argv": [
+      "docker",
+      "exec",
+      "tc250-recovery-server-20261201-122729-dbc1d64b",
+      "bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33487; printf 'GET /metrics HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer tc250-owned-recovery-token-1234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-business-wait-82",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-122729-dbc1d64b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT DISTINCT t.PROCESSLIST_ID FROM performance_schema.data_lock_waits w JOIN performance_schema.threads t ON t.THREAD_ID=w.REQUESTING_THREAD_ID JOIN performance_schema.data_locks l ON l.ENGINE_LOCK_ID=w.REQUESTING_ENGINE_LOCK_ID AND l.ENGINE=w.ENGINE WHERE l.OBJECT_SCHEMA='admission' AND l.OBJECT_NAME='tcc_managed' AND t.PROCESSLIST_ID IS NOT NULL"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-83",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-sigkill-84",
+    "argv": [
+      "docker",
+      "kill",
+      "--signal",
+      "SIGKILL",
+      "tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-first-wait-85",
+    "argv": [
+      "docker",
+      "wait",
+      "tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-86",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-killed-business-87",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-122729-dbc1d64b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT id,v FROM tcc_managed ORDER BY id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-killed-fence-88",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-122729-dbc1d64b",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT status FROM seata_rs_tcc_fence_v1 ORDER BY resource_id"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-89",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc250-gnu-tcc-replay-1-99-delayed-commit-pending-20261201-122729-dbc1d64b",
+      "--label",
+      "seata.tc250.recovery.owner=20261201_122729_dbc1d64b",
+      "--network",
+      "none",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-gnu-tcc-recovery-20261201_122729_dbc1d64b\\artifacts\\1.99-live_tcc_journal_replay,target=/test,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-gnu-tcc-recovery-20261201_122729_dbc1d64b\\1.99-delayed-commit\\replay-pending,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_REPLAY_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_REPLAY_PHASE=Commit",
+      "-e",
+      "SEATA_TCC_REPLAY_STATE=Pending",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/test",
+      "formal_store_reopens_original_tcc_identities_without_writes",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-90",
+    "argv": [
+      "docker",
+      "start",
+      "tc250-gnu-tcc-replay-1-99-delayed-commit-pending-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-91",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-replay-1-99-delayed-commit-pending-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-formal-pending-wait-92",
+    "argv": [
+      "docker",
+      "wait",
+      "tc250-gnu-tcc-replay-1-99-delayed-commit-pending-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-formal-pending-93",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-gnu-tcc-replay-1-99-delayed-commit-pending-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-94",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-replay-1-99-delayed-commit-pending-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-95",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc250-gnu-tcc-host-recovered-1-99-delayed-commit-20261201-122729-dbc1d64b",
+      "--label",
+      "seata.tc250.recovery.owner=20261201_122729_dbc1d64b",
+      "--network",
+      "container:tc250-recovery-db-20261201-122729-dbc1d64b",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--user",
+      "65532:65532",
+      "--pids-limit",
+      "128",
+      "--memory",
+      "512m",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-gnu-tcc-recovery-20261201_122729_dbc1d64b\\artifacts,target=/artifacts,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-gnu-tcc-recovery-20261201_122729_dbc1d64b\\1.99-delayed-commit,target=/seata-owned-runtime",
+      "-e",
+      "SEATA_MYSQL_DATABASE=admission",
+      "-e",
+      "SEATA_MYSQL_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "SEATA_MYSQL_PORT=3306",
+      "-e",
+      "SEATA_RM_ENDPOINT=192.168.65.254:53590",
+      "-e",
+      "SEATA_TCC_HOST_APPLICATION_ID=tc250-dbc1d64b-199-d-c",
+      "-e",
+      "SEATA_TCC_HOST_CONTEXT_REPORT=delayed",
+      "-e",
+      "SEATA_TCC_HOST_DIRECTION=commit",
+      "-e",
+      "SEATA_TCC_HOST_OUT=/seata-owned-runtime",
+      "-e",
+      "SEATA_TCC_HOST_ROLE=host-recovered",
+      "-e",
+      "SEATA_TCC_HOST_TOKEN=tc250-owned-recovery-token-1234567890",
+      "-e",
+      "SEATA_TM_ENDPOINT=192.168.65.254:53590",
+      "-e",
+      "SEATA_XA_OUT=/seata-owned-runtime/xa",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "/artifacts/1.99-live_tcc_host",
+      "serve_normal_tcc_host",
+      "--ignored",
+      "--exact",
+      "--nocapture"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-96",
+    "argv": [
+      "docker",
+      "start",
+      "tc250-gnu-tcc-host-recovered-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-97",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-host-recovered-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-98",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-host-recovered-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-99",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-host-recovered-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-delayed-commit-host-recovered-ready-100",
+    "argv": [
+      "docker",
+      "exec",
+      "tc250-recovery-server-20261201-122729-dbc1d64b",
+      "bash",
+      "-c",
+      "exec 3<>/dev/tcp/127.0.0.1/33013; printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nAuthorization: Bearer tc250-owned-recovery-token-1234567890\\r\\nConnection: close\\r\\n\\r\\n' >&3; cat <&3"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-101",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-host-recovered-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-102",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-103",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-104",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-105",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-106",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-107",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-108",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-109",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-110",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-111",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-112",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-113",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-114",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-115",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-116",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-117",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-118",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-119",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-120",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-121",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-122",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-123",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-124",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-125",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-126",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-127",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-128",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-129",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-130",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-131",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-132",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-133",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-134",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-135",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-136",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-137",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-138",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-139",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-140",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-141",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-142",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-143",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-144",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-145",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-146",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-147",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-148",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-149",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-150",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-151",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-152",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-153",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-154",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-155",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-156",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-157",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-158",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-159",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-160",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-161",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-162",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-163",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-164",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-165",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-166",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-167",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-168",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-169",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-170",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-171",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-172",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-173",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-174",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-175",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-176",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-177",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-178",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-179",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-180",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-181",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-182",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-183",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-184",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-185",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-186",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-187",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-188",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-189",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-190",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-191",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-192",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-193",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-194",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-195",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-196",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-197",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-198",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-199",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-200",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-201",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-202",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-203",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-204",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-205",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-206",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-207",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-208",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-209",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-210",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-211",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-212",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-213",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-214",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-215",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-216",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-217",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-218",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-219",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-220",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-221",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-222",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-223",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-224",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-host-recovered-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tc250-gnu-tcc-host-recovered-1-99-delayed-commit-20261201-122729-dbc1d64b-225",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-gnu-tcc-host-recovered-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tc250-gnu-tcc-host-recovered-1-99-delayed-commit-20261201-122729-dbc1d64b-226",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc250-gnu-tcc-host-recovered-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tc250-gnu-tcc-host-recovered-1-99-delayed-commit-20261201-122729-dbc1d64b-227",
+    "argv": [
+      "docker",
+      "rm",
+      "tc250-gnu-tcc-host-recovered-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-absence-tc250-gnu-tcc-host-recovered-1-99-delayed-commit-20261201-122729-dbc1d64b-228",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-host-recovered-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-229",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-replay-1-99-delayed-commit-pending-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tc250-gnu-tcc-replay-1-99-delayed-commit-pending-20261201-122729-dbc1d64b-230",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-gnu-tcc-replay-1-99-delayed-commit-pending-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tc250-gnu-tcc-replay-1-99-delayed-commit-pending-20261201-122729-dbc1d64b-231",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc250-gnu-tcc-replay-1-99-delayed-commit-pending-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tc250-gnu-tcc-replay-1-99-delayed-commit-pending-20261201-122729-dbc1d64b-232",
+    "argv": [
+      "docker",
+      "rm",
+      "tc250-gnu-tcc-replay-1-99-delayed-commit-pending-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-absence-tc250-gnu-tcc-replay-1-99-delayed-commit-pending-20261201-122729-dbc1d64b-233",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-replay-1-99-delayed-commit-pending-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-234",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b-235",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b-236",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b-237",
+    "argv": [
+      "docker",
+      "rm",
+      "tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-absence-tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b-238",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-host-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-239",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b-240",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b-241",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b-242",
+    "argv": [
+      "docker",
+      "rm",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-absence-tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b-243",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-producer-1-99-delayed-commit-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-244",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-resolver-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tc250-gnu-resolver-20261201-122729-dbc1d64b-245",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-gnu-resolver-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tc250-gnu-resolver-20261201-122729-dbc1d64b-246",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc250-gnu-resolver-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tc250-gnu-resolver-20261201-122729-dbc1d64b-247",
+    "argv": [
+      "docker",
+      "rm",
+      "tc250-gnu-resolver-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-absence-tc250-gnu-resolver-20261201-122729-dbc1d64b-248",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-resolver-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-249",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tc250-recovery-server-20261201-122729-dbc1d64b-250",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tc250-recovery-server-20261201-122729-dbc1d64b-251",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tc250-recovery-server-20261201-122729-dbc1d64b-252",
+    "argv": [
+      "docker",
+      "rm",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-absence-tc250-recovery-server-20261201-122729-dbc1d64b-253",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-254",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-db-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tc250-recovery-db-20261201-122729-dbc1d64b-255",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-db-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tc250-recovery-db-20261201-122729-dbc1d64b-256",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc250-recovery-db-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tc250-recovery-db-20261201-122729-dbc1d64b-257",
+    "argv": [
+      "docker",
+      "rm",
+      "tc250-recovery-db-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-absence-tc250-recovery-db-20261201-122729-dbc1d64b-258",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-db-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-259",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-replay-units-1-85-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tc250-gnu-tcc-replay-units-1-85-20261201-122729-dbc1d64b-260",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-gnu-tcc-replay-units-1-85-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tc250-gnu-tcc-replay-units-1-85-20261201-122729-dbc1d64b-261",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc250-gnu-tcc-replay-units-1-85-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tc250-gnu-tcc-replay-units-1-85-20261201-122729-dbc1d64b-262",
+    "argv": [
+      "docker",
+      "rm",
+      "tc250-gnu-tcc-replay-units-1-85-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-absence-tc250-gnu-tcc-replay-units-1-85-20261201-122729-dbc1d64b-263",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-replay-units-1-85-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-264",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-replay-units-1-99-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tc250-gnu-tcc-replay-units-1-99-20261201-122729-dbc1d64b-265",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-gnu-tcc-replay-units-1-99-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tc250-gnu-tcc-replay-units-1-99-20261201-122729-dbc1d64b-266",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc250-gnu-tcc-replay-units-1-99-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tc250-gnu-tcc-replay-units-1-99-20261201-122729-dbc1d64b-267",
+    "argv": [
+      "docker",
+      "rm",
+      "tc250-gnu-tcc-replay-units-1-99-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-absence-tc250-gnu-tcc-replay-units-1-99-20261201-122729-dbc1d64b-268",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-gnu-tcc-replay-units-1-99-20261201-122729-dbc1d64b"
+    ],
+    "exit_code": 1
+  }
+]
