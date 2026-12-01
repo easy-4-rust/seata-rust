@@ -1,0 +1,1560 @@
+[
+  {
+    "label": "rustc-1.99-0",
+    "argv": [
+      "rustc",
+      "+1.99.0",
+      "-Vv"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.99-seata-mysql-rm-host-1",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "build",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-mysql-rm-host",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.99-live_rm_host_recovery-2",
+    "argv": [
+      "cargo",
+      "+1.99.0",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-client",
+      "--features",
+      "experimental_changed_commit",
+      "--test",
+      "live_rm_host_recovery",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "rustc-1.85-3",
+    "argv": [
+      "rustc",
+      "+1.85.0",
+      "-Vv"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.85-seata-mysql-rm-host-4",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "build",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-mysql-rm-host",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "build-1.85-live_rm_host_recovery-5",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-client",
+      "--features",
+      "experimental_changed_commit",
+      "--test",
+      "live_rm_host_recovery",
+      "--no-run",
+      "--message-format=json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-6",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "--label",
+      "seata.tc250.recovery.owner=20261201_092447_0d820f65",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-host-recovery-20261201_092447_0d820f65\\data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:59695:3306",
+      "-p",
+      "127.0.0.1:59696:8091",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=seata-mysql-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=admission",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-7",
+    "argv": [
+      "docker",
+      "start",
+      "tc250-recovery-db-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-8",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-db-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "mysql-ready-9",
+    "argv": [
+      "docker",
+      "exec",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-pseata-mysql-fixture-only",
+      "--connect-timeout=2",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "apply-schema-10",
+    "argv": [
+      "docker",
+      "exec",
+      "-i",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "-uroot",
+      "admission"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "create-11",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc250-recovery-server-20261201-092447-0d820f65",
+      "--label",
+      "seata.tc250.recovery.owner=20261201_092447_0d820f65",
+      "--network",
+      "container:tc250-recovery-db-20261201-092447-0d820f65",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc250-host-recovery-20261201_092447_0d820f65\\runtime,target=/runtime",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\seata-official-250-preparation-20261201\\original-server,target=/original-server,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\java-writer-jdbc-profile-20261128_124805_b9ba7380\\mysql-connector-java-8.0.27.jar,target=/mysql-driver.jar,readonly",
+      "--entrypoint",
+      "java",
+      "sha256:541b08fc7f494edf14e436ff6bfb55767e4a115c87bfc547b8c5de957b58737f",
+      "-XX:ActiveProcessorCount=2",
+      "-Xmx512m",
+      "-Duser.timezone=UTC",
+      "-Djava.io.tmpdir=/runtime/tmp",
+      "-Duser.home=/runtime",
+      "-Dspring.config.location=file:/runtime/application.yml",
+      "-Dloader.path=/original-server/lib,/mysql-driver.jar",
+      "-cp",
+      "/original-server/target/seata-server.jar",
+      "org.springframework.boot.loader.PropertiesLauncher",
+      "-h",
+      "127.0.0.1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "start-12",
+    "argv": [
+      "docker",
+      "start",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-13",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-14",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-15",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-16",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-17",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-18",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-19",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-20",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-21",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-22",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-23",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-24",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-25",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-26",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-27",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-28",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-29",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-30",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-31",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-32",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-33",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-34",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-35",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-36",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-37",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-38",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-39",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tc-startup-40",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-commit-original-undo-41",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(rollback_info) FROM undo_log WHERE xid=CONVERT(X'3137322e31372e302e323a383039313a31353638313033323137363132353431393533' USING utf8mb4) AND branch_id=1568103217612541955 AND log_status=0"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-commit-held-control-42",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393533' AND branch_id=1568103217612541955"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-commit-phase-business-43",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT v FROM rm_host_records WHERE id=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-commit-held-tc-44",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT xid,branch_id,resource_id,status FROM branch_table WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393533' AND branch_id=1568103217612541955; SELECT xid,branch_id,table_name,pk FROM lock_table WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393533'"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-commit-corrupt-undo-45",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(rollback_info) FROM undo_log WHERE xid=CONVERT(X'3137322e31372e302e323a383039313a31353638313033323137363132353431393533' USING utf8mb4) AND branch_id=1568103217612541955 AND log_status=0"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-commit-rejected-control-46",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393533' AND branch_id=1568103217612541955"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-commit-rejected-business-47",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT v FROM rm_host_records WHERE id=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-commit-terminal-control-48",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393533' AND branch_id=1568103217612541955"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-commit-final-business-49",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT v FROM rm_host_records WHERE id=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-commit-final-control-50",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393533' AND branch_id=1568103217612541955"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-commit-final-fences-51",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT xid,branch_id,log_status FROM undo_log WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393533' AND branch_id=1568103217612541955"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-commit-final-counts-52",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table),(SELECT COUNT(*) FROM undo_log WHERE log_status=0)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-rollback-original-undo-53",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(rollback_info) FROM undo_log WHERE xid=CONVERT(X'3137322e31372e302e323a383039313a31353638313033323137363132353431393637' USING utf8mb4) AND branch_id=1568103217612541969 AND log_status=0"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-rollback-held-control-54",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393637' AND branch_id=1568103217612541969"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-rollback-phase-business-55",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT v FROM rm_host_records WHERE id=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-rollback-held-tc-56",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT xid,branch_id,resource_id,status FROM branch_table WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393637' AND branch_id=1568103217612541969; SELECT xid,branch_id,table_name,pk FROM lock_table WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393637'"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-rollback-corrupt-undo-57",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(rollback_info) FROM undo_log WHERE xid=CONVERT(X'3137322e31372e302e323a383039313a31353638313033323137363132353431393637' USING utf8mb4) AND branch_id=1568103217612541969 AND log_status=0"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-rollback-rejected-control-58",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393637' AND branch_id=1568103217612541969"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-rollback-rejected-business-59",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT v FROM rm_host_records WHERE id=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-rollback-terminal-control-60",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393637' AND branch_id=1568103217612541969"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-rollback-final-business-61",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT v FROM rm_host_records WHERE id=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-rollback-final-control-62",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393637' AND branch_id=1568103217612541969"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-rollback-final-fences-63",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT xid,branch_id,log_status FROM undo_log WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393637' AND branch_id=1568103217612541969"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.99-rollback-final-counts-64",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table),(SELECT COUNT(*) FROM undo_log WHERE log_status=0)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-commit-original-undo-65",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(rollback_info) FROM undo_log WHERE xid=CONVERT(X'3137322e31372e302e323a383039313a31353638313033323137363132353431393737' USING utf8mb4) AND branch_id=1568103217612541979 AND log_status=0"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-commit-held-control-66",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393737' AND branch_id=1568103217612541979"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-commit-phase-business-67",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT v FROM rm_host_records WHERE id=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-commit-held-tc-68",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT xid,branch_id,resource_id,status FROM branch_table WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393737' AND branch_id=1568103217612541979; SELECT xid,branch_id,table_name,pk FROM lock_table WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393737'"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-commit-corrupt-undo-69",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(rollback_info) FROM undo_log WHERE xid=CONVERT(X'3137322e31372e302e323a383039313a31353638313033323137363132353431393737' USING utf8mb4) AND branch_id=1568103217612541979 AND log_status=0"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-commit-rejected-control-70",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393737' AND branch_id=1568103217612541979"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-commit-rejected-business-71",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT v FROM rm_host_records WHERE id=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-commit-terminal-control-72",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393737' AND branch_id=1568103217612541979"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-commit-final-business-73",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT v FROM rm_host_records WHERE id=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-commit-final-control-74",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393737' AND branch_id=1568103217612541979"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-commit-final-fences-75",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT xid,branch_id,log_status FROM undo_log WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393737' AND branch_id=1568103217612541979"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-commit-final-counts-76",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table),(SELECT COUNT(*) FROM undo_log WHERE log_status=0)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-rollback-original-undo-77",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(rollback_info) FROM undo_log WHERE xid=CONVERT(X'3137322e31372e302e323a383039313a31353638313033323137363132353431393932' USING utf8mb4) AND branch_id=1568103217612541994 AND log_status=0"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-rollback-held-control-78",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393932' AND branch_id=1568103217612541994"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-rollback-phase-business-79",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT v FROM rm_host_records WHERE id=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-rollback-held-tc-80",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT xid,branch_id,resource_id,status FROM branch_table WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393932' AND branch_id=1568103217612541994; SELECT xid,branch_id,table_name,pk FROM lock_table WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393932'"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-rollback-corrupt-undo-81",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT HEX(rollback_info) FROM undo_log WHERE xid=CONVERT(X'3137322e31372e302e323a383039313a31353638313033323137363132353431393932' USING utf8mb4) AND branch_id=1568103217612541994 AND log_status=0"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-rollback-rejected-control-82",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393932' AND branch_id=1568103217612541994"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-rollback-rejected-business-83",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT v FROM rm_host_records WHERE id=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-rollback-terminal-control-84",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393932' AND branch_id=1568103217612541994"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-rollback-final-business-85",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT v FROM rm_host_records WHERE id=1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-rollback-final-control-86",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT phase,terminal,commit_terminal,first_phase_committed,HEX(undo_sha256) FROM seata_rs_at_branch_v1 WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393932' AND branch_id=1568103217612541994"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-rollback-final-fences-87",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT xid,branch_id,log_status FROM undo_log WHERE xid=X'3137322e31372e302e323a383039313a31353638313033323137363132353431393932' AND branch_id=1568103217612541994"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "1.85-rollback-final-counts-88",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=seata-mysql-fixture-only",
+      "tc250-recovery-db-20261201-092447-0d820f65",
+      "mysql",
+      "--default-character-set=utf8mb4",
+      "-h127.0.0.1",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "admission",
+      "-e",
+      "SELECT (SELECT COUNT(*) FROM global_table),(SELECT COUNT(*) FROM branch_table),(SELECT COUNT(*) FROM lock_table),(SELECT COUNT(*) FROM undo_log WHERE log_status=0)"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "inspect-89",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tc250-recovery-server-20261201-092447-0d820f65-90",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tc250-recovery-server-20261201-092447-0d820f65-91",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tc250-recovery-server-20261201-092447-0d820f65-92",
+    "argv": [
+      "docker",
+      "rm",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-absence-tc250-recovery-server-20261201-092447-0d820f65-93",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-server-20261201-092447-0d820f65"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "inspect-94",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-db-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-logs-tc250-recovery-db-20261201-092447-0d820f65-95",
+    "argv": [
+      "docker",
+      "logs",
+      "tc250-recovery-db-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-stop-tc250-recovery-db-20261201-092447-0d820f65-96",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc250-recovery-db-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-remove-tc250-recovery-db-20261201-092447-0d820f65-97",
+    "argv": [
+      "docker",
+      "rm",
+      "tc250-recovery-db-20261201-092447-0d820f65"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "cleanup-absence-tc250-recovery-db-20261201-092447-0d820f65-98",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc250-recovery-db-20261201-092447-0d820f65"
+    ],
+    "exit_code": 1
+  }
+]

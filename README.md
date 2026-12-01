@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[原始 TC 2.5.0 双版本 AT 宿主强杀恢复](docs/phase-4/evidence/tc-version-matrix/README.md)：四笔原生 rbatis 事务在持久 Pending 后实际强杀；改写 Undo 后出现十份原可重试拒绝，恢复原字节后由同一第二宿主完成四个原分支。20 条内核归属连接、118 条原帧、正式日志重开与四份原始 Java Undo 核验通过；34 项完整证据反例复验、七项检查器测试及双版本目标严格检查通过。897 个生产文件不变。TCC/XA 恢复、GNU、安全组合和全部计划继续开放。
+
 [原始 TC 2.5.0 双版本 Windows 正常矩阵](docs/phase-4/evidence/tc-version-matrix/README.md)：AT/原生 rbatis、TCC、XA 的 commit/rollback 共 12 组、20 笔事务与 20 分支通过原帧及物理终态核验；12 份 Undo 经原始 Java 2.5.0 parser 及精确小数复核。29 项完整反例生成和复验、9 项 Python 测试、双版本实际目标严格检查通过；897 个生产文件不变。原发布物/旧版入口保持，三个额外客户端 JAR 仅用于独立 oracle。恢复、GNU、安全组合、完整版本矩阵及全部计划继续开放。
 
 [TCC 正常宿主双版本一小时联试](docs/phase-4/evidence/mysql-rm-host-tcc-sustained/README.md)：原 TC 共 11,988 笔全局事务、23,976 分支和 17,982 次上下文报告通过逐笔核验；60 项完整运行反例、56 项短运行反例及 2 项汇总拒绝对照通过。修复实际并发 Try 的 RR 间隙锁死锁，16 项真实 MySQL Fence 回归及双版本受影响检查通过。原运行未因汇总恢复而重跑；容量、保留、完整生产及全部计划仍开放。

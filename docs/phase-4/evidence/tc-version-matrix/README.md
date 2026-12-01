@@ -1,6 +1,42 @@
 # 固定 Java TC 版本兼容矩阵
 
-对应 [2.5.0 运行契约](../../tc-250-runtime-matrix-contract.md) 与 WP07。原始 Java TC **2.5.0 的 Windows 正常事务基线**已通过独立核验；正常宿主恢复、GNU、安全组合和完整版本矩阵继续开放。
+## Windows AT 正常宿主强杀与原分支恢复
+
+对应 [宿主恢复契约](../../tc-250-host-recovery-contract.md)。原始 TC 2.5.0 上的双 Rust 提交/回滚共四笔恢复通过独立核验：四次实际强杀、四次正式存储 Pending 重开、同一第二宿主上的十份可重试拒绝和四份成功响应，以及四次 Completed 重开。20 条连接由 Windows 内核 `GetExtendedTcpTable` 绑定到实际生产者及两代宿主 PID，118 条原始协议帧逐一核对，20 份标识响应均声明原始 `2.5.0`。
+
+| Windows Rust | 方向 | 全局事务 / 分支 | 改写 Undo 后原拒绝响应 | 恢复原字节后成功响应 |
+|---|---|---:|---:|---:|
+| 1.99 | commit | 1 / 1 | 4 | 1 |
+| 1.99 | rollback | 1 / 1 | 1 | 1 |
+| 1.85 | commit | 1 / 1 | 4 | 1 |
+| 1.85 | rollback | 1 / 1 | 1 | 1 |
+
+```mermaid
+flowchart LR
+    A["原生 rbatis 同一 AT 事务<br/>持久 Undo 与 SHA-256"] --> B["原 TC 唯一 End"]
+    B --> C["正常宿主 1 持久 Pending"]
+    C --> D["确认存活后实际强杀"]
+    D --> E["正常宿主 2 重开原 Pending<br/>拒绝合法 JSON 的改写 Undo"]
+    E --> F["恢复精确原字节"]
+    F --> G["同一宿主 2 / 原分支完成"]
+    G --> H["干净退出并重开正式存储<br/>Completed"]
+```
+
+[实际恢复包](host-recovery-20261201_092447_0d820f65/result.json)、[独立汇总](audit-host-recovery-20261201_092447_0d820f65/independent-validation.json)及[34 项反例](audit-host-recovery-20261201_092447_0d820f65/counterexamples.json)保留原字节、实际 SQL、指标、内核连接归属、宿主事件、CRC 日志和执行命令。被改写的 Undo 只增加空格，仍为合法 JSON；第二宿主实际返回可重试失败，业务值与终态记录未推进。精确恢复后由同一 PID 完成原 XID/branch；Begin、Register、End 各一次，回调重试由原 TC 发起。日志从原 Pending 前缀追加 Completed，清理后正式存储重开再次确认。
+
+四份原 Undo 经原始 Java 2.5.0 parser 读取、重编码及精确数值语义核验。原服务端、驱动、旧版启动入口和只读类路径保持；三个额外客户端 JAR 仅用于独立 oracle。宿主使用正常功能构建，生产者显式启用已有阶段一验收特性。双版本正常宿主与生产者目标的严格检查、七项清理/回调分类测试通过；34 项完整证据篡改反例生成并重新复验通过。897 个生产 Rust/Cargo 文件保持原字节，完整工作区本轮未重跑。两个自有容器按完整 owner 标签独立复查为空。
+
+复验（增加 `--controls` 实际重构并复验 34 项反例；原执行产物与保留差分位于本机 D 盘）：
+
+```powershell
+python -B tools/formal-source-junit/verify_tc250_recovery_publication.py docs/phase-4/evidence/tc-version-matrix/audit-host-recovery-20261201_092447_0d820f65 --controls
+```
+
+本项范围为 Windows、显式回环明文和 root 数据库夹具。TCC/XA 的 2.5.0 宿主恢复、GNU、安全/故障组合、完整版本矩阵、WP05/WP07/Phase4、生产门禁和 Phase5–7 继续开放。
+
+## Windows 正常事务基线
+
+对应 [2.5.0 运行契约](../../tc-250-runtime-matrix-contract.md) 与 WP07。原始 Java TC **2.5.0 的 Windows 正常事务基线**已通过独立核验；完整宿主恢复（含 TCC/XA）、GNU、安全组合和完整版本矩阵继续开放。
 
 | Windows Rust | AT / 原生 rbatis CRUD | TCC | XA | 全局事务 / 分支 |
 |---|---:|---:|---:|---:|
@@ -21,7 +57,7 @@
 python -B tools/formal-source-junit/verify_tc250_publication.py docs/phase-4/evidence/tc-version-matrix/audit-runtime-20261201_085326_e88c6743 --controls
 ```
 
-夹具使用 root 数据库账号和显式回环明文；本轮仅关闭上述 Windows 正常路径增量。2.5.0 恢复、GNU、TLS/权限/故障组合、完整版本矩阵、WP05/WP07/Phase4、生产门禁和 Phase5–7 保持开放。
+夹具使用 root 数据库账号和显式回环明文；本轮仅关闭上述 Windows 正常路径增量。2.5.0 的 TCC/XA 恢复、GNU、TLS/权限/故障组合、完整版本矩阵、WP05/WP07/Phase4、生产门禁和 Phase5–7 保持开放。
 
 # 原始 2.5.0 发布物准备记录
 
@@ -42,4 +78,4 @@ python -B tools/formal-source-junit/verify_tc250_publication.py docs/phase-4/evi
 python -B tools/formal-source-junit/audit_tc_250_preparation.py docs/phase-4/evidence/tc-version-matrix/audit-preparation-20261201 --recheck-controls
 ```
 
-正常提交/补偿现已有上述 Windows 双版本现场。2.5.0 的正常宿主恢复、GNU 与安全组合，以及与既有 `cba73e1` 原 TC 现场的完整组合验收继续推进。该准备项及本次正常基线均不关闭完整版本兼容性、WP07、生产门禁或其余全计划。
+正常提交/补偿现已有上述 Windows 双版本现场。2.5.0 的其余正常宿主恢复、GNU 与安全组合，以及与既有 `cba73e1` 原 TC 现场的完整组合验收继续推进。该准备项及本次正常基线均不关闭完整版本兼容性、WP07、生产门禁或其余全计划。
