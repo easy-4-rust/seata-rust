@@ -42,6 +42,10 @@ async fn durable_sessions_conditions_receipts_and_conflicts() {
         .execute(&pool)
         .await
         .unwrap();
+    sqlx::raw_sql(include_str!("../migrations/002_global_locks.sql"))
+        .execute(&pool)
+        .await
+        .unwrap();
     let store = MySqlTransactionStore::new(pool.clone());
     let first = global(1, GlobalStatus::Begin, 100);
     assert_eq!(

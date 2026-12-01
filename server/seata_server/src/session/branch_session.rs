@@ -82,6 +82,18 @@ impl BranchSession {
     pub fn branch_id(&self) -> i64 {
         self.branch_id
     }
+    /// 无参数；返回原分支类型，以决定是否参与 AT 全局行锁。
+    pub fn branch_type(&self) -> BranchType {
+        self.branch_type
+    }
+    /// 无参数；返回原 nullable 资源 ID，不转换空串或 NULL。
+    pub fn resource_id(&self) -> Option<&str> {
+        self.resource_id.as_deref()
+    }
+    /// 无参数；返回原 nullable Java 锁键。
+    pub fn lock_key(&self) -> Option<&str> {
+        self.lock_key.as_deref()
+    }
     /// 参数为待更新分支；返回原全局归属、资源及登记身份是否一致。
     pub(crate) fn same_identity(&self, other: &Self) -> bool {
         self.xid == other.xid

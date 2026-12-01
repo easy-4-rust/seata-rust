@@ -20,6 +20,9 @@ pub enum StoreError {
     /// 分支或全局的不可变身份不一致。
     #[error("coordinator session identity conflict")]
     IdentityConflict,
+    /// 原资源的行锁已被其他全局事务持有；本次登记未提交。
+    #[error("coordinator global row lock conflict")]
+    LockConflict,
     /// 不存在仍受管理的父全局会话。
     #[error("coordinator global session missing")]
     MissingGlobal,

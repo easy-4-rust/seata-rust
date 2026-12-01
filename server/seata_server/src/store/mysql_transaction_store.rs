@@ -1,3 +1,4 @@
+use crate::lock::mysql_lock_manager;
 use crate::session::{session_storable::SessionStorable, transaction_id};
 use crate::{
     BranchSession, GlobalSession, SessionCondition, StoreCommand, StoreError, TransactionStore,
@@ -86,6 +87,10 @@ impl MySqlTransactionStore {
     /// 参数为调用者拥有的 MySQL 池；返回共享池的存储，不建表、不改变 TLS/账号策略。
     pub fn new(pool: MySqlPool) -> Self {
         Self { pool }
+    }
+    /// 无参数；返回同一数据库池供只读锁检查使用，不改变连接策略。
+    pub(crate) fn pool(&self) -> &MySqlPool {
+        &self.pool
     }
 
     async fn apply_inner(
@@ -234,6 +239,9 @@ impl MySqlTransactionStore {
                     if !branch(row)?.same_identity(session) {
                         return Err(StoreError::IdentityConflict);
                     }
+                    mysql_lock_manager::verify(tx, session).await?;
+                } else {
+                    mysql_lock_manager::acquire(tx, session).await?;
                 }
                 let payload = encode(session)?;
                 if exists {
@@ -245,9 +253,13 @@ impl MySqlTransactionStore {
             StoreCommand::RemoveBranch { xid, branch_id, .. } => {
                 let owner=sqlx::query("SELECT branch_id,xid,LEFT(payload,65537) AS payload,checksum FROM seata_rs_tc_branch_v1 WHERE branch_id=? FOR UPDATE").bind(branch_id).fetch_optional(&mut **tx).await.map_err(database)?;
                 if let Some(row) = owner {
-                    if branch(row)?.xid() != xid {
+                    let original = branch(row)?;
+                    if original.xid() != xid {
                         return Err(StoreError::IdentityConflict);
                     }
+                    mysql_lock_manager::release(tx, &original).await?;
+                } else {
+                    mysql_lock_manager::no_claims(tx, *branch_id).await?;
                 }
                 sqlx::query("DELETE FROM seata_rs_tc_branch_v1 WHERE branch_id=? AND xid=?")
                     .bind(branch_id)
@@ -265,6 +277,26 @@ impl MySqlTransactionStore {
                         .map_err(database)?;
                 if count != 0 {
                     return Err(StoreError::BranchesRemain);
+                }
+                let locks: i64 = sqlx::query_scalar(
+                    "SELECT COUNT(*) FROM seata_rs_tc_row_lock_v1 WHERE owner_xid=?",
+                )
+                .bind(xid.as_bytes())
+                .fetch_one(&mut **tx)
+                .await
+                .map_err(database)?;
+                if locks != 0 {
+                    return Err(StoreError::Corrupt);
+                }
+                let claims: i64 = sqlx::query_scalar(
+                    "SELECT COUNT(*) FROM seata_rs_tc_lock_claim_v1 WHERE owner_xid=?",
+                )
+                .bind(xid.as_bytes())
+                .fetch_one(&mut **tx)
+                .await
+                .map_err(database)?;
+                if claims != 0 {
+                    return Err(StoreError::Corrupt);
                 }
                 let changed = sqlx::query("DELETE FROM seata_rs_tc_global_v1 WHERE xid=?")
                     .bind(xid.as_bytes())
