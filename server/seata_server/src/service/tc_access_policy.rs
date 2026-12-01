@@ -1,4 +1,4 @@
-use super::tc_principal::TcPrincipal;
+use super::{tc_credential_auth::TcCredentialAuth, tc_principal::TcPrincipal};
 use crate::{TcCredential, TcRole, TcServiceError};
 /// 显式有界注册授权表，不提供匿名角色或资源通配符。
 /// 对应 Java: org.apache.seata.core.auth.AuthValidator 的连接身份验证职责。
@@ -31,20 +31,28 @@ impl TcAccessPolicy {
         }
         Ok(Self { credentials })
     }
-    /// 参数为原注册角色、应用、组与秘密；只返回匹配的受限连接身份。
+    /// 参数为原角色/应用/组、有界元数据及同一握手叶证书指纹；返回匹配的受限身份。
     pub(crate) fn authenticate(
         &self,
         role: TcRole,
         application: &str,
         group: &str,
         secret: &str,
+        peer_certificate_sha256: Option<&[u8; 32]>,
     ) -> Result<TcPrincipal, TcServiceError> {
         if secret.len() > 1024 {
             return Err(TcServiceError::Denied);
         }
         let mut matched = None;
         for credential in &self.credentials {
-            let valid = secret_equal(secret.as_bytes(), credential.secret.as_bytes());
+            let valid = match &credential.authentication {
+                TcCredentialAuth::SharedSecret(expected) => {
+                    secret_equal(secret.as_bytes(), expected.as_bytes())
+                }
+                TcCredentialAuth::PeerCertificate(expected) => {
+                    peer_certificate_sha256.is_some_and(|actual| secret_equal(actual, expected))
+                }
+            };
             if valid
                 && credential.principal.role == role
                 && credential.principal.application_id == application

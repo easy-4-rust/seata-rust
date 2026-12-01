@@ -207,6 +207,32 @@ sequenceDiagram
 
 边界：这是固定 Ubuntu 容器内的 Linux 实际进程、信号和单 TC 强杀验收；资源适配器仍为计数夹具，没有声称真实业务 SQL、RM 同时崩溃、TC 元数据 COMMIT 丢响应、长期负载、生产远程发布或三语言兼容已完成。Java/Go、数据库 TLS/窄授权、证书运维、历史升级、完整协议/模式及 Phase 6–7 继续开放。
 
+## 显式客户端证书授权增量
+
+依据[证书授权契约](tc-certificate-auth-contract.md)，增加 `TcCredential::for_certificate` 及宿主 `auth_mode=peer_certificate`，旧构造器和 JSON 继续使用 shared_secret。每连接的指纹只从已验证的同一 mTLS 叶证书 DER 计算；明文没有指纹，注册消息或转发字段不能提供证明。授权仍精确匹配应用、组、角色、稳定实例及资源，extraData 在证书模式只是有界元数据。
+
+```mermaid
+flowchart LR
+    TLS["同一 mTLS 连接<br/>验证客户端证书"] --> SHA["叶证书 DER SHA-256"]
+    SHA --> PIN["显式 peer_certificate 授权项"]
+    REG["原生注册角色 / 应用 / 组 / 资源"] --> PIN
+    PIN --> ID["原稳定实例与有界资源目录"]
+    CONFIG["配置选定 shared_secret"] --> SECRET["原秘密校验"] --> ID
+    ID --> FLOW["原 TM/RM 事务与回调"]
+```
+
+[配置与 API 说明](tc-certificate-auth-guide.md)记录模式选择、字段互斥、叶证书摘要及复用证书的授权组合。仅 CA 受信、其他有效叶证书、错误身份/资源、明文或把正确证书用于跳过共享秘密均被拒绝。证书模式需要显式配置，不能从空秘密或 metadata 自动启用；缺模式、混合字段、非法/全零指纹拒绝，错误和 Debug 不输出材料。
+
+固定 Java 2.5.0 [原注册来源](evidence/gnu-tc-cert-20261201_175408_2613ce61/java-registration-source.json)核对了四个未修改源文件：TM 默认动态签名元数据及 RegisterTMRequest 的 vgroup/ip 附加项，RM 默认资源注册没有这里的原始共享秘密字段。来源包 SHA 与固定标签提交均复核。该事实说明需要显式授权策略；本增量没有执行 Java/Go SDK 网络调用，也没有实现或声称验证 Java V4 签名。
+
+[双平台最终审计](evidence/gnu-tc-cert-20261201_175408_2613ce61/audit.json)：Rust 1.99/1.85 在 Windows 合计 22 项、GNU 合计 24 项真实 MySQL 用例通过。新场景实际启动独立 TC，配置两个受信客户端 CA；另一有效叶证书完成 TLS 后仍收到原生注册拒绝。错误应用/组/角色/资源、明文证书模式及共享秘密绕过拒绝后，全局/分支/锁/声明仍为空；随后无秘密 extraData 的正式 Rust TM/RM 完成提交/回滚和原身份回调，资源各执行两次，独立重开 RM 日志核对两个 Completed。
+
+Windows 新用例独立 SQL 核对每版两个终态、版本均为 6、12 条元数据回执、4 条发号回执及两个关闭任务，无剩余分支或锁；原共享秘密、初始化/故障退出和 mTLS 拒绝回归均通过。GNU 再次验证原决议下实际 SIGKILL/UnknownOutcome/原 RM 日志恢复，终态每版版本及回执均为 6、尝试一次；容器 PID 1 的四次信号停止通过，65 个 GNU 跟踪容器和 Windows 独占容器均清理。
+
+默认完整 Windows 工作区两版各 965 passed / 290 ignored，TLS 各 973 passed / 293 ignored；GNU 每版 18 个默认测试可执行文件合计 13 passed / 12 ignored，ignored 数据库用例另行实际执行。Windows 默认/TLS 与 GNU 目标 strict Clippy、格式检查通过。595 GNU / 357 Windows 执行来源与待提交字节一致；服务端生产变更限于显式授权项、握手指纹传递和宿主配置装配，客户端/RM、持久格式及依赖保持原基线。
+
+这是实际 SDK 互操作的注册前置能力。Java/Go 原版 SDK 的完整网络、协商/合并消息、聚合资源、原业务 SQL、生产证书签发/续期/撤销与动态刷新、历史升级及 Phase 6–7 仍开放，全计划未完成。
+
 ## SQLx 与 rbatis 的职责
 
 现有 `crates/seata_orm_rbatis` 已提供业务侧 rbatis 输入、执行和有界读取适配，它使用原 RM 本地事务以保持业务与 Undo 的原子性。该模块继续保留。

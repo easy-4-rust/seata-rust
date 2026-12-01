@@ -21,3 +21,5 @@ mod tc_listener_security;
 mod tc_tls_config;
 #[cfg(feature = "tls")]
 pub use tc_tls_config::TcTlsConfig;
+
+mod tc_credential_auth;

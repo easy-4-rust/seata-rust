@@ -6,6 +6,7 @@ use std::collections::HashSet;
 /// 对应 Java: org.apache.seata.core.rpc.RpcContext 的通道会话职责。
 pub(crate) struct TcSession {
     pub(crate) principal: Option<TcPrincipal>,
+    pub(crate) peer_certificate_sha256: Option<[u8; 32]>,
     pub(crate) resources: HashSet<ResourceKey>,
     pub(crate) requests: HashSet<i32>,
     pub(crate) connection_id: i64,

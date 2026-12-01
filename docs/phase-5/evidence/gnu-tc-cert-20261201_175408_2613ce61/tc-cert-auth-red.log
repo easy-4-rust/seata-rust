@@ -1,0 +1,42 @@
+   Compiling seata-transport v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_transport)
+   Compiling seata-rm v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_rm)
+   Compiling seata-tm v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_tm)
+   Compiling seata-server v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\server\seata_server)
+error[E0599]: no associated function or constant named `for_certificate` found for struct `TcCredential` in the current scope
+  --> server\seata_server\tests\tc_certificate_credential.rs:6:27
+   |
+ 6 |     assert!(TcCredential::for_certificate("app".into(),"group".into(),"instance".into(),TcRole::Tm,[0;32],Vec::new()).is_err());
+   |                           ^^^^^^^^^^^^^^^ associated function or constant not found in `TcCredential`
+   |
+note: if you're trying to build a new `TcCredential`, consider using `TcCredential::new` which returns `Result<TcCredential, TcServiceError>`
+  --> server\seata_server\src\service\tc_credential.rs:13:5
+   |
+13 | /     pub fn new(
+14 | |         application_id: String,
+15 | |         group: String,
+16 | |         client_id: String,
+...  |
+19 | |         resources: Vec<ResourceKey>,
+20 | |     ) -> Result<Self, TcServiceError> {
+   | |_____________________________________^
+
+error[E0599]: no associated function or constant named `for_certificate` found for struct `TcCredential` in the current scope
+  --> server\seata_server\tests\tc_certificate_credential.rs:7:34
+   |
+ 7 |     let credential=TcCredential::for_certificate("app".into(),"group".into(),"instance".into(),TcRole::Tm,[1;32],Vec::new()).unwrap();
+   |                                  ^^^^^^^^^^^^^^^ associated function or constant not found in `TcCredential`
+   |
+note: if you're trying to build a new `TcCredential`, consider using `TcCredential::new` which returns `Result<TcCredential, TcServiceError>`
+  --> server\seata_server\src\service\tc_credential.rs:13:5
+   |
+13 | /     pub fn new(
+14 | |         application_id: String,
+15 | |         group: String,
+16 | |         client_id: String,
+...  |
+19 | |         resources: Vec<ResourceKey>,
+20 | |     ) -> Result<Self, TcServiceError> {
+   | |_____________________________________^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `seata-server` (test "tc_certificate_credential") due to 2 previous errors

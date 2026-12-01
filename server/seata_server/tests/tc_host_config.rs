@@ -54,3 +54,37 @@ fn host_rejects_an_excessive_aggregate_frame_queue_budget() {
     fixture.value["budgets"]["maximum_frame_bytes"] = serde_json::json!(1048576);
     assert!(TcHost::load(&fixture.config()).is_err());
 }
+
+#[test]
+fn certificate_mode_is_explicit_exclusive_and_bounded() {
+    use sha2::{Digest, Sha256};
+    let mut fixture = fixture::Fixture::new(3306, "127.0.0.1:8091".parse().unwrap());
+    fixture.value["credentials"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("secret_file");
+    fixture.value["credentials"][0]["auth_mode"] = serde_json::json!("peer_certificate");
+    fixture.value["credentials"][0]["peer_certificate_sha256"] = serde_json::json!(format!(
+        "{:x}",
+        Sha256::digest(&fixture.pki.client_certificate)
+    ));
+    assert!(TcHost::load(&fixture.config()).is_ok());
+    let valid = fixture.value.clone();
+    fixture.value["credentials"][0]["secret_file"] = serde_json::json!("tm.secret");
+    assert!(TcHost::load(&fixture.config()).is_err());
+    fixture.value = valid.clone();
+    fixture.value["credentials"][0]["auth_mode"] = serde_json::json!("shared_secret");
+    assert!(TcHost::load(&fixture.config()).is_err());
+    fixture.value = valid.clone();
+    fixture.value["credentials"][0]["peer_certificate_sha256"] = serde_json::json!("00".repeat(32));
+    assert!(TcHost::load(&fixture.config()).is_err());
+    fixture.value = valid.clone();
+    fixture.value["credentials"][0]["peer_certificate_sha256"] = serde_json::json!("xx".repeat(32));
+    assert!(TcHost::load(&fixture.config()).is_err());
+    fixture.value = valid;
+    fixture.value["credentials"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("auth_mode");
+    assert!(TcHost::load(&fixture.config()).is_err());
+}

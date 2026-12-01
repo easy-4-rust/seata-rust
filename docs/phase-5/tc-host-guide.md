@@ -14,9 +14,9 @@ cargo +stable build --locked --offline -p seata-server --features tls --bin seat
 
 复制[配置示例](tc-host.example.json)到自有 D/E 盘部署目录，修改发布地址、数据库、应用和精确资源身份，准备其引用的文件。示例仅是模板，未包含真实证书或秘密，不能直接作为已通过的运行配置。
 
-所有相对材料路径均以配置文件所在目录解析。JSON 最多 256 KiB，未知/重复字段拒绝。数据库密码与注册秘密使用单行 UTF-8 文件，去除一个结尾 LF/CRLF，不裁剪其他空格。数据库密码最多 4096 字节，应用秘密 16–1024 字节；文件访问权限由部署者管理。TC 根、链和私钥使用 DER，MySQL CA 使用 PEM。check 对本地 TC TLS 材料执行构造校验；MySQL CA/主机的实际验证发生在数据库连接时。
+所有相对材料路径均以配置文件所在目录解析。JSON 最多 256 KiB，未知/重复字段拒绝。数据库密码与共享秘密模式的注册秘密使用单行 UTF-8 文件，去除一个结尾 LF/CRLF，不裁剪其他空格。数据库密码最多 4096 字节，应用秘密 16–1024 字节；文件访问权限由部署者管理。TC 根、链和私钥使用 DER，MySQL CA 使用 PEM。check 对本地 TC TLS 材料执行构造校验；MySQL CA/主机的实际验证发生在数据库连接时。
 
-数据库默认要求 VerifyIdentity；`allow_loopback_plaintext=true` 只允许数字回环地址且不能同时指定 CA，仅用于显式本机验收，不自动回退。TC 入站始终为 mTLS。证书客户端仍需原角色、应用、组、秘密及资源授权；CA/SAN 不自动映射应用身份。
+数据库默认要求 VerifyIdentity；`allow_loopback_plaintext=true` 只允许数字回环地址且不能同时指定 CA，仅用于显式本机验收，不自动回退。TC 入站始终为 mTLS。共享秘密模式仍需原角色、应用、组、秘密及资源授权；新增[显式叶证书模式](tc-certificate-auth-guide.md)按同一 mTLS 叶证书指纹和显式身份范围授权。CA/SAN 不自动映射应用身份。
 
 帧预算 1 KiB–1 MiB，pending 每连接 1–1024，连接数/请求数沿用原服务上限；连接数 × pending × frame 的载荷乘积最多 256 MiB。这是配置准入估计，不是整个进程的 RSS 上限。数据库池 2–64，后台并发不得大于池容量；恢复保护还有独立物理连接，部署容量须计入入站恢复和调度并发。I/O 和排空期限各 1–60000 ms。
 

@@ -130,20 +130,37 @@ impl TcServer {
         security: TcListenerSecurity,
     ) -> Result<(), TcServiceError> {
         let deadline = tokio::time::Instant::now() + self.config.io_timeout;
-        let mut connection = match security {
-            TcListenerSecurity::Plain => TcpConnection::accept(stream, self.config.connection)
-                .map_err(|_| TcServiceError::Invalid)?,
+        let (mut connection, peer_certificate_sha256) = match security {
+            TcListenerSecurity::Plain => (
+                TcpConnection::accept(stream, self.config.connection)
+                    .map_err(|_| TcServiceError::Invalid)?,
+                None,
+            ),
             #[cfg(feature = "tls")]
             TcListenerSecurity::Tls(tls) => {
                 // 不可信客户端不得触发持久序列或注册处理；停止取消整个握手。
                 let stream = tokio::select! {biased;_=stop.changed()=>return Ok(()), result=tls.accept(stream,deadline)=>match result {Ok(stream)=>stream,Err(_)=>return Ok(())}};
-                TcpConnection::from_stream(stream, self.config.connection)
-                    .map_err(|_| TcServiceError::Invalid)?
+                // 指纹只取自同一已认证物理连接，不读取客户端声明或转发字段。
+                let Some(certificate) = stream
+                    .get_ref()
+                    .1
+                    .peer_certificates()
+                    .and_then(|chain| chain.first())
+                else {
+                    return Ok(());
+                };
+                let fingerprint: [u8; 32] = Sha256::digest(certificate.as_ref()).into();
+                (
+                    TcpConnection::from_stream(stream, self.config.connection)
+                        .map_err(|_| TcServiceError::Invalid)?,
+                    Some(fingerprint),
+                )
             }
         };
         let id = self.ids.next_id().await?;
         let mut session = TcSession {
             principal: None,
+            peer_certificate_sha256,
             resources: HashSet::new(),
             requests: HashSet::new(),
             connection_id: id,
@@ -247,7 +264,13 @@ impl TcServer {
             ),
             _ => unreachable!("registration family checked before dispatch"),
         };
-        let authenticated = self.policy.authenticate(role, application, group, secret);
+        let authenticated = self.policy.authenticate(
+            role,
+            application,
+            group,
+            secret,
+            session.peer_certificate_sha256.as_ref(),
+        );
         let accepted = (|| {
             if version.trim().is_empty()
                 || version.len() > 64

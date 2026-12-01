@@ -1,4 +1,4 @@
-use super::tc_principal::TcPrincipal;
+use super::{tc_credential_auth::TcCredentialAuth, tc_principal::TcPrincipal};
 use crate::{TcRole, TcServiceError};
 use seata_transport::ResourceKey;
 /// 首期显式注册凭据和稳定实例授权；Debug 不输出秘密或应用/资源。
@@ -6,7 +6,7 @@ use seata_transport::ResourceKey;
 #[derive(Clone)]
 pub struct TcCredential {
     pub(crate) principal: TcPrincipal,
-    pub(crate) secret: String,
+    pub(super) authentication: TcCredentialAuth,
 }
 impl TcCredential {
     /// 参数为应用、组、稳定实例、角色、注册秘密和精确资源清单；返回校验后的授权项。
@@ -18,14 +18,45 @@ impl TcCredential {
         secret: String,
         resources: Vec<ResourceKey>,
     ) -> Result<Self, TcServiceError> {
+        if !(16..=1024).contains(&secret.len()) || secret.chars().any(char::is_control) {
+            return Err(TcServiceError::Invalid);
+        }
+        Ok(Self {
+            principal: Self::principal(application_id, group, client_id, role, resources)?,
+            authentication: TcCredentialAuth::SharedSecret(secret),
+        })
+    }
+    /// 参数为原应用/组/稳定实例/角色、已批准客户端叶证书 DER 的 SHA-256 及资源；返回只接受该 mTLS 证书的授权项。
+    /// 注册元数据不构成证明；明文连接和其他受信证书不能替代原指纹。
+    pub fn for_certificate(
+        application_id: String,
+        group: String,
+        client_id: String,
+        role: TcRole,
+        peer_certificate_sha256: [u8; 32],
+        resources: Vec<ResourceKey>,
+    ) -> Result<Self, TcServiceError> {
+        if peer_certificate_sha256 == [0; 32] {
+            return Err(TcServiceError::Invalid);
+        }
+        Ok(Self {
+            principal: Self::principal(application_id, group, client_id, role, resources)?,
+            authentication: TcCredentialAuth::PeerCertificate(peer_certificate_sha256),
+        })
+    }
+    fn principal(
+        application_id: String,
+        group: String,
+        client_id: String,
+        role: TcRole,
+        resources: Vec<ResourceKey>,
+    ) -> Result<TcPrincipal, TcServiceError> {
         if [&application_id, &group, &client_id]
             .iter()
             .any(|value| value.trim().is_empty() || value.chars().any(char::is_control))
             || application_id.chars().count() > 32
             || group.chars().count() > 32
             || client_id.chars().count() > 64
-            || !(16..=1024).contains(&secret.len())
-            || secret.chars().any(char::is_control)
             || resources.len() > 64
             || (role == TcRole::Tm && !resources.is_empty())
             || (role == TcRole::Rm && resources.is_empty())
@@ -35,15 +66,12 @@ impl TcCredential {
         {
             return Err(TcServiceError::Invalid);
         }
-        Ok(Self {
-            principal: TcPrincipal {
-                application_id,
-                group,
-                client_id,
-                role,
-                resources,
-            },
-            secret,
+        Ok(TcPrincipal {
+            application_id,
+            group,
+            client_id,
+            role,
+            resources,
         })
     }
 }
