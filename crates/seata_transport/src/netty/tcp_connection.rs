@@ -32,6 +32,32 @@ impl fmt::Debug for TcpConnection {
     }
 }
 impl TcpConnection {
+    /// 参数为调用者已接受的 TCP socket 和预算；返回新的双向连接代际，不执行注册或认证。
+    pub fn accept(stream: TcpStream, config: ConnectionConfig) -> Result<Self, CallError> {
+        stream.set_nodelay(true).map_err(|error| {
+            CallError::local(None, None, TransportError::Io { kind: error.kind() })
+        })?;
+        Self::from_stream(stream, config)
+    }
+    /// 参数为调用者拥有并已完成所需握手的双向流；返回独占任务的会话，不推断 TLS/身份状态。
+    pub fn from_stream<S>(stream: S, config: ConnectionConfig) -> Result<Self, CallError>
+    where
+        S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
+    {
+        let generation =
+            ConnectionGeneration::next().map_err(|reason| CallError::local(None, None, reason))?;
+        if tokio::runtime::Handle::try_current().is_err() {
+            return Err(CallError::local(
+                Some(generation),
+                None,
+                TransportError::InvalidConfiguration {
+                    reason: "Tokio I/O and time runtime required",
+                },
+            ));
+        }
+        let (reader, writer) = tokio::io::split(stream);
+        Self::from_halves(reader, writer, generation, config)
+    }
     /// 参数为数值socket地址及已验证预算；在启用I/O/time的Tokio运行时建立一次真实TCP连接。
     /// 返回拥有任务的会话；失败时没有请求帧写入，不创建事务重试或身份注册流程。
     pub async fn connect(address: SocketAddr, config: ConnectionConfig) -> Result<Self, CallError> {

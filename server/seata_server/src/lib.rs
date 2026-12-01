@@ -1,11 +1,13 @@
-//! 独立 Rust TC 的持久化会话核心；网络协调器、恢复与调度另行实现。
+//! 独立 Rust TC 的持久会话、行锁、恢复、调度及 RM 通道核心；完整网络协调器另行实现。
 //! 对应 Java: org.apache.seata.server 的会话及事务存储职责。
+mod channel;
 mod lock;
 mod recovery;
 mod schedule;
 mod session;
 mod store;
 mod store_error;
+pub use channel::{ChannelRegistryError, RmChannelKey, RmChannelRegistry};
 pub use lock::LockManager;
 pub use recovery::{
     BranchCallError, BranchInvoker, NativeBranchInvoker, RecoveryDirection, RecoveryEngine,
