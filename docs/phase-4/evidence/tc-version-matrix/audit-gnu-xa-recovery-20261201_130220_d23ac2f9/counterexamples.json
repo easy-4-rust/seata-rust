@@ -1,0 +1,829 @@
+{
+  "status": "TC250_GNU_XA_RECATALOGED_COUNTEREXAMPLES_REJECTED",
+  "base": {
+    "base": "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\docs\\phase-4\\evidence\\tc-version-matrix\\gnu-xa-recovery-20261201_130220_d23ac2f9",
+    "catalog_sha256": "9ca58a26cbc2929a7b63d79d95789fbcbc1077750cda1f20bc6c54ca99a8d0bc",
+    "positive": {
+      "status": "TC250_GNU_XA_HOST_RECOVERY_VERIFIED",
+      "globals": 4,
+      "branches": 4,
+      "failed_end_replies": 2,
+      "failed_end_finished": 1,
+      "failed_end_retrying": 1,
+      "frames": 145,
+      "connections": 20,
+      "identifications": 20,
+      "interrupted_callbacks": 5,
+      "successful_callbacks": 4,
+      "unknown_ends": 2,
+      "maintenance_messages": 0,
+      "end_unknown": 4,
+      "native_end_commands": 4,
+      "formal_pending_reopens": 4,
+      "formal_completed_reopens": 4,
+      "actual_host_kills": 4,
+      "original_tc": "2.5.0",
+      "platform": "x86_64-unknown-linux-gnu",
+      "mysql_server_uuid": "7132ec54-ed44-11f1-b0ee-2adc5d55123b",
+      "full_matrix_complete": false,
+      "whole_plan_complete": false
+    },
+    "sources": {
+      "verify_tc250_gnu_xa_recovery.py": "a0153f12cd784aa77f80fbb99a3b43218bd46e99192c10083d7f0aa829ebea39",
+      "tc250_xa_identity.py": "308d36db59a9863a365987fc521147ba50875817ae6b180d2ba4ab459ee9fe29",
+      "tc250_gnu_xa_wire.py": "38d87b4e21b82cf5946a93a68a67e63fc66a78bf14bb17f0c8891d18a659760a",
+      "tc250_gnu_xa_lifecycle.py": "56a667bad85352ec0aecd9c807e95fa15d715cb62af6aa0a7cce9e20a21c37e1",
+      "tc250_gnu_xa_controls.py": "2520299b79f0b9896ead29116b8019d8430c6e3b940a3b2c1c21260a781c079d",
+      "validate_linux_xa_end_trace.py": "f45623d01f27129b7cd8ef4f68d0273cfa1267a27d77abc197a8d26026e76b20"
+    }
+  },
+  "rejected": 112,
+  "controls": [
+    {
+      "name": "promoted-whole-plan",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA runtime scope differs",
+      "delta_sha256": "dbd05c18a159235090c02234ddb6ff58d40789a598a468ca8b3b56bc9620e42a"
+    },
+    {
+      "name": "missing-cell",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA recovery matrix differs",
+      "delta_sha256": "105e31b1e848cf28689dd4a5a2cdbd443c015cbbf64d48074a94080ac729dfbb"
+    },
+    {
+      "name": "wrong-owner",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA actual runtime owner/image differs",
+      "delta_sha256": "ccedda37335b3657117f059281659b58a5284983baeda74d00544d787fb78800"
+    },
+    {
+      "name": "writable-original",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original class path changed",
+      "delta_sha256": "5a32c78ffe6d34bd7e107b9872184f1ca5fb5f4b4aed0140ec8d42ae1e690599"
+    },
+    {
+      "name": "wrong-launcher",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA actual original launcher/namespace differs",
+      "delta_sha256": "9e249e36153a32b8ea1746a2d3f9366d7de3d56e87e346dfe13ea39e96d750ea"
+    },
+    {
+      "name": "omitted-source",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA source archive coverage differs",
+      "delta_sha256": "eb18b872ee5a8e2b13c3cd898697918926eef62340e0be9d5875b1a5da84085a"
+    },
+    {
+      "name": "experimental-normal-host",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA executable feature/build provenance differs",
+      "delta_sha256": "21a1f747906af7ed90ad4edaa47992c3639bd30eb23c10bdd62f32f9a8b02ad0"
+    },
+    {
+      "name": "missing-cleanup",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA owned resources not all removed",
+      "delta_sha256": "96c0697145fa9681a5da3dc7cab58fdf576f3b1f19a5bbbc0b3758c334721696"
+    },
+    {
+      "name": "no-actual-kill-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA first host was not actually SIGKILLed",
+      "delta_sha256": "a11fe4909d6d52f559da62b07ce151c30ba8558219904d5b507e7428addfaa2d"
+    },
+    {
+      "name": "no-control-wait-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA killed waiting SQL session absent",
+      "delta_sha256": "21bb8164b408eb6a521cd99a7702fac127f505e12d42383b83aef8d6a9c07332"
+    },
+    {
+      "name": "replaced-second-kernel-process-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA original branch finished in another second host",
+      "delta_sha256": "367cd9b70945553cee28d61b0e231c97a532bed062e983bebb530d4f541be407"
+    },
+    {
+      "name": "root-host-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA actual actor owner/isolation differs",
+      "delta_sha256": "1f225eb38e54d682acd06c2f378b2c31325a0ae4e2a556836e110024f9807b90"
+    },
+    {
+      "name": "writable-host-config-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA host config/journal mounts differ",
+      "delta_sha256": "6b606beeacbcc893b26b53191867223d2e510c25c3c859f6ae465dad80b7cd63"
+    },
+    {
+      "name": "third-host-failed-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA actor did not exit successfully",
+      "delta_sha256": "59ebfe267af8c626fef0113f3eee0b8967fd0fec780f1f343fd356aef22e6b11"
+    },
+    {
+      "name": "wrong-original-wire-version-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "Actual original server version differs from 2.5.0",
+      "delta_sha256": "27cb860d83b6119894df030c3ef19781af255ce00b6ba523540df1f26238db63"
+    },
+    {
+      "name": "changed-original-callback-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "XA callback changed original identity or used another generation",
+      "delta_sha256": "88f540bedd053b3e0fd549b58c634d705524604f22615d43d3d11401a5210043"
+    },
+    {
+      "name": "typed-unknown-forged-observed-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "Typed result and TM settlement metrics disagree",
+      "delta_sha256": "793bcbfc99a92b36195055b7f18afbc121ed990d4352e77ad7eead1c4d5bd675"
+    },
+    {
+      "name": "lost-original-unknown-counter-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "Typed result and TM settlement metrics disagree",
+      "delta_sha256": "b02b9b38f89e9dd5df7c1e283198fcbc9da75b262665cee7a655fef33cefc7fd"
+    },
+    {
+      "name": "wrong-prepared-format-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA native Prepared components differ",
+      "delta_sha256": "8f0241f77d6923988a083f10116db45daf72d835d9ee5eaaf100d924a0fdfc7c"
+    },
+    {
+      "name": "wrong-prepared-gtrid-length-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA native Prepared components differ",
+      "delta_sha256": "7765147e85cbb26008226db67f46d563259e1c9cd757e1d82531d16529da0c54"
+    },
+    {
+      "name": "lost-prepared-at-death-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA native Prepared components differ",
+      "delta_sha256": "d3ce33d3fa7bffb5798a93fea7da41259b05d3c4ad015b64b43a1d138484497b"
+    },
+    {
+      "name": "visible-before-native-end-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA killed original Prepared became visible or terminal",
+      "delta_sha256": "6a870549da73690971769325711a7515f4c1547fcf51e5519a5f06006e511ed0"
+    },
+    {
+      "name": "physical-control-not-terminal-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original physical protocol terminal differs",
+      "delta_sha256": "a8ed87ee850863ee56cf852616364d4c6403b9750d5ead970ba69dc88ca2bb64"
+    },
+    {
+      "name": "wrong-physical-witness-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original physical protocol terminal differs",
+      "delta_sha256": "84458d6821179cf70c284e6aee4d4d5ab52d2f792a8d41658e1cdbb26fc5dbb1"
+    },
+    {
+      "name": "wrong-engine-binding-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original resource/engine/schema binding differs",
+      "delta_sha256": "4317109a66c49ce118c848309bfdda04e2a3ab061c46ce86b36ce2136125ddf0"
+    },
+    {
+      "name": "changed-native-end-identity-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original native command identity/order/count differs",
+      "delta_sha256": "da2a8b6d724f558da88612ce1091e6210015489779928d4099679826f49cd5a6"
+    },
+    {
+      "name": "premature-completed-valid-crc-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA durable original branch identity/state differs",
+      "delta_sha256": "d26a19c8d9ece13bc8c7ced3e5c0875ca32027d7b2129428eda1abe0c1aa0231"
+    },
+    {
+      "name": "unfinished-final-valid-crc-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA durable original branch identity/state differs",
+      "delta_sha256": "620d34f8da654892722bf66b960a8d27349f5e09beab55f88e0fa00cb0eae280"
+    },
+    {
+      "name": "missing-pending-formal-reopen-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA derived metrics differ from actual HTTP",
+      "delta_sha256": "71fb3b6287e578b455a4e137d9e7de1391a851e3ceb45c3cc7f86f59ccfd666f"
+    },
+    {
+      "name": "missing-completed-formal-reopen-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA derived metrics differ from actual HTTP",
+      "delta_sha256": "1100ee6f5d96b815d49544b577b2c7458cb2dfd6b58b8771b26ecce11d025889"
+    },
+    {
+      "name": "recovered-host-substituted-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA actor executable or role differs",
+      "delta_sha256": "7ac11c4e1026f782bdaf0a644e96b1881f253e56a7a915c9af2b4624198e29af"
+    },
+    {
+      "name": "completed-reopen-not-clean-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA clean stop log differs",
+      "delta_sha256": "3f42d12a987de5817fdacb02b02d15d4334fad7ccb7c62b37c1980c5c12fe952"
+    },
+    {
+      "name": "producer-retained-callback-journal-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA producer retained callback journal or lost original handoff",
+      "delta_sha256": "6598089f6e06418c0d0af6aecd3066bb9a05d5cd14e02ee580d0b719c0100dda"
+    },
+    {
+      "name": "tc-still-active-1.99-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA final Prepared/TC/business differs",
+      "delta_sha256": "ff87bbd3f9b5a4f2f851d322ae0f46a48d8b80efb7fc4b5cb8aaf59b1917a4af"
+    },
+    {
+      "name": "no-actual-kill-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA first host was not actually SIGKILLed",
+      "delta_sha256": "bb33d459a0b9c9082082bd494501e8e86d8cd876bc7bfbcfb39322fe4ec94560"
+    },
+    {
+      "name": "no-control-wait-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA killed waiting SQL session absent",
+      "delta_sha256": "a66e91de2a746a48954461d8432d4d2e6d706facab3ee1cc997853e099332c24"
+    },
+    {
+      "name": "replaced-second-kernel-process-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA original branch finished in another second host",
+      "delta_sha256": "b8def3bc919d8c6c2121658f8b91fdfe28191733dd42a4a1bf1c54b2cab68445"
+    },
+    {
+      "name": "root-host-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA actual actor owner/isolation differs",
+      "delta_sha256": "22ad071be22af2c85143a41fad242ca29c9d7a2f4e710a5f27d2fad99de596de"
+    },
+    {
+      "name": "writable-host-config-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA host config/journal mounts differ",
+      "delta_sha256": "0ef339b98be71d4d7a7dd297892e654ddbf9ffa889d3fa69d1ae83f6172585fa"
+    },
+    {
+      "name": "third-host-failed-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA actor did not exit successfully",
+      "delta_sha256": "a30c8b0721fd982f7dd05639db6db222a08fbff0c6c28c17c729ea9cb145a91c"
+    },
+    {
+      "name": "wrong-original-wire-version-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "Actual original server version differs from 2.5.0",
+      "delta_sha256": "73010a9be544c8e5a32e638795245775ce8ea0d90d2827c30614fc9f09cfe631"
+    },
+    {
+      "name": "changed-original-callback-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "XA callback changed original identity or used another generation",
+      "delta_sha256": "a818222f2d23db406f59c34f0219a46a4a53e3c39001d6f22585c2e8f134f279"
+    },
+    {
+      "name": "typed-unknown-forged-observed-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "Typed result and TM settlement metrics disagree",
+      "delta_sha256": "408a8c2da46fcd0bd71124db7a32a64f5d6176abb4898aafb6f4ad43c232bc7e"
+    },
+    {
+      "name": "lost-original-unknown-counter-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "Typed result and TM settlement metrics disagree",
+      "delta_sha256": "2c0913aea5302c3bbd75343d76f2689dc55e7aa3c6977516de5fb2f2fb72b704"
+    },
+    {
+      "name": "wrong-prepared-format-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA native Prepared components differ",
+      "delta_sha256": "3eae7346a0e9f03c08f56a8102d5b65df94b07e3549687f9bd361186be1409cd"
+    },
+    {
+      "name": "wrong-prepared-gtrid-length-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA native Prepared components differ",
+      "delta_sha256": "b6e0bf3a5f75371d291ff801a9784d86c3c7830ecb475c25e3e185789f13485c"
+    },
+    {
+      "name": "lost-prepared-at-death-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA native Prepared components differ",
+      "delta_sha256": "d94f9f1d568a9beface2599f7c6b8ab7e2985361728c76f0cd4c09288041b978"
+    },
+    {
+      "name": "visible-before-native-end-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA killed original Prepared became visible or terminal",
+      "delta_sha256": "7972032a5b18d99a48166168c28da3941043f0385ebb92687e5a66aca4e0fe5d"
+    },
+    {
+      "name": "physical-control-not-terminal-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original physical protocol terminal differs",
+      "delta_sha256": "f3dc1a7380c2bf4e760e15f679982bd33ba53542b4154b9c12f4c70fdfcaba3f"
+    },
+    {
+      "name": "wrong-physical-witness-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original physical protocol terminal differs",
+      "delta_sha256": "c451fa0e584c26aa076de2d9b83c528a137920b2b74a01c6027abb28b92bbeb8"
+    },
+    {
+      "name": "wrong-engine-binding-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original resource/engine/schema binding differs",
+      "delta_sha256": "857f36caf99083987c72d81002e7953ad5bae29ec4bf83a9724d3e95c5211a09"
+    },
+    {
+      "name": "changed-native-end-identity-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original native command identity/order/count differs",
+      "delta_sha256": "2b14620f750b28c266538abb02c09bb76ab6b4aff58ec443a4fe8d60bd9c8be2"
+    },
+    {
+      "name": "premature-completed-valid-crc-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA durable original branch identity/state differs",
+      "delta_sha256": "b160c30a7269ab06c575c2bde2fe3be4782e3aef8a8b2556bc9b7fded421d490"
+    },
+    {
+      "name": "unfinished-final-valid-crc-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA durable original branch identity/state differs",
+      "delta_sha256": "1ef19af4c551617f27b0c0a13bd3e2f062f5aa2fe502865c073b168319967c00"
+    },
+    {
+      "name": "missing-pending-formal-reopen-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA derived metrics differ from actual HTTP",
+      "delta_sha256": "74476abb7c31571aa7b8aa4038951223313b5947c1e98397faa6a85983feda91"
+    },
+    {
+      "name": "missing-completed-formal-reopen-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA derived metrics differ from actual HTTP",
+      "delta_sha256": "61dd3a8651d46968a3f915bcecc7a893697a8e7dad82de7d690626dd6c33ac62"
+    },
+    {
+      "name": "recovered-host-substituted-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA actor executable or role differs",
+      "delta_sha256": "79a80b3e37e3233d2d6142b5db5e672412659a662390f3c53e03aeb0d16e5212"
+    },
+    {
+      "name": "completed-reopen-not-clean-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA clean stop log differs",
+      "delta_sha256": "2562b4283e4472c3e40c96de9bc8bb906356a96c71ac2c471940b46f1de75d8c"
+    },
+    {
+      "name": "producer-retained-callback-journal-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA producer retained callback journal or lost original handoff",
+      "delta_sha256": "402bca3df00a246c7b6f5bf65be0c25b8bb2535674c63b0f58689f39d0fce874"
+    },
+    {
+      "name": "tc-still-active-1.99-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA final Prepared/TC/business differs",
+      "delta_sha256": "a3e377ec74611b9867801d28c41d7f6ecfc48194067b59cb03ef7350fee1630a"
+    },
+    {
+      "name": "no-actual-kill-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA first host was not actually SIGKILLed",
+      "delta_sha256": "5792a3d37557716c8d0d2a056975bf67581582a0de9de9464925f238fab72669"
+    },
+    {
+      "name": "no-control-wait-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA killed waiting SQL session absent",
+      "delta_sha256": "e5f447bd66bcd769eb050a1a72a30997e1906a3fd3fd38b591161812cfedefcb"
+    },
+    {
+      "name": "replaced-second-kernel-process-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA original branch finished in another second host",
+      "delta_sha256": "9a285ca316bb65e679579b0c3251ef7425d2a0155a44ed8beb4c8cfaf9d1c815"
+    },
+    {
+      "name": "root-host-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA actual actor owner/isolation differs",
+      "delta_sha256": "e08d55e0e2d44cbea820c0236ee8d2dc3c67669e9f348fe741295662566a9d99"
+    },
+    {
+      "name": "writable-host-config-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA host config/journal mounts differ",
+      "delta_sha256": "4ee0670eb9bcf7f5f455eba88e6fade4c133fc7c752b203e35f8c42020f2f021"
+    },
+    {
+      "name": "third-host-failed-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA actor did not exit successfully",
+      "delta_sha256": "6d4f86ef4c9ffa86a39b9458e35151e91303fb0a291d55705c73fd977a975354"
+    },
+    {
+      "name": "wrong-original-wire-version-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "Actual original server version differs from 2.5.0",
+      "delta_sha256": "f20230279c864f93247c63aa2ae1df93fc47e41df055c42fb3263ffc2aeba966"
+    },
+    {
+      "name": "changed-original-callback-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "XA callback changed original identity or used another generation",
+      "delta_sha256": "ebdf4aa82043a3560d036ccccd45d9e9867dc84e9471c25442b351f449e336a0"
+    },
+    {
+      "name": "typed-unknown-forged-observed-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "Typed result and TM settlement metrics disagree",
+      "delta_sha256": "09b9363f6e7fb574ae8211f5ca809ad70ab28c28467b5bf683e23566df6e24a4"
+    },
+    {
+      "name": "lost-original-unknown-counter-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "Typed result and TM settlement metrics disagree",
+      "delta_sha256": "2ca219c142dec62ffe7c423a072e33b3a06e15d836d85d92d24095936fd6e0ab"
+    },
+    {
+      "name": "wrong-prepared-format-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA native Prepared components differ",
+      "delta_sha256": "c47cd61654ae8af89c237f293dfef9da3c9e17c2afbb22ad31f530e156f2d757"
+    },
+    {
+      "name": "wrong-prepared-gtrid-length-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA native Prepared components differ",
+      "delta_sha256": "7a05037afae86b3daf33851c6fe193b3c51cecdb12aeae6b08a18ac177f0833c"
+    },
+    {
+      "name": "lost-prepared-at-death-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA native Prepared components differ",
+      "delta_sha256": "c8711a24fa8328ee0b518cc8ed4b3cfd61ab1b27a6cb63eb613adeced8dd41ea"
+    },
+    {
+      "name": "visible-before-native-end-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA killed original Prepared became visible or terminal",
+      "delta_sha256": "1853906dd3e6e5df2cd4d844b4d10f716b46ad59e0246dd11196e184a4a097bb"
+    },
+    {
+      "name": "physical-control-not-terminal-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original physical protocol terminal differs",
+      "delta_sha256": "79808ed795534e82913ea2b9b08ed60ba6facc2ecb6d866c307c1e80bf5fa020"
+    },
+    {
+      "name": "wrong-physical-witness-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original physical protocol terminal differs",
+      "delta_sha256": "52c9bb7768207b4a76b9aecc7e6da691b11c9fb5b8ef135259e7024cff809572"
+    },
+    {
+      "name": "wrong-engine-binding-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original resource/engine/schema binding differs",
+      "delta_sha256": "273c330f422db01f081c3b5725da3e301fc9683a889d9d49c4b2bfb2846ca974"
+    },
+    {
+      "name": "changed-native-end-identity-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original native command identity/order/count differs",
+      "delta_sha256": "39dea00c6e474d6b1b871bb43456b2398507242ee2eaf98e642fce9e11419e15"
+    },
+    {
+      "name": "premature-completed-valid-crc-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA durable original branch identity/state differs",
+      "delta_sha256": "fbf3d6cfee33a99169d6df50bcfd1585581f92a80a996f363ffe844f787f2b3c"
+    },
+    {
+      "name": "unfinished-final-valid-crc-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA durable original branch identity/state differs",
+      "delta_sha256": "fce7c51b08e4a684540e87dcfef76582e4e918f72a9e40a4738c44433c780484"
+    },
+    {
+      "name": "missing-pending-formal-reopen-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA derived metrics differ from actual HTTP",
+      "delta_sha256": "8b8bcdac4a402488a0466bdfdec1e78607fcc0268b5795213ab5412d73bd7db2"
+    },
+    {
+      "name": "missing-completed-formal-reopen-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA derived metrics differ from actual HTTP",
+      "delta_sha256": "dc54f7d9c6a13d7fd11305e2005d66c3ff04d03f78fafdf896bafcc2a24ed6d7"
+    },
+    {
+      "name": "recovered-host-substituted-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA actor executable or role differs",
+      "delta_sha256": "a0a016ff15ba415d1a2e9e3bcfe77bbfd9a3b6b6869b934cb63fa5d2edbd742f"
+    },
+    {
+      "name": "completed-reopen-not-clean-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA clean stop log differs",
+      "delta_sha256": "6738ae32f76c0910b565c4da96ab9ff1f6089f9c7063fc639b0b7a5f2700a41f"
+    },
+    {
+      "name": "producer-retained-callback-journal-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA producer retained callback journal or lost original handoff",
+      "delta_sha256": "3d01159a41ec401670b3029d6177404e5d252d21e9f9192f9ba950fdb69bf7c8"
+    },
+    {
+      "name": "tc-still-active-1.85-commit",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA final Prepared/TC/business differs",
+      "delta_sha256": "304af2e89de34560b6cabae3b5a01b7a4468e96df512c7f2e26f67301bad0824"
+    },
+    {
+      "name": "no-actual-kill-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA first host was not actually SIGKILLed",
+      "delta_sha256": "c038c80336e1c7712a0eb155511add931e7d4d778bfaad08f243062d688e0c32"
+    },
+    {
+      "name": "no-control-wait-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA killed waiting SQL session absent",
+      "delta_sha256": "770b4bc0d647fb1570c6a6e49418cb7a6c6361992593b76d911f478a9b4f3115"
+    },
+    {
+      "name": "replaced-second-kernel-process-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA original branch finished in another second host",
+      "delta_sha256": "b8bcdc62aabdb3ba9347c47fd2fa775af1adc80132a90bc419d47321c55c2917"
+    },
+    {
+      "name": "root-host-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA actual actor owner/isolation differs",
+      "delta_sha256": "f6e7f1c33936c8f0ed888d6af038d472361aa92983f842a992d1fb678165d45a"
+    },
+    {
+      "name": "writable-host-config-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA host config/journal mounts differ",
+      "delta_sha256": "6b2e6456ffe537acb2840108eef97af14f5635a5472b198fcc9a51b3816cc400"
+    },
+    {
+      "name": "third-host-failed-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA actor did not exit successfully",
+      "delta_sha256": "3561e6b217d58c7b55cd5d5c1cc2518013d79290d9f0bc32521a6c960d76c6d6"
+    },
+    {
+      "name": "wrong-original-wire-version-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "Actual original server version differs from 2.5.0",
+      "delta_sha256": "6b78b99547c26ebddc23efcc9694d00a4fe8691c39f62f13806990da2fb11e59"
+    },
+    {
+      "name": "changed-original-callback-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "XA callback changed original identity or used another generation",
+      "delta_sha256": "e3ad881d8fdeaa699ba74ae3b81ab2f38be9d731d631b696ada89b41c9c08efc"
+    },
+    {
+      "name": "typed-unknown-forged-observed-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "Typed result and TM settlement metrics disagree",
+      "delta_sha256": "0b2c935d8744f190dbe436a89ced767274df173e396d1764dd2fcbd26a74ab02"
+    },
+    {
+      "name": "lost-original-unknown-counter-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "Typed result and TM settlement metrics disagree",
+      "delta_sha256": "3ce36d3d5bb0905864d4783ddecb5f9a0fd9dbba02ae4d4c5f212f3683bfec0f"
+    },
+    {
+      "name": "wrong-prepared-format-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA native Prepared components differ",
+      "delta_sha256": "0412f7264cf3fdb37b71bcb2e7597718f4c8f2c26f7528dbcaf2e3f05370e9e6"
+    },
+    {
+      "name": "wrong-prepared-gtrid-length-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA native Prepared components differ",
+      "delta_sha256": "adc8ea928f49e314f184d932419d96d5660c15b9e7edb1c1863a2191d6eabc8a"
+    },
+    {
+      "name": "lost-prepared-at-death-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA native Prepared components differ",
+      "delta_sha256": "bae1bb47d0a6e136ede764788c53806dbbccfacae28ca27e686d77a5635b8704"
+    },
+    {
+      "name": "visible-before-native-end-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA killed original Prepared became visible or terminal",
+      "delta_sha256": "da372af98786e0fa092f0186ee945a58bd86421010a3bfde29b96119e250a15f"
+    },
+    {
+      "name": "physical-control-not-terminal-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original physical protocol terminal differs",
+      "delta_sha256": "8d13ca2e0bf64451070ba65a6f6b3e435dc9fc368a3d0859884bab846cf92710"
+    },
+    {
+      "name": "wrong-physical-witness-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original physical protocol terminal differs",
+      "delta_sha256": "5df7cdb1a5dc089d816e0b29516998831f2c75a4512442a1917d1dacdd2a4d97"
+    },
+    {
+      "name": "wrong-engine-binding-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original resource/engine/schema binding differs",
+      "delta_sha256": "d13fedba7ed3bafc0ac9af42bc7287cd9943e294d41af0c04aa669257200805d"
+    },
+    {
+      "name": "changed-native-end-identity-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA original native command identity/order/count differs",
+      "delta_sha256": "0a2f63c2c2fccbcc661d373211abb53d65362ce9d680a3399a3b1fee42b02a49"
+    },
+    {
+      "name": "premature-completed-valid-crc-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA durable original branch identity/state differs",
+      "delta_sha256": "9896c3c0ed351e811bd65071c21b18939c888ff8b28585deee9be974b127d73e"
+    },
+    {
+      "name": "unfinished-final-valid-crc-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA durable original branch identity/state differs",
+      "delta_sha256": "5eec634b654031e93948096899e6cbdd0599de0f1dd8995fdf3be4aeaa8b643c"
+    },
+    {
+      "name": "missing-pending-formal-reopen-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA derived metrics differ from actual HTTP",
+      "delta_sha256": "c4da18563a15be83ff4ea4d36f9085451584469f8685eecc488bd5a99264b28d"
+    },
+    {
+      "name": "missing-completed-formal-reopen-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA derived metrics differ from actual HTTP",
+      "delta_sha256": "be831a361eae91f1e7d630aca2a30d04e83a847524449dba49b228ebe518ca8e"
+    },
+    {
+      "name": "recovered-host-substituted-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA actor executable or role differs",
+      "delta_sha256": "c2091a28346f0e187a1ab1a86a45be1d585d7537dd5640206b8a90acff2f8a92"
+    },
+    {
+      "name": "completed-reopen-not-clean-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "GNU XA clean stop log differs",
+      "delta_sha256": "565d3c9185bf73cb3e2c156f016e61386e4f07e427493a41ac12f40ee5ec3332"
+    },
+    {
+      "name": "producer-retained-callback-journal-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA producer retained callback journal or lost original handoff",
+      "delta_sha256": "60e3f9615dc5a460ac4e09fe8d034197fdebcb149f5abffbf9bfd08ee10d7486"
+    },
+    {
+      "name": "tc-still-active-1.85-rollback",
+      "rejected": true,
+      "catalog_recomputed": true,
+      "reason": "TC250 XA final Prepared/TC/business differs",
+      "delta_sha256": "f55f05081ab3b7ee7beaf14982d399190abbaf00e364d31ecc84e5a9192dfc40"
+    }
+  ],
+  "full_counterexamples_instantiated": true,
+  "whole_plan_complete": false
+}

@@ -1,5 +1,43 @@
 # 固定 Java TC 版本兼容矩阵
 
+## GNU XA 原生 Prepared 与三代正常宿主恢复
+
+对应 [GNU XA 恢复契约](../../tc-250-gnu-xa-recovery-contract.md)。原始 TC 2.5.0、实际 GNU ELF、Rust 1.99/1.85 × commit/rollback 四组，共四笔原全局事务和四个原生 XA 分支。实际 Prepare 后关闭生产者 RM，保留原 TM；独立核对格式号 9752、完整 gtrid/bqual 长度及字节、不可见业务、原 TC 登记和无 AT 全局锁。
+
+| GNU Rust | 方向 | 原帧 | 类型化 End | 捕获到的原 End 响应 |
+|---|---|---:|---|---|
+| 1.99 | commit | 36 | UnknownOutcome | 未捕获对应响应 |
+| 1.99 | rollback | 37 | UnknownOutcome | 迟到 result=0 / error=18 / Finished(15) |
+| 1.85 | commit | 34 | UnknownOutcome | 未捕获对应响应 |
+| 1.85 | rollback | 38 | UnknownOutcome | 迟到 result=0 / error=0 / RollbackRetrying(5) |
+
+[实际运行包](gnu-xa-recovery-20261201_130220_d23ac2f9/result.json)包含 145 条原帧、20 条原连接、20 份原 2.5.0 版本标识、五份第一宿主中断回调和四份第二宿主成功回调。原 Begin/Register/End 每笔各一次，没有 AT 阶段一报告；所有回调沿用原 XA 身份和方向。四次初始 End 都保留类型化未知结果及实际 TM 计数；两份迟到失败原字节均保留，error=0 不能覆盖 result=0 的失败前缀，Finished 或 Retry 状态也不能代替后续原回调与物理终态。
+
+```mermaid
+flowchart LR
+    A["原生产者注册 / 原生 Prepare<br/>关闭生产者 RM / 业务不可见"] --> B["正常宿主 1 / 唯一 End<br/>Pending + 真实控制行等待"]
+    B --> C["SIGKILL / 退出 137 / 非 OOM<br/>原 Prepared 和控制保持"]
+    C --> D["正常宿主 2 正式重开 Pending<br/>释放 SQL gate / 原 TC 重试"]
+    D --> E["同容器 / 同内核 PID 完成<br/>原生 XA 终结仅一次 / 干净退出"]
+    E --> F["正常宿主 3 重开 Completed<br/>原日志字节保持 / 干净退出"]
+```
+
+四次第一宿主死亡均有实际 SIGKILL/wait/inspect 与 MySQL performance_schema 原控制行等待。旧 SQL 会话最终消亡，强杀时原 Prepared 仍在且业务不可见；第二宿主在 gate 释放前重开原 Pending。仅第二宿主执行一次原生 XA COMMIT 或 XA ROLLBACK；SQL 日志逐字节核对原 XID、命令顺序和唯一业务 INSERT。最终原控制、提交见证、准备证据、enrollment、guard、原 TC 活跃表和 Prepared 集合均与各方向一致。提交业务为 `(1,42)`，回滚为空。
+
+正常宿主仅启用 xa，二进制和配置只读，原日志挂载可写；所有业务 actor 使用固定镜像、非 root、只读根、cap-drop ALL、no-new-privileges 和 PID/内存预算。三代宿主容器 ID/实际内核 PID 分别保留，不将容器内 PID=1 当作进程同一性，也不声称 Windows socket PID 映射。第二宿主原容器/内核 PID/启动时间保持至完成；第二、第三宿主均经 SIGTERM 干净退出 0。四次 Pending 和四次 Completed 由实际正常宿主正式重开，最终日志保留原 Pending 前缀及同一身份的 `[Pending,Completed]`，第三宿主未改变原字节。
+
+[独立归档](audit-gnu-xa-recovery-20261201_130220_d23ac2f9/independent-validation.json)通过 112 项完整重算目录摘要反例及实际归档复验，还原完整正例再次通过。Prepared 格式/长度、原始回调/版本、类型化未知及计数、物理绑定/终态、有效 CRC 日志、第二进程替换、第三宿主失败、原生命令、隔离与实际 HTTP 指标分别设拒绝检查。31 个检查器来源、GNU 编译器和标准库固定；双版本四条目标严格检查通过，897 个生产 Rust/Cargo 文件与基线逐字节相同，完整工作区本轮未重跑。
+
+首次发布的只读 Docker owner 查询 30 秒超时，原始失败记录单独保留；确认发布进程已退出且独立新查询为空后，只重试归档与反例复验，没有重跑四笔业务。十九个自有容器全部移除，最终独立实际 owner 查询为空。
+
+复验需要保留的 D 盘执行产物、原发布物、工具链及完整反例现场：
+
+```powershell
+python -B tools/formal-source-junit/verify_tc250_gnu_xa_publication.py docs/phase-4/evidence/tc-version-matrix/audit-gnu-xa-recovery-20261201_130220_d23ac2f9 --controls
+```
+
+本轮数据库仍为 root 明文夹具。GNU AT/TCC/XA 的本组普通恢复基线已有各自证据，安全/故障组合、完整版本矩阵、WP05/WP07/Phase4、生产门禁和 Phase5–7 保持开放。
+
 ## GNU TCC 动态上下文与正常宿主强杀恢复
 
 对应 [GNU TCC 恢复契约](../../tc-250-gnu-tcc-recovery-contract.md)。使用原版 TC 2.5.0 和实际 GNU ELF，Rust 1.99/1.85 × delayed/immediate × commit/rollback 八组共八笔原全局事务、十六个分支。独立核对 240 条原帧、34 条原连接、58 份原 2.5.0 标识、十二次上下文上报与二十条持久上下文版本；没有改写协议或注入回调。
