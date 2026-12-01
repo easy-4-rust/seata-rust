@@ -21,3 +21,6 @@ pub use service::{
 pub use session::{BranchSession, GlobalSession, SessionCondition};
 pub use store::{MySqlTransactionStore, StoreCommand, TransactionStore};
 pub use store_error::StoreError;
+
+#[cfg(feature = "tls")]
+pub use service::TcTlsConfig;

@@ -1,5 +1,7 @@
 # 全计划当前状态核对（2026-11-28）
 
+2026-12-01 Phase 5 mTLS 接入：[TC 服务端 TLS 1.3 双向认证](../phase-5/README.md#tc-mtls-服务端增量)新增有界材料、强制客户端证书、无明文回退、无会话恢复、握手期限/停止以及 TLS 专用地址配置。双版本十八项真实 MySQL 用例验证错误证书/明文/版本/停滞握手零发号、应用秘密仍必需，正式 TM/RM 加密回调及两种终态。独立 SQL 每版核对两全局（版本 6/6）、12 元数据回执、4 发号回执、两关闭任务、零分支/锁；重开日志两个 Completed。335 来源和容器清理通过；默认工作区各 964 passed / 290 ignored、TLS 各 967 passed / 291 ignored，两种模式 strict/fmt 通过。实际网络仅本机回环，非回环仅配置准入；远程部署、证书运维、Java/Go 联试、完整协议/模式、历史迁移、进程故障及 Phase 6–7 仍开放，全计划未完成。
+
 2026-12-01 Phase 5 原生请求服务：[显式身份与持久发号](../phase-5/README.md#tc-原生请求服务增量)已连接正式 TM Begin、RM Register/Report/LockQuery、TM Commit/Rollback/Status，使用原存储/锁/恢复核心；跨角色/应用/组/资源及重复 wire ID 拒绝，报告 None 保留 Java 清空语义。双版本十六项实际 MySQL 用例通过，独立 SQL 每版核对三全局（版本 7/6/3）、16 元数据回执、7 发号回执、三关闭任务、零剩余分支/锁；原 RM 日志重开两个 Completed。331 来源与容器清理核验通过；工作区各 964 passed / 290 ignored、strict/fmt 通过。仅回环 TCP/显式固定凭据/计数资源夹具；不冒充 TC mTLS、Java 认证插件或真实业务 SQL。旧客户端/RM/补丁未改。完整监听部署、Java/Go 联试、合并消息、历史编号/任务/锁升级、完整重试语义与故障注入及 Phase 6–7 仍开放，全计划未完成。
 
 2026-12-01 Phase 5 RM 入站网络：[原身份回调目录](../phase-5/README.md)新增 accepted TCP/双向流接管与有界 client/resource/type 路由、代际替换/清理；在途请求不随替换迁移。正式 ResourceManager 主动连入并完成报告、TC 持久提交/回滚、RM 日志幂等/改写拒绝和失去路由后的原身份恢复。双版本十四项真实 MySQL 用例、六项新 TCP/路由测试通过，独立 SQL 每版核对三全局/21 回执/零残留分支与锁；两版 596 字节 RM 日志相同，独立重开三 Completed，251 来源/容器清理核验通过。工作区各 963 passed / 289 ignored、传输 TLS 各 107 passed / 5 ignored，strict/fmt 通过。只新增传输接管入口，旧收发逻辑保留，服务端增加 RM dev 依赖。注册/报告由验收宿主处理，业务适配器为明确夹具，不冒充 TM Begin/真实 SQL；生产注册认证、持久发号、请求分发、TC mTLS/跨应用授权、多语言及完整 Phase 5–7 仍开放，全计划未完成。

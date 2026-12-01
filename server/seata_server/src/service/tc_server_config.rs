@@ -1,10 +1,11 @@
 use crate::TcServiceError;
 use seata_transport::ConnectionConfig;
 use std::{net::SocketAddr, time::Duration};
-/// 首期回环 TC 服务的显式连接、请求和 I/O 预算，不代表远程生产 TLS 配置。
+/// TC 服务的显式连接、请求和 I/O 预算；非回环配置必须使用 TLS 专用入口。
 /// 对应 Java: org.apache.seata.core.rpc.netty.NettyServerConfig 的监听与会话预算职责。
 #[derive(Debug, Clone, Copy)]
 pub struct TcServerConfig {
+    pub(crate) tls_required: bool,
     pub(crate) advertised: SocketAddr,
     pub(crate) connection: ConnectionConfig,
     pub(crate) maximum_connections: usize,
@@ -20,7 +21,44 @@ impl TcServerConfig {
         maximum_requests: usize,
         io_timeout: Duration,
     ) -> Result<Self, TcServiceError> {
-        if !advertised.ip().is_loopback()
+        Self::build(
+            advertised,
+            connection,
+            maximum_connections,
+            maximum_requests,
+            io_timeout,
+            false,
+        )
+    }
+    /// 参数为确定的发布地址及原预算；返回只能由 TLS 监听入口启动的配置，允许非回环地址。
+    #[cfg(feature = "tls")]
+    pub fn new_tls(
+        advertised: SocketAddr,
+        connection: ConnectionConfig,
+        maximum_connections: usize,
+        maximum_requests: usize,
+        io_timeout: Duration,
+    ) -> Result<Self, TcServiceError> {
+        Self::build(
+            advertised,
+            connection,
+            maximum_connections,
+            maximum_requests,
+            io_timeout,
+            true,
+        )
+    }
+    fn build(
+        advertised: SocketAddr,
+        connection: ConnectionConfig,
+        maximum_connections: usize,
+        maximum_requests: usize,
+        io_timeout: Duration,
+        tls_required: bool,
+    ) -> Result<Self, TcServiceError> {
+        if (!tls_required && !advertised.ip().is_loopback())
+            || advertised.ip().is_unspecified()
+            || advertised.ip().is_multicast()
             || advertised.port() == 0
             || !(1..=256).contains(&maximum_connections)
             || !(1..=65536).contains(&maximum_requests)
@@ -30,6 +68,7 @@ impl TcServerConfig {
             return Err(TcServiceError::Invalid);
         }
         Ok(Self {
+            tls_required,
             advertised,
             connection,
             maximum_connections,

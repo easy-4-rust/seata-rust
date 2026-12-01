@@ -1,4 +1,6 @@
-use super::{tc_coordinator::TcCoordinator, tc_session::TcSession};
+use super::{
+    tc_coordinator::TcCoordinator, tc_listener_security::TcListenerSecurity, tc_session::TcSession,
+};
 use crate::{
     MySqlTransactionStore, RmChannelKey, RmChannelRegistry, StoreError, TcAccessPolicy,
     TcIdGenerator, TcRole, TcServerConfig, TcServiceError,
@@ -15,7 +17,7 @@ use tokio::{
     task::JoinSet,
 };
 
-/// 首期有界原生 TC 请求服务，注册身份不可由事务帧改写；仅提供回环 TCP 入口。
+/// 有界原生 TC 请求服务，注册身份不可由事务帧改写；明文仅回环，远程须显式 mTLS。
 /// 对应 Java: org.apache.seata.core.rpc.netty.NettyRemotingServer 与 DefaultCoordinator 的请求接入职责。
 pub struct TcServer {
     store: MySqlTransactionStore,
@@ -71,8 +73,31 @@ impl TcServer {
     pub async fn serve(
         self: Arc<Self>,
         listener: TcpListener,
-        mut shutdown: watch::Receiver<bool>,
+        shutdown: watch::Receiver<bool>,
     ) -> Result<(), TcServiceError> {
+        self.serve_inner(listener, shutdown, TcListenerSecurity::Plain)
+            .await
+    }
+    /// 参数为原监听器、强制双向认证 TLS 配置和停止信号；握手失败不降级且不发号。
+    #[cfg(feature = "tls")]
+    pub async fn serve_tls(
+        self: Arc<Self>,
+        listener: TcpListener,
+        tls: crate::TcTlsConfig,
+        shutdown: watch::Receiver<bool>,
+    ) -> Result<(), TcServiceError> {
+        self.serve_inner(listener, shutdown, TcListenerSecurity::Tls(tls))
+            .await
+    }
+    async fn serve_inner(
+        self: Arc<Self>,
+        listener: TcpListener,
+        mut shutdown: watch::Receiver<bool>,
+        security: TcListenerSecurity,
+    ) -> Result<(), TcServiceError> {
+        if self.config.tls_required && matches!(security, TcListenerSecurity::Plain) {
+            return Err(TcServiceError::Invalid);
+        }
         if listener.local_addr().map_err(|_| TcServiceError::Invalid)? != self.config.advertised {
             return Err(TcServiceError::Invalid);
         }
@@ -88,7 +113,7 @@ impl TcServer {
                 }
                 accepted=listener.accept(),if sessions.len()<self.config.maximum_connections=>{
                     match accepted {
-                        Ok((stream,_))=>{let server=self.clone();let stop=shutdown.clone();sessions.spawn(async move {server.session(stream,stop).await});}
+                        Ok((stream,_))=>{let server=self.clone();let stop=shutdown.clone();let security=security.clone();sessions.spawn(async move {server.session(stream,stop,security).await});}
                         Err(_)=>break Err(TcServiceError::Unknown),
                     }
                 }
@@ -102,10 +127,20 @@ impl TcServer {
         &self,
         stream: TcpStream,
         mut stop: watch::Receiver<bool>,
+        security: TcListenerSecurity,
     ) -> Result<(), TcServiceError> {
         let deadline = tokio::time::Instant::now() + self.config.io_timeout;
-        let mut connection = TcpConnection::accept(stream, self.config.connection)
-            .map_err(|_| TcServiceError::Invalid)?;
+        let mut connection = match security {
+            TcListenerSecurity::Plain => TcpConnection::accept(stream, self.config.connection)
+                .map_err(|_| TcServiceError::Invalid)?,
+            #[cfg(feature = "tls")]
+            TcListenerSecurity::Tls(tls) => {
+                // 不可信客户端不得触发持久序列或注册处理；停止取消整个握手。
+                let stream = tokio::select! {biased;_=stop.changed()=>return Ok(()), result=tls.accept(stream,deadline)=>match result {Ok(stream)=>stream,Err(_)=>return Ok(())}};
+                TcpConnection::from_stream(stream, self.config.connection)
+                    .map_err(|_| TcServiceError::Invalid)?
+            }
+        };
         let id = self.ids.next_id().await?;
         let mut session = TcSession {
             principal: None,

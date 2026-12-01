@@ -1,0 +1,31 @@
+   Compiling seata-transport v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_transport)
+   Compiling seata-server v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\server\seata_server)
+   Compiling seata-rm v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_rm)
+   Compiling seata-tm v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\crates\seata_tm)
+error[E0432]: unresolved import `seata_server::TcTlsConfig`
+ --> server\seata_server\tests\tc_tls_configuration.rs:4:36
+  |
+4 | use seata_server::{TcServerConfig, TcTlsConfig};
+  |                                    ^^^^^^^^^^^ no `TcTlsConfig` in the root
+
+error[E0599]: no associated function or constant named `new_tls` found for struct `TcServerConfig` in the current scope
+  --> server\seata_server\tests\tc_tls_configuration.rs:32:29
+   |
+32 |     assert!(TcServerConfig::new_tls(address,tls_peer::config(Duration::from_secs(1)),4,32,Duration::from_secs(1)).is_ok());
+   |                             ^^^^^^^ associated function or constant not found in `TcServerConfig`
+   |
+note: if you're trying to build a new `TcServerConfig`, consider using `TcServerConfig::new` which returns `Result<TcServerConfig, TcServiceError>`
+  --> server\seata_server\src\service\tc_server_config.rs:16:5
+   |
+16 | /     pub fn new(
+17 | |         advertised: SocketAddr,
+18 | |         connection: ConnectionConfig,
+19 | |         maximum_connections: usize,
+20 | |         maximum_requests: usize,
+21 | |         io_timeout: Duration,
+22 | |     ) -> Result<Self, TcServiceError> {
+   | |_____________________________________^
+
+Some errors have detailed explanations: E0432, E0599.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `seata-server` (test "tc_tls_configuration") due to 2 previous errors

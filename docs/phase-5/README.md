@@ -116,6 +116,36 @@ flowchart LR
 
 仍需完成 TC mTLS/远程配置与启动入口、Java/Go/Rust 完整联试、合并请求与完整模式、旧编号/任务/锁升级、完整 Java 重试时长及 AT 异步策略、恢复元数据丢 COMMIT 响应与进程杀死恢复。Phase 5 及完整 Phase 6–7、全计划保持开放。
 
+## TC mTLS 服务端增量
+
+依据[mTLS 接入契约](tc-mtls-contract.md)，`tls` feature 新增 `TcTlsConfig`、`TcServerConfig::new_tls` 和 `TcServer::serve_tls`。只允许 TLS 1.3 并强制验证可信客户端证书；禁用恢复缓存和票据。DER 根/链/私钥有界，Debug 和错误不输出材料。握手先于原生注册及持久发号，错误连接只关闭自身；仍须通过原应用秘密、角色、组和资源授权，可信证书本身不授予业务权限。
+
+```mermaid
+sequenceDiagram
+    participant Client as 正式 TM / RM
+    participant TLS as TC mTLS 入口
+    participant Auth as 注册授权
+    participant Store as 原 TC 存储与恢复
+    Client->>TLS: TLS 1.3 / 双向证书
+    alt 证书 / 版本 / 握手期限失败
+        TLS-->>Client: 关闭连接，不发号、不处理注册
+    else 握手通过
+        Client->>Auth: 原生注册 + 原应用秘密
+        Auth-->>Client: 授权结果
+        Client->>Store: 原生事务请求
+        Store->>Client: 复用同一 TLS 连接的原身份回调
+        Store-->>Client: 持久化后的事务结果
+    end
+```
+
+[最终数据库矩阵与审计](evidence/mysql-tc-mtls-20261201_165902_8f6a7a64/audit.json)：双 Rust 1.99/1.85 十八项真实 MySQL 用例通过，包括原八项回归及新 mTLS 场景。明文、错误客户端 CA、错误服务端根/SAN、无客户端证书、TLS 1.2、停滞握手均被拒绝；在任何正常注册前，数据库序列仍为初值 1，全局表为空、路由数为零。可信证书配错误应用秘密仍注册失败。随后正式 TM/RM 完成 Begin、分支登记、提交/回滚及同 TLS 通道回调；资源动作恰为两次，独立重开 RM 日志验证两个 Completed。
+
+停止测试先发送真实 ClientHello 并读取服务端 flight，确认连接已被接受且握手尚未完成，再验证服务在 500 ms 内停止、回收全部路由。原握手预算为 1 s，不能靠等待期限到期通过。发布地址测试复现并修复了 TLS 构造器接受通配/组播地址的问题；原回环明文构造器不变，TLS 专用配置误用明文 serve 在接受连接及数据库访问前拒绝。
+
+独立 SQL 每版核对两个全局 Committed/Rollbacked，版本均为 6；12 条元数据回执、4 条发号回执、两个关闭任务，分支/行锁/声明均为零。335 个执行来源与当前字节一致，独占容器已清理。默认工作区两版各 964 passed / 290 ignored，TLS 工作区各 967 passed / 291 ignored；两种模式目标 strict Clippy 与格式检查通过。ignored 不作为真实数据库通过证据，实际场景在独立矩阵执行。旧客户端/RM/第三方补丁未改；仅为服务端链接已有 tokio-rustls，并增加测试 rcgen 依赖，无新依赖版本。
+
+原生服务可以使用显式确定的非回环发布地址，但本轮实际网络验收仍在本机回环完成；没有宣称已部署远程生产服务。CA 与应用身份当前不自动按 SAN 映射，证书签发/续期/撤销与运行配置/CLI、Java/Go 互操作、完整合并消息/模式、历史迁移、进程杀死恢复与 Phase 6–7 仍开放。Java 2.5.0 `NettyServerBootstrap` 用于入站 pipeline 职责来源；该类未提供这里的强制 mTLS 策略，此策略是明确的 Rust 扩展。
+
 ## SQLx 与 rbatis 的职责
 
 现有 `crates/seata_orm_rbatis` 已提供业务侧 rbatis 输入、执行和有界读取适配，它使用原 RM 本地事务以保持业务与 Undo 的原子性。该模块继续保留。

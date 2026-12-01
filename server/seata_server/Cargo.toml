@@ -8,9 +8,13 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
+[features]
+tls = ["dep:tokio-rustls", "seata-transport/tls", "seata-tm/tls", "seata-rm/tls"]
+
 [dependencies]
 seata-protocol = { path = "../../crates/seata_protocol" }
 seata-transport = { path = "../../crates/seata_transport" }
+tokio-rustls = { version = "=0.26.4", default-features = false, features = ["ring"], optional = true }
 tokio.workspace = true
 thiserror.workspace = true
 serde = { version = "=1.0.229", features = ["derive"] }
@@ -19,6 +23,7 @@ sha2 = "=0.10.9"
 sqlx = { version = "=0.8.6", default-features = false, features = ["mysql", "runtime-tokio", "tls-rustls-ring-webpki"] }
 
 [dev-dependencies]
+rcgen = { version = "=0.14.0", default-features = false, features = ["ring"] }
 seata-rm = { path = "../../crates/seata_rm" }
 seata-tm = { path = "../../crates/seata_tm" }
 
