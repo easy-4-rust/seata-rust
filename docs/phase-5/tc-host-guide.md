@@ -36,8 +36,8 @@ run 不执行 DDL。它要求宿主版本/指纹匹配、自有十张表为 Inno
 
 ready 输出包含实际地址和进程 PID，仅证明版本准入及监听已建立，不是端到端业务健康保证。后台任务失败会停止同级任务并失败退出；不会因丢失调度表而自行重建。正常停止排空，超过期限则取消任务并返回失败；进程退出不证明在途业务失败。
 
-Windows 接入 Ctrl-C/Ctrl-Break，Unix 接入 SIGINT/SIGTERM；本轮进程验收在 Windows 使用显式 stdin 控制，不能据此宣称 Linux 信号/部署已验收。需要管道控制时显式增加 `--stdin-shutdown`，输入 `shutdown` 加换行或关闭 stdin；非法/过长控制输入仍先停止资源，再失败退出。读取线程不是 Tokio 阻塞任务，不阻碍运行时退出。
+Windows 接入 Ctrl-C/Ctrl-Break，Unix 接入 SIGINT/SIGTERM；首轮在 Windows 使用显式 stdin 控制；后续[GNU Linux 现场](README.md#gnu-linux-宿主与强杀恢复增量)已实际验证子进程及容器 PID 1 的 SIGINT/SIGTERM，并验证单 TC SIGKILL 后原分支恢复。固定 Ubuntu 容器验收仍不等于生产远程发布或长期负载验收。需要管道控制时显式增加 `--stdin-shutdown`，输入 `shutdown` 加换行或关闭 stdin；非法/过长控制输入仍先停止资源，再失败退出。读取线程不是 Tokio 阻塞任务，不阻碍运行时退出。
 
 stdout 使用版本化 JSON 事件 `configuration_validated`、`schema_initialized`、`ready`、`stopped`、`error`。只有成功排空才输出 stopped 并成功退出，错误只含静态分类，不回显配置路径、SQLx 原错误、秘密或证书。跨应用授权不以日志内容为依据。
 
-远程生产发布、Linux 运行、信号故障、MySQL TLS/窄授权、证书生命周期、Java/Go 互操作、完整协议/模式、旧库升级及进程强杀后的完整恢复仍保持独立门禁。
+远程生产发布、更多 Linux 环境/信号故障、MySQL TLS/窄授权、证书生命周期、Java/Go 互操作、完整协议/模式、旧库升级及进程强杀后的完整恢复仍保持独立门禁。

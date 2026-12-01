@@ -173,6 +173,40 @@ flowchart TD
 
 配置测试还验证未知字段、角色、发布地址、过大配置、非回环明文数据库和载荷乘积预算拒绝；停止信号的 false 更新不会误停。Windows 真实进程使用显式 stdin 停止，不冒充 Unix 信号测试。生产远程发布、Linux 运行、数据库 TLS/窄授权、证书运维、Java/Go 互操作、完整协议/模式、历史升级、强杀恢复与 Phase 6–7 仍开放，全计划未完成。
 
+## GNU Linux 宿主与强杀恢复增量
+
+依据[Linux 宿主验收契约](tc-host-linux-contract.md)，复用既有 GNU target、隔离的 Rust 1.85 标准库及固定缓存 Ubuntu/MySQL 镜像。初次 Linux 静态配置测试实际因硬编码 Windows 临时目录失败；现为测试夹具增加显式挂载根和可执行文件映射，清理先核对独占目录归属。Linux 材料均落在宿主 D/E 盘挂载，生产源码、配置契约和依赖未修改。
+
+```mermaid
+sequenceDiagram
+    participant TM as 原正式 TM
+    participant TC as 独立 TC 进程
+    participant DB as 原 MySQL 会话/锁/任务
+    participant RM as 原正式 RM/日志
+    TM->>TC: Commit 原 XID
+    TC->>DB: 持久 Committing / 版本 3
+    TC->>RM: 原分支回调进入资源动作
+    Note over TC: 实际 SIGKILL / signal 9
+    TC--xTM: 连接断开
+    Note over TM: 原 XID 的 UnknownOutcome
+    RM->>RM: 完成原动作并持久原日志
+    Note over TC: 同配置、同库重启
+    TC->>DB: 读取原决议和恢复任务
+    TC->>RM: 重试原 XID/分支/上下文
+    RM-->>TC: 原日志 Completed
+    TC->>DB: 持久 Committed、清理分支和锁
+```
+
+[GNU 最终执行与独立审计](evidence/gnu-tc-host-20261201_173229_8969758c/audit.json)：双 Rust 1.99/1.85 共 22 项真实 MySQL 用例通过，覆盖原存储、COMMIT 丢响应、锁、恢复、调度、原生请求、mTLS、独立宿主及新强杀恢复。每版 GNU 默认运行 16 个测试可执行文件，11 passed / 11 ignored；这 11 个数据库 ignored 用例再在独占实际数据库中逐项执行，不以 ignored 充数。GNU 目标 strict Clippy 通过，ELF64/x86-64、编译器标记、链接器和 1.85 标准库来源核对通过。
+
+新用例保持正式 RM 和其原日志运行，在 TC 已持久 Committing（版本 3）、分支及行锁后真实 SIGKILL TC；OS 退出信号为 9，原 TM 返回带原 XID 的 `UnknownOutcome`。重启同配置 TC 后由持久调度器继续原分支，资源计数各为 1，独立重开 RM 日志验证原身份 Completed。独立 SQL 核对终态 Committed、无剩余分支/行锁/声明、两个发号回执；1.99 最终版本/回执数为 8、持久尝试 2，1.85 为 6、尝试 1，均完整记录。两版 RM 日志均 202 字节，因原 XID 不同不要求字节相同。
+
+宿主用例另外向真实子进程发送 SIGINT/SIGTERM。再分别将 TC 本身作为 Ubuntu 容器 PID 1，外部核对 ready PID=1、原镜像及 owner 后发送信号；两版四次 PID 1 停止均输出 stopped、退出码 0，并以同库再次启动。GNU 共 59 个跟踪容器按原标签/镜像清理并核对不存在。
+
+[Windows 宿主回归现场](evidence/mysql-tc-host-windows-20261201_173517_acdcbc7a/result.json)两版真实进程用例通过，继续验证初始化、后台故障失败退出、恢复原任务后再启停。默认完整工作区各 964 passed / 290 ignored，TLS 各 971 passed / 292 ignored，strict/fmt 通过。GNU 591 个、Windows 353 个执行来源与当前字节一致；Windows 独占数据库容器也已清理。测试根/执行路径只影响夹具，原 TC/RM/客户端生产源及 Cargo/第三方补丁均保持 `50adee549` 基线。
+
+边界：这是固定 Ubuntu 容器内的 Linux 实际进程、信号和单 TC 强杀验收；资源适配器仍为计数夹具，没有声称真实业务 SQL、RM 同时崩溃、TC 元数据 COMMIT 丢响应、长期负载、生产远程发布或三语言兼容已完成。Java/Go、数据库 TLS/窄授权、证书运维、历史升级、完整协议/模式及 Phase 6–7 继续开放。
+
 ## SQLx 与 rbatis 的职责
 
 现有 `crates/seata_orm_rbatis` 已提供业务侧 rbatis 输入、执行和有界读取适配，它使用原 RM 本地事务以保持业务与 Undo 的原子性。该模块继续保留。

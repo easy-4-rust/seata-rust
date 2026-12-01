@@ -5,16 +5,31 @@ use std::{
     path::PathBuf,
     time::{SystemTime, UNIX_EPOCH},
 };
-/// 仅写入独占 D 盘临时目录的测试材料，不写仓库或用户配置。
+/// 仅写入显式挂载的独占测试目录；Windows 默认 D 盘，不写仓库或用户配置。
 pub struct Fixture {
+    root: PathBuf,
     pub directory: PathBuf,
     pub pki: tls_peer::Pki,
     pub value: serde_json::Value,
 }
 impl Fixture {
     pub fn new(port: u16, address: std::net::SocketAddr) -> Self {
-        let directory = PathBuf::from(format!(
-            "D:/Temp/seata-tc-host-{}-{}",
+        let root = if let Some(root) = std::env::var_os("SEATA_TC_HOST_TEST_ROOT") {
+            PathBuf::from(root)
+        } else {
+            #[cfg(windows)]
+            {
+                PathBuf::from("D:/Temp")
+            }
+            #[cfg(not(windows))]
+            {
+                panic!("explicit mounted SEATA_TC_HOST_TEST_ROOT required")
+            }
+        }
+        .canonicalize()
+        .unwrap();
+        let directory = root.join(format!(
+            "seata-tc-host-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -35,9 +50,48 @@ impl Fixture {
         }
         let value = serde_json::json!({"schema_version":1,"listen":address.to_string(),"mysql":{"host":"127.0.0.1","port":port,"database":"tc_store","user":"root","password_file":"password","allow_loopback_plaintext":true,"ca_pem_file":null},"tls":{"client_ca_der_files":["ca.der"],"certificate_der_files":["server.der"],"private_key_der_file":"server.key"},"credentials":[{"application_id":"host-tm","group":"host-group","client_id":"host-tm-instance","role":"tm","secret_file":"tm.secret","resources":[]},{"application_id":"host-rm","group":"host-group","client_id":"host-rm-instance","role":"rm","secret_file":"rm.secret","resources":[{"branch_type":"at","resource_id":"mysql://exact-resource"}]}],"budgets":{"maximum_connections":16,"maximum_requests":128,"maximum_pending":8,"maximum_frame_bytes":65536,"io_timeout_ms":2000,"shutdown_timeout_ms":3000,"database_connections":8},"retry":{"base_ms":20,"maximum_ms":1000,"maximum_attempts":20,"concurrent":2,"batch_size":8,"interval_ms":20}});
         Self {
+            root,
             directory,
             pki,
             value,
+        }
+    }
+    pub fn executable(&self) -> PathBuf {
+        let source = std::env::var_os("SEATA_TC_HOST_EXECUTABLE")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_seata-server")));
+        let owned = self.directory.join("seata-server-under-test.exe");
+        std::fs::copy(source, &owned).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&owned, std::fs::Permissions::from_mode(0o700)).unwrap();
+        }
+        owned
+    }
+    pub fn export_runtime(&self) {
+        if let Some(directory) = std::env::var_os("SEATA_TC_HOST_RUNTIME_EXPORT") {
+            let directory = PathBuf::from(directory);
+            assert!(directory.is_absolute());
+            assert!(directory.is_dir());
+            for name in [
+                "ca.der",
+                "server.der",
+                "server.key",
+                "password",
+                "tm.secret",
+                "rm.secret",
+            ] {
+                std::fs::copy(self.directory.join(name), directory.join(name)).unwrap();
+            }
+            let mut value = self.value.clone();
+            value["listen"] = serde_json::json!("127.0.0.1:8091");
+            value["mysql"]["port"] = serde_json::json!(3306);
+            std::fs::write(
+                directory.join("config.json"),
+                serde_json::to_vec(&value).unwrap(),
+            )
+            .unwrap();
         }
     }
     pub fn config(&self) -> PathBuf {
@@ -49,8 +103,7 @@ impl Fixture {
 impl Drop for Fixture {
     fn drop(&mut self) {
         if let Ok(path) = self.directory.canonicalize() {
-            let parent = PathBuf::from("D:/Temp").canonicalize().unwrap();
-            if path.parent() == Some(parent.as_path())
+            if path.parent() == Some(self.root.as_path())
                 && path
                     .file_name()
                     .unwrap()

@@ -61,6 +61,28 @@ impl TcChild {
             std::thread::sleep(Duration::from_millis(10));
         }
     }
+    #[cfg(unix)]
+    pub fn stop_signal(&mut self, signal: &str) {
+        assert!(["INT", "TERM"].contains(&signal));
+        assert!(Command::new("/bin/sh")
+            .args([
+                "-c",
+                "kill -s \"$1\" \"$2\"",
+                "signal",
+                signal,
+                &self.child.id().to_string()
+            ])
+            .status()
+            .unwrap()
+            .success());
+        self.wait_stopped();
+    }
+    #[cfg(unix)]
+    pub fn kill_now(&mut self) {
+        use std::os::unix::process::ExitStatusExt;
+        self.child.kill().unwrap();
+        assert_eq!(self.child.wait().unwrap().signal(), Some(9));
+    }
     pub fn stop(&mut self) {
         self.child
             .stdin
@@ -68,6 +90,9 @@ impl TcChild {
             .unwrap()
             .write_all(b"shutdown\n")
             .unwrap();
+        self.wait_stopped();
+    }
+    fn wait_stopped(&mut self) {
         let event = self.events.recv_timeout(Duration::from_secs(6)).unwrap();
         assert_eq!(event["event"], "stopped", "{event}");
         let deadline = Instant::now() + Duration::from_secs(3);

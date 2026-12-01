@@ -55,8 +55,7 @@ async fn independent_tc_process_initializes_runs_recovers_stops_and_reopens_orig
     drop(listener);
     let fixture = fixture::Fixture::new(port, address);
     let config = fixture.config();
-    let owned_executable = fixture.directory.join("seata-server-under-test.exe");
-    std::fs::copy(env!("CARGO_BIN_EXE_seata-server"), &owned_executable).unwrap();
+    let owned_executable = fixture.executable();
     let exe = owned_executable.as_path();
     let options = MySqlConnectOptions::new()
         .host("127.0.0.1")
@@ -254,6 +253,14 @@ async fn independent_tc_process_initializes_runs_recovers_stops_and_reopens_orig
     restored.ready();
     restored.stop();
     assert!(std::net::TcpListener::bind(address).is_ok());
+    #[cfg(unix)]
+    for signal in ["TERM", "INT"] {
+        let mut child = process::TcChild::start(exe, &config);
+        child.ready();
+        child.stop_signal(signal);
+        assert!(std::net::TcpListener::bind(address).is_ok());
+    }
+    fixture.export_runtime();
     println!(
         "TC_HOST_MANIFEST {}",
         serde_json::json!({"globals":globals,"before_reopen_id":next,"background_failure_rejected":true,"resource_actions":2,"binary_sha256":format!("{:x}",Sha256::digest(std::fs::read(exe).unwrap()))})
