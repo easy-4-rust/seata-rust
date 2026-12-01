@@ -255,10 +255,16 @@ TC 会话存储本次采用现有 SQLx MySQL 基础设施，直接表达同连�
 
 ## 原 Java 2.5 TM 默认合并互操作增量
 
-[联试范围与重放](java250-tm-interop-guide.md)、[合并准入契约](tc-merged-dispatch-contract.md)和[最终独立审计](evidence/gnu-tc-merged-20261201_183716_e267fcc9/audit.json)：原 DefaultTransactionManager、Netty、V1 编码器及序列化器实际连接 Rust TC，双 Rust 1.99/1.85 × 无合并/默认合并四组通过。每组十个 XID、三十次原 SDK 调用及三十条元数据回执；默认合并实际出现三个八子请求帧，父/子编号、响应顺序、事务名称到 XID 的关联与物理 SQL 的终态/版本/SHA 均独立核对。234 个 JAR 与固定 2.5 发行归档逐一匹配。
+[联试范围与重放](java250-tm-interop-guide.md)、[合并准入契约](tc-merged-dispatch-contract.md)和[最终独立审计](evidence/gnu-tc-merged-20261201_183716_e267fcc9/audit.json)：原 DefaultTransactionManager、Netty、V1 编码器及序列化器实际连接 Rust TC，双 Rust 1.99/1.85 × 无合并/默认合并四组通过。每组十个 XID、三十次原 SDK 调用及三十条元数据回执；默认合并实际出现三个八子请求帧，父/子编号、响应顺序、事务名称到 XID 的关联与物理 SQL 的终态/版本/SHA 均独立核对。212 个运行时 JAR 与固定 2.5 发行归档逐一匹配。
 
 新增平面合并准入一次预留父子编号，拒绝畸形、嵌套、重用及超预算；原子性只指准入，不把子事务批次称为数据库原子事务。传输仅允许原 Java MergedWarp oneway 的匹配 MergeResult 回复，普通 oneway 保持拒绝。真实数据库验证拒绝批次不部分写入、混合成功/明确失败的结果分离、后续历史子编号重用拒绝。
 
 双 Windows 24 / 双 GNU 26 项真实 MySQL 用例、四次 PID 1 信号及两次 TC SIGKILL 恢复通过，最终现场共 74 个容器清理。598 GNU/360 Windows/每组 318 Java 来源与当前字节一致。双版本工作区默认各 968 passed / 291 ignored、TLS 各 976 passed / 294 ignored，目标严格 Clippy 与格式检查通过。全工作区 fmt 在 Windows 超过命令行长度上限，逐包检查另发现三个未改动包的既有格式差异，详细记录保留在审计现场；不声称工作区格式全绿。
 
 桥接器显式提供 mTLS，不能当作 Java SDK 原生 TLS；Java V4 签名、原 Java RM/真实业务 SQL、合并中途未知结果的专门故障注入、Go、完整协议/多端点和 Phase 6–7 仍开放，全计划未完成。
+
+## 原 Java RM / MySQL AT 互操作增量
+
+[原 Java RM 真实 SQL 联试](java250-rm-interop-guide.md)与[独立审计](evidence/java250-rust-rm-20261201_190557_757e4a86/audit.json)：双 Rust 1.99/1.85 中，原 RMClient、DataSourceProxy、ConnectionProxy、原 Jackson Undo 和原二阶段 handler 对实际 MySQL 完成提交与回滚。每版十次 TM/RM 调用、十个默认合并帧、两个原分支回调；业务 100→93→93 与 200→193→200，TC 版本均 3→7，最终各十四回执及零 Undo/分支/锁。321 执行来源逐字节核对、74 原模块文件、219 Maven 客户端来源及 217 实际运行时 JAR 通过独立核验；两个最终现场容器回收。四项离线校验器篡改反例均拒绝。Rust 生产代码/Cargo 依赖/持久格式未改；本轮补原 Java 宿主及验收工具。
+
+前一增量的运行时 JAR 数量更正为 212；234 是整个发行归档多个服务的去重名称数。实际 Java RM/TC 崩溃恢复、多资源/端点、更多 SQL/模式、Go、完整协议及 Phase 6–7 仍开放；显式桥接不代表 Java 原生 TLS，全计划未完成。
