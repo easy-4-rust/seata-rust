@@ -1,5 +1,42 @@
 # 固定 Java TC 版本兼容矩阵
 
+## GNU AT 正常宿主强杀、改写拒绝与原分支恢复
+
+对应 [GNU AT 恢复契约](../../tc-250-gnu-at-recovery-contract.md)。原始 TC 2.5.0、Rust 1.99/1.85 的 commit/rollback 四组共四笔原事务、四个原分支，实际 SIGKILL 后由同一第二正常宿主完成。161 条原帧、20 条原连接、20 份原始版本标识、19 份可重试拒绝及四份成功回调均已独立核对；五份第一宿主未完成回调与真实退出记录相符。
+
+| GNU Rust | 方向 | 原 Undo 改写期间拒绝响应 | 恢复原字节后成功响应 | 唯一 End 的实际观察 |
+|---|---|---:|---:|---|
+| 1.99 | commit | 8 | 1 | 原 Committed(9) 成功响应 |
+| 1.99 | rollback | 1 | 1 | 未知结果，未捕获对应 End 响应 |
+| 1.85 | commit | 8 | 1 | 原 Committed(9) 成功响应 |
+| 1.85 | rollback | 2 | 1 | 未知结果，未捕获对应 End 响应 |
+
+[真实运行包](gnu-at-recovery-20261201_115757_40d7f0ff/result.json)保留原生 rbatis 阶段一、同事务 Undo/SHA、原 TC 分支与锁、实际控制行 SQL 等待、第一次退出 137、正式 Pending 重开和原帧。只改写 Undo 末尾一个空格，仍是原 Java 可读 JSON；第二宿主实际返回可重试失败，业务值仍为 11，原摘要及终态记录未推进。恢复精确原字节后，原 TC 自身重试原分支；第二容器 ID、内核 PID、启动时间不变，RestartCount 为零，Begin/Register/End 各一次。
+
+```mermaid
+flowchart LR
+    A["原生 rbatis 同一 AT 事务<br/>业务 + 原 Undo + SHA-256"] --> B["原 TC 唯一 End<br/>正常宿主 1 持久 Pending"]
+    B --> C["确认真实控制行等待<br/>实际 SIGKILL / 退出 137"]
+    C --> D["正式重开原 Pending<br/>改写原 Undo 为合法 JSON"]
+    D --> E["同一正常宿主 2<br/>摘要不符 / 原可重试拒绝"]
+    E --> F["仅恢复原 Undo 字节<br/>原 TC 重试 / 原分支完成"]
+    F --> G["SIGTERM / 干净退出 0<br/>监听关闭 / 正式重开 Completed"]
+```
+
+独立核对表明：commit 仅执行一次阶段一 UPDATE；rollback 除阶段一外仅执行一次原反向 UPDATE。原日志保留 Pending 前缀并追加 Completed，四次 Pending 和四次 Completed 均由实际 GNU 生产者通过正式 FileBranchStore 重开，核对完整原身份与状态。第二宿主经 SIGTERM 干净退出、监听实际拒绝连接、生产者断言通过；有效 Undo、原 TC 和锁最终清空。两次 rollback 的未知 End 保留原样，终态由实际成功回调、物理控制/业务与日志共同证明，不能只凭 Finished 推断。
+
+[独立归档](audit-gnu-at-recovery-20261201_115757_40d7f0ff/independent-validation.json)保留四份原 Undo 的原始 Java 2.5.0 parser/重编码精确语义核验、70 项完整重算摘要反例及归档复验、四条双版本 GNU 目标严格检查。指标文件逐字节绑定实际带 Bearer 的 HTTP 响应；反例同时改写派生指标和原响应仍须因缺少真实拒绝而被拒绝。原版本、SIGKILL、同一第二进程、原/改写/恢复字节、有效 CRC 日志、正式重开、监听探测、隔离和终态分别设拒绝检查。
+
+所有业务进程为实际 GNU ELF、非 root、只读根目录、cap-drop ALL、no-new-privileges、有界 PID/内存。宿主二进制与配置只读，只有日志业务挂载可写；生产者的输出及共享日志均绑定 D 盘现场。实际宿主和其数据库依赖图未启用 experimental_changed_commit，生产者按既有验收边界显式启用。十五个自有容器按完整 owner 独立复查为空。生产 Rust/Cargo 897 文件不变，完整工作区本轮未重跑。
+
+复验（`--controls` 利用保留的 D 盘现场实际重构全部反例，需要原执行产物、依赖和日志）：
+
+```powershell
+python -B tools/formal-source-junit/verify_tc250_gnu_at_publication.py docs/phase-4/evidence/tc-version-matrix/audit-gnu-at-recovery-20261201_115757_40d7f0ff --controls
+```
+
+本增量仍使用回环明文和 root 数据库夹具，不关闭 GNU TCC/XA 恢复、安全/故障组合、完整版本矩阵、WP05/WP07/Phase4、生产门禁及 Phase5–7。
+
 ## GNU 正常兼容矩阵
 
 对应 [GNU 矩阵契约](../../tc-250-gnu-matrix-contract.md)。Rust 1.99/1.85 的真实 x86_64-unknown-linux-gnu ELF 客户端，AT/原生 rbatis、TCC、XA × commit/rollback 共十二组、二十笔原全局事务与二十个原分支通过独立核对。942 条原帧、24 份原始 2.5.0 标识响应、二十个互不重复的原 XID/branch 均保留。每个 AT 组包含原生 rbatis 三种实体操作，原子 Undo/SHA、原 TC 锁及提交/补偿后的业务值分别由独立 SQL 核对；TCC 检查 Fence/业务原子终态，XA 检查原生 START/END/PREPARE/结束方向和未决集合。
