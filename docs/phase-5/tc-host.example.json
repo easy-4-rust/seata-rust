@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "listen": "127.0.0.1:8091",
+  "mysql": {
+    "host": "mysql.tc.example.internal",
+    "port": 3306,
+    "database": "seata_tc",
+    "user": "seata_tc",
+    "password_file": "secrets/mysql.password",
+    "allow_loopback_plaintext": false,
+    "ca_pem_file": "pki/mysql-ca.pem"
+  },
+  "tls": {
+    "client_ca_der_files": [
+      "pki/client-ca.der"
+    ],
+    "certificate_der_files": [
+      "pki/tc.der"
+    ],
+    "private_key_der_file": "secrets/tc.key.der"
+  },
+  "credentials": [
+    {
+      "application_id": "order-tm",
+      "group": "order-group",
+      "client_id": "order-tm-01",
+      "role": "tm",
+      "secret_file": "secrets/tm.secret",
+      "resources": []
+    },
+    {
+      "application_id": "order-rm",
+      "group": "order-group",
+      "client_id": "order-rm-01",
+      "role": "rm",
+      "secret_file": "secrets/rm.secret",
+      "resources": [
+        {
+          "branch_type": "at",
+          "resource_id": "mysql://orders"
+        }
+      ]
+    }
+  ],
+  "budgets": {
+    "maximum_connections": 16,
+    "maximum_requests": 4096,
+    "maximum_pending": 8,
+    "maximum_frame_bytes": 65536,
+    "io_timeout_ms": 3000,
+    "shutdown_timeout_ms": 10000,
+    "database_connections": 8
+  },
+  "retry": {
+    "base_ms": 1000,
+    "maximum_ms": 60000,
+    "maximum_attempts": 100,
+    "concurrent": 2,
+    "batch_size": 64,
+    "interval_ms": 1000
+  }
+}

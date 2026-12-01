@@ -24,3 +24,8 @@ pub use store_error::StoreError;
 
 #[cfg(feature = "tls")]
 pub use service::TcTlsConfig;
+
+#[cfg(feature = "tls")]
+mod host;
+#[cfg(feature = "tls")]
+pub use host::{TcHost, TcHostError, TcProcessControl};
