@@ -1,0 +1,312 @@
+[
+  {
+    "label": "create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc-store-20261201-144413-ecf5a012",
+      "--label",
+      "seata.tc-store.owner=20261201_144413_ecf5a012",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc-store-20261201_144413_ecf5a012\\data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:49612:3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=tc-store-owned-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=tc_store",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "start",
+    "argv": [
+      "docker",
+      "start",
+      "tc-store-20261201-144413-ecf5a012"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "inspect-2",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc-store-20261201-144413-ecf5a012"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "ready",
+    "argv": [
+      "docker",
+      "exec",
+      "tc-store-20261201-144413-ecf5a012",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-ptc-store-owned-fixture-only",
+      "--connect-timeout=2",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "rustc-1.99",
+    "argv": [
+      "rustc",
+      "+stable",
+      "-Vv"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.99-reset",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-store-20261201-144413-ecf5a012",
+      "mysql",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "tc_store",
+      "-e",
+      "DROP DATABASE tc_store; CREATE DATABASE tc_store"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.99-mysql_transaction_store",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--test",
+      "mysql_transaction_store",
+      "--",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "CARGO_TARGET_DIR": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug",
+      "SEATA_TC_STORE_MYSQL_PORT": "49612",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only"
+    }
+  },
+  {
+    "label": "1.99-mysql_commit_unknown",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--test",
+      "mysql_commit_unknown",
+      "--",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "CARGO_TARGET_DIR": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug",
+      "SEATA_TC_STORE_MYSQL_PORT": "49612",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only"
+    }
+  },
+  {
+    "label": "1.99-physical",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-store-20261201-144413-ecf5a012",
+      "mysql",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "tc_store",
+      "-e",
+      "SELECT g.transaction_id,g.status,r.revision,HEX(g.xid),HEX(payload),HEX(checksum) FROM seata_rs_tc_global_v1 g JOIN seata_rs_tc_revision_v1 r ON r.xid=g.xid ORDER BY g.transaction_id; SELECT HEX(xid),transaction_id,revision FROM seata_rs_tc_revision_v1 ORDER BY transaction_id; SELECT HEX(operation_id),HEX(xid),HEX(digest),revision FROM seata_rs_tc_receipt_v1 ORDER BY operation_id; SELECT COUNT(*) FROM seata_rs_tc_branch_v1"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "rustc-1.85",
+    "argv": [
+      "rustc",
+      "+1.85.0",
+      "-Vv"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.85-reset",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-store-20261201-144413-ecf5a012",
+      "mysql",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "tc_store",
+      "-e",
+      "DROP DATABASE tc_store; CREATE DATABASE tc_store"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.85-mysql_transaction_store",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--test",
+      "mysql_transaction_store",
+      "--",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "CARGO_TARGET_DIR": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug-185",
+      "SEATA_TC_STORE_MYSQL_PORT": "49612",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only"
+    }
+  },
+  {
+    "label": "1.85-mysql_commit_unknown",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--test",
+      "mysql_commit_unknown",
+      "--",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "CARGO_TARGET_DIR": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug-185",
+      "SEATA_TC_STORE_MYSQL_PORT": "49612",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only"
+    }
+  },
+  {
+    "label": "1.85-physical",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-store-20261201-144413-ecf5a012",
+      "mysql",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "tc_store",
+      "-e",
+      "SELECT g.transaction_id,g.status,r.revision,HEX(g.xid),HEX(payload),HEX(checksum) FROM seata_rs_tc_global_v1 g JOIN seata_rs_tc_revision_v1 r ON r.xid=g.xid ORDER BY g.transaction_id; SELECT HEX(xid),transaction_id,revision FROM seata_rs_tc_revision_v1 ORDER BY transaction_id; SELECT HEX(operation_id),HEX(xid),HEX(digest),revision FROM seata_rs_tc_receipt_v1 ORDER BY operation_id; SELECT COUNT(*) FROM seata_rs_tc_branch_v1"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "inspect-14",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc-store-20261201-144413-ecf5a012"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "logs",
+    "argv": [
+      "docker",
+      "logs",
+      "tc-store-20261201-144413-ecf5a012"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "stop",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc-store-20261201-144413-ecf5a012"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "remove",
+    "argv": [
+      "docker",
+      "rm",
+      "tc-store-20261201-144413-ecf5a012"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "absence",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc-store-20261201-144413-ecf5a012"
+    ],
+    "exit_code": 1,
+    "environment": {}
+  }
+]

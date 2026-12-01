@@ -1,0 +1,26 @@
+   Compiling num-traits v0.2.19
+   Compiling syn v2.0.119
+   Compiling base64 v0.22.1
+   Compiling serde_json v1.0.140
+   Compiling atoi v2.0.0
+   Compiling tracing-attributes v0.1.31
+   Compiling tracing v0.1.44
+   Compiling sqlx-core v0.8.6
+   Compiling sqlx-mysql v0.8.6 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\third_party\sqlx_mysql)
+   Compiling sqlx v0.8.6
+   Compiling seata-server v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\server\seata_server)
+error[E0432]: unresolved imports `seata_server::BranchSession`, `seata_server::GlobalSession`, `seata_server::MySqlTransactionStore`, `seata_server::SessionCondition`, `seata_server::StoreCommand`, `seata_server::StoreError`, `seata_server::TransactionStore`
+ --> server\seata_server\tests\mysql_transaction_store.rs:4:20
+  |
+4 | use seata_server::{BranchSession, GlobalSession, MySqlTransactionStore, SessionCondition, StoreCommand, StoreError, TransactionStore};
+  |                    ^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^^^^^^^ no `TransactionStore` in the root
+  |                    |              |              |                      |                 |             |
+  |                    |              |              |                      |                 |             no `StoreError` in the root
+  |                    |              |              |                      |                 no `StoreCommand` in the root
+  |                    |              |              |                      no `SessionCondition` in the root
+  |                    |              |              no `MySqlTransactionStore` in the root
+  |                    |              no `GlobalSession` in the root
+  |                    no `BranchSession` in the root
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `seata-server` (test "mysql_transaction_store") due to 1 previous error

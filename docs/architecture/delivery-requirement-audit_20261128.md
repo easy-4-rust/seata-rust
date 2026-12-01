@@ -1,5 +1,7 @@
 # 全计划当前状态核对（2026-11-28）
 
+2026-12-01 Phase 5 实施：[独立 TC MySQL 会话存储](../phase-5/README.md)已新增真实生产模块，包含会话、摘要、版本及回执同事务提交、身份约束、删除墓碑、精确条件/恢复查询，以及 COMMIT 响应丢失后的原凭据协调。双 Rust 1.99/1.85 四项实际 MySQL 用例通过；默认完整工作区各 956 passed / 284 ignored，目标严格 Clippy 和格式检查通过；最终执行源码/独立 SQL/清理核验见所链接现场。rbatis 业务适配保留，TC 本次使用 SQLx，未声称完成两者全面比较。旧客户端/RM/补丁未改，历史固定来源门禁仍对应其原提交，不用旧生产文件总数阻止实际 Phase 5 开发。完整 Session Store 审计、锁、恢复引擎、重试/超时调度、独立 TC 网络及三语言客户端联试尚未完成；Phase 5、Phase 6–7 与全计划保持开放。
+
 2026-11-30 驱动配置门禁：[正式 MySQL SDK](../phase-2/evidence/mysql-driver-profile/README.md)现在编译期要求维护认证配置 1，缺失标识和错误版本分别因 E0425/E0080 拒绝。双 Rust 默认/扩展十二项外部矩阵四通过八拒绝，其他五项补丁保持不变；完整工作区各 927 passed / 433 ignored、MySQL 严格/default 检查通过。原认证函数/Cargo 声明及去掉新增 const 后的 Options/驱动库文件与基线一致。源码提交后重新完成[四配置 SDK 导出/搬迁、冷认证与错误密码](../phase-2/evidence/sdk-consumer/README.md)。标识不是来源签名，根 patch 不自动继承；完整发布/生产/写入器、Linux 和后续阶段仍开放。
 
 2026-11-30 独立消费者交付：[SDK 导出与应用根模板](../phase-2/sdk-consumer-guide.md)已提供原源码/迁移/许可证、可复现 ZIP、完整摘要及明确的六项根 patch。真实无 patch 的外部应用重新解析出 registry sqlx-mysql/rsa 0.9.10；正式导出搬迁后的四个 Windows 消费者配置在 Rust 1.99/1.85 默认/扩展构建运行通过，实际图均来自包内补丁且无 rsa，既有锁版本组合保留。四次新账号冷认证、四次 1045、两次默认 COMMIT 编译拒绝及显式开启通过，九项封装测试与独立 Git blob/ZIP/运行核验通过。[现场](../phase-2/evidence/sdk-consumer/README.md)。未改 SDK 事务实现、未重复全工作区；普通子依赖自动继承、公开发布、Linux、完整生产/写入器及后续阶段继续原门禁。
