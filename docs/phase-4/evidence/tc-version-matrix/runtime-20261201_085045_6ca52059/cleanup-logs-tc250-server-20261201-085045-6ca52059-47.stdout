@@ -1,0 +1,30 @@
+███████╗███████╗ █████╗ ████████╗ █████╗
+██╔════╝██╔════╝██╔══██╗╚══██╔══╝██╔══██╗
+███████╗█████╗  ███████║   ██║   ███████║
+╚════██║██╔══╝  ██╔══██║   ██║   ██╔══██║
+███████║███████╗██║  ██║   ██║   ██║  ██║
+╚══════╝╚══════╝╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝
+
+
+00:52:36.051  INFO --- [                     main] [der$InnerEnhancedServiceLoader] [lExtensionDefinition]  [] : Ignore load compatible class io.seata.config.ExtConfigurationProvider, because is not assignable from origin type org.apache.seata.config.ExtConfigurationProvider
+00:52:36.175  INFO --- [                     main] [ta.config.ConfigurationFactory] [                load]  [] : load Configuration from :FileConfiguration$$EnhancerByCGLIB$$6e15d955
+00:52:36.255  INFO --- [                     main] [seata.server.ServerApplication] [         logStarting]  [] : Starting ServerApplication v2.5.0 using Java 17.0.21.1 on 5c8192b1cf08 with PID 1 (/original-server/target/seata-server.jar started by root in /)
+00:52:36.255  INFO --- [                     main] [seata.server.ServerApplication] [ogStartupProfileInfo]  [] : No active profile set, falling back to 1 default profile: "default"
+00:52:38.654  INFO --- [                     main] [rver.lock.LockerManagerFactory] [                init]  [] : use lock store mode: db
+00:52:39.079  INFO --- [                     main] [seata.server.ServerApplication] [          logStarted]  [] : Started ServerApplication in 4.42 seconds (JVM running for 6.757)
+00:52:39.357  INFO --- [                     main] [a.server.session.SessionHolder] [                init]  [] : use session store mode: db
+00:52:39.656  INFO --- [                     main] [aba.druid.pool.DruidDataSource] [                init]  [] : {dataSource-1} inited
+00:52:39.803  INFO --- [                     main] [rpc.netty.NettyServerBootstrap] [               start]  [] : Server started, service listen port: 8091
+00:52:39.825  INFO --- [                     main] [ache.seata.server.ServerRunner] [                 run]  [] : 
+ you can visit seata console UI on namingserver. 
+ log path: /runtime/logs.
+00:52:39.825  INFO --- [                     main] [ache.seata.server.ServerRunner] [                 run]  [] : seata server started in 745 millSeconds
+00:52:40.500  INFO --- [rverHandlerThread_1_1_500] [rocessor.server.RegRmProcessor] [      onRegRmMessage]  [] : RM register success,message:RegisterRMRequest{resourceIds='jdbc:mysql://127.0.0.1:56535/admission', version='1.1.0', applicationId='rbatis-entity-rust', transactionServiceGroup='cross_lock', extraData='null'},channel:[id: 0xfd701e1d, L:/172.17.0.2:8091 - R:/172.17.0.1:57098],client version:1.1.0
+00:52:40.503  INFO --- [ettyServerNIOWorker_1_2_4] [rocessor.server.RegTmProcessor] [      onRegTmMessage]  [] : TM register success,message:RegisterTMRequest{version='1.1.0', applicationId='rbatis-entity-rust', transactionServiceGroup='cross_lock', extraData=''},channel:[id: 0x63947689, L:/172.17.0.2:8091 - R:/172.17.0.1:57102],client version:1.1.0,client protocol-version:null
+00:52:41.639  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : receive msg[single]: GlobalBeginRequest{transactionName='rbatis-entity-mysql', timeout=90000}, clientIp: 172.17.0.1, vgroup: cross_lock
+00:52:41.668  INFO --- [rverHandlerThread_1_2_500] [coordinator.DefaultCoordinator] [       doGlobalBegin]  [172.17.0.2:8091:8647761823699914753] : Begin new global transaction applicationId: rbatis-entity-rust,transactionServiceGroup: cross_lock, transactionName: rbatis-entity-mysql,timeout:90000,xid:172.17.0.2:8091:8647761823699914753
+00:52:41.670  INFO --- [     batchLoggerPrint_1_1] [ocessor.server.BatchLogHandler] [                 run]  [] : result msg[single]: GlobalBeginResponse{xid='172.17.0.2:8091:8647761823699914753', extraData='null', resultCode=Success, msg='null'}, clientIp: 172.17.0.1, vgroup: cross_lock
+00:52:41.727  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:57098 to server channel inactive.
+00:52:41.727  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : 172.17.0.1:57102 to server channel inactive.
+00:52:41.728  INFO --- [ettyServerNIOWorker_1_2_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0x63947689, L:/172.17.0.2:8091 ! R:/172.17.0.1:57102]context:RpcContext{applicationId='rbatis-entity-rust', transactionServiceGroup='cross_lock', clientId='rbatis-entity-rust:172.17.0.1:57102', channel=[id: 0x63947689, L:/172.17.0.2:8091 ! R:/172.17.0.1:57102], resourceSets=null}
+00:52:41.728  INFO --- [ettyServerNIOWorker_1_1_4] [ty.AbstractNettyRemotingServer] [    handleDisconnect]  [] : remove channel:[id: 0xfd701e1d, L:/172.17.0.2:8091 ! R:/172.17.0.1:57098]context:RpcContext{applicationId='rbatis-entity-rust', transactionServiceGroup='cross_lock', clientId='rbatis-entity-rust:172.17.0.1:57098', channel=[id: 0xfd701e1d, L:/172.17.0.2:8091 ! R:/172.17.0.1:57098], resourceSets=[]}

@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\tc250_matrix_controls.py", line 95, in <module>
+    parser=argparse.ArgumentParser();parser.add_argument('packet',type=Path);parser.add_argument('work',type=Path);parser.add_argument('--recheck',action='store_true');args=parser.parse_args();result=run(args.packet,args.work,args.recheck);print(json.dumps(dict(status=result['status'],rejected=result['rejected'])))
+                                                                                                                                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\tc250_matrix_controls.py", line 68, in run
+    for name,changes in mutations(base):
+                        ^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\tc250_matrix_controls.py", line 39, in mutations
+    raw=(base/undo).read_bytes();need(b'12.34' in raw,'TC250 Undo control target missing');yield 'changed-actual-undo',{undo:raw.replace(b'12.34',b'12.35',1)}
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\verify_tc250_matrix.py", line 13, in need
+    if not value:raise ValueError(reason)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: TC250 Undo control target missing

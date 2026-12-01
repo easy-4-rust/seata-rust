@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[原始 TC 2.5.0 双版本 Windows 正常矩阵](docs/phase-4/evidence/tc-version-matrix/README.md)：AT/原生 rbatis、TCC、XA 的 commit/rollback 共 12 组、20 笔事务与 20 分支通过原帧及物理终态核验；12 份 Undo 经原始 Java 2.5.0 parser 及精确小数复核。29 项完整反例生成和复验、9 项 Python 测试、双版本实际目标严格检查通过；897 个生产文件不变。原发布物/旧版入口保持，三个额外客户端 JAR 仅用于独立 oracle。恢复、GNU、安全组合、完整版本矩阵及全部计划继续开放。
+
 [TCC 正常宿主双版本一小时联试](docs/phase-4/evidence/mysql-rm-host-tcc-sustained/README.md)：原 TC 共 11,988 笔全局事务、23,976 分支和 17,982 次上下文报告通过逐笔核验；60 项完整运行反例、56 项短运行反例及 2 项汇总拒绝对照通过。修复实际并发 Try 的 RR 间隙锁死锁，16 项真实 MySQL Fence 回归及双版本受影响检查通过。原运行未因汇总恢复而重跑；容量、保留、完整生产及全部计划仍开放。
 
 [TCC 数据库证书与凭据联合切换](docs/phase-4/evidence/mysql-rm-host-tcc-certificates/README.md)：双 GNU、delayed/immediate 共 16 笔原 TC 事务、32 分支、8 次强杀切换接管通过；64 次证书认证、16 次原 JDBC 新连接及 8 次有效新口令/旧信任启动拒绝独立核验，原 Pending 保持并由 B-only 信任宿主完成原分支。原双口令 96 次认证及 66 项重算摘要反例通过；63 条批准 TC 通道、20 个 TC/20 个数据库 TLS 拒绝场景复核通过。897 个生产 Rust/Cargo 文件不变，220 个容器清理复查为空。首轮 URL 缺少多行匹配的中断现场保留；owner 验收修订复用已完成矩阵及 28 项凭据反例，未重跑事务。Windows 宿主/完整工作区/AT/XA 未重跑；证书到期/吊销、客户端根迁移、保留、负载及完整计划仍开放。
