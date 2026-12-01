@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[原始 TC 2.5.0 GNU TCC 分离授权与数据库 TLS](docs/phase-4/evidence/tc-version-matrix/README.md)：双版本、delayed/immediate、正常/强杀恢复的十六笔事务和三十二分支通过独立语义核验；162 项权限探针、108 项拒绝、4 次交叉口令拒绝、10 个启动拒绝与 50 个实际环境口令摘要均核对。458 条原帧、24 次报告及 40 条持久上下文版本保留；447 项完整反例及归档复验、三项脱敏回归和双版本严格检查通过，897 个生产文件不变。TC 网络 mTLS、故障/轮换组合和全计划保持开放。
+
 [原始 TC 2.5.0 双版本 GNU XA 宿主恢复](docs/phase-4/evidence/tc-version-matrix/README.md)：四笔原生 Prepared 分支在真实控制行等待时 SIGKILL，第二正常宿主完成，第三宿主重开 Completed。145 条原帧、四份类型化未知 End、两份迟到原失败响应及八次正式重开通过独立核验；112 项完整反例及归档复验、双版本四条目标严格检查通过，897 个生产文件不变。安全/故障组合、完整版本矩阵及全计划继续开放。
 
 [原始 TC 2.5.0 双版本 GNU TCC 宿主恢复](docs/phase-4/evidence/tc-version-matrix/README.md)：delayed/immediate × commit/rollback 八组、十六个原分支，八次实际 SIGKILL 后由第二宿主完成；240 条原帧、十二次上报、二十条持久上下文版本及十六次正式日志重开通过独立核验。八次 End 保留实际超时未知结果，终态由原回调、Fence、业务和日志共同证明。207 项完整反例及归档复验、三项观测回归与双版本目标严格检查通过，897 个生产文件不变。GNU XA、安全组合及全计划保持开放。

@@ -1,0 +1,8 @@
+1	TLSv1.3
+tcc_metadata	%		Y
+tcc_rm_one	%	X509	N
+tcc_rm_two	%	X509	N
+tcc_tc	%	ANY	N
+tcc_tls_writer	%	X509	N
+host_tls_observe	ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION	CREATE DEFINER=`root`@`%` PROCEDURE `host_tls_observe`()
+INSERT INTO host_tls_sessions SELECT CONNECTION_ID(),SUBSTRING_INDEX(USER(),'@',1),(SELECT VARIABLE_VALUE FROM performance_schema.session_status WHERE VARIABLE_NAME='Ssl_version'),(SELECT VARIABLE_VALUE FROM performance_schema.session_status WHERE VARIABLE_NAME='Ssl_cipher')	utf8mb4	utf8mb4_0900_ai_ci	utf8mb4_0900_ai_ci

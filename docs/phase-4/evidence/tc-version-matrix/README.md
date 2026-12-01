@@ -1,5 +1,53 @@
 # 固定 Java TC 版本兼容矩阵
 
+## GNU TCC 分离账号、数据库 TLS 与强杀恢复
+
+对应 [原 2.5.0 安全增量契约](../../tc-250-gnu-tcc-security-contract.md)及[既有分离授权契约](../../mysql-rm-host-tcc-security-contract.md)。实际原版 TC 2.5.0、Rust 1.99/1.85 × delayed/immediate × commit/rollback × normal/recover，共十六笔原全局事务、三十二分支通过独立语义审计；八次实际 SIGKILL、八次正式 Pending 重开和十六次 Completed 重开保持原身份。458 条原帧、62 条原连接、102 份原版本标识、24 次上下文报告及 40 条持久版本均保留。
+
+```mermaid
+flowchart LR
+    A["管理员建表 / 锁定定义者<br/>宽权限实际红色对照 / 窄模板"] --> B["Try 写入器 / X509 / 独立口令<br/>两个原 Try 与动态报告"]
+    B --> C["RM 1 / X509 / VerifyIdentity<br/>原 TC 回调 / TLS1.3 实测"]
+    C --> D["正常完成 / 已知原响应"]
+    C --> E["真实业务行锁等待 / SIGKILL<br/>原 Pending 与未知 End"]
+    E --> F["独立 RM 2 / X509 / TLS1.3<br/>原 TC 重试 / 原分支完成"]
+    D --> G["Fence / 上下文 / SQL / 日志<br/>实际会话关闭与资源清理"]
+    F --> G
+```
+
+[实际运行包](gnu-tcc-security-20261201_132921_76f60d8a/result.json)使用三个独立业务数据库账号：Try 写入器、第一 RM、恢复 RM 均 REQUIRE X509，另设独立 REQUIRE SSL 的 TC 账号。四个口令分别随机生成，证据仅保留脱敏值和 SHA-256 绑定；锁定 metadata 定义者复用原受限过程。MySQL 强制 secure transport 和 TLS1.3，业务 VerifyIdentity 加客户端证书，原 TC 通过独立信任库验证数据库身份。服务端私钥不挂载给业务进程，TC 仅接收数据库 CA 与信任库。
+
+| 验收项 | 实际结果 |
+|---|---:|
+| 每工具链三个角色各 27 项权限探针 | 162 项，其中拒绝 108 项 |
+| RM 口令用于 Try 写入器的真实认证拒绝 | 4 次 ERROR 1045 |
+| 原宽权限可 UPDATE 上下文的红色对照 | 3 个角色均实际允许，再撤宽授权并应用窄模板 |
+| 错根 / 错 SAN / 缺客户端证书 / 错误证书 / 错误口令 | 双工具链共 10 个数据库启动拒绝 |
+| 独立 Docker 环境观察，仅保存实际口令摘要 | 50 个 actor，原始 inspect 输出不保留 |
+| 正常路径已知 End / 恢复路径超时型未知 End | 各 8 次 |
+
+权限探针逐项绑定实际 TLS MySQL 命令、stdout/stderr、真实账号及错误类别；SHOW GRANTS 精确匹配既有模板，RM 无写入器口令、不可新增/改写上下文，禁止改 Fence 身份与参数。三个角色均无 schema DDL、系统管理、TC 表读取或直接 InnoDB 字典权限。模板保留 schema LOCK TABLES 的可用性信任边界，对无 SELECT 权限的其他表实际拒绝锁定，不宣传完全没有显式表锁能力。
+
+每条实际业务 DML 的 MySQL thread_id 都连接至独立服务器观察到的账号、TLS 版本和密码套件：INSERT 只属于 Try 写入器；正常终态属于 RM 1，恢复终态属于 RM 2，强杀前阻塞的原 DML 属于 RM 1 且不得提交。所有业务角色最终无活动会话；原 TC 的实际数据库会话使用独立账号与 TLS1.3。提交为 `(1,14),(2,18)`，回滚为空；Fence 原身份、上下文 revision/精确参数/校验和、原 TC 活跃表和原日志共同核验。
+
+部署测试的生产者保留管理员连接用于建表与独立观察，实际业务 DML 按服务器连接 ID 核对为窄账号。正式 RM 进程只收到自身角色口令；生产应用进程仅交付业务凭据的完整部署验收仍保持开放。
+
+十个拒绝场景均经过正式 `MySqlRmHost::start_tcc` API，返回 database_connect / exit_code=1 的诊断；断言测试进程成功退出 0。每次先证明同容器网络能到达 TC 观察端口，再证明没有 TC 联系、没有分支日志。
+
+独立观察器从实际自有容器读取凭据，仅把变量名及摘要写入 D 盘观察记录，再追加公开证据；50 个 actor 的摘要与各角色绑定、实际容器身份分别核对。原控制器结束时的完整目录摘要另存归档，以证明追加观察记录未改写原始运行字节。三项证据写入前脱敏回归在旧写入函数下真实出现两项失败，新实现全部通过；实际随机口令及本轮私钥均经逐文件/解压内容检查确认未进入公开运行证据。
+
+[独立归档](audit-gnu-tcc-security-20261201_132921_76f60d8a/independent-validation.json)已通过 447 项完整重算目录摘要反例及实际归档复验。四个进程各有独立完整副本，不共享可写测试目录，每项都运行完整检查器；反例覆盖原版本/帧/上下文、有效 CRC 日志、物理终态、实际账号/TLS、窄授权、拒绝阶段、进程/日志重开、口令与私钥误导出等。每份副本还原后及完整原始正例再次通过。
+
+45 个检查器来源、原发布物、实际 ELF、GNU 编译器及标准库均固定。双工具链选定目标严格检查和三项脱敏回归通过，897 个生产 Rust/Cargo 文件相对 e61ed53f0 基线逐字节相同；完整工作区本轮未重跑。79 个自有容器全部移除，原控制器清理、独立环境观察器结束和最终独立 owner 查询均核对为空。公开运行包及归档再次检查实际随机口令和本轮私钥未导出。
+
+复验需要保留的 D 盘执行产物、原发布物、工具链、私有测试材料及完整反例现场：
+
+```powershell
+python -B tools/formal-source-junit/verify_tc250_gnu_tcc_security_publication.py docs/phase-4/evidence/tc-version-matrix/audit-gnu-tcc-security-20261201_132921_76f60d8a --controls
+```
+
+本项未启用 TC 网络 mTLS，也未覆盖报告丢失/取消/明确拒绝、证书/口令轮换及其他 TC 版本的联合运行；完整安全门禁、版本矩阵、WP05/WP07/Phase4、生产门禁和 Phase5–7 保持开放。
+
 ## GNU XA 原生 Prepared 与三代正常宿主恢复
 
 对应 [GNU XA 恢复契约](../../tc-250-gnu-xa-recovery-contract.md)。原始 TC 2.5.0、实际 GNU ELF、Rust 1.99/1.85 × commit/rollback 四组，共四笔原全局事务和四个原生 XA 分支。实际 Prepare 后关闭生产者 RM，保留原 TM；独立核对格式号 9752、完整 gtrid/bqual 长度及字节、不可见业务、原 TC 登记和无 AT 全局锁。

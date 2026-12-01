@@ -1,0 +1,23 @@
+F.F
+======================================================================
+FAIL: test_failed_command_diagnostic_is_redacted (test_tc250_gnu_tcc_security_redaction.SecurityRedaction.test_failed_command_diagnostic_is_redacted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools/formal-source-junit\test_tc250_gnu_tcc_security_redaction.py", line 30, in test_failed_command_diagnostic_is_redacted
+    self.assertNotIn(SECRET,str(error.exception));self.assertIn('[tcc_rm_one-password]',str(error.exception))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'fixture-only-random-role-password-0123456789abcdef' unexpectedly found in 'secret-probe-0: fixture-only-random-role-password-0123456789abcdef\r\nfixture-only-random-role-password-0123456789abcdef\r\n'
+
+======================================================================
+FAIL: test_stdout_stderr_and_argv_are_redacted_before_write (test_tc250_gnu_tcc_security_redaction.SecurityRedaction.test_stdout_stderr_and_argv_are_redacted_before_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools/formal-source-junit\test_tc250_gnu_tcc_security_redaction.py", line 24, in test_stdout_stderr_and_argv_are_redacted_before_write
+    for path in Path(folder).iterdir():self.assertNotIn(SECRET.encode(),path.read_bytes())
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'fixture-only-random-role-password-0123456789abcdef' unexpectedly found in b'[\r\n  {\r\n    "label": "secret-probe-0",\r\n    "argv": [\r\n      "C:\\\\Users\\\\hnxyh\\\\.cache\\\\codex-runtimes\\\\codex-primary-runtime\\\\dependencies\\\\python\\\\python.exe",\r\n      "-B",\r\n      "-c",\r\n      "import sys; print(\\"fixture-only-random-role-password-0123456789abcdef\\"); print(\\"fixture-only-random-role-password-0123456789abcdef\\",file=sys.stderr); sys.exit(0)"\r\n    ],\r\n    "exit_code": 0\r\n  }\r\n]\r\n'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.130s
+
+FAILED (failures=2)
