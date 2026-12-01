@@ -1,0 +1,45 @@
+{
+  "scope": "manual source review of sustained TCC increment; not a substitute for actual runtime evidence",
+  "sources": [
+    {
+      "path": "crates/seata_db_mysql/src/mysql_tcc_resource_manager.rs",
+      "sha256": "ad827edc29193ae6f206bc1a4f301b1a33b62ad09a16d94292fc8731abd2ca6b"
+    },
+    {
+      "path": "crates/seata_db_mysql/src/mysql_tcc_fence_store.rs",
+      "sha256": "fdc610c48dcef27608b906d472d9c3bcdf84f1b596d06e3135740915052e1610"
+    },
+    {
+      "path": "examples/mysql_rm_host/tests/live_tcc_load.rs",
+      "sha256": "1c467a0495836b540d6454ef63d8aab07fbe58220ce10774e66fc245f554bdd5"
+    }
+  ],
+  "checks": [
+    {
+      "invariant": "Concurrent distinct Try identities do not pre-lock absent Fence gaps",
+      "finding": "Try precheck uses read_snapshot; actual unique INSERT remains in the original transaction before invoking the action. No isolation downgrade or Try retry added."
+    },
+    {
+      "invariant": "Duplicate/late Try and empty Cancel cannot bypass durable Fence",
+      "finding": "Committed snapshot rejects existing terminal/identity mismatch; concurrent same-key changes still arbitrate at the unique primary key INSERT. Confirm/Cancel retain locking read and compare update."
+    },
+    {
+      "invariant": "Load witnesses overlap real global transactions",
+      "finding": "Four workers each finish two Try operations and close producer RM before reaching a five-party barrier. Independent SQL acknowledgement is required before releasing the one original End per worker."
+    },
+    {
+      "invariant": "Replay checks real store and original branch identity",
+      "finding": "After normal host shutdown FileBranchStore reopens the original host.log; every ledger identity and direction must be Completed, and reopening must leave exact bytes unchanged."
+    },
+    {
+      "invariant": "Continuous profile cannot pass by prematurely reaching transaction cap",
+      "finding": "Loop enforces duration after exit; maximum capacity before duration fails. Initial schema reset precedes grants/start markers; no per-round reset exists."
+    }
+  ],
+  "findings_requiring_change": [],
+  "limits": [
+    "Review is limited to the named increment and paths.",
+    "Runtime and full counterexample audit must independently pass.",
+    "Full production, maximum capacity, retention and complete master-plan acceptance remain open."
+  ]
+}

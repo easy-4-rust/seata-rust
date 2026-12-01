@@ -1,0 +1,25 @@
+   Compiling seata-mysql-rm-host v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\examples\mysql_rm_host)
+    Finished `test` profile [unoptimized] target(s) in 1.38s
+     Running tests\live_tcc_load.rs (E:/workspaces/workspace-github-easy-4-rust/.seata-target-nodebug\debug\deps\live_tcc_load-346b56aea56f254c.exe)
+
+running 3 tests
+
+thread 'parameters::tests::invalid_duration_and_rate_are_rejected' (41172) panicked at examples\mysql_rm_host\tests\support\tcc_load_parameters.rs:29:13:
+assertion failed: TccLoadParameters::new(seconds, interval, 20000).is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test parameters::tests::one_hour_plan_and_explicit_short_smoke_are_representable ... ok
+
+thread 'parameters::tests::transaction_cap_must_fit_complete_four_worker_rounds' (37464) panicked at examples\mysql_rm_host\tests\support\tcc_load_parameters.rs:36:13:
+assertion failed: TccLoadParameters::new(3600, 2000, cap).is_err()
+test parameters::tests::invalid_duration_and_rate_are_rejected ... FAILED
+test parameters::tests::transaction_cap_must_fit_complete_four_worker_rounds ... FAILED
+
+failures:
+
+failures:
+    parameters::tests::invalid_duration_and_rate_are_rejected
+    parameters::tests::transaction_cap_must_fit_complete_four_worker_rounds
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p seata-mysql-rm-host --test live_tcc_load`

@@ -1,5 +1,7 @@
 # Seata-Rust
 
+[TCC 正常宿主双版本一小时联试](docs/phase-4/evidence/mysql-rm-host-tcc-sustained/README.md)：原 TC 共 11,988 笔全局事务、23,976 分支和 17,982 次上下文报告通过逐笔核验；60 项完整运行反例、56 项短运行反例及 2 项汇总拒绝对照通过。修复实际并发 Try 的 RR 间隙锁死锁，16 项真实 MySQL Fence 回归及双版本受影响检查通过。原运行未因汇总恢复而重跑；容量、保留、完整生产及全部计划仍开放。
+
 [TCC 数据库证书与凭据联合切换](docs/phase-4/evidence/mysql-rm-host-tcc-certificates/README.md)：双 GNU、delayed/immediate 共 16 笔原 TC 事务、32 分支、8 次强杀切换接管通过；64 次证书认证、16 次原 JDBC 新连接及 8 次有效新口令/旧信任启动拒绝独立核验，原 Pending 保持并由 B-only 信任宿主完成原分支。原双口令 96 次认证及 66 项重算摘要反例通过；63 条批准 TC 通道、20 个 TC/20 个数据库 TLS 拒绝场景复核通过。897 个生产 Rust/Cargo 文件不变，220 个容器清理复查为空。首轮 URL 缺少多行匹配的中断现场保留；owner 验收修订复用已完成矩阵及 28 项凭据反例，未重跑事务。Windows 宿主/完整工作区/AT/XA 未重跑；证书到期/吊销、客户端根迁移、保留、负载及完整计划仍开放。
 
 [TCC 数据库双口令轮换与原分支接管](docs/phase-4/evidence/mysql-rm-host-tcc-credentials/README.md)：双 GNU、delayed/immediate 共 16 笔原 TC 事务、32 分支、8 次强杀接管通过；96 次新建 TLS 认证含 32 次旧/新口令拒绝，8 次退役旧口令启动保持原 Pending 和物理状态，新口令完成原分支。X509/插件/窄授权四阶段核对，28 项重算摘要反例和三项脱敏测试通过。59 条 TC 批准连接、20 个 TC/20 个数据库 TLS 拒绝场景复核通过；897 个生产 Rust/Cargo 文件不变，168 个容器清理复查为空。快速拒绝进程的验收观察修订未重跑事务；Windows 宿主/功能测试、完整工作区和 AT/XA 本轮未重跑，合格组 6 项 Windows 证书导出测试实际通过。证书生命周期、保留、负载、完整生产及全部计划继续开放。

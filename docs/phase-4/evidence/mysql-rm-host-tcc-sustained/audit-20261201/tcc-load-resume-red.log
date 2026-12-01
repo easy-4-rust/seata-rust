@@ -1,0 +1,65 @@
+EEEEE
+======================================================================
+ERROR: test_changed_checker_cannot_reuse_completed_checkpoint (__main__.ResumeChecks.test_changed_checker_cannot_reuse_completed_checkpoint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\test_tcc_load_resume.py", line 29, in test_changed_checker_cannot_reuse_completed_checkpoint
+    with self.assertRaisesRegex(ValueError,'checker changed'):self.check('checker')
+                                                              ^^^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\test_tcc_load_resume.py", line 21, in check
+    result=matrix.resumed_controls(audit,audit/'packet',audit/'retained',positive,'199')
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'tcc_load_matrix' has no attribute 'resumed_controls'. Did you mean: 'retained_controls'?
+
+======================================================================
+ERROR: test_changed_positive_cannot_reuse_completed_checkpoint (__main__.ResumeChecks.test_changed_positive_cannot_reuse_completed_checkpoint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\test_tcc_load_resume.py", line 32, in test_changed_positive_cannot_reuse_completed_checkpoint
+    with self.assertRaisesRegex(ValueError,'positive changed'):self.check('positive')
+                                                               ^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\test_tcc_load_resume.py", line 21, in check
+    result=matrix.resumed_controls(audit,audit/'packet',audit/'retained',positive,'199')
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'tcc_load_matrix' has no attribute 'resumed_controls'. Did you mean: 'retained_controls'?
+
+======================================================================
+ERROR: test_changed_retained_proof_cannot_reuse_completed_checkpoint (__main__.ResumeChecks.test_changed_retained_proof_cannot_reuse_completed_checkpoint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\test_tcc_load_resume.py", line 35, in test_changed_retained_proof_cannot_reuse_completed_checkpoint
+    with self.assertRaisesRegex(ValueError,'proof changed'):self.check('proof')
+                                                            ^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\test_tcc_load_resume.py", line 21, in check
+    result=matrix.resumed_controls(audit,audit/'packet',audit/'retained',positive,'199')
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'tcc_load_matrix' has no attribute 'resumed_controls'. Did you mean: 'retained_controls'?
+
+======================================================================
+ERROR: test_unchanged_actual_checkpoint_reuses_proof_without_repeating_transactions (__main__.ResumeChecks.test_unchanged_actual_checkpoint_reuses_proof_without_repeating_transactions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\test_tcc_load_resume.py", line 26, in test_unchanged_actual_checkpoint_reuses_proof_without_repeating_transactions
+    self.assertEqual(self.check(),{'rejected':30})
+                     ^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\test_tcc_load_resume.py", line 21, in check
+    result=matrix.resumed_controls(audit,audit/'packet',audit/'retained',positive,'199')
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'tcc_load_matrix' has no attribute 'resumed_controls'. Did you mean: 'retained_controls'?
+
+======================================================================
+ERROR: test_unexecuted_checkpoint_cannot_claim_recheck (__main__.ResumeChecks.test_unexecuted_checkpoint_cannot_claim_recheck)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\test_tcc_load_resume.py", line 38, in test_unexecuted_checkpoint_cannot_claim_recheck
+    with self.assertRaisesRegex(ValueError,'positive changed'):self.check('unexecuted')
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\test_tcc_load_resume.py", line 21, in check
+    result=matrix.resumed_controls(audit,audit/'packet',audit/'retained',positive,'199')
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'tcc_load_matrix' has no attribute 'resumed_controls'. Did you mean: 'retained_controls'?
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.005s
+
+FAILED (errors=5)

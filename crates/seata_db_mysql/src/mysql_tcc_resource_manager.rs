@@ -290,9 +290,15 @@ impl MySqlTccResourceManager {
         if let Some(reporter) = reporter {
             tx.attach_reporter(reporter);
         }
-        let state =
-            MySqlTccFenceStore::read(tx.control()?, &self.source, id, self.protocol_version())
-                .await?;
+        // Try 的缺行不能先持 RR 间隙锁，否则不同原身份会互相阻塞唯一插入。
+        // 快照仅作拒绝预检；随后同事务的唯一 INSERT 才仲裁重复 Try 与空 Cancel。
+        let state = MySqlTccFenceStore::read_snapshot(
+            tx.control()?,
+            &self.source,
+            id,
+            self.protocol_version(),
+        )
+        .await?;
         if FenceHandler::plan(FenceOperation::Try, state)
             != FenceDecision::InsertAndInvoke(CommonFenceStatus::Tried)
         {

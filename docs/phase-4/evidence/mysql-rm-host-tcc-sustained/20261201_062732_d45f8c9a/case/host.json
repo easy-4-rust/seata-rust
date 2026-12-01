@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "transaction_mode": "tcc",
+  "database": {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "user": "tcc_rm_one",
+    "password_env": "SEATA_MYSQL_PASSWORD",
+    "database": "admission",
+    "maximum_connections": 16,
+    "acquire_timeout_ms": 5000,
+    "operation_timeout_ms": 10000,
+    "no_auto_value_on_zero": false,
+    "tls": {
+      "mode": "verify_identity",
+      "ca_pem": "/seata-tls/ca.pem",
+      "client_certificate_pem": "/seata-tls/client.pem",
+      "client_private_key_pem": "/seata-tls/client.key.pem"
+    }
+  },
+  "journal": {
+    "path": "/seata-owned-runtime/host.log",
+    "max_branches": 40000,
+    "max_file_bytes": 134217728,
+    "max_record_bytes": 65536,
+    "max_leases": 64
+  },
+  "metrics": {
+    "address": "127.0.0.1:0",
+    "token_env": "SEATA_TCC_HOST_TOKEN"
+  },
+  "tc_tls": {
+    "server_name": "seata.example.test",
+    "roots_der": [
+      "/seata-tc-tls/root.der"
+    ],
+    "certificate_chain_der": [
+      "/seata-tc-tls/client.der"
+    ],
+    "private_key_der": "/seata-tc-tls/client.key.der"
+  }
+}
