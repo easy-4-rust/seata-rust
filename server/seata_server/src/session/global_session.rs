@@ -89,6 +89,11 @@ impl GlobalSession {
     pub fn status(&self) -> GlobalStatus {
         self.status
     }
+    /// 参数为目标协议状态；返回保留全部原身份和 nullable 字段的新会话。
+    pub fn with_status(mut self, status: GlobalStatus) -> Self {
+        self.status = status;
+        self
+    }
     /// 无参数；返回毫秒超时。
     pub fn timeout(&self) -> i32 {
         self.timeout

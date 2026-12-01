@@ -1,0 +1,170 @@
+[
+  {
+    "label": "create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc-recovery-20261201-150645-c8ae0a4e",
+      "--label",
+      "seata.tc-store.owner=20261201_150645_c8ae0a4e",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc-recovery-20261201_150645_c8ae0a4e\\data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:57923:3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=tc-store-owned-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=tc_store",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "start",
+    "argv": [
+      "docker",
+      "start",
+      "tc-recovery-20261201-150645-c8ae0a4e"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "inspect-2",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc-recovery-20261201-150645-c8ae0a4e"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "ready",
+    "argv": [
+      "docker",
+      "exec",
+      "tc-recovery-20261201-150645-c8ae0a4e",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-ptc-store-owned-fixture-only",
+      "--connect-timeout=2",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "rustc-1.99",
+    "argv": [
+      "rustc",
+      "+stable",
+      "-Vv"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.99-reset",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-recovery-20261201-150645-c8ae0a4e",
+      "mysql",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "tc_store",
+      "-e",
+      "DROP DATABASE tc_store; CREATE DATABASE tc_store"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.99-mysql_recovery_engine",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--test",
+      "mysql_recovery_engine",
+      "--",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exit_code": 101,
+    "environment": {
+      "CARGO_TARGET_DIR": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug",
+      "SEATA_TC_STORE_MYSQL_PORT": "57923",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only"
+    }
+  },
+  {
+    "label": "inspect-7",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc-recovery-20261201-150645-c8ae0a4e"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "logs",
+    "argv": [
+      "docker",
+      "logs",
+      "tc-recovery-20261201-150645-c8ae0a4e"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "stop",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc-recovery-20261201-150645-c8ae0a4e"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "remove",
+    "argv": [
+      "docker",
+      "rm",
+      "tc-recovery-20261201-150645-c8ae0a4e"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "absence",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc-recovery-20261201-150645-c8ae0a4e"
+    ],
+    "exit_code": 1,
+    "environment": {}
+  }
+]

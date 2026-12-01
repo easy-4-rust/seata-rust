@@ -86,6 +86,23 @@ impl BranchSession {
     pub fn branch_type(&self) -> BranchType {
         self.branch_type
     }
+    /// 无参数；返回原持久分支状态。
+    pub fn status(&self) -> BranchStatus {
+        self.status
+    }
+    /// 参数为目标协议状态；返回保持原身份、路由和上下文的同一分支。
+    pub fn with_status(mut self, status: BranchStatus) -> Self {
+        self.status = status;
+        self
+    }
+    /// 无参数；返回 nullable 原客户端路由身份。
+    pub fn client_id(&self) -> Option<&str> {
+        self.client_id.as_deref()
+    }
+    /// 无参数；返回 nullable 原应用上下文，不重建或解析业务内容。
+    pub fn application_data(&self) -> Option<&str> {
+        self.application_data.as_deref()
+    }
     /// 无参数；返回原 nullable 资源 ID，不转换空串或 NULL。
     pub fn resource_id(&self) -> Option<&str> {
         self.resource_id.as_deref()

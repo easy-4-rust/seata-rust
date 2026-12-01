@@ -104,21 +104,10 @@ impl MySqlTransactionStore {
         let transaction_id = transaction_id(command.xid())?;
         let mut tx = bounded(self.pool.begin()).await?;
         // 先锁定同一 XID 的版本行，串行化该全局的命令；墓碑不随全局删除。
-        let insert = sqlx::query(
-            "INSERT INTO seata_rs_tc_revision_v1(xid,transaction_id,revision) VALUES(?,?,0)",
-        )
-        .bind(&xid)
-        .bind(transaction_id)
-        .execute(&mut *tx)
-        .await;
-        if let Err(error) = insert {
-            if !error.as_database_error().is_some_and(|e| {
-                e.try_downcast_ref::<sqlx::mysql::MySqlDatabaseError>()
-                    .is_some_and(|mysql| mysql.number() == 1062)
-            }) {
-                return Err(StoreError::Database);
-            }
-        }
+        // 重复版本行直接取得排他锁，避免重复 INSERT 共享锁再升级导致死锁。
+        // 冲突时仅自赋版本，不覆盖任何身份；随后仍按原 XID 校验事务 ID。
+        sqlx::query("INSERT INTO seata_rs_tc_revision_v1(xid,transaction_id,revision) VALUES(?,?,0) ON DUPLICATE KEY UPDATE revision=revision")
+            .bind(&xid).bind(transaction_id).execute(&mut *tx).await.map_err(database)?;
         let row = sqlx::query(
             "SELECT transaction_id,revision FROM seata_rs_tc_revision_v1 WHERE xid=? FOR UPDATE",
         )
@@ -197,6 +186,7 @@ impl MySqlTransactionStore {
         tx: &mut Transaction<'_, MySql>,
         command: &StoreCommand,
     ) -> Result<(), StoreError> {
+        let mut parent_status = None;
         if !matches!(command, StoreCommand::CreateGlobal(_)) {
             let sql = format!("{GLOBAL_SELECT} WHERE g.xid=? FOR UPDATE");
             let row = sqlx::query(&sql)
@@ -206,6 +196,7 @@ impl MySqlTransactionStore {
                 .map_err(database)?
                 .ok_or(StoreError::MissingGlobal)?;
             let (old, _) = global(row)?;
+            parent_status = Some(old.status());
             if let StoreCommand::UpdateGlobal { session, .. } = command {
                 if !old.same_identity(session) {
                     return Err(StoreError::IdentityConflict);
@@ -241,6 +232,9 @@ impl MySqlTransactionStore {
                     }
                     mysql_lock_manager::verify(tx, session).await?;
                 } else {
+                    if parent_status != Some(GlobalStatus::Begin) {
+                        return Err(StoreError::PhaseConflict);
+                    }
                     mysql_lock_manager::acquire(tx, session).await?;
                 }
                 let payload = encode(session)?;

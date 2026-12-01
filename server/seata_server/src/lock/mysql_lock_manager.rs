@@ -53,17 +53,8 @@ pub(crate) async fn acquire(
     no_claims(tx, session.branch_id()).await?;
     for lock in RowLock::for_branch(session)? {
         let key = lock.row_key();
-        let insert = sqlx::query("INSERT INTO seata_rs_tc_row_lock_v1(row_key,resource_id,table_name,primary_key,owner_xid) VALUES(?,?,?,?,?)")
-            .bind(&key).bind(lock.resource_id.as_bytes()).bind(lock.table_name.as_bytes()).bind(lock.primary_key.as_bytes()).bind(session.xid().as_bytes()).execute(&mut **tx).await;
-        if let Err(error) = insert {
-            if !error.as_database_error().is_some_and(|error| {
-                error
-                    .try_downcast_ref::<sqlx::mysql::MySqlDatabaseError>()
-                    .is_some_and(|error| error.number() == 1062)
-            }) {
-                return Err(StoreError::Database);
-            }
-        }
+        sqlx::query("INSERT INTO seata_rs_tc_row_lock_v1(row_key,resource_id,table_name,primary_key,owner_xid) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE row_key=row_key")
+            .bind(&key).bind(lock.resource_id.as_bytes()).bind(lock.table_name.as_bytes()).bind(lock.primary_key.as_bytes()).bind(session.xid().as_bytes()).execute(&mut **tx).await.map_err(database)?;
         // 唯一键写锁与 FOR UPDATE 共同仲裁并发，不依赖先查询得到的可用性判断。
         let row = sqlx::query(&format!("{SELECT_ROW} FOR UPDATE"))
             .bind(&key)

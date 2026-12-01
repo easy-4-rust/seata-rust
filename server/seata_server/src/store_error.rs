@@ -23,6 +23,9 @@ pub enum StoreError {
     /// 原资源的行锁已被其他全局事务持有；本次登记未提交。
     #[error("coordinator global row lock conflict")]
     LockConflict,
+    /// 全局已进入二阶段，不能登记新的分支。
+    #[error("coordinator phase does not allow new participants")]
+    PhaseConflict,
     /// 不存在仍受管理的父全局会话。
     #[error("coordinator global session missing")]
     MissingGlobal,

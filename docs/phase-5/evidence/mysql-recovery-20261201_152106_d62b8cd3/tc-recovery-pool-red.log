@@ -1,0 +1,37 @@
+TC_STORE_MYSQL_MATRIX E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\docs\phase-5\evidence\mysql-recovery-20261201_152019_8b4bebf8
+TC_STORE_CASE_PASS 1.99 mysql_transaction_store
+TC_STORE_CASE_PASS 1.99 mysql_commit_unknown
+TC_STORE_CASE_PASS 1.99 mysql_global_locks
+TC_STORE_CASE_PASS 1.99 mysql_lock_commit_unknown
+TC_STORE_EVIDENCE E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\docs\phase-5\evidence\mysql-recovery-20261201_152019_8b4bebf8
+Traceback (most recent call last):
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\tc_recovery_mysql_matrix.py", line 56, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\tc_recovery_mysql_matrix.py", line 42, in main
+    result=command(version+'-'+test,['cargo','+'+alias,'test','--offline','--locked','-p','seata-server','--test',test,'--','--ignored','--nocapture','--test-threads=1'],extra=flags,timeout=300);assert b'test result: ok. 1 passed;' in result.stdout;runs.append(dict(version=version,test=test,passed=True));print('TC_STORE_CASE_PASS '+version+' '+test,flush=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\tools\formal-source-junit\tc_recovery_mysql_matrix.py", line 28, in command
+    if expected is not None and result.returncode!=expected:raise RuntimeError(label+': '+(result.stdout+result.stderr)[-1800:].decode(errors='replace'))
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: 1.99-mysql_recovery_engine: 
+running 1 test
+test persisted_phase_two_recovery_refuses_late_branch_registration ... TC_ORIGINAL_DUPLICATE_SHARED_LOCK_UPGRADE_1213_REPRODUCED
+FAILED
+
+failures:
+
+failures:
+    persisted_phase_two_recovery_refuses_late_branch_registration
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+   Compiling seata-server v0.1.0 (E:\workspaces\workspace-github-easy-4-rust\seata-rust-phase09-validation\server\seata_server)
+    Finished `test` profile [unoptimized] target(s) in 1.29s
+     Running tests\mysql_recovery_engine.rs (E:\workspaces\workspace-github-easy-4-rust\.seata-target-nodebug\debug\deps\mysql_recovery_engine-6ead412286d61cdc.exe)
+
+thread 'persisted_phase_two_recovery_refuses_late_branch_registration' (29720) panicked at server\seata_server\tests\mysql_recovery_engine.rs:414:10:
+called `Result::unwrap()` on an `Err` value: Store(Database)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+error: test failed, to rerun pass `-p seata-server --test mysql_recovery_engine`
+
