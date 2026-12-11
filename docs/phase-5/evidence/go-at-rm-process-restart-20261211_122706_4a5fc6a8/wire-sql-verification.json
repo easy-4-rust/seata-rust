@@ -1,0 +1,463 @@
+{
+  "status": "GO_AT_RM_PROCESS_RESTART_WIRE_SQL_VERIFIED",
+  "states": [
+    {
+      "direction": "commit",
+      "stage": "phase-one",
+      "global_revisions": {
+        "172.17.0.3:8091:2": 3
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "undo_records": 1,
+      "branch_records": 1
+    },
+    {
+      "direction": "commit",
+      "stage": "response-held",
+      "global_revisions": {
+        "172.17.0.3:8091:2": 4
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "undo_records": 0,
+      "branch_records": 1
+    },
+    {
+      "direction": "commit",
+      "stage": "crashed",
+      "global_revisions": {
+        "172.17.0.3:8091:2": 4
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "undo_records": 0,
+      "branch_records": 1
+    },
+    {
+      "direction": "commit",
+      "stage": "recovered",
+      "global_revisions": {
+        "172.17.0.3:8091:2": 15
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "undo_records": 0,
+      "branch_records": 0
+    },
+    {
+      "direction": "commit",
+      "stage": "final",
+      "global_revisions": {
+        "172.17.0.3:8091:2": 15
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "undo_records": 0,
+      "branch_records": 0
+    },
+    {
+      "direction": "rollback",
+      "stage": "phase-one",
+      "global_revisions": {
+        "172.17.0.3:8091:2": 15,
+        "172.17.0.3:8091:6": 3
+      },
+      "business_values": {
+        "1": 93,
+        "2": 193
+      },
+      "undo_records": 1,
+      "branch_records": 1
+    },
+    {
+      "direction": "rollback",
+      "stage": "response-held",
+      "global_revisions": {
+        "172.17.0.3:8091:2": 15,
+        "172.17.0.3:8091:6": 4
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "undo_records": 0,
+      "branch_records": 1
+    },
+    {
+      "direction": "rollback",
+      "stage": "crashed",
+      "global_revisions": {
+        "172.17.0.3:8091:2": 15,
+        "172.17.0.3:8091:6": 4
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "undo_records": 0,
+      "branch_records": 1
+    },
+    {
+      "direction": "rollback",
+      "stage": "recovered",
+      "global_revisions": {
+        "172.17.0.3:8091:2": 15,
+        "172.17.0.3:8091:6": 15
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "undo_records": 1,
+      "branch_records": 0
+    },
+    {
+      "direction": "rollback",
+      "stage": "final",
+      "global_revisions": {
+        "172.17.0.3:8091:2": 15,
+        "172.17.0.3:8091:6": 15
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "undo_records": 1,
+      "branch_records": 0
+    }
+  ],
+  "pairs": [
+    {
+      "origin": "client",
+      "connection": 1,
+      "request_id": 3,
+      "request": {
+        "id": 3,
+        "envelope": 0,
+        "kind": 1,
+        "timeout": 60000,
+        "name": "go-at-commit"
+      },
+      "response": {
+        "id": 3,
+        "envelope": 1,
+        "kind": 2,
+        "xid": "172.17.0.3:8091:2",
+        "extra": ""
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 1,
+      "request_id": 4,
+      "request": {
+        "id": 4,
+        "envelope": 0,
+        "kind": 11,
+        "xid": "172.17.0.3:8091:2",
+        "branch_type": 0,
+        "resource": "root:tc-store-owned-fixture-only@tcp(127.0.0.1:64552)/business",
+        "locks": "ORDERS:1;",
+        "application_data": ""
+      },
+      "response": {
+        "id": 4,
+        "envelope": 1,
+        "kind": 12,
+        "branch_id": 3
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 1,
+      "request_id": 5,
+      "request": {
+        "id": 5,
+        "envelope": 0,
+        "kind": 13,
+        "xid": "172.17.0.3:8091:2",
+        "branch_id": 3,
+        "status": 2,
+        "resource": "",
+        "application_data": "",
+        "branch_type": 0
+      },
+      "response": {
+        "id": 5,
+        "envelope": 1,
+        "kind": 14
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 2,
+      "request_id": 3,
+      "request": {
+        "id": 3,
+        "envelope": 0,
+        "kind": 15,
+        "xid": "172.17.0.3:8091:2",
+        "extra": ""
+      },
+      "response": {
+        "id": 3,
+        "envelope": 1,
+        "kind": 16,
+        "status": 9
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 3,
+      "request_id": 3,
+      "request": {
+        "id": 3,
+        "envelope": 0,
+        "kind": 1,
+        "timeout": 60000,
+        "name": "go-at-rollback"
+      },
+      "response": {
+        "id": 3,
+        "envelope": 1,
+        "kind": 2,
+        "xid": "172.17.0.3:8091:6",
+        "extra": ""
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 3,
+      "request_id": 4,
+      "request": {
+        "id": 4,
+        "envelope": 0,
+        "kind": 11,
+        "xid": "172.17.0.3:8091:6",
+        "branch_type": 0,
+        "resource": "root:tc-store-owned-fixture-only@tcp(127.0.0.1:64552)/business",
+        "locks": "ORDERS:2;",
+        "application_data": ""
+      },
+      "response": {
+        "id": 4,
+        "envelope": 1,
+        "kind": 12,
+        "branch_id": 7
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 3,
+      "request_id": 5,
+      "request": {
+        "id": 5,
+        "envelope": 0,
+        "kind": 13,
+        "xid": "172.17.0.3:8091:6",
+        "branch_id": 7,
+        "status": 2,
+        "resource": "",
+        "application_data": "",
+        "branch_type": 0
+      },
+      "response": {
+        "id": 5,
+        "envelope": 1,
+        "kind": 14
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 4,
+      "request_id": 3,
+      "request": {
+        "id": 3,
+        "envelope": 0,
+        "kind": 15,
+        "xid": "172.17.0.3:8091:6",
+        "extra": ""
+      },
+      "response": {
+        "id": 3,
+        "envelope": 1,
+        "kind": 16,
+        "status": 11
+      }
+    },
+    {
+      "origin": "server",
+      "connection": 1,
+      "request_id": 1,
+      "request": {
+        "id": 1,
+        "envelope": 0,
+        "kind": 3,
+        "xid": "172.17.0.3:8091:2",
+        "branch_id": 3,
+        "branch_type": 0,
+        "resource": "root:tc-store-owned-fixture-only@tcp(127.0.0.1:64552)/business",
+        "application_data": ""
+      },
+      "response": {
+        "id": 1,
+        "envelope": 1,
+        "kind": 4,
+        "xid": "172.17.0.3:8091:2",
+        "branch_id": 3,
+        "status": 5
+      }
+    },
+    {
+      "origin": "server",
+      "connection": 2,
+      "request_id": 1,
+      "request": {
+        "id": 1,
+        "envelope": 0,
+        "kind": 3,
+        "xid": "172.17.0.3:8091:2",
+        "branch_id": 3,
+        "branch_type": 0,
+        "resource": "root:tc-store-owned-fixture-only@tcp(127.0.0.1:64552)/business",
+        "application_data": ""
+      },
+      "response": {
+        "id": 1,
+        "envelope": 1,
+        "kind": 4,
+        "xid": "172.17.0.3:8091:2",
+        "branch_id": 3,
+        "status": 5
+      }
+    },
+    {
+      "origin": "server",
+      "connection": 3,
+      "request_id": 1,
+      "request": {
+        "id": 1,
+        "envelope": 0,
+        "kind": 5,
+        "xid": "172.17.0.3:8091:6",
+        "branch_id": 7,
+        "branch_type": 0,
+        "resource": "root:tc-store-owned-fixture-only@tcp(127.0.0.1:64552)/business",
+        "application_data": ""
+      },
+      "response": {
+        "id": 1,
+        "envelope": 1,
+        "kind": 6,
+        "xid": "172.17.0.3:8091:6",
+        "branch_id": 7,
+        "status": 8
+      }
+    },
+    {
+      "origin": "server",
+      "connection": 4,
+      "request_id": 1,
+      "request": {
+        "id": 1,
+        "envelope": 0,
+        "kind": 5,
+        "xid": "172.17.0.3:8091:6",
+        "branch_id": 7,
+        "branch_type": 0,
+        "resource": "root:tc-store-owned-fixture-only@tcp(127.0.0.1:64552)/business",
+        "application_data": ""
+      },
+      "response": {
+        "id": 1,
+        "envelope": 1,
+        "kind": 6,
+        "xid": "172.17.0.3:8091:6",
+        "branch_id": 7,
+        "status": 8
+      }
+    }
+  ],
+  "terminated_original_end_callers": 2,
+  "held_responses": 2,
+  "actual_callbacks": 4,
+  "delivered_callback_responses": 2,
+  "fresh_registered_channels": 4,
+  "process_connection_mapping": [
+    {
+      "label": "go-prepare-commit",
+      "pid": 66616,
+      "connection": 1,
+      "xid": "172.17.0.3:8091:2",
+      "branch_id": 3
+    },
+    {
+      "label": "go-recover-commit",
+      "pid": 66036,
+      "connection": 2,
+      "xid": "172.17.0.3:8091:2",
+      "branch_id": 3
+    },
+    {
+      "label": "go-prepare-rollback",
+      "pid": 67124,
+      "connection": 3,
+      "xid": "172.17.0.3:8091:6",
+      "branch_id": 7
+    },
+    {
+      "label": "go-recover-rollback",
+      "pid": 60816,
+      "connection": 4,
+      "xid": "172.17.0.3:8091:6",
+      "branch_id": 7
+    }
+  ],
+  "bridge_connections": 4,
+  "local_sql_transactions": {
+    "local_transactions": {
+      "commit": {
+        "thread_id": 16,
+        "begin_event": 178,
+        "update_event": 187,
+        "undo_event": 238,
+        "commit_event": 239
+      },
+      "rollback": {
+        "thread_id": 137,
+        "begin_event": 1698,
+        "update_event": 1707,
+        "undo_event": 1745,
+        "commit_event": 1746
+      }
+    },
+    "reverse_update": {
+      "thread_id": 138,
+      "update_event": 1943,
+      "commit_event": 1948
+    },
+    "rollback_undo_delete": {
+      "thread_id": 138,
+      "delete_event": 1947,
+      "commit_event": 1948
+    },
+    "global_finished_insert": {
+      "thread_id": 214,
+      "insert_event": 2617,
+      "commit_event": 2618
+    }
+  },
+  "verifier_sha256": "adfdb7f90ee1bdf1e4dba575049bf4b9b05ef39e2060526bfb9e6e46956e267d",
+  "whole_plan_complete": false
+}

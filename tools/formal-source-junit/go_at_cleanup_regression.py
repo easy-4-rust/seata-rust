@@ -18,7 +18,7 @@ def main():
     out.mkdir(); work.mkdir()
     (work / 'go-source-before.json').write_bytes(b'[]')
     inputs = [Path(__file__)] + [ROOT / 'tools/formal-source-junit' / name for name in
-        ['go_at_linux_tc_crash.py', 'go_at_linux_tc_response_loss.py']]
+        ['go_at_linux_tc_crash.py', 'go_at_linux_tc_response_loss.py', 'go_at_rm_process_restart.py']]
     rows = [dict(path=p.relative_to(ROOT).as_posix(), sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in inputs]
     (out / 'source-inputs.json').write_bytes((json.dumps(rows, indent=2) + '\n').encode())
     with zipfile.ZipFile(out / 'source-inputs.zip', 'w', zipfile.ZIP_DEFLATED) as snapshot:
@@ -35,7 +35,7 @@ def main():
         def cohort():
             raise RuntimeError('owned source drift')
 
-        namespace = dict(out=work, work=work, actor=object(), bridge=object(), tc=None,
+        namespace = dict(out=work, work=work, actor=object(), actor_label='go-actor', bridge=object(), tc=None,
             actor_stdout=None, actor_stderr=None, bridge_stdout=None, bridge_stderr=None,
             tc_created=False, migration_created=False, created=False,
             cohort=cohort, save=lambda *args: None, sha=lambda p: 'unused-fixture-digest',

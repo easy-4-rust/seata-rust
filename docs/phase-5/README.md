@@ -1,5 +1,9 @@
 # Phase 5：独立 TC
 
+## Go RM 冷进程恢复（2026-12-11）
+
+[契约](go-at-rm-process-restart-contract.md)和[最终证据与范围](go-at-rm-process-restart-guide.md)覆盖原二阶段已执行、响应丢失后，TC 与共享 TM/RM 进程同时丢失。双 GNU Rust 1.99/1.85 中，新 Go 进程通过原数据源登记接续原分支，四进程/四连接/XID 独立绑定、十五项离线反例通过；双版四次 Linux TC 强杀、四旧 Windows SDK 强退、四新进程正常退出及六容器清理。原 GlobalFinished 保留，补偿仅一次。未补偿 Undo 的冷进程回放及其余 Phase 5–7 仍需继续验收，完整计划未完成。
+
 ## Go AT 二阶段响应丢失（2026-12-11）
 
 [契约](go-at-response-loss-contract.md)及[最终证据与范围](go-at-response-loss-guide.md)记录原 RM 已完成操作/删除 Undo 后，成功响应丢失、TC SIGKILL/重启、同分支幂等重放。双 GNU Rust 1.99/1.85 通过，每版十一项离线反例拒绝；重复回滚保留原 Go GlobalFinished，实际补偿仅一次。新旧取证脚本的完整性异常清理缺陷先红后绿，修复后双场景×双版本重跑，八次强杀和十二容器清理独立核验。生产 Rust/依赖/SDK 候选不变，完整计划与其余 Phase 5–7 继续开放。

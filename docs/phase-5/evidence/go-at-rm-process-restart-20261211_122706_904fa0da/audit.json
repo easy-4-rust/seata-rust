@@ -1,0 +1,452 @@
+{
+  "status": "GO_AT_RM_PROCESS_RESTART_AUDITED",
+  "results": [
+    {
+      "path": "docs/phase-5/evidence/go-at-rm-process-restart-20261211_122706_904fa0da",
+      "rust_version": "1.99",
+      "sources": 339,
+      "original_files": 845,
+      "patched_original_files": 2,
+      "sigkills": 2,
+      "sdk_processes": [
+        {
+          "label": "go-prepare-commit",
+          "direction": "commit",
+          "mode": "prepare",
+          "pid": 56060,
+          "executable_sha256": "1c42cccb0b8da62dd29dfd5811bb9491dacad178959c8d3e8fcb91099a408849",
+          "runtime_directory": "actor/commit-prepare"
+        },
+        {
+          "label": "go-recover-commit",
+          "direction": "commit",
+          "mode": "recover",
+          "pid": 32228,
+          "executable_sha256": "1c42cccb0b8da62dd29dfd5811bb9491dacad178959c8d3e8fcb91099a408849",
+          "runtime_directory": "actor/commit-recover"
+        },
+        {
+          "label": "go-prepare-rollback",
+          "direction": "rollback",
+          "mode": "prepare",
+          "pid": 54176,
+          "executable_sha256": "1c42cccb0b8da62dd29dfd5811bb9491dacad178959c8d3e8fcb91099a408849",
+          "runtime_directory": "actor/rollback-prepare"
+        },
+        {
+          "label": "go-recover-rollback",
+          "direction": "rollback",
+          "mode": "recover",
+          "pid": 52668,
+          "executable_sha256": "1c42cccb0b8da62dd29dfd5811bb9491dacad178959c8d3e8fcb91099a408849",
+          "runtime_directory": "actor/rollback-recover"
+        }
+      ],
+      "bridge_connections": 4,
+      "states": [
+        {
+          "direction": "commit",
+          "stage": "phase-one",
+          "global_revisions": {
+            "172.17.0.2:8091:2": 3
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 1,
+          "branch_records": 1
+        },
+        {
+          "direction": "commit",
+          "stage": "response-held",
+          "global_revisions": {
+            "172.17.0.2:8091:2": 4
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 0,
+          "branch_records": 1
+        },
+        {
+          "direction": "commit",
+          "stage": "crashed",
+          "global_revisions": {
+            "172.17.0.2:8091:2": 4
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 0,
+          "branch_records": 1
+        },
+        {
+          "direction": "commit",
+          "stage": "recovered",
+          "global_revisions": {
+            "172.17.0.2:8091:2": 15
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 0,
+          "branch_records": 0
+        },
+        {
+          "direction": "commit",
+          "stage": "final",
+          "global_revisions": {
+            "172.17.0.2:8091:2": 15
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 0,
+          "branch_records": 0
+        },
+        {
+          "direction": "rollback",
+          "stage": "phase-one",
+          "global_revisions": {
+            "172.17.0.2:8091:2": 15,
+            "172.17.0.2:8091:6": 3
+          },
+          "business_values": {
+            "1": 93,
+            "2": 193
+          },
+          "undo_records": 1,
+          "branch_records": 1
+        },
+        {
+          "direction": "rollback",
+          "stage": "response-held",
+          "global_revisions": {
+            "172.17.0.2:8091:2": 15,
+            "172.17.0.2:8091:6": 4
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 0,
+          "branch_records": 1
+        },
+        {
+          "direction": "rollback",
+          "stage": "crashed",
+          "global_revisions": {
+            "172.17.0.2:8091:2": 15,
+            "172.17.0.2:8091:6": 4
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 0,
+          "branch_records": 1
+        },
+        {
+          "direction": "rollback",
+          "stage": "recovered",
+          "global_revisions": {
+            "172.17.0.2:8091:2": 15,
+            "172.17.0.2:8091:6": 15
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 1,
+          "branch_records": 0
+        },
+        {
+          "direction": "rollback",
+          "stage": "final",
+          "global_revisions": {
+            "172.17.0.2:8091:2": 15,
+            "172.17.0.2:8091:6": 15
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 1,
+          "branch_records": 0
+        }
+      ],
+      "local_sql_transactions": {
+        "local_transactions": {
+          "commit": {
+            "thread_id": 16,
+            "begin_event": 152,
+            "update_event": 161,
+            "undo_event": 218,
+            "commit_event": 219
+          },
+          "rollback": {
+            "thread_id": 136,
+            "begin_event": 1674,
+            "update_event": 1686,
+            "undo_event": 1735,
+            "commit_event": 1736
+          }
+        },
+        "reverse_update": {
+          "thread_id": 137,
+          "update_event": 1918,
+          "commit_event": 1925
+        },
+        "rollback_undo_delete": {
+          "thread_id": 137,
+          "delete_event": 1922,
+          "commit_event": 1925
+        },
+        "global_finished_insert": {
+          "thread_id": 214,
+          "insert_event": 2597,
+          "commit_event": 2598
+        }
+      }
+    },
+    {
+      "path": "docs/phase-5/evidence/go-at-rm-process-restart-20261211_122706_4a5fc6a8",
+      "rust_version": "1.85",
+      "sources": 339,
+      "original_files": 845,
+      "patched_original_files": 2,
+      "sigkills": 2,
+      "sdk_processes": [
+        {
+          "label": "go-prepare-commit",
+          "direction": "commit",
+          "mode": "prepare",
+          "pid": 66616,
+          "executable_sha256": "72299d045cabb1b63ca96a0d03e2c9e4d9ed16d7b193b2f526ef4c8f03cd2d3e",
+          "runtime_directory": "actor/commit-prepare"
+        },
+        {
+          "label": "go-recover-commit",
+          "direction": "commit",
+          "mode": "recover",
+          "pid": 66036,
+          "executable_sha256": "72299d045cabb1b63ca96a0d03e2c9e4d9ed16d7b193b2f526ef4c8f03cd2d3e",
+          "runtime_directory": "actor/commit-recover"
+        },
+        {
+          "label": "go-prepare-rollback",
+          "direction": "rollback",
+          "mode": "prepare",
+          "pid": 67124,
+          "executable_sha256": "72299d045cabb1b63ca96a0d03e2c9e4d9ed16d7b193b2f526ef4c8f03cd2d3e",
+          "runtime_directory": "actor/rollback-prepare"
+        },
+        {
+          "label": "go-recover-rollback",
+          "direction": "rollback",
+          "mode": "recover",
+          "pid": 60816,
+          "executable_sha256": "72299d045cabb1b63ca96a0d03e2c9e4d9ed16d7b193b2f526ef4c8f03cd2d3e",
+          "runtime_directory": "actor/rollback-recover"
+        }
+      ],
+      "bridge_connections": 4,
+      "states": [
+        {
+          "direction": "commit",
+          "stage": "phase-one",
+          "global_revisions": {
+            "172.17.0.3:8091:2": 3
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 1,
+          "branch_records": 1
+        },
+        {
+          "direction": "commit",
+          "stage": "response-held",
+          "global_revisions": {
+            "172.17.0.3:8091:2": 4
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 0,
+          "branch_records": 1
+        },
+        {
+          "direction": "commit",
+          "stage": "crashed",
+          "global_revisions": {
+            "172.17.0.3:8091:2": 4
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 0,
+          "branch_records": 1
+        },
+        {
+          "direction": "commit",
+          "stage": "recovered",
+          "global_revisions": {
+            "172.17.0.3:8091:2": 15
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 0,
+          "branch_records": 0
+        },
+        {
+          "direction": "commit",
+          "stage": "final",
+          "global_revisions": {
+            "172.17.0.3:8091:2": 15
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 0,
+          "branch_records": 0
+        },
+        {
+          "direction": "rollback",
+          "stage": "phase-one",
+          "global_revisions": {
+            "172.17.0.3:8091:2": 15,
+            "172.17.0.3:8091:6": 3
+          },
+          "business_values": {
+            "1": 93,
+            "2": 193
+          },
+          "undo_records": 1,
+          "branch_records": 1
+        },
+        {
+          "direction": "rollback",
+          "stage": "response-held",
+          "global_revisions": {
+            "172.17.0.3:8091:2": 15,
+            "172.17.0.3:8091:6": 4
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 0,
+          "branch_records": 1
+        },
+        {
+          "direction": "rollback",
+          "stage": "crashed",
+          "global_revisions": {
+            "172.17.0.3:8091:2": 15,
+            "172.17.0.3:8091:6": 4
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 0,
+          "branch_records": 1
+        },
+        {
+          "direction": "rollback",
+          "stage": "recovered",
+          "global_revisions": {
+            "172.17.0.3:8091:2": 15,
+            "172.17.0.3:8091:6": 15
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 1,
+          "branch_records": 0
+        },
+        {
+          "direction": "rollback",
+          "stage": "final",
+          "global_revisions": {
+            "172.17.0.3:8091:2": 15,
+            "172.17.0.3:8091:6": 15
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 1,
+          "branch_records": 0
+        }
+      ],
+      "local_sql_transactions": {
+        "local_transactions": {
+          "commit": {
+            "thread_id": 16,
+            "begin_event": 178,
+            "update_event": 187,
+            "undo_event": 238,
+            "commit_event": 239
+          },
+          "rollback": {
+            "thread_id": 137,
+            "begin_event": 1698,
+            "update_event": 1707,
+            "undo_event": 1745,
+            "commit_event": 1746
+          }
+        },
+        "reverse_update": {
+          "thread_id": 138,
+          "update_event": 1943,
+          "commit_event": 1948
+        },
+        "rollback_undo_delete": {
+          "thread_id": 138,
+          "delete_event": 1947,
+          "commit_event": 1948
+        },
+        "global_finished_insert": {
+          "thread_id": 214,
+          "insert_event": 2617,
+          "commit_event": 2618
+        }
+      }
+    }
+  ],
+  "tdd": {
+    "status": "GO_EOF_RECONNECT_TDD_AUDITED",
+    "behavioral_red": true,
+    "candidate_green": true,
+    "required_regressions": 14,
+    "total_passing_tests": 25,
+    "original_files": 845,
+    "patched_original_files": 2,
+    "dependencies_unchanged": true,
+    "whole_plan_complete": false,
+    "auditor_sha256": "2d2244053e6f173c72ef67db4816bd29fbf9670c16b17eddbeda313389130f8d"
+  },
+  "rust_production_modified": false,
+  "original_go_unmodified": false,
+  "go_candidate_only": true,
+  "containers_removed": 6,
+  "actual_sigkills": 4,
+  "offline_negative_controls_per_version": 15,
+  "wire_verifier_sha256": "adfdb7f90ee1bdf1e4dba575049bf4b9b05ef39e2060526bfb9e6e46956e267d",
+  "whole_plan_complete": false,
+  "auditor_sha256": "c8a854f6dfd81405151d150eb3870b9f3916bfce071f891739b393253f514010"
+}
