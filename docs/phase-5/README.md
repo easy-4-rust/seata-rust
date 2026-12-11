@@ -1,5 +1,9 @@
 # Phase 5：独立 TC
 
+## 本地 COMMIT 成功但 OK 丢失（2026-12-11）
+
+[契约](go-at-commit-ack-loss-contract.md)及[最终证据](go-at-commit-ack-loss-guide.md)复现原 Go 错报 PhaseOneFailed 导致 TC 漏补偿；0009 隔离候选仅在提交前明确失败时报告。双 GNU Rust 1.99/1.85 四组真实原 COMMIT/OK、RR 快照、Seata 帧及 SQL 核验通过：基线保留 193/Undo 1，候选同分支补偿到 200/Undo 0。实际 RED/GREEN 与十个回归 PASS 条目、50 项离线反例、六项清理回归和十二容器清理通过。Rust 生产/Undo 格式不变；完整 SDK 与 Phase 5–7 继续开放。
+
 ## RM 补偿 UPDATE 执行中宕机（2026-12-11）
 
 [契约](go-at-rm-inflight-rollback-contract.md)及[最终证据与范围](go-at-rm-inflight-rollback-guide.md)覆盖 TC/MySQL 持续运行时，旧 RM 在原反向 UPDATE 内等待并被强退，新 RM 从原 Undo 接续。双 GNU Rust 1.99/1.85 核验两次 SQL 尝试、仅一次提交，最终 100/200、Undo/分支/锁清零；单事务 RR 快照、十六项离线反例及独立审查通过。两旧 SDK 强退、两新 SDK 正常退出、两 blocker 释放及六容器清理，无 TC 重启；首个错误 SELECT 等待及触发器创建失败现场保留。完整计划与其余 Phase 5–7 继续开放。

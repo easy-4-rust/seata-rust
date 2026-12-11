@@ -1,0 +1,41 @@
+--- a/pkg/datasource/sql/tx_at.go
++++ b/pkg/datasource/sql/tx_at.go
+@@ -139,7 +139,9 @@
+ 	case localCommitSucceeded:
+ 		commitErr.outcome = atCommitOutcomeCommitted
+ 	}
+-	if stage != localCommitSucceeded && originTx.tranCtx.IsBranchRegistered() {
++	// A failed COMMIT call has an unknown durable outcome. Preserve the registered
++	// branch for TC coordination instead of claiming a definite phase-one failure.
++	if stage == localCommitNotStarted && originTx.tranCtx.IsBranchRegistered() {
+ 		commitErr.reportErr = originTx.report(false)
+ 	}
+ 
+--- a/pkg/datasource/sql/conn_at_test.go
++++ b/pkg/datasource/sql/conn_at_test.go
+@@ -1185,7 +1185,6 @@
+ 			localTx := mock.NewMockTestDriverTx(ctrl)
+ 			var cleanupErr error
+ 			expectedOutcome := atCommitOutcomeCommitUnknown
+-			var commitCall *gomock.Call
+ 			if rollbackFailure {
+ 				cleanupErr = errors.New("rollback cleanup failed")
+ 				expectedOutcome = atCommitOutcomeRollbackFailed
+@@ -1197,7 +1196,7 @@
+ 					tx.tranCtx.BranchID = 123
+ 					return nil
+ 				}})
+-				commitCall = localTx.EXPECT().Commit().Times(1).Return(primaryErr)
++				localTx.EXPECT().Commit().Times(1).Return(primaryErr)
+ 				localTx.EXPECT().Rollback().Times(0)
+ 			}
+ 
+@@ -1225,7 +1224,7 @@
+ 			txCtx.DBType = types.DBTypeMySQL
+ 			if !rollbackFailure {
+ 				manager := newATCommitTestManager(t, ctrl)
+-				gomock.InOrder(commitCall, expectATCommitFailureReport(t, manager, nil))
++				manager.EXPECT().BranchReport(gomock.Any(), gomock.Any()).Times(0)
+ 			}
+ 			conn := &Conn{
+ 				res:        &DBResource{dbType: types.DBTypeMySQL, resourceID: "test-resource", metaCache: batchATTableCache{}},
