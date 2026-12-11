@@ -339,8 +339,13 @@ impl TcCoordinator {
                     .into_iter()
                     .find(|branch| branch.branch_id() == request.branch_id)
                     .ok_or(TcServiceError::Missing)?;
+                // Java 2.5 AbstractResourceManager#branchReport 省略类型与资源，默认 AT。
+                // 仅兼容该缺省形态；授权始终使用原持久分支的类型、资源和拥有者。
+                let legacy_default_type = request.branch_type == BranchType::At
+                    && request.resource_id.is_none()
+                    && matches!(branch.branch_type(), BranchType::Tcc | BranchType::Xa);
                 if branch.client_id() != Some(p.client_id.as_str())
-                    || branch.branch_type() != request.branch_type
+                    || (branch.branch_type() != request.branch_type && !legacy_default_type)
                     || request
                         .resource_id
                         .as_deref()

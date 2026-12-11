@@ -1,0 +1,138 @@
+[
+  {
+    "label": "mysql-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc-legacy-report-20261211-144222-92ac5093",
+      "--label",
+      "seata.tc-legacy-report=20261211_144222_92ac5093",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc-legacy-report-green-20261211_144222_92ac5093\\data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:56409:3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=tc-store-owned-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=tc_store",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-start",
+    "argv": [
+      "docker",
+      "start",
+      "tc-legacy-report-20261211-144222-92ac5093"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-ready",
+    "argv": [
+      "docker",
+      "exec",
+      "tc-legacy-report-20261211-144222-92ac5093",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-ptc-store-owned-fixture-only",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "behavior",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--test",
+      "mysql_tc_legacy_report",
+      "legacy_java_report_uses_authorized_persisted_branch_identity",
+      "--",
+      "--exact",
+      "--ignored",
+      "--nocapture"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "SEATA_TC_STORE_MYSQL_PORT": "56409",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only"
+    }
+  },
+  {
+    "label": "physical",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-legacy-report-20261211-144222-92ac5093",
+      "mysql",
+      "-uroot",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "SELECT g.status,r.revision,HEX(g.xid) FROM tc_store.seata_rs_tc_global_v1 g JOIN tc_store.seata_rs_tc_revision_v1 r ON r.xid=g.xid ORDER BY g.transaction_id; SELECT branch_id,HEX(payload),HEX(checksum) FROM tc_store.seata_rs_tc_branch_v1 ORDER BY branch_id; SELECT COUNT(*) FROM tc_store.seata_rs_tc_receipt_v1"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc-legacy-report-20261211-144222-92ac5093"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-stop",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "tc-legacy-report-20261211-144222-92ac5093"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-remove",
+    "argv": [
+      "docker",
+      "rm",
+      "tc-legacy-report-20261211-144222-92ac5093"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-absence",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc-legacy-report-20261211-144222-92ac5093"
+    ],
+    "exit_code": 1,
+    "environment": {}
+  }
+]

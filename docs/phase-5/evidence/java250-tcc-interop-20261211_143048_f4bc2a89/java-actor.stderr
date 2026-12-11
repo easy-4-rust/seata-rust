@@ -1,0 +1,15 @@
+org.apache.seata.common.exception.FrameworkException: TCC branch update error, xid: 172.17.0.2:8091:3
+	at org.apache.seata.rm.tcc.api.BusinessActionContextUtil.reportContext(BusinessActionContextUtil.java:122)
+	at org.apache.seata.integration.tx.api.interceptor.ActionInterceptorHandler.proceed(ActionInterceptorHandler.java:120)
+	at org.apache.seata.rm.tcc.interceptor.TccActionInterceptorHandler.doInvoke(TccActionInterceptorHandler.java:88)
+	at org.apache.seata.integration.tx.api.interceptor.handler.AbstractProxyInvocationHandler.invoke(AbstractProxyInvocationHandler.java:44)
+	at org.apache.seata.integration.tx.api.interceptor.handler.DefaultInvocationHandler.invoke(DefaultInvocationHandler.java:47)
+	at Java250TcTccActor$OrderAction$ByteBuddy$NFQsKbgY.tryOrder(Unknown Source)
+	at Java250TcTccActor.execute(Java250TcTccActor.java:100)
+	at Java250TcTccActor.run(Java250TcTccActor.java:82)
+	at Java250TcTccActor.main(Java250TcTccActor.java:38)
+Caused by: org.apache.seata.core.exception.RmTransactionException: branch report failed, xid: 172.17.0.2:8091:3, errMsg: TC request rejected 
+	at org.apache.seata.rm.AbstractResourceManager.branchReport(AbstractResourceManager.java:141)
+	at org.apache.seata.rm.DefaultResourceManager.branchReport(DefaultResourceManager.java:109)
+	at org.apache.seata.rm.tcc.api.BusinessActionContextUtil.reportContext(BusinessActionContextUtil.java:108)
+	... 8 more

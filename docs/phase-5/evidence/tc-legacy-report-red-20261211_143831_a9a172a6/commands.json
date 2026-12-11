@@ -1,0 +1,119 @@
+[
+  {
+    "label": "mysql-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc-legacy-report-20261211-143831-a9a172a6",
+      "--label",
+      "seata.tc-legacy-report=20261211_143831_a9a172a6",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc-legacy-report-red-20261211_143831_a9a172a6\\data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:52738:3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=tc-store-owned-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=tc_store",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-start",
+    "argv": [
+      "docker",
+      "start",
+      "tc-legacy-report-20261211-143831-a9a172a6"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-ready",
+    "argv": [
+      "docker",
+      "exec",
+      "tc-legacy-report-20261211-143831-a9a172a6",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-ptc-store-owned-fixture-only",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "behavior",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--test",
+      "mysql_tc_legacy_report",
+      "legacy_java_report_uses_authorized_persisted_branch_identity",
+      "--",
+      "--exact",
+      "--ignored",
+      "--nocapture"
+    ],
+    "exit_code": 101,
+    "environment": {
+      "SEATA_TC_STORE_MYSQL_PORT": "52738",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only"
+    }
+  },
+  {
+    "label": "mysql-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc-legacy-report-20261211-143831-a9a172a6"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-stop",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "tc-legacy-report-20261211-143831-a9a172a6"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-remove",
+    "argv": [
+      "docker",
+      "rm",
+      "tc-legacy-report-20261211-143831-a9a172a6"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-absence",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc-legacy-report-20261211-143831-a9a172a6"
+    ],
+    "exit_code": 1,
+    "environment": {}
+  }
+]

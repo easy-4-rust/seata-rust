@@ -1,0 +1,86 @@
+[
+  {
+    "label": "rustc",
+    "argv": [
+      "rustc",
+      "+1.85.0",
+      "-Vv"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "default",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--workspace",
+      "--offline",
+      "--locked"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "default-strict",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "clippy",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tls",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--workspace",
+      "--offline",
+      "--locked",
+      "--features",
+      "seata-server/tls"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "tls-strict",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "clippy",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--all-targets",
+      "--features",
+      "tls",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "fmt",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "fmt",
+      "-p",
+      "seata-server",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0
+  }
+]
