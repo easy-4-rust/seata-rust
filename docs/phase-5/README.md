@@ -1,5 +1,9 @@
 # Phase 5：独立 TC
 
+## Go AT 与独立心跳候选（2026-12-11）
+
+[AT 契约](go-rm-at-interop-contract.md)、[心跳 future 候选契约](go-heartbeat-future-contract.md)及[原帧/SQL 与范围](go-rm-at-interop-guide.md)记录真实 AT 路径和原上游 PONG 删除业务 future 的自然失败。独立 0007 候选经原红灯/候选绿灯、双 Rust 真实提交/补偿及独立审计通过；仅改一个 Go Getty 文件，不能计为未修改原 SDK 全部通过。Rust 生产、依赖及 Java Undo 格式未改，旧回归执行来源复核后复用。更多 SQL、gRPC、真实 Go 故障恢复、完整 SDK 和 Phase 5–7 保持开放。
+
 ## 显式共享身份增量（2026-12-11）
 
 [实施契约](go-rm-shared-channel-contract.md)、[API/配置与执行范围](tc-shared-identity-guide.md)及[独立审计](evidence/gnu-tc-shared-identity-20261211_104305_775ec636/audit.json)记录同一稳定实例的可选 TM/RM 联合授权，旧单角色行为保留。双版原 Go 同通道注册和原驱动读取通过；Windows 28 / GNU 30 项真实 MySQL、十组 SDK、四次 PID 1 信号、两次强杀恢复及 88 容器清理通过。完整工作区默认各 971 passed / 293 ignored，TLS 各 981 passed / 296 ignored，目标 strict/fmt 通过。Go 业务 AT 提交/Undo/补偿尚未完成，Phase 5–7 和全计划保持开放。

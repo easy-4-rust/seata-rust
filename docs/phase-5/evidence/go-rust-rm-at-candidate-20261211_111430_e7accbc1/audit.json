@@ -1,0 +1,265 @@
+{
+  "status": "GO_GETTY_HEARTBEAT_CANDIDATE_MYSQL_AT_AUDITED",
+  "baseline": "ce1c1b0494d8ba999619c1ca702f7fb5cefe2290",
+  "results": [
+    {
+      "path": "docs/phase-5/evidence/go-rust-rm-at-candidate-20261211_111430_e7accbc1",
+      "rust_version": "1.99",
+      "sources": 333,
+      "original_files": 845,
+      "patched_original_files": 1,
+      "go_and_module_files": 714,
+      "original_tm_rm_calls": 10,
+      "actual_callbacks": 2,
+      "observed_success_reports": 2,
+      "rm_report_success_config": false,
+      "states": [
+        {
+          "direction": "commit",
+          "stage": "phase-one",
+          "global_revisions": {
+            "127.0.0.1:57107:2": 3
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 1,
+          "branch_records": 1
+        },
+        {
+          "direction": "commit",
+          "stage": "final",
+          "global_revisions": {
+            "127.0.0.1:57107:2": 7
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 0,
+          "branch_records": 0
+        },
+        {
+          "direction": "rollback",
+          "stage": "phase-one",
+          "global_revisions": {
+            "127.0.0.1:57107:2": 7,
+            "127.0.0.1:57107:4": 3
+          },
+          "business_values": {
+            "1": 93,
+            "2": 193
+          },
+          "undo_records": 1,
+          "branch_records": 1
+        },
+        {
+          "direction": "rollback",
+          "stage": "final",
+          "global_revisions": {
+            "127.0.0.1:57107:2": 7,
+            "127.0.0.1:57107:4": 7
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 0,
+          "branch_records": 0
+        }
+      ],
+      "local_sql_transactions": {
+        "local_transactions": {
+          "commit": {
+            "thread_id": 17,
+            "begin_event": 135,
+            "update_event": 145,
+            "undo_event": 198,
+            "commit_event": 199
+          },
+          "rollback": {
+            "thread_id": 17,
+            "begin_event": 736,
+            "update_event": 743,
+            "undo_event": 783,
+            "commit_event": 784
+          }
+        },
+        "reverse_update": {
+          "thread_id": 18,
+          "update_event": 947,
+          "commit_event": 950
+        }
+      }
+    },
+    {
+      "path": "docs/phase-5/evidence/go-rust-rm-at-candidate-20261211_111430_6782e140",
+      "rust_version": "1.85",
+      "sources": 333,
+      "original_files": 845,
+      "patched_original_files": 1,
+      "go_and_module_files": 714,
+      "original_tm_rm_calls": 10,
+      "actual_callbacks": 2,
+      "observed_success_reports": 2,
+      "rm_report_success_config": false,
+      "states": [
+        {
+          "direction": "commit",
+          "stage": "phase-one",
+          "global_revisions": {
+            "127.0.0.1:57109:2": 3
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 1,
+          "branch_records": 1
+        },
+        {
+          "direction": "commit",
+          "stage": "final",
+          "global_revisions": {
+            "127.0.0.1:57109:2": 7
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 0,
+          "branch_records": 0
+        },
+        {
+          "direction": "rollback",
+          "stage": "phase-one",
+          "global_revisions": {
+            "127.0.0.1:57109:2": 7,
+            "127.0.0.1:57109:4": 3
+          },
+          "business_values": {
+            "1": 93,
+            "2": 193
+          },
+          "undo_records": 1,
+          "branch_records": 1
+        },
+        {
+          "direction": "rollback",
+          "stage": "final",
+          "global_revisions": {
+            "127.0.0.1:57109:2": 7,
+            "127.0.0.1:57109:4": 7
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "undo_records": 0,
+          "branch_records": 0
+        }
+      ],
+      "local_sql_transactions": {
+        "local_transactions": {
+          "commit": {
+            "thread_id": 16,
+            "begin_event": 131,
+            "update_event": 140,
+            "undo_event": 194,
+            "commit_event": 195
+          },
+          "rollback": {
+            "thread_id": 16,
+            "begin_event": 727,
+            "update_event": 732,
+            "undo_event": 774,
+            "commit_event": 776
+          }
+        },
+        "reverse_update": {
+          "thread_id": 17,
+          "update_event": 933,
+          "commit_event": 936
+        }
+      }
+    }
+  ],
+  "rust_production_modified": false,
+  "go_candidate_only": true,
+  "original_go_unmodified": false,
+  "compatibility_patches": [
+    "0007-getty-heartbeat-future-ownership.patch"
+  ],
+  "tdd": {
+    "status": "ORIGINAL_GETTY_HEARTBEAT_COLLISION_AND_CANDIDATE_TDD_VERIFIED",
+    "proof": "docs/phase-5/evidence/go-heartbeat-future-20261211_111316_19cab6b9",
+    "sources": 4,
+    "patched_files": 1,
+    "owned_test_files": 2,
+    "original_failure": "docs/phase-5/evidence/go-rust-rm-at-20261211_110302_dba7291c",
+    "business_request_id": 6,
+    "pong_file": "1-server-12.bin",
+    "commit_response_file": "1-server-13.bin",
+    "tc_committed": true,
+    "original_tm_timed_out": true,
+    "candidate_only": true,
+    "verifier_sha256": "733dbeead2e857612a5a4f9188e688d231a9df7cba8c7277fe7b504782f9d2b7"
+  },
+  "regression_reexecuted": false,
+  "reused_regression_sources": [
+    {
+      "path": "docs/phase-5/evidence/gnu-tc-shared-identity-20261211_104305_775ec636",
+      "sources": 602
+    },
+    {
+      "path": "docs/phase-5/evidence/mysql-tc-shared-identity-20261211_104128_394f5db9",
+      "sources": 364
+    },
+    {
+      "path": "docs/phase-5/evidence/java250-rust-tm-20261211_104257_ac05547e",
+      "sources": 320
+    },
+    {
+      "path": "docs/phase-5/evidence/java250-rust-tm-20261211_104330_a8474f88",
+      "sources": 320
+    },
+    {
+      "path": "docs/phase-5/evidence/java250-rust-rm-20261211_104401_2adf600e",
+      "sources": 323
+    },
+    {
+      "path": "docs/phase-5/evidence/go-rust-tm-20261211_104516_36db6fe2",
+      "sources": 324
+    },
+    {
+      "path": "docs/phase-5/evidence/go-rust-rm-shared-20261211_104551_912ce42b",
+      "sources": 325
+    },
+    {
+      "path": "docs/phase-5/evidence/java250-rust-tm-20261211_104304_4f16fddb",
+      "sources": 320
+    },
+    {
+      "path": "docs/phase-5/evidence/java250-rust-tm-20261211_104347_3329daa4",
+      "sources": 320
+    },
+    {
+      "path": "docs/phase-5/evidence/java250-rust-rm-20261211_104420_34c92a82",
+      "sources": 323
+    },
+    {
+      "path": "docs/phase-5/evidence/go-rust-tm-20261211_104529_c6357f83",
+      "sources": 324
+    },
+    {
+      "path": "docs/phase-5/evidence/go-rust-rm-shared-20261211_104601_49c1317e",
+      "sources": 325
+    }
+  ],
+  "containers_removed": 2,
+  "go_full_sdk_complete": false,
+  "whole_plan_complete": false,
+  "auditor_sha256": "f12e6b46f8d96e16ed4b59d7f1828efee33c5c0392a64cbeba7adce1026fbb8f",
+  "verifier_sha256": "6eb5a8c8181c394fa8e26d428333bf05843832024ebf3e97ea72866e4e385c98"
+}
