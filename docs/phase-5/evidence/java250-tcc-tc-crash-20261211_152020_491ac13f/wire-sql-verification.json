@@ -1,0 +1,496 @@
+{
+  "status": "JAVA250_TCC_TC_CRASH_WIRE_FENCE_AND_MYSQL_VERIFIED",
+  "unknown_tm_outcomes": [
+    {
+      "connection": 1,
+      "parent": 5,
+      "request": {
+        "kind": 7,
+        "xid": "172.17.0.3:8091:3",
+        "extra": ""
+      }
+    },
+    {
+      "connection": 3,
+      "parent": 14,
+      "request": {
+        "kind": 9,
+        "xid": "172.17.0.3:8091:7",
+        "extra": ""
+      }
+    }
+  ],
+  "task_attempts": {
+    "172.17.0.3:8091:3": 12,
+    "172.17.0.3:8091:7": 4
+  },
+  "crashes": [
+    {
+      "direction": "commit",
+      "container": "d228ddb13dc804b8a73798f67e9e946d19ff4204e7218ab7e72637fc61f1e509",
+      "old_pid": 4388,
+      "new_pid": 4654,
+      "exit_code": 137
+    },
+    {
+      "direction": "rollback",
+      "container": "d228ddb13dc804b8a73798f67e9e946d19ff4204e7218ab7e72637fc61f1e509",
+      "old_pid": 4654,
+      "new_pid": 4998,
+      "exit_code": 137
+    }
+  ],
+  "dropped": [
+    {
+      "name": "2-client-4.bin",
+      "kind": 4,
+      "xid": "172.17.0.3:8091:3",
+      "branch_id": 4
+    },
+    {
+      "name": "4-client-5.bin",
+      "kind": 6,
+      "xid": "172.17.0.3:8091:7",
+      "branch_id": 8
+    }
+  ],
+  "duplicate_fence_transactions": [
+    {
+      "direction": "commit",
+      "thread_id": 53,
+      "begin_event": 7010,
+      "commit_event": 7012
+    },
+    {
+      "direction": "rollback",
+      "thread_id": 88,
+      "begin_event": 8453,
+      "commit_event": 8455
+    }
+  ],
+  "pid": 59984,
+  "branches": {
+    "commit": 4,
+    "rollback": 8
+  },
+  "application_data": {
+    "172.17.0.3:8091:3": "{\"actionContext\":{\"amount\":7,\"action-start-time\":1796973676240,\"useTCCFence\":true,\"sys::prepare\":\"tryOrder\",\"marker\":\"\u539f\u59cbJavaTCC\u53c2\u6570\",\"sys::rollback\":\"cancel\",\"sys::commit\":\"confirm\",\"receipt\":\"\u539f\u59cbJavaTCC\u56de\u6267\",\"id\":1,\"host-name\":\"198.18.0.1\",\"direction\":\"commit\",\"actionName\":\"java-tcc-order-action\"}}",
+    "172.17.0.3:8091:7": "{\"actionContext\":{\"amount\":7,\"action-start-time\":1796973739856,\"useTCCFence\":true,\"sys::prepare\":\"tryOrder\",\"marker\":\"\u539f\u59cbJavaTCC\u53c2\u6570\",\"sys::rollback\":\"cancel\",\"sys::commit\":\"confirm\",\"receipt\":\"\u539f\u59cbJavaTCC\u56de\u6267\",\"id\":2,\"host-name\":\"198.18.0.1\",\"direction\":\"rollback\",\"actionName\":\"java-tcc-order-action\"}}"
+  },
+  "states": [
+    {
+      "stage": "commit-prepared",
+      "revisions": {
+        "172.17.0.3:8091:3": 3
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "branches": 1,
+      "undo_records": 0
+    },
+    {
+      "stage": "commit-response-lost",
+      "revisions": {
+        "172.17.0.3:8091:3": 4
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "branches": 1,
+      "undo_records": 0
+    },
+    {
+      "stage": "commit-tc-stopped",
+      "revisions": {
+        "172.17.0.3:8091:3": 4
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "branches": 1,
+      "undo_records": 0
+    },
+    {
+      "stage": "commit-retry-pending",
+      "revisions": {
+        "172.17.0.3:8091:3": 26
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "branches": 1,
+      "undo_records": 0
+    },
+    {
+      "stage": "commit-final",
+      "revisions": {
+        "172.17.0.3:8091:3": 29
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "branches": 0,
+      "undo_records": 0
+    },
+    {
+      "stage": "rollback-prepared",
+      "revisions": {
+        "172.17.0.3:8091:3": 29,
+        "172.17.0.3:8091:7": 3
+      },
+      "business_values": {
+        "1": 93,
+        "2": 193
+      },
+      "branches": 1,
+      "undo_records": 0
+    },
+    {
+      "stage": "rollback-response-lost",
+      "revisions": {
+        "172.17.0.3:8091:3": 29,
+        "172.17.0.3:8091:7": 4
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "branches": 1,
+      "undo_records": 0
+    },
+    {
+      "stage": "rollback-tc-stopped",
+      "revisions": {
+        "172.17.0.3:8091:3": 29,
+        "172.17.0.3:8091:7": 4
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "branches": 1,
+      "undo_records": 0
+    },
+    {
+      "stage": "rollback-retry-pending",
+      "revisions": {
+        "172.17.0.3:8091:3": 29,
+        "172.17.0.3:8091:7": 10
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "branches": 1,
+      "undo_records": 0
+    },
+    {
+      "stage": "rollback-final",
+      "revisions": {
+        "172.17.0.3:8091:3": 29,
+        "172.17.0.3:8091:7": 13
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "branches": 0,
+      "undo_records": 0
+    }
+  ],
+  "pairs": [
+    {
+      "origin": "client",
+      "connection": 1,
+      "parent": 3,
+      "request": {
+        "kind": 1,
+        "timeout": 60000,
+        "name": "java-tcc-commit"
+      },
+      "response": {
+        "kind": 2,
+        "xid": "172.17.0.3:8091:3",
+        "extra": ""
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 2,
+      "parent": 3,
+      "request": {
+        "kind": 11,
+        "xid": "172.17.0.3:8091:3",
+        "branch_type": 1,
+        "resource": "java-tcc-order-action",
+        "locks": "",
+        "application_data": "{\"actionContext\":{\"amount\":7,\"action-start-time\":1796973676240,\"useTCCFence\":true,\"sys::prepare\":\"tryOrder\",\"marker\":\"\u539f\u59cbJavaTCC\u53c2\u6570\",\"sys::rollback\":\"cancel\",\"sys::commit\":\"confirm\",\"id\":1,\"host-name\":\"198.18.0.1\",\"direction\":\"commit\",\"actionName\":\"java-tcc-order-action\"}}"
+      },
+      "response": {
+        "kind": 12,
+        "branch_id": 4
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 2,
+      "parent": 5,
+      "request": {
+        "kind": 13,
+        "xid": "172.17.0.3:8091:3",
+        "branch_id": 4,
+        "status": 1,
+        "resource": "",
+        "application_data": "{\"actionContext\":{\"amount\":7,\"action-start-time\":1796973676240,\"useTCCFence\":true,\"sys::prepare\":\"tryOrder\",\"marker\":\"\u539f\u59cbJavaTCC\u53c2\u6570\",\"sys::rollback\":\"cancel\",\"sys::commit\":\"confirm\",\"receipt\":\"\u539f\u59cbJavaTCC\u56de\u6267\",\"id\":1,\"host-name\":\"198.18.0.1\",\"direction\":\"commit\",\"actionName\":\"java-tcc-order-action\"}}",
+        "branch_type": 0
+      },
+      "response": {
+        "kind": 14
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 3,
+      "parent": 8,
+      "request": {
+        "kind": 15,
+        "xid": "172.17.0.3:8091:3",
+        "extra": ""
+      },
+      "response": {
+        "kind": 16,
+        "status": 3
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 3,
+      "parent": 10,
+      "request": {
+        "kind": 15,
+        "xid": "172.17.0.3:8091:3",
+        "extra": ""
+      },
+      "response": {
+        "kind": 16,
+        "status": 9
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 3,
+      "parent": 12,
+      "request": {
+        "kind": 1,
+        "timeout": 60000,
+        "name": "java-tcc-rollback"
+      },
+      "response": {
+        "kind": 2,
+        "xid": "172.17.0.3:8091:7",
+        "extra": ""
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 4,
+      "parent": 8,
+      "request": {
+        "kind": 11,
+        "xid": "172.17.0.3:8091:7",
+        "branch_type": 1,
+        "resource": "java-tcc-order-action",
+        "locks": "",
+        "application_data": "{\"actionContext\":{\"amount\":7,\"action-start-time\":1796973739856,\"useTCCFence\":true,\"sys::prepare\":\"tryOrder\",\"marker\":\"\u539f\u59cbJavaTCC\u53c2\u6570\",\"sys::rollback\":\"cancel\",\"sys::commit\":\"confirm\",\"id\":2,\"host-name\":\"198.18.0.1\",\"direction\":\"rollback\",\"actionName\":\"java-tcc-order-action\"}}"
+      },
+      "response": {
+        "kind": 12,
+        "branch_id": 8
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 4,
+      "parent": 10,
+      "request": {
+        "kind": 13,
+        "xid": "172.17.0.3:8091:7",
+        "branch_id": 8,
+        "status": 1,
+        "resource": "",
+        "application_data": "{\"actionContext\":{\"amount\":7,\"action-start-time\":1796973739856,\"useTCCFence\":true,\"sys::prepare\":\"tryOrder\",\"marker\":\"\u539f\u59cbJavaTCC\u53c2\u6570\",\"sys::rollback\":\"cancel\",\"sys::commit\":\"confirm\",\"receipt\":\"\u539f\u59cbJavaTCC\u56de\u6267\",\"id\":2,\"host-name\":\"198.18.0.1\",\"direction\":\"rollback\",\"actionName\":\"java-tcc-order-action\"}}",
+        "branch_type": 0
+      },
+      "response": {
+        "kind": 14
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 7,
+      "parent": 18,
+      "request": {
+        "kind": 15,
+        "xid": "172.17.0.3:8091:7",
+        "extra": ""
+      },
+      "response": {
+        "kind": 16,
+        "status": 5
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 7,
+      "parent": 20,
+      "request": {
+        "kind": 15,
+        "xid": "172.17.0.3:8091:7",
+        "extra": ""
+      },
+      "response": {
+        "kind": 16,
+        "status": 11
+      }
+    },
+    {
+      "origin": "server",
+      "connection": 2,
+      "parent": 1,
+      "request": {
+        "id": 1,
+        "envelope": 0,
+        "kind": 3,
+        "xid": "172.17.0.3:8091:3",
+        "branch_id": 4,
+        "branch_type": 1,
+        "resource": "java-tcc-order-action",
+        "application_data": "{\"actionContext\":{\"amount\":7,\"action-start-time\":1796973676240,\"useTCCFence\":true,\"sys::prepare\":\"tryOrder\",\"marker\":\"\u539f\u59cbJavaTCC\u53c2\u6570\",\"sys::rollback\":\"cancel\",\"sys::commit\":\"confirm\",\"receipt\":\"\u539f\u59cbJavaTCC\u56de\u6267\",\"id\":1,\"host-name\":\"198.18.0.1\",\"direction\":\"commit\",\"actionName\":\"java-tcc-order-action\"}}"
+      },
+      "response": {
+        "id": 1,
+        "envelope": 1,
+        "kind": 4,
+        "xid": "172.17.0.3:8091:3",
+        "branch_id": 4,
+        "status": 5
+      }
+    },
+    {
+      "origin": "server",
+      "connection": 4,
+      "parent": 1,
+      "request": {
+        "id": 1,
+        "envelope": 0,
+        "kind": 3,
+        "xid": "172.17.0.3:8091:3",
+        "branch_id": 4,
+        "branch_type": 1,
+        "resource": "java-tcc-order-action",
+        "application_data": "{\"actionContext\":{\"amount\":7,\"action-start-time\":1796973676240,\"useTCCFence\":true,\"sys::prepare\":\"tryOrder\",\"marker\":\"\u539f\u59cbJavaTCC\u53c2\u6570\",\"sys::rollback\":\"cancel\",\"sys::commit\":\"confirm\",\"receipt\":\"\u539f\u59cbJavaTCC\u56de\u6267\",\"id\":1,\"host-name\":\"198.18.0.1\",\"direction\":\"commit\",\"actionName\":\"java-tcc-order-action\"}}"
+      },
+      "response": {
+        "id": 1,
+        "envelope": 1,
+        "kind": 4,
+        "xid": "172.17.0.3:8091:3",
+        "branch_id": 4,
+        "status": 5
+      }
+    },
+    {
+      "origin": "server",
+      "connection": 4,
+      "parent": 2,
+      "request": {
+        "id": 2,
+        "envelope": 0,
+        "kind": 5,
+        "xid": "172.17.0.3:8091:7",
+        "branch_id": 8,
+        "branch_type": 1,
+        "resource": "java-tcc-order-action",
+        "application_data": "{\"actionContext\":{\"amount\":7,\"action-start-time\":1796973739856,\"useTCCFence\":true,\"sys::prepare\":\"tryOrder\",\"marker\":\"\u539f\u59cbJavaTCC\u53c2\u6570\",\"sys::rollback\":\"cancel\",\"sys::commit\":\"confirm\",\"receipt\":\"\u539f\u59cbJavaTCC\u56de\u6267\",\"id\":2,\"host-name\":\"198.18.0.1\",\"direction\":\"rollback\",\"actionName\":\"java-tcc-order-action\"}}"
+      },
+      "response": {
+        "id": 2,
+        "envelope": 1,
+        "kind": 6,
+        "xid": "172.17.0.3:8091:7",
+        "branch_id": 8,
+        "status": 8
+      }
+    },
+    {
+      "origin": "server",
+      "connection": 8,
+      "parent": 1,
+      "request": {
+        "id": 1,
+        "envelope": 0,
+        "kind": 5,
+        "xid": "172.17.0.3:8091:7",
+        "branch_id": 8,
+        "branch_type": 1,
+        "resource": "java-tcc-order-action",
+        "application_data": "{\"actionContext\":{\"amount\":7,\"action-start-time\":1796973739856,\"useTCCFence\":true,\"sys::prepare\":\"tryOrder\",\"marker\":\"\u539f\u59cbJavaTCC\u53c2\u6570\",\"sys::rollback\":\"cancel\",\"sys::commit\":\"confirm\",\"receipt\":\"\u539f\u59cbJavaTCC\u56de\u6267\",\"id\":2,\"host-name\":\"198.18.0.1\",\"direction\":\"rollback\",\"actionName\":\"java-tcc-order-action\"}}"
+      },
+      "response": {
+        "id": 1,
+        "envelope": 1,
+        "kind": 6,
+        "xid": "172.17.0.3:8091:7",
+        "branch_id": 8,
+        "status": 8
+      }
+    }
+  ],
+  "merged_frames": 10,
+  "sql": [
+    {
+      "direction": "commit",
+      "phase": "try",
+      "thread_id": 15,
+      "begin_event": 216,
+      "fence_event": 220,
+      "journal_event": 221,
+      "commit_event": 226
+    },
+    {
+      "direction": "commit",
+      "phase": "confirm",
+      "thread_id": 21,
+      "begin_event": 331,
+      "fence_event": 333,
+      "journal_event": 334,
+      "commit_event": 336
+    },
+    {
+      "direction": "rollback",
+      "phase": "try",
+      "thread_id": 58,
+      "begin_event": 7173,
+      "fence_event": 7174,
+      "journal_event": 7175,
+      "commit_event": 7179
+    },
+    {
+      "direction": "rollback",
+      "phase": "cancel",
+      "thread_id": 63,
+      "begin_event": 7276,
+      "fence_event": 7278,
+      "journal_event": 7279,
+      "commit_event": 7286
+    }
+  ],
+  "whole_plan_complete": false,
+  "verifier_sha256": "25ba6370666b7770895a6335848c8fc11a797bf62233ea321069eb64a2b948ed"
+}

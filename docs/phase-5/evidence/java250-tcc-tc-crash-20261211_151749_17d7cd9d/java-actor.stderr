@@ -1,0 +1,11 @@
+org.apache.seata.core.exception.TmTransactionException: RPC timeout
+	at org.apache.seata.tm.DefaultTransactionManager.syncCall(DefaultTransactionManager.java:98)
+	at org.apache.seata.tm.DefaultTransactionManager.getStatus(DefaultTransactionManager.java:80)
+	at Java250TcTccCrashActor.execute(Java250TcTccCrashActor.java:122)
+	at Java250TcTccCrashActor.run(Java250TcTccCrashActor.java:83)
+	at Java250TcTccCrashActor.main(Java250TcTccCrashActor.java:38)
+Caused by: java.util.concurrent.TimeoutException: null ,cost: 15001 ms
+	at org.apache.seata.core.protocol.MessageFuture.get(MessageFuture.java:65)
+	at org.apache.seata.core.rpc.netty.AbstractNettyRemotingClient.sendSyncRequest(AbstractNettyRemotingClient.java:192)
+	at org.apache.seata.tm.DefaultTransactionManager.syncCall(DefaultTransactionManager.java:96)
+	... 4 more
