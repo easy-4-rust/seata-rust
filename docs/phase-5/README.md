@@ -1,5 +1,9 @@
 # Phase 5：独立 TC
 
+## Go AT 的 TC 强杀恢复与 EOF 重连（2026-12-11）
+
+[恢复契约](go-at-tc-crash-contract.md)、[EOF 候选契约](go-eof-reconnect-contract.md)及[最终证据与范围](go-at-tc-crash-guide.md)记录原 EOF 不重连的失败，以及 0007+修订 0008 的双 GNU Rust 1.99/1.85 恢复。每版两次真正 PID 1 SIGKILL、同一 Go RM 原分支恢复、最终零 Undo/分支/锁通过；25 项目标回归、每版八项离线反例、四次强杀及六容器清理独立核验。初版重连风暴及修订红灯保留，最终每版五次桥接连接。仅为独立 SDK 候选，Rust/Cargo/持久格式未改；原 SDK 错误、mTLS 桥接、未覆盖的故障/SQL/gRPC 和 Phase 5–7 继续按范围验收，全计划未完成。
+
 ## Go AT 与独立心跳候选（2026-12-11）
 
 [AT 契约](go-rm-at-interop-contract.md)、[心跳 future 候选契约](go-heartbeat-future-contract.md)及[原帧/SQL 与范围](go-rm-at-interop-guide.md)记录真实 AT 路径和原上游 PONG 删除业务 future 的自然失败。独立 0007 候选经原红灯/候选绿灯、双 Rust 真实提交/补偿及独立审计通过；仅改一个 Go Getty 文件，不能计为未修改原 SDK 全部通过。Rust 生产、依赖及 Java Undo 格式未改，旧回归执行来源复核后复用。更多 SQL、gRPC、真实 Go 故障恢复、完整 SDK 和 Phase 5–7 保持开放。

@@ -1,0 +1,90 @@
+[
+  {
+    "label": "go-version",
+    "argv": [
+      "C:\\Program Files\\Go\\bin\\go.exe",
+      "version"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "parent-check",
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "apply",
+      "--check",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\compatibility\\seata-go\\82570d905919c1c66bb025a3a5979f25390de498\\0007-getty-heartbeat-future-ownership.patch"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "parent-apply",
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "apply",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\compatibility\\seata-go\\82570d905919c1c66bb025a3a5979f25390de498\\0007-getty-heartbeat-future-ownership.patch"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "parent-red",
+    "argv": [
+      "C:\\Program Files\\Go\\bin\\go.exe",
+      "test",
+      "-count=1",
+      "-run",
+      "^TestOwnedEOFRecreatesStillAvailableEndpoint$",
+      "./pkg/remoting/getty"
+    ],
+    "exit_code": 1
+  },
+  {
+    "label": "candidate-check",
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "apply",
+      "--check",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\compatibility\\seata-go\\82570d905919c1c66bb025a3a5979f25390de498\\0008-getty-eof-client-recreation.patch"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "candidate-apply",
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "apply",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\compatibility\\seata-go\\82570d905919c1c66bb025a3a5979f25390de498\\0008-getty-eof-client-recreation.patch"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "candidate-green",
+    "argv": [
+      "C:\\Program Files\\Go\\bin\\go.exe",
+      "test",
+      "-count=1",
+      "-run",
+      "^TestOwnedEOFRecreatesStillAvailableEndpoint$",
+      "./pkg/remoting/getty"
+    ],
+    "exit_code": 0
+  },
+  {
+    "label": "candidate-regression",
+    "argv": [
+      "C:\\Program Files\\Go\\bin\\go.exe",
+      "test",
+      "-count=1",
+      "./pkg/remoting/getty"
+    ],
+    "exit_code": 0
+  }
+]

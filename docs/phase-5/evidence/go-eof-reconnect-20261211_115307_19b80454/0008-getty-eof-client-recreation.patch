@@ -1,0 +1,142 @@
+--- a/pkg/remoting/getty/session_manager.go
++++ b/pkg/remoting/getty/session_manager.go
+@@ -51,8 +51,10 @@
+ 
+ type SessionManager struct {
+ 	// serverAddress -> rpc_client.Session -> bool
+-	serverSessions        sync.Map
+-	allSessions           sync.Map
++	serverSessions sync.Map
++	allSessions    sync.Map
++	// session -> owning SDK client entry; independent of Getty private attributes.
++	sessionOwners         sync.Map
+ 	sessionSize           int32
+ 	gettyConf             *config.Config
+ 	seataConfig           *config.SeataConfig
+@@ -211,7 +213,7 @@
+ 	if g.startClient != nil {
+ 		client = g.startClient(instance)
+ 	} else {
+-		client = g.startGettyClient(instance)
++		client = g.startGettyClient(instance, entry)
+ 	}
+ 	if client == nil {
+ 		g.serverClients.CompareAndDelete(address, entry)
+@@ -236,7 +238,7 @@
+ 	entry.Close()
+ }
+ 
+-func (g *SessionManager) startGettyClient(instance *discovery.ServiceInstance) getty.Client {
++func (g *SessionManager) startGettyClient(instance *discovery.ServiceInstance, entry *serverClientEntry) getty.Client {
+ 	gettyClient := getty.NewTCPClient(
+ 		getty.WithServerAddress(serverAddress(instance)),
+ 		// todo if read c.gettyConf.ConnectionNum, will cause the connect to fail
+@@ -244,7 +246,19 @@
+ 		getty.WithReconnectInterval(g.gettyConf.ReconnectInterval),
+ 		getty.WithClientTaskPool(gxsync.NewTaskPoolSimple(0)),
+ 	)
+-	go gettyClient.RunEventLoop(g.newSession)
++	address := serverAddress(instance)
++	go gettyClient.RunEventLoop(func(session getty.Session) error {
++		g.sessionOwners.Store(session, entry)
++		if !g.isServerAddressAvailable(address) || !g.isServerClientEntryCurrent(address, entry) {
++			g.sessionOwners.Delete(session)
++			return fmt.Errorf("stale or removed server client entry: %s", address)
++		}
++		if err := g.newSession(session); err != nil {
++			g.sessionOwners.Delete(session)
++			return err
++		}
++		return nil
++	})
+ 	return gettyClient
+ }
+ 
+@@ -433,24 +447,80 @@
+ 	if session == nil {
+ 		return
+ 	}
+-	if _, loaded := g.allSessions.LoadAndDelete(session); !loaded {
+-		return
+-	}
+-	if m, ok := g.serverSessions.Load(session.RemoteAddr()); ok {
+-		sMap := m.(*sync.Map)
+-		sMap.Delete(session)
++	owner, managed := g.sessionOwners.LoadAndDelete(session)
++	_, tracked := g.allSessions.LoadAndDelete(session)
++	if !tracked && !managed {
++		return
++	}
++	address := session.RemoteAddr()
++	if tracked {
++		if m, ok := g.serverSessions.Load(address); ok {
++			m.(*sync.Map).Delete(session)
++		}
++		atomic.AddInt32(&g.sessionSize, -1)
+ 	}
+ 	if !session.IsClosed() {
+ 		session.Close()
+ 	}
+-	atomic.AddInt32(&g.sessionSize, -1)
++	if entry, ok := owner.(*serverClientEntry); managed && ok {
++		// Never close a Getty client synchronously from its own OnClose callback.
++		go g.reconnectClosedServerClient(address, entry)
++	}
++}
++
++// Recreate only the still-current SDK client for a still-registered endpoint.
++// Getty intentionally suppresses its own reconnect after a peer EOF.
++func (g *SessionManager) reconnectClosedServerClient(address string, entry *serverClientEntry) {
++	if !g.isServerAddressAvailable(address) || !g.isServerClientEntryCurrent(address, entry) {
++		return
++	}
++	active := false
++	if sessions, ok := g.serverSessions.Load(address); ok {
++		sessions.(*sync.Map).Range(func(key, _ interface{}) bool {
++			session, ok := key.(getty.Session)
++			if !ok {
++				return true
++			}
++			owner, owned := g.sessionOwners.Load(session)
++			if owned && owner == entry && !session.IsClosed() {
++				active = true
++				return false
++			}
++			return true
++		})
++	}
++	if active || !g.serverClients.CompareAndDelete(address, entry) {
++		return
++	}
++	entry.Close()
++	if !g.isServerAddressAvailable(address) {
++		return
++	}
++	host, portText, err := net.SplitHostPort(address)
++	if err != nil {
++		return
++	}
++	port, err := strconv.Atoi(portText)
++	if err != nil || port <= 0 || port > 65535 {
++		return
++	}
++	g.ensureServerClient(&discovery.ServiceInstance{Addr: host, Port: port})
+ }
+ 
+ func (g *SessionManager) registerSession(session getty.Session) {
+ 	if !g.isServerAddressAvailable(session.RemoteAddr()) {
+ 		log.Warnf("skip session for removed server address: %s", session.RemoteAddr())
++		g.sessionOwners.Delete(session)
+ 		session.Close()
+ 		return
++	}
++	if owner, managed := g.sessionOwners.Load(session); managed {
++		entry, ok := owner.(*serverClientEntry)
++		if !ok || !g.isServerClientEntryCurrent(session.RemoteAddr(), entry) {
++			g.sessionOwners.Delete(session)
++			session.Close()
++			return
++		}
+ 	}
+ 	if _, loaded := g.allSessions.LoadOrStore(session, true); loaded {
+ 		return

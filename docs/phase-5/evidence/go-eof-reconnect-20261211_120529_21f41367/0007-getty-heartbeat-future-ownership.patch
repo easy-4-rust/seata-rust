@@ -1,0 +1,15 @@
+--- a/pkg/remoting/processor/client/client_heart_beat_processon.go
++++ b/pkg/remoting/processor/client/client_heart_beat_processon.go
+@@ -61,10 +61,8 @@
+ 			log.Debug("received PONG from {}", ctx)
+ 		}
+ 	}
+-	msgFuture := getty.GetGettyRemotingClient().GetMessageFuture(rpcMessage.ID)
+-	if msgFuture != nil {
+-		getty.GetGettyRemotingClient().RemoveMessageFuture(rpcMessage.ID)
+-	}
++	// Getty heartbeats have no response callback and use an independent ID domain.
++	// A PONG must not delete a pending business future with the same numeric ID.
+ }
+ 
+ func (f *clientHeartBeatProcessor) handleGrpcHeartbeat(ctx context.Context, rpcMessage message.RpcMessage) {
