@@ -1,5 +1,7 @@
 # TC 与 Go 共享 TM/RM 进程丢失后的恢复
 
+2026-12-11 补充：[未补偿 Undo 的新 RM 回放](go-at-rm-pending-undo-guide.md)现有独立双版本证据；本页保留二阶段已执行后的冷进程重放范围。
+
 对应 [实施契约](go-at-rm-process-restart-contract.md)，基线 `4efea3610219ba1acd21f918b03a376deb5f958e`。本轮覆盖原二阶段已经执行、响应未送达时，同时丢失 Linux TC 与 Windows Go 共享 TM/RM 进程；MySQL 持续运行。Rust 生产代码、Cargo 依赖、数据库结构、原 Undo 格式和既有 0007/0008 候选均未修改。
 
 ## 最终证据

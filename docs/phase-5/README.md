@@ -1,5 +1,9 @@
 # Phase 5：独立 TC
 
+## 新 RM 从未补偿 Undo 恢复（2026-12-11）
+
+[契约](go-at-rm-pending-undo-contract.md)及[最终证据与范围](go-at-rm-pending-undo-guide.md)覆盖二阶段请求未送达时的 TC/共享 TM-RM 进程丢失。双 GNU Rust 1.99/1.85 中，新 RM 从原持久 Undo 锁定读取、一次补偿及同事务删除，最终总 Undo=0、TC 分支/锁清零；四进程/四连接/XID 绑定、十七项离线反例及独立审查通过。TC 先感知 SDK 退出后的可重试状态按真实时序核验，探针校验器假设失败保留。双版四次 TC 强杀、四旧 SDK 强退、四新 SDK 正常退出、六容器清理；完整计划和其余 Phase 5–7 继续开放。
+
 ## Go RM 冷进程恢复（2026-12-11）
 
 [契约](go-at-rm-process-restart-contract.md)和[最终证据与范围](go-at-rm-process-restart-guide.md)覆盖原二阶段已执行、响应丢失后，TC 与共享 TM/RM 进程同时丢失。双 GNU Rust 1.99/1.85 中，新 Go 进程通过原数据源登记接续原分支，四进程/四连接/XID 独立绑定、十五项离线反例通过；双版四次 Linux TC 强杀、四旧 Windows SDK 强退、四新进程正常退出及六容器清理。原 GlobalFinished 保留，补偿仅一次。未补偿 Undo 的冷进程回放及其余 Phase 5–7 仍需继续验收，完整计划未完成。

@@ -18,7 +18,8 @@ def main():
     out.mkdir(); work.mkdir()
     (work / 'go-source-before.json').write_bytes(b'[]')
     inputs = [Path(__file__)] + [ROOT / 'tools/formal-source-junit' / name for name in
-        ['go_at_linux_tc_crash.py', 'go_at_linux_tc_response_loss.py', 'go_at_rm_process_restart.py']]
+        ['go_at_linux_tc_crash.py', 'go_at_linux_tc_response_loss.py', 'go_at_rm_process_restart.py',
+         'go_at_rm_pending_undo_restart.py']]
     rows = [dict(path=p.relative_to(ROOT).as_posix(), sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in inputs]
     (out / 'source-inputs.json').write_bytes((json.dumps(rows, indent=2) + '\n').encode())
     with zipfile.ZipFile(out / 'source-inputs.zip', 'w', zipfile.ZIP_DEFLATED) as snapshot:
