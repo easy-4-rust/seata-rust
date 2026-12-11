@@ -1,0 +1,359 @@
+{
+  "status": "GO_TCC_NATIVE_WIRE_FENCE_AND_MYSQL_VERIFIED",
+  "pid": 62980,
+  "branches": {
+    "commit": 3,
+    "rollback": 5
+  },
+  "application_data": {
+    "172.17.0.2:8091:2": "{\"actionContext\":{\"action-start-time\":1796969137087,\"actionName\":\"go-tcc-order-action\",\"amount\":7,\"direction\":\"commit\",\"host-name\":\"192.168.1.10\",\"id\":1,\"marker\":\"\u539f\u59cbTCC\u53c2\u6570\",\"receipt\":\"\u539f\u59cbTCC\u56de\u6267\",\"sys::commit\":\"Commit\",\"sys::prepare\":\"Prepare\",\"sys::rollback\":\"Rollback\"}}",
+    "172.17.0.2:8091:4": "{\"actionContext\":{\"action-start-time\":1796969137946,\"actionName\":\"go-tcc-order-action\",\"amount\":7,\"direction\":\"rollback\",\"host-name\":\"192.168.1.10\",\"id\":2,\"marker\":\"\u539f\u59cbTCC\u53c2\u6570\",\"receipt\":\"\u539f\u59cbTCC\u56de\u6267\",\"sys::commit\":\"Commit\",\"sys::prepare\":\"Prepare\",\"sys::rollback\":\"Rollback\"}}"
+  },
+  "states": [
+    {
+      "stage": "commit-prepared",
+      "revisions": {
+        "172.17.0.2:8091:2": 3
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "branches": 1,
+      "undo_records": 0
+    },
+    {
+      "stage": "commit-completed",
+      "revisions": {
+        "172.17.0.2:8091:2": 7
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "branches": 0,
+      "undo_records": 0
+    },
+    {
+      "stage": "commit-final",
+      "revisions": {
+        "172.17.0.2:8091:2": 7
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "branches": 0,
+      "undo_records": 0
+    },
+    {
+      "stage": "rollback-prepared",
+      "revisions": {
+        "172.17.0.2:8091:2": 7,
+        "172.17.0.2:8091:4": 3
+      },
+      "business_values": {
+        "1": 93,
+        "2": 193
+      },
+      "branches": 1,
+      "undo_records": 0
+    },
+    {
+      "stage": "rollback-completed",
+      "revisions": {
+        "172.17.0.2:8091:2": 7,
+        "172.17.0.2:8091:4": 7
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "branches": 0,
+      "undo_records": 0
+    },
+    {
+      "stage": "rollback-final",
+      "revisions": {
+        "172.17.0.2:8091:2": 7,
+        "172.17.0.2:8091:4": 7
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "branches": 0,
+      "undo_records": 0
+    }
+  ],
+  "pairs": [
+    {
+      "origin": "client",
+      "request_id": 7,
+      "request": {
+        "id": 7,
+        "envelope": 0,
+        "kind": 15,
+        "xid": "172.17.0.2:8091:2",
+        "extra": ""
+      },
+      "response": {
+        "id": 7,
+        "envelope": 1,
+        "kind": 16,
+        "status": 9
+      }
+    },
+    {
+      "origin": "client",
+      "request_id": 8,
+      "request": {
+        "id": 8,
+        "envelope": 0,
+        "kind": 1,
+        "timeout": 60000,
+        "name": "go-tcc-rollback"
+      },
+      "response": {
+        "id": 8,
+        "envelope": 1,
+        "kind": 2,
+        "xid": "172.17.0.2:8091:4",
+        "extra": ""
+      }
+    },
+    {
+      "origin": "client",
+      "request_id": 9,
+      "request": {
+        "id": 9,
+        "envelope": 0,
+        "kind": 11,
+        "xid": "172.17.0.2:8091:4",
+        "branch_type": 1,
+        "resource": "go-tcc-order-action",
+        "locks": "",
+        "application_data": "{\"actionContext\":{\"action-start-time\":1796969137946,\"actionName\":\"go-tcc-order-action\",\"amount\":7,\"direction\":\"rollback\",\"host-name\":\"192.168.1.10\",\"id\":2,\"marker\":\"\u539f\u59cbTCC\u53c2\u6570\",\"sys::commit\":\"Commit\",\"sys::prepare\":\"Prepare\",\"sys::rollback\":\"Rollback\"}}"
+      },
+      "response": {
+        "id": 9,
+        "envelope": 1,
+        "kind": 12,
+        "branch_id": 5
+      }
+    },
+    {
+      "origin": "client",
+      "request_id": 10,
+      "request": {
+        "id": 10,
+        "envelope": 0,
+        "kind": 13,
+        "xid": "172.17.0.2:8091:4",
+        "branch_id": 5,
+        "status": 1,
+        "resource": "",
+        "application_data": "{\"actionContext\":{\"action-start-time\":1796969137946,\"actionName\":\"go-tcc-order-action\",\"amount\":7,\"direction\":\"rollback\",\"host-name\":\"192.168.1.10\",\"id\":2,\"marker\":\"\u539f\u59cbTCC\u53c2\u6570\",\"receipt\":\"\u539f\u59cbTCC\u56de\u6267\",\"sys::commit\":\"Commit\",\"sys::prepare\":\"Prepare\",\"sys::rollback\":\"Rollback\"}}",
+        "branch_type": 1
+      },
+      "response": {
+        "id": 10,
+        "envelope": 1,
+        "kind": 14
+      }
+    },
+    {
+      "origin": "client",
+      "request_id": 11,
+      "request": {
+        "id": 11,
+        "envelope": 0,
+        "kind": 9,
+        "xid": "172.17.0.2:8091:4",
+        "extra": ""
+      },
+      "response": {
+        "id": 11,
+        "envelope": 1,
+        "kind": 10,
+        "status": 11
+      }
+    },
+    {
+      "origin": "client",
+      "request_id": 12,
+      "request": {
+        "id": 12,
+        "envelope": 0,
+        "kind": 15,
+        "xid": "172.17.0.2:8091:4",
+        "extra": ""
+      },
+      "response": {
+        "id": 12,
+        "envelope": 1,
+        "kind": 16,
+        "status": 11
+      }
+    },
+    {
+      "origin": "client",
+      "request_id": 3,
+      "request": {
+        "id": 3,
+        "envelope": 0,
+        "kind": 1,
+        "timeout": 60000,
+        "name": "go-tcc-commit"
+      },
+      "response": {
+        "id": 3,
+        "envelope": 1,
+        "kind": 2,
+        "xid": "172.17.0.2:8091:2",
+        "extra": ""
+      }
+    },
+    {
+      "origin": "client",
+      "request_id": 4,
+      "request": {
+        "id": 4,
+        "envelope": 0,
+        "kind": 11,
+        "xid": "172.17.0.2:8091:2",
+        "branch_type": 1,
+        "resource": "go-tcc-order-action",
+        "locks": "",
+        "application_data": "{\"actionContext\":{\"action-start-time\":1796969137087,\"actionName\":\"go-tcc-order-action\",\"amount\":7,\"direction\":\"commit\",\"host-name\":\"192.168.1.10\",\"id\":1,\"marker\":\"\u539f\u59cbTCC\u53c2\u6570\",\"sys::commit\":\"Commit\",\"sys::prepare\":\"Prepare\",\"sys::rollback\":\"Rollback\"}}"
+      },
+      "response": {
+        "id": 4,
+        "envelope": 1,
+        "kind": 12,
+        "branch_id": 3
+      }
+    },
+    {
+      "origin": "client",
+      "request_id": 5,
+      "request": {
+        "id": 5,
+        "envelope": 0,
+        "kind": 13,
+        "xid": "172.17.0.2:8091:2",
+        "branch_id": 3,
+        "status": 1,
+        "resource": "",
+        "application_data": "{\"actionContext\":{\"action-start-time\":1796969137087,\"actionName\":\"go-tcc-order-action\",\"amount\":7,\"direction\":\"commit\",\"host-name\":\"192.168.1.10\",\"id\":1,\"marker\":\"\u539f\u59cbTCC\u53c2\u6570\",\"receipt\":\"\u539f\u59cbTCC\u56de\u6267\",\"sys::commit\":\"Commit\",\"sys::prepare\":\"Prepare\",\"sys::rollback\":\"Rollback\"}}",
+        "branch_type": 1
+      },
+      "response": {
+        "id": 5,
+        "envelope": 1,
+        "kind": 14
+      }
+    },
+    {
+      "origin": "client",
+      "request_id": 6,
+      "request": {
+        "id": 6,
+        "envelope": 0,
+        "kind": 7,
+        "xid": "172.17.0.2:8091:2",
+        "extra": ""
+      },
+      "response": {
+        "id": 6,
+        "envelope": 1,
+        "kind": 8,
+        "status": 9
+      }
+    },
+    {
+      "origin": "server",
+      "request_id": 2,
+      "request": {
+        "id": 2,
+        "envelope": 0,
+        "kind": 5,
+        "xid": "172.17.0.2:8091:4",
+        "branch_id": 5,
+        "branch_type": 1,
+        "resource": "go-tcc-order-action",
+        "application_data": "{\"actionContext\":{\"action-start-time\":1796969137946,\"actionName\":\"go-tcc-order-action\",\"amount\":7,\"direction\":\"rollback\",\"host-name\":\"192.168.1.10\",\"id\":2,\"marker\":\"\u539f\u59cbTCC\u53c2\u6570\",\"receipt\":\"\u539f\u59cbTCC\u56de\u6267\",\"sys::commit\":\"Commit\",\"sys::prepare\":\"Prepare\",\"sys::rollback\":\"Rollback\"}}"
+      },
+      "response": {
+        "id": 2,
+        "envelope": 1,
+        "kind": 6,
+        "xid": "172.17.0.2:8091:4",
+        "branch_id": 5,
+        "status": 8
+      }
+    },
+    {
+      "origin": "server",
+      "request_id": 1,
+      "request": {
+        "id": 1,
+        "envelope": 0,
+        "kind": 3,
+        "xid": "172.17.0.2:8091:2",
+        "branch_id": 3,
+        "branch_type": 1,
+        "resource": "go-tcc-order-action",
+        "application_data": "{\"actionContext\":{\"action-start-time\":1796969137087,\"actionName\":\"go-tcc-order-action\",\"amount\":7,\"direction\":\"commit\",\"host-name\":\"192.168.1.10\",\"id\":1,\"marker\":\"\u539f\u59cbTCC\u53c2\u6570\",\"receipt\":\"\u539f\u59cbTCC\u56de\u6267\",\"sys::commit\":\"Commit\",\"sys::prepare\":\"Prepare\",\"sys::rollback\":\"Rollback\"}}"
+      },
+      "response": {
+        "id": 1,
+        "envelope": 1,
+        "kind": 4,
+        "xid": "172.17.0.2:8091:2",
+        "branch_id": 3,
+        "status": 5
+      }
+    }
+  ],
+  "sql": [
+    {
+      "direction": "commit",
+      "phase": "try",
+      "thread_id": 15,
+      "begin_event": 160,
+      "fence_event": 161,
+      "journal_event": 162,
+      "commit_event": 164
+    },
+    {
+      "direction": "commit",
+      "phase": "confirm",
+      "thread_id": 15,
+      "begin_event": 252,
+      "fence_event": 256,
+      "journal_event": 257,
+      "commit_event": 258
+    },
+    {
+      "direction": "rollback",
+      "phase": "try",
+      "thread_id": 15,
+      "begin_event": 439,
+      "fence_event": 440,
+      "journal_event": 441,
+      "commit_event": 446
+    },
+    {
+      "direction": "rollback",
+      "phase": "cancel",
+      "thread_id": 15,
+      "begin_event": 527,
+      "fence_event": 529,
+      "journal_event": 533,
+      "commit_event": 535
+    }
+  ],
+  "whole_plan_complete": false,
+  "verifier_sha256": "87648cf9e7abc9bdfdabff6895b469ce0b6ffb11470b66d43382f59f7b323962"
+}
