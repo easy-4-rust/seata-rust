@@ -1,5 +1,9 @@
 # Phase 5：独立 TC
 
+## 提交确认丢失后 SDK 宕机与超时接管（2026-12-11）
+
+[契约](go-at-commit-ack-timeout-contract.md)及[最终证据](go-at-commit-ack-timeout-guide.md)完成双 GNU Rust 1.99/1.85 四组真实对照：原 SDK 在本地 COMMIT 错误后、TM 决议前被强退，新 RM 由 TC 原20秒超时任务接管。0009 候选补偿至200/Undo0；父候选状态13却仍193/Undo1。原COMMIT/OK、六阶段RR快照、两代PID/登记通道、无TM全局决议、持久任务、82项离线反例、独立审查及十二容器清理通过。生产与补丁不变，完整计划和其余Phase5–7继续开放。
+
 ## 本地 COMMIT 成功但 OK 丢失（2026-12-11）
 
 [契约](go-at-commit-ack-loss-contract.md)及[最终证据](go-at-commit-ack-loss-guide.md)复现原 Go 错报 PhaseOneFailed 导致 TC 漏补偿；0009 隔离候选仅在提交前明确失败时报告。双 GNU Rust 1.99/1.85 四组真实原 COMMIT/OK、RR 快照、Seata 帧及 SQL 核验通过：基线保留 193/Undo 1，候选同分支补偿到 200/Undo 0。实际 RED/GREEN 与十个回归 PASS 条目、50 项离线反例、六项清理回归和十二容器清理通过。Rust 生产/Undo 格式不变；完整 SDK 与 Phase 5–7 继续开放。

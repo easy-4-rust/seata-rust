@@ -1,0 +1,186 @@
+{
+  "status": "GO_COMMIT_ACK_TIMEOUT_CANDIDATE_WIRE_SQL_VERIFIED",
+  "candidate": true,
+  "states": [
+    {
+      "stage": "commit-ack-held",
+      "status": 1,
+      "revision": 2,
+      "business_values": {
+        "1": 100,
+        "2": 193
+      },
+      "undo_records": 1
+    },
+    {
+      "stage": "local-error",
+      "status": 1,
+      "revision": 2,
+      "business_values": {
+        "1": 100,
+        "2": 193
+      },
+      "undo_records": 1
+    },
+    {
+      "stage": "sdk-lost",
+      "status": 1,
+      "revision": 2,
+      "business_values": {
+        "1": 100,
+        "2": 193
+      },
+      "undo_records": 1
+    },
+    {
+      "stage": "new-rm-registered",
+      "status": 1,
+      "revision": 2,
+      "business_values": {
+        "1": 100,
+        "2": 193
+      },
+      "undo_records": 1
+    },
+    {
+      "stage": "timeout-recovered",
+      "status": 13,
+      "revision": 6,
+      "business_values": {
+        "1": 100,
+        "2": 200
+      },
+      "undo_records": 0
+    },
+    {
+      "stage": "final",
+      "status": 13,
+      "revision": 6,
+      "business_values": {
+        "1": 100,
+        "2": 200
+      },
+      "undo_records": 0
+    }
+  ],
+  "wall_clock_before": 1796967592489,
+  "wall_clock_after": 1796967611083,
+  "begin_time": 1796967590089,
+  "timeout_ms": 20000,
+  "schedule": [
+    "3137322E31372E302E343A383039313A32",
+    "1",
+    "2",
+    "1",
+    "1796967610141",
+    "6"
+  ],
+  "original_undo_sha256": "f12b7b6707cd1136e9640055ccac33e2766a5a2e01af747e1ade967cbccd4360",
+  "mysql_target_connection": 2,
+  "mysql_physical_connection_id": 16,
+  "original_commit_packet": "0700000003434f4d4d4954",
+  "original_ok_packet": "0700000100000002000000",
+  "pairs": [
+    {
+      "origin": "client",
+      "connection": 1,
+      "request_id": 3,
+      "request": {
+        "id": 3,
+        "envelope": 0,
+        "kind": 1,
+        "timeout": 20000,
+        "name": "go-at-commit-ack-timeout"
+      },
+      "response": {
+        "id": 3,
+        "envelope": 1,
+        "kind": 2,
+        "xid": "172.17.0.4:8091:2",
+        "extra": ""
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 1,
+      "request_id": 4,
+      "request": {
+        "id": 4,
+        "envelope": 0,
+        "kind": 11,
+        "xid": "172.17.0.4:8091:2",
+        "branch_type": 0,
+        "resource": "root:tc-store-owned-fixture-only@tcp(127.0.0.1:50212)/business",
+        "locks": "ORDERS:2;",
+        "application_data": ""
+      },
+      "response": {
+        "id": 4,
+        "envelope": 1,
+        "kind": 12,
+        "branch_id": 3
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 2,
+      "request_id": 3,
+      "request": {
+        "id": 3,
+        "envelope": 0,
+        "kind": 15,
+        "xid": "172.17.0.4:8091:2",
+        "extra": ""
+      },
+      "response": {
+        "id": 3,
+        "envelope": 1,
+        "kind": 16,
+        "status": 13
+      }
+    },
+    {
+      "origin": "server",
+      "connection": 2,
+      "request_id": 1,
+      "request": {
+        "id": 1,
+        "envelope": 0,
+        "kind": 5,
+        "xid": "172.17.0.4:8091:2",
+        "branch_id": 3,
+        "branch_type": 0,
+        "resource": "root:tc-store-owned-fixture-only@tcp(127.0.0.1:50212)/business",
+        "application_data": ""
+      },
+      "response": {
+        "id": 1,
+        "envelope": 1,
+        "kind": 6,
+        "xid": "172.17.0.4:8091:2",
+        "branch_id": 3,
+        "status": 8
+      }
+    }
+  ],
+  "sql_transactions": {
+    "local_transaction": {
+      "thread_id": 16,
+      "begin_event": 191,
+      "update_event": 203,
+      "undo_event": 255,
+      "commit_event": 256
+    },
+    "compensation": {
+      "thread_id": 59,
+      "begin_event": 1926,
+      "undo_read_event": 1928,
+      "update_event": 1936,
+      "undo_delete_event": 1938,
+      "commit_event": 1939
+    }
+  },
+  "callback_count": 1,
+  "wire_verifier_sha256": "64f1904ed046e7e73d68979d07ce0dbc9f752931cdb6929b0040431b5d5bbb1d",
+  "whole_plan_complete": false
+}
