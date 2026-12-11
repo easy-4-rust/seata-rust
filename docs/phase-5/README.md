@@ -1,5 +1,9 @@
 # Phase 5：独立 TC
 
+## 原 Java TCC 已执行响应丢失与 Fence 重试（2026-12-11）
+
+[故障现场与审计](java250-tcc-response-loss-guide.md)在双GNU Rust1.99/1.85各丢弃原Confirm／Cancel首次成功响应，原TC持久重试同分支且原JavaFence不再调用业务。每版八阶段RR、修订3→4→6→9、attempt1、最终93／200／18回执／零残留通过；原帧交付清单、四个首次同事务及两个重复只读Fence事务独立核验。56项离线反例、329执行输入／223依赖／310原源码／75模块／GNU604来源及真实清理通过。生产／SDK／Undo／依赖未改，未重跑全工作区；空回滚／悬挂／跨进程故障与完整Phase5–7继续。
+
 ## 原 Java TCC 与默认 AT 分支报告兼容（2026-12-11）
 
 [验收记录](java250-tcc-interop-guide.md)完成双 GNU Rust1.99/1.85 原代理 Try／Confirm／Cancel 与 Spring Fence 同事务；修复原 Java 报告默认 AT／空资源导致的 TCC 拒绝，原持久身份和授权不变。每版12对事务调用、10组合并消息、四组物理同事务、最终93／200及14回执／零残留；42项离线反例通过。实际双RED／GREEN每版6接受16拒绝、工作区971／981 PASS、GNU32数据库场景／4次信号检查通过，新604输入制品来源核验。原源码／失败现场保留，公开API／Undo不改；JavaTCC故障路径与完整Phase5–7继续。
