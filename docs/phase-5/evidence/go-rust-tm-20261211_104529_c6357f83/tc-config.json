@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "listen": "127.0.0.1:62157",
+  "mysql": {
+    "host": "127.0.0.1",
+    "port": 62156,
+    "database": "tc_store",
+    "user": "root",
+    "password_file": "password",
+    "allow_loopback_plaintext": true,
+    "ca_pem_file": null
+  },
+  "tls": {
+    "client_ca_der_files": [
+      "pki/root.der"
+    ],
+    "certificate_der_files": [
+      "pki/server.der"
+    ],
+    "private_key_der_file": "pki/server.key.der"
+  },
+  "credentials": [
+    {
+      "application_id": "go-sdk",
+      "group": "go_interop",
+      "client_id": "go-tm-instance",
+      "role": "tm",
+      "auth_mode": "peer_certificate",
+      "peer_certificate_sha256": "fae04db24dcc5996b17dbc93db7f2af63e901a7cd9f98a2ba6085c670df01675",
+      "resources": []
+    }
+  ],
+  "budgets": {
+    "maximum_connections": 16,
+    "maximum_requests": 128,
+    "maximum_pending": 8,
+    "maximum_frame_bytes": 65536,
+    "io_timeout_ms": 5000,
+    "shutdown_timeout_ms": 5000,
+    "database_connections": 8
+  },
+  "retry": {
+    "base_ms": 20,
+    "maximum_ms": 1000,
+    "maximum_attempts": 20,
+    "concurrent": 2,
+    "batch_size": 8,
+    "interval_ms": 20
+  }
+}

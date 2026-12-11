@@ -1,0 +1,17 @@
+[
+  {
+    "path": "D:\\Temp\\seata-linux-cc.cmd",
+    "sha256": "f52ff35077cecaa2988e5629e04716682503eedd7f1e8083857b70c13d2f49e6",
+    "text": "@echo off\npython -B D:/Temp/seata-linux-cc.py %*\n"
+  },
+  {
+    "path": "D:\\Temp\\seata-linux-cc.py",
+    "sha256": "f4950d37aea801acdf6dd267a1bd64ba81e136eb7d4ae0007375ce9268395aac",
+    "text": "import subprocess,sys\nzig='C:/Users/hnxyh/.local/tools/zig-0.16.0/zig-x86_64-windows-0.16.0/zig.exe'\narguments=[];skip=False\nfor value in sys.argv[1:]:\n    if skip:skip=False;continue\n    if value in ['--target','-target']:skip=True;continue\n    if value.startswith('--target='):continue\n    arguments.append(value)\nraise SystemExit(subprocess.call([zig,'cc','-target','x86_64-linux-gnu.2.31',*arguments]))\n"
+  },
+  {
+    "path": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-node-linux\\zig-ar.cmd",
+    "sha256": "793fc7b5e566b647189613eeca4af5006a4c45aaf55c3686fe480730e154e882",
+    "text": "@echo off\n\"C:\\Users\\hnxyh\\.local\\tools\\zig-0.16.0\\zig-x86_64-windows-0.16.0\\zig.exe\" ar %*\n"
+  }
+]

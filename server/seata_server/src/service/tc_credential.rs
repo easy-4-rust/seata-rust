@@ -9,6 +9,15 @@ pub struct TcCredential {
     pub(super) authentication: TcCredentialAuth,
 }
 impl TcCredential {
+    /// 无参数；仅为已有精确资源的 RM 凭据追加 TM 授权，返回同一稳定实例的共享凭据。
+    /// TM 凭据调用返回 Invalid；追加授权不代替同一连接上的实际 TM/RM 注册。
+    pub fn with_tm_role(mut self) -> Result<Self, TcServiceError> {
+        if self.principal.role != TcRole::Rm {
+            return Err(TcServiceError::Invalid);
+        }
+        self.principal.allow_tm = true;
+        Ok(self)
+    }
     /// 参数为应用、组、稳定实例、角色、注册秘密和精确资源清单；返回校验后的授权项。
     pub fn new(
         application_id: String,
@@ -71,6 +80,7 @@ impl TcCredential {
             group,
             client_id,
             role,
+            allow_tm: false,
             resources,
         })
     }
@@ -79,6 +89,7 @@ impl std::fmt::Debug for TcCredential {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("TcCredential")
             .field("role", &self.principal.role)
+            .field("allow_tm", &self.principal.allow_tm)
             .finish_non_exhaustive()
     }
 }

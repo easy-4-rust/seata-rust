@@ -1,5 +1,9 @@
 # Phase 5：独立 TC
 
+## 显式共享身份增量（2026-12-11）
+
+[实施契约](go-rm-shared-channel-contract.md)、[API/配置与执行范围](tc-shared-identity-guide.md)及[独立审计](evidence/gnu-tc-shared-identity-20261211_104305_775ec636/audit.json)记录同一稳定实例的可选 TM/RM 联合授权，旧单角色行为保留。双版原 Go 同通道注册和原驱动读取通过；Windows 28 / GNU 30 项真实 MySQL、十组 SDK、四次 PID 1 信号、两次强杀恢复及 88 容器清理通过。完整工作区默认各 971 passed / 293 ignored，TLS 各 981 passed / 296 ignored，目标 strict/fmt 通过。Go 业务 AT 提交/Undo/补偿尚未完成，Phase 5–7 和全计划保持开放。
+
 ## 原 Go RM 失败基线（2026-12-11）
 
 [契约](go-rm-shared-channel-contract.md)、[原帧/SQL 与下一步约束](go-rm-shared-channel-guide.md)记录原 AT 驱动同通道先 TM 后 RM 的实际拒绝。原 sql.Open 返回 nil 不能证明资源登记成功；双版独立审计验证 TM true/RM false、零事务副作用、上游原字节及两个容器清理。生产实现未改，Go RM 和共享授权仍未完成。

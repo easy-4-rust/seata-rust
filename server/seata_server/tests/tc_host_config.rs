@@ -13,6 +13,18 @@ fn host_never_accepts_a_missing_configuration() {
 #[path = "support/host_fixture.rs"]
 mod fixture;
 #[test]
+fn shared_tm_authorization_is_explicit_and_only_extends_an_rm_credential() {
+    let mut fixture = fixture::Fixture::new(3306, "127.0.0.1:8091".parse().unwrap());
+    fixture.value["credentials"][1]["allow_tm"] = serde_json::json!(true);
+    assert!(TcHost::load(&fixture.config()).is_ok());
+    fixture.value["credentials"][0]["allow_tm"] = serde_json::json!(true);
+    assert!(TcHost::load(&fixture.config()).is_err());
+    fixture.value["credentials"][0]["allow_tm"] = serde_json::json!(false);
+    assert!(TcHost::load(&fixture.config()).is_ok());
+    fixture.value["credentials"][1]["allow_tm"] = serde_json::json!(null);
+    assert!(TcHost::load(&fixture.config()).is_err());
+}
+#[test]
 fn fixture_directories_remain_independent_with_identical_clock_samples() {
     let barrier = std::sync::Arc::new(std::sync::Barrier::new(8));
     let tasks: Vec<_> = (0..8)

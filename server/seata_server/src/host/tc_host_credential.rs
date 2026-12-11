@@ -10,6 +10,8 @@ pub(super) struct TcHostCredential {
     group: String,
     client_id: String,
     role: String,
+    #[serde(default)]
+    allow_tm: bool,
     secret_file: Option<String>,
     auth_mode: Option<String>,
     peer_certificate_sha256: Option<String>,
@@ -63,6 +65,11 @@ impl TcHostCredential {
             }
             _ => return Err(TcHostError::Invalid),
         };
-        credential.map_err(|_| TcHostError::Invalid)
+        let credential = credential.map_err(|_| TcHostError::Invalid)?;
+        if self.allow_tm {
+            credential.with_tm_role().map_err(|_| TcHostError::Invalid)
+        } else {
+            Ok(credential)
+        }
     }
 }

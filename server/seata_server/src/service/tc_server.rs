@@ -161,6 +161,7 @@ impl TcServer {
         let id = self.ids.next_id().await?;
         let mut session = TcSession {
             principal: None,
+            tm_registered: false,
             peer_certificate_sha256,
             resources: HashSet::new(),
             requests: HashSet::new(),
@@ -207,7 +208,7 @@ impl TcServer {
                 }
                 continue;
             }
-            let Some(principal) = session.principal.as_ref() else {
+            let Some(principal) = session.request_principal() else {
                 break;
             };
             let digest: [u8; 32] = Sha256::digest(
@@ -219,7 +220,7 @@ impl TcServer {
             let operation = format!("wire:{}:{}", session.connection_id, frame.id);
             match self
                 .coordinator
-                .dispatch(principal, &session.resources, &operation, digest, message)
+                .dispatch(&principal, &session.resources, &operation, digest, message)
                 .await
             {
                 Ok(reply) => {
@@ -319,6 +320,7 @@ impl TcServer {
                 return false;
             }
             session.resources.extend(resources);
+            session.tm_registered |= role == TcRole::Tm;
             session.principal = Some(principal);
             true
         })();

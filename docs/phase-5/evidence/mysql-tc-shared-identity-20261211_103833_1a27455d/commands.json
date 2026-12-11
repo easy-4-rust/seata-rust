@@ -1,0 +1,616 @@
+[
+  {
+    "label": "create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "tc-shared-identity-20261211-103833-1a27455d",
+      "--label",
+      "seata.tc-store.owner=20261211_103833_1a27455d",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\tc-shared-identity-20261211_103833_1a27455d\\data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:54897:3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=tc-store-owned-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=tc_store",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "start",
+    "argv": [
+      "docker",
+      "start",
+      "tc-shared-identity-20261211-103833-1a27455d"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "inspect-2",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc-shared-identity-20261211-103833-1a27455d"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "ready",
+    "argv": [
+      "docker",
+      "exec",
+      "tc-shared-identity-20261211-103833-1a27455d",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-ptc-store-owned-fixture-only",
+      "--connect-timeout=2",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "rustc-1.99",
+    "argv": [
+      "rustc",
+      "+stable",
+      "-Vv"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.99-reset",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-shared-identity-20261211-103833-1a27455d",
+      "mysql",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "tc_store",
+      "-e",
+      "DROP DATABASE tc_store; CREATE DATABASE tc_store"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.99-mysql_transaction_store-reset",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-shared-identity-20261211-103833-1a27455d",
+      "mysql",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "tc_store",
+      "-e",
+      "DROP DATABASE tc_store; CREATE DATABASE tc_store"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.99-mysql_transaction_store",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--features",
+      "tls",
+      "--test",
+      "mysql_transaction_store",
+      "--",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "CARGO_TARGET_DIR": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug",
+      "SEATA_TC_STORE_MYSQL_PORT": "54897",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only",
+      "SEATA_TC_RM_JOURNAL": "D:\\codex-builds\\tc-shared-identity-20261211_103833_1a27455d\\rm-1.99-mysql_transaction_store.journal"
+    }
+  },
+  {
+    "label": "1.99-mysql_commit_unknown-reset",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-shared-identity-20261211-103833-1a27455d",
+      "mysql",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "tc_store",
+      "-e",
+      "DROP DATABASE tc_store; CREATE DATABASE tc_store"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.99-mysql_commit_unknown",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--features",
+      "tls",
+      "--test",
+      "mysql_commit_unknown",
+      "--",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "CARGO_TARGET_DIR": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug",
+      "SEATA_TC_STORE_MYSQL_PORT": "54897",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only",
+      "SEATA_TC_RM_JOURNAL": "D:\\codex-builds\\tc-shared-identity-20261211_103833_1a27455d\\rm-1.99-mysql_commit_unknown.journal"
+    }
+  },
+  {
+    "label": "1.99-mysql_global_locks-reset",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-shared-identity-20261211-103833-1a27455d",
+      "mysql",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "tc_store",
+      "-e",
+      "DROP DATABASE tc_store; CREATE DATABASE tc_store"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.99-mysql_global_locks",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--features",
+      "tls",
+      "--test",
+      "mysql_global_locks",
+      "--",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "CARGO_TARGET_DIR": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug",
+      "SEATA_TC_STORE_MYSQL_PORT": "54897",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only",
+      "SEATA_TC_RM_JOURNAL": "D:\\codex-builds\\tc-shared-identity-20261211_103833_1a27455d\\rm-1.99-mysql_global_locks.journal"
+    }
+  },
+  {
+    "label": "1.99-mysql_lock_commit_unknown-reset",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-shared-identity-20261211-103833-1a27455d",
+      "mysql",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "tc_store",
+      "-e",
+      "DROP DATABASE tc_store; CREATE DATABASE tc_store"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.99-mysql_lock_commit_unknown",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--features",
+      "tls",
+      "--test",
+      "mysql_lock_commit_unknown",
+      "--",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "CARGO_TARGET_DIR": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug",
+      "SEATA_TC_STORE_MYSQL_PORT": "54897",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only",
+      "SEATA_TC_RM_JOURNAL": "D:\\codex-builds\\tc-shared-identity-20261211_103833_1a27455d\\rm-1.99-mysql_lock_commit_unknown.journal"
+    }
+  },
+  {
+    "label": "1.99-mysql_recovery_engine-reset",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-shared-identity-20261211-103833-1a27455d",
+      "mysql",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "tc_store",
+      "-e",
+      "DROP DATABASE tc_store; CREATE DATABASE tc_store"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.99-mysql_recovery_engine",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--features",
+      "tls",
+      "--test",
+      "mysql_recovery_engine",
+      "--",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "CARGO_TARGET_DIR": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug",
+      "SEATA_TC_STORE_MYSQL_PORT": "54897",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only",
+      "SEATA_TC_RM_JOURNAL": "D:\\codex-builds\\tc-shared-identity-20261211_103833_1a27455d\\rm-1.99-mysql_recovery_engine.journal"
+    }
+  },
+  {
+    "label": "1.99-mysql_retry_scheduler-reset",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-shared-identity-20261211-103833-1a27455d",
+      "mysql",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "tc_store",
+      "-e",
+      "DROP DATABASE tc_store; CREATE DATABASE tc_store"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.99-mysql_retry_scheduler",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--features",
+      "tls",
+      "--test",
+      "mysql_retry_scheduler",
+      "--",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "CARGO_TARGET_DIR": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug",
+      "SEATA_TC_STORE_MYSQL_PORT": "54897",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only",
+      "SEATA_TC_RM_JOURNAL": "D:\\codex-builds\\tc-shared-identity-20261211_103833_1a27455d\\rm-1.99-mysql_retry_scheduler.journal"
+    }
+  },
+  {
+    "label": "1.99-mysql_native_rm_channels-reset",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-shared-identity-20261211-103833-1a27455d",
+      "mysql",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "tc_store",
+      "-e",
+      "DROP DATABASE tc_store; CREATE DATABASE tc_store"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.99-mysql_native_rm_channels",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--features",
+      "tls",
+      "--test",
+      "mysql_native_rm_channels",
+      "--",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "CARGO_TARGET_DIR": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug",
+      "SEATA_TC_STORE_MYSQL_PORT": "54897",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only",
+      "SEATA_TC_RM_JOURNAL": "D:\\codex-builds\\tc-shared-identity-20261211_103833_1a27455d\\rm-1.99-mysql_native_rm_channels.journal"
+    }
+  },
+  {
+    "label": "1.99-mysql_tc_request_service-reset",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-shared-identity-20261211-103833-1a27455d",
+      "mysql",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "tc_store",
+      "-e",
+      "DROP DATABASE tc_store; CREATE DATABASE tc_store"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.99-mysql_tc_request_service",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--features",
+      "tls",
+      "--test",
+      "mysql_tc_request_service",
+      "--",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "CARGO_TARGET_DIR": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug",
+      "SEATA_TC_STORE_MYSQL_PORT": "54897",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only",
+      "SEATA_TC_RM_JOURNAL": "D:\\codex-builds\\tc-shared-identity-20261211_103833_1a27455d\\rm-1.99-mysql_tc_request_service.journal"
+    }
+  },
+  {
+    "label": "1.99-mysql_tc_async_registration-reset",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-shared-identity-20261211-103833-1a27455d",
+      "mysql",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "tc_store",
+      "-e",
+      "DROP DATABASE tc_store; CREATE DATABASE tc_store"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.99-mysql_tc_async_registration",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--features",
+      "tls",
+      "--test",
+      "mysql_tc_async_registration",
+      "--",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "CARGO_TARGET_DIR": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug",
+      "SEATA_TC_STORE_MYSQL_PORT": "54897",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only",
+      "SEATA_TC_RM_JOURNAL": "D:\\codex-builds\\tc-shared-identity-20261211_103833_1a27455d\\rm-1.99-mysql_tc_async_registration.journal"
+    }
+  },
+  {
+    "label": "1.99-mysql_tc_shared_identity-reset",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "tc-shared-identity-20261211-103833-1a27455d",
+      "mysql",
+      "-uroot",
+      "-r",
+      "-N",
+      "-B",
+      "tc_store",
+      "-e",
+      "DROP DATABASE tc_store; CREATE DATABASE tc_store"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "1.99-mysql_tc_shared_identity",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "-p",
+      "seata-server",
+      "--features",
+      "tls",
+      "--test",
+      "mysql_tc_shared_identity",
+      "--",
+      "--ignored",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exit_code": 101,
+    "environment": {
+      "CARGO_TARGET_DIR": "E:\\workspaces\\workspace-github-easy-4-rust\\.seata-target-nodebug",
+      "SEATA_TC_STORE_MYSQL_PORT": "54897",
+      "SEATA_TC_STORE_PASSWORD": "tc-store-owned-fixture-only",
+      "SEATA_TC_RM_JOURNAL": "D:\\codex-builds\\tc-shared-identity-20261211_103833_1a27455d\\rm-1.99-mysql_tc_shared_identity.journal"
+    }
+  },
+  {
+    "label": "inspect-26",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc-shared-identity-20261211-103833-1a27455d"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "logs",
+    "argv": [
+      "docker",
+      "logs",
+      "tc-shared-identity-20261211-103833-1a27455d"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "stop",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "10",
+      "tc-shared-identity-20261211-103833-1a27455d"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "remove",
+    "argv": [
+      "docker",
+      "rm",
+      "tc-shared-identity-20261211-103833-1a27455d"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "absence",
+    "argv": [
+      "docker",
+      "inspect",
+      "tc-shared-identity-20261211-103833-1a27455d"
+    ],
+    "exit_code": 1,
+    "environment": {}
+  }
+]

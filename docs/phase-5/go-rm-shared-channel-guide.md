@@ -1,5 +1,7 @@
 # 原 Go RM 共享通道失败基线
 
+后续显式共享授权实现见[共享身份说明](tc-shared-identity-guide.md)。本页保留独立稳定身份换绑被拒绝的历史基线及其证据。
+
 [调查与验收契约](go-rm-shared-channel-contract.md)和[独立审计](evidence/go-rust-rm-registration-20261211_102836_f273c533/audit.json)已在 Rust 1.99/1.85 上复现同一行为。生产基线为 `0be4ec02043598bd178d1979ce69ec4cc0f57698`；生产代码、Cargo 和既有持久格式均未改。
 
 ## 实际观察

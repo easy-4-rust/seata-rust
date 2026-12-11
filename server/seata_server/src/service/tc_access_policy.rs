@@ -54,7 +54,7 @@ impl TcAccessPolicy {
                 }
             };
             if valid
-                && credential.principal.role == role
+                && credential.principal.accepts_role(role)
                 && credential.principal.application_id == application
                 && credential.principal.group == group
             {

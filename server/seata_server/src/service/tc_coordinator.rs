@@ -205,7 +205,7 @@ impl TcCoordinator {
         principal: &TcPrincipal,
         xid: &str,
     ) -> Result<Option<(GlobalSession, u64)>, TcServiceError> {
-        if principal.role != TcRole::Tm {
+        if !principal.accepts_role(TcRole::Tm) {
             return Err(TcServiceError::Denied);
         }
         let global = self.store.load_global(xid).await?;
@@ -245,7 +245,7 @@ impl TcCoordinator {
     ) -> Result<Message, TcServiceError> {
         Ok(match message {
             Message::GlobalBeginRequest(request) => {
-                if p.role != TcRole::Tm {
+                if !p.accepts_role(TcRole::Tm) {
                     return Err(TcServiceError::Denied);
                 }
                 if request.timeout <= 0 {

@@ -1,0 +1,16 @@
+SET sql_mode=(SELECT CONCAT(@@sql_mode, ',PIPES_AS_CONCAT,NO_ENGINE_SUBSTITUTION')),time_zone='+00:00',NAMES utf8mb4 COLLATE utf8mb4_unicode_ci
+SET sql_mode=(SELECT CONCAT(@@sql_mode, ',PIPES_AS_CONCAT,NO_ENGINE_SUBSTITUTION')),time_zone='+00:00',NAMES utf8mb4 COLLATE utf8mb4_unicode_ci
+SET sql_mode=(SELECT CONCAT(@@sql_mode, ',PIPES_AS_CONCAT,NO_ENGINE_SUBSTITUTION')),time_zone='+00:00',NAMES utf8mb4 COLLATE utf8mb4_unicode_ci
+BEGIN
+COMMIT
+SELECT VERSION()
+SELECT value FROM probe WHERE id=1
+select @@version_comment limit 1
+SELECT COUNT(*) FROM tc_store.seata_rs_tc_global_v1
+SELECT COUNT(*) FROM tc_store.seata_rs_tc_branch_v1
+SELECT COUNT(*) FROM tc_store.seata_rs_tc_row_lock_v1
+SELECT COUNT(*) FROM tc_store.seata_rs_tc_lock_claim_v1
+SELECT COUNT(*) FROM tc_store.seata_rs_tc_receipt_v1
+SELECT value FROM go_business.probe WHERE id=1
+select @@version_comment limit 1
+SELECT argument FROM mysql.general_log WHERE command_type='Query' ORDER BY event_time

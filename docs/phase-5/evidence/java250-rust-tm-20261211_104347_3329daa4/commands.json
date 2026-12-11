@@ -1,0 +1,238 @@
+[
+  {
+    "label": "javac",
+    "argv": [
+      "D:\\Java\\jdk-17.0.12\\bin\\javac.exe",
+      "-encoding",
+      "UTF-8",
+      "-cp",
+      "D:\\codex-builds\\seata-official-250-preparation-20261201\\original-server\\lib\\*",
+      "-d",
+      "D:\\codex-builds\\java250-rust-tm-20261211_104347_3329daa4\\classes",
+      "D:\\codex-builds\\java250-rust-tm-20261211_104347_3329daa4\\DefaultTransactionManager.java",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\tools\\formal-source-junit\\JavaTcTlsBridge.java",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\tools\\formal-source-junit\\Java250TcTmActor.java"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "java-version",
+    "argv": [
+      "D:\\Java\\jdk-17.0.12\\bin\\java.exe",
+      "-version"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "pki",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\Cargo.toml",
+      "-p",
+      "seata-transport",
+      "--features",
+      "tls",
+      "--test",
+      "tls_transport",
+      "export_java_tls_material",
+      "--",
+      "--exact",
+      "--ignored"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "SEATA_TRANSPORT_TLS_MATERIAL": "D:\\codex-builds\\java250-rust-tm-20261211_104347_3329daa4\\pki"
+    }
+  },
+  {
+    "label": "mysql-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "java250-rust-tm-20261211-104347-3329daa4",
+      "--label",
+      "seata.java-rust-tm=20261211_104347_3329daa4",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\java250-rust-tm-20261211_104347_3329daa4\\data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:59313:3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=tc-store-owned-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=tc_store",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-start",
+    "argv": [
+      "docker",
+      "start",
+      "java250-rust-tm-20261211-104347-3329daa4"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-ready",
+    "argv": [
+      "docker",
+      "exec",
+      "java250-rust-tm-20261211-104347-3329daa4",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-ptc-store-owned-fixture-only",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-build",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "build",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\Cargo.toml",
+      "-p",
+      "seata-server",
+      "--features",
+      "tls",
+      "--bin",
+      "seata-server",
+      "--message-format=json"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "rustc",
+    "argv": [
+      "rustc",
+      "+1.85.0",
+      "-Vv"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "git-head",
+    "argv": [
+      "git",
+      "-C",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-migrate",
+    "argv": [
+      "D:\\codex-builds\\java250-rust-tm-20261211_104347_3329daa4\\seata-server.exe",
+      "migrate-fresh",
+      "D:\\codex-builds\\java250-rust-tm-20261211_104347_3329daa4\\config.json"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "java-actor",
+    "argv": [
+      "D:\\Java\\jdk-17.0.12\\bin\\java.exe",
+      "-XX:ActiveProcessorCount=2",
+      "-Xmx512m",
+      "-Duser.home=D:\\codex-builds\\java250-rust-tm-20261211_104347_3329daa4\\java-home",
+      "-Djava.io.tmpdir=D:\\codex-builds\\java250-rust-tm-20261211_104347_3329daa4\\tmp",
+      "-cp",
+      "D:\\codex-builds\\java250-rust-tm-20261211_104347_3329daa4\\classes;D:\\codex-builds\\seata-official-250-preparation-20261201\\original-server\\lib\\*",
+      "Java250TcTmActor",
+      "127.0.0.1",
+      "59314",
+      "D:\\codex-builds\\java250-rust-tm-20261211_104347_3329daa4\\pki",
+      "D:\\codex-builds\\java250-rust-tm-20261211_104347_3329daa4\\actor",
+      "true"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "physical",
+    "argv": [
+      "docker",
+      "exec",
+      "java250-rust-tm-20261211-104347-3329daa4",
+      "mysql",
+      "-uroot",
+      "-ptc-store-owned-fixture-only",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "SELECT g.transaction_id,g.status,r.revision,HEX(g.xid),HEX(payload),HEX(checksum) FROM tc_store.seata_rs_tc_global_v1 g JOIN tc_store.seata_rs_tc_revision_v1 r ON r.xid=g.xid ORDER BY g.transaction_id; SELECT HEX(operation_id),HEX(xid),HEX(digest),revision FROM tc_store.seata_rs_tc_receipt_v1 ORDER BY operation_id; SELECT COUNT(*) FROM tc_store.seata_rs_tc_branch_v1; SELECT COUNT(*) FROM tc_store.seata_rs_tc_row_lock_v1; SELECT COUNT(*) FROM tc_store.seata_rs_tc_lock_claim_v1"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "java250-rust-tm-20261211-104347-3329daa4"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-stop",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "java250-rust-tm-20261211-104347-3329daa4"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-remove",
+    "argv": [
+      "docker",
+      "rm",
+      "java250-rust-tm-20261211-104347-3329daa4"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-absence",
+    "argv": [
+      "docker",
+      "inspect",
+      "java250-rust-tm-20261211-104347-3329daa4"
+    ],
+    "exit_code": 1,
+    "environment": {}
+  }
+]
