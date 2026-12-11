@@ -1,5 +1,9 @@
 # Phase 5：独立 TC
 
+## 原 Go XA 两阶段提交／回滚（2026-12-11）
+
+[契约](go-xa-interop-contract.md)及[原XA现场](go-xa-interop-guide.md)补齐双GNU Rust1.99/1.85正常Go XA互操作：每版两个原XID/分支，经原驱动XA START/END/PREPARE、原TC回调XA COMMIT/ROLLBACK，阶段一外部金额未变，阶段二93/200、XA RECOVER/Undo/分支/锁清零。原空报告字段、类型3/提交状态5与原帧精确核对，339执行输入/原845文件/两运输候选及GNU602来源核验；32项离线反例、清理回归、独立审查与六容器清理通过。XA源码/Rust生产/依赖不变；XA恢复、TCC、Java XA与完整Phase5–7继续开放。
+
 ## 提交确认丢失后 SDK 宕机与超时接管（2026-12-11）
 
 [契约](go-at-commit-ack-timeout-contract.md)及[最终证据](go-at-commit-ack-timeout-guide.md)完成双 GNU Rust 1.99/1.85 四组真实对照：原 SDK 在本地 COMMIT 错误后、TM 决议前被强退，新 RM 由 TC 原20秒超时任务接管。0009 候选补偿至200/Undo0；父候选状态13却仍193/Undo1。原COMMIT/OK、六阶段RR快照、两代PID/登记通道、无TM全局决议、持久任务、82项离线反例、独立审查及十二容器清理通过。生产与补丁不变，完整计划和其余Phase5–7继续开放。

@@ -1,0 +1,757 @@
+[
+  {
+    "label": "heartbeat-patch-check",
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "apply",
+      "--check",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\compatibility\\seata-go\\82570d905919c1c66bb025a3a5979f25390de498\\0007-getty-heartbeat-future-ownership.patch"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "heartbeat-patch-apply",
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "apply",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\compatibility\\seata-go\\82570d905919c1c66bb025a3a5979f25390de498\\0007-getty-heartbeat-future-ownership.patch"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "eof-patch-check",
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "apply",
+      "--check",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\compatibility\\seata-go\\82570d905919c1c66bb025a3a5979f25390de498\\0008-getty-eof-client-recreation.patch"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "eof-patch-apply",
+    "argv": [
+      "git",
+      "-c",
+      "core.autocrlf=false",
+      "apply",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\compatibility\\seata-go\\82570d905919c1c66bb025a3a5979f25390de498\\0008-getty-eof-client-recreation.patch"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "go-version",
+    "argv": [
+      "C:\\Program Files\\Go\\bin\\go.exe",
+      "version"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "go-build",
+    "argv": [
+      "C:\\Program Files\\Go\\bin\\go.exe",
+      "build",
+      "-o",
+      "D:\\codex-builds\\go-xa-interop-20261211_134913_a69744d2\\actor.exe",
+      "./tools/rust-tc-xa-actor"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "go-build-info",
+    "argv": [
+      "C:\\Program Files\\Go\\bin\\go.exe",
+      "version",
+      "-m",
+      "D:\\codex-builds\\go-xa-interop-20261211_134913_a69744d2\\actor.exe"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "javac",
+    "argv": [
+      "D:\\Java\\jdk-17.0.12\\bin\\javac.exe",
+      "-encoding",
+      "UTF-8",
+      "-d",
+      "D:\\codex-builds\\go-xa-interop-20261211_134913_a69744d2\\classes",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\tools\\formal-source-junit\\JavaTcTlsFaultBridge.java",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\tools\\formal-source-junit\\JavaTcTlsFaultBridgeHost.java"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "pki",
+    "argv": [
+      "cargo",
+      "+1.85.0",
+      "test",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\Cargo.toml",
+      "-p",
+      "seata-transport",
+      "--features",
+      "tls",
+      "--test",
+      "tls_transport",
+      "export_java_tls_material",
+      "--",
+      "--exact",
+      "--ignored"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "SEATA_TRANSPORT_TLS_MATERIAL": "D:\\codex-builds\\go-xa-interop-20261211_134913_a69744d2\\pki"
+    }
+  },
+  {
+    "label": "rustc",
+    "argv": [
+      "rustc",
+      "+1.85.0",
+      "-Vv"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "go-xa-interop-20261211-134913-a69744d2",
+      "--label",
+      "seata.go-xa-interop=20261211_134913_a69744d2",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\go-xa-interop-20261211_134913_a69744d2\\data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:58740:3306",
+      "-p",
+      "127.0.0.1:58741:8091",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=tc-store-owned-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=tc_store",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-start",
+    "argv": [
+      "docker",
+      "start",
+      "go-xa-interop-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-ready",
+    "argv": [
+      "docker",
+      "exec",
+      "go-xa-interop-20261211-134913-a69744d2",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-ptc-store-owned-fixture-only",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-network",
+    "argv": [
+      "docker",
+      "inspect",
+      "go-xa-interop-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-migration-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "go-xa-interop-host-20261211-134913-a69744d2-migration",
+      "--network",
+      "container:go-xa-interop-20261211-134913-a69744d2",
+      "--read-only",
+      "--pids-limit",
+      "64",
+      "--memory",
+      "512m",
+      "--label",
+      "seata.go-xa-interop.owner=20261211_134913_a69744d2",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\go-xa-interop-20261211_134913_a69744d2\\bin,target=/b,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\go-xa-interop-20261211_134913_a69744d2\\runtime,target=/runtime,readonly",
+      "--entrypoint",
+      "/b/seata-server",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "migrate-fresh",
+      "/runtime/config.json"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-migration-start",
+    "argv": [
+      "docker",
+      "start",
+      "go-xa-interop-host-20261211-134913-a69744d2-migration"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-migration-wait",
+    "argv": [
+      "docker",
+      "wait",
+      "go-xa-interop-host-20261211-134913-a69744d2-migration"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-migration-state",
+    "argv": [
+      "docker",
+      "inspect",
+      "go-xa-interop-host-20261211-134913-a69744d2-migration"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-migration-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "go-xa-interop-host-20261211-134913-a69744d2-migration"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-migration-remove",
+    "argv": [
+      "docker",
+      "rm",
+      "go-xa-interop-host-20261211-134913-a69744d2-migration"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "go-xa-interop-host-20261211-134913-a69744d2",
+      "--network",
+      "container:go-xa-interop-20261211-134913-a69744d2",
+      "--read-only",
+      "--pids-limit",
+      "64",
+      "--memory",
+      "512m",
+      "--label",
+      "seata.go-xa-interop.owner=20261211_134913_a69744d2",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\go-xa-interop-20261211_134913_a69744d2\\bin,target=/b,readonly",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\go-xa-interop-20261211_134913_a69744d2\\runtime,target=/runtime,readonly",
+      "--entrypoint",
+      "/b/seata-server",
+      "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "run",
+      "/runtime/config.json"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "business-setup",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "go-xa-interop-20261211-134913-a69744d2",
+      "mysql",
+      "-uroot",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "CREATE DATABASE business; USE business; CREATE TABLE orders(id BIGINT PRIMARY KEY,amount INT NOT NULL) ENGINE=InnoDB; INSERT INTO orders VALUES(1,100),(2,200);\n--\n-- Licensed to the Apache Software Foundation (ASF) under one or more\n-- contributor license agreements.  See the NOTICE file distributed with\n-- this work for additional information regarding copyright ownership.\n-- The ASF licenses this file to You under the Apache License, Version 2.0\n-- (the \"License\"); you may not use this file except in compliance with\n-- the License.  You may obtain a copy of the License at\n--\n--     http://www.apache.org/licenses/LICENSE-2.0\n--\n-- Unless required by applicable law or agreed to in writing, software\n-- distributed under the License is distributed on an \"AS IS\" BASIS,\n-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n-- See the License for the specific language governing permissions and\n-- limitations under the License.\n--\n\n-- for AT mode you must to init this sql for you business database. the seata server not need it.\nCREATE TABLE IF NOT EXISTS `undo_log`\n(\n    `branch_id`     BIGINT       NOT NULL COMMENT 'branch transaction id',\n    `xid`           VARCHAR(128) NOT NULL COMMENT 'global transaction id',\n    `context`       VARCHAR(128) NOT NULL COMMENT 'undo_log context,such as serialization',\n    `rollback_info` LONGBLOB     NOT NULL COMMENT 'rollback info',\n    `log_status`    INT(11)      NOT NULL COMMENT '0:normal status,1:defense status',\n    `log_created`   DATETIME(6)  NOT NULL COMMENT 'create datetime',\n    `log_modified`  DATETIME(6)  NOT NULL COMMENT 'modify datetime',\n    UNIQUE KEY `ux_undo_log` (`xid`, `branch_id`)\n) ENGINE = InnoDB AUTO_INCREMENT = 1 DEFAULT CHARSET = utf8mb4 COMMENT ='AT transaction mode undo table';\nALTER TABLE `undo_log` ADD INDEX `ix_log_created` (`log_created`);"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-enable-query-log",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "go-xa-interop-20261211-134913-a69744d2",
+      "mysql",
+      "-uroot",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "SET GLOBAL log_output=\"TABLE\"; SET GLOBAL general_log=ON"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-start-0",
+    "argv": [
+      "docker",
+      "start",
+      "go-xa-interop-host-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-state-0-24",
+    "argv": [
+      "docker",
+      "inspect",
+      "go-xa-interop-host-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-ready-0-25",
+    "argv": [
+      "docker",
+      "logs",
+      "go-xa-interop-host-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-state-0-26",
+    "argv": [
+      "docker",
+      "inspect",
+      "go-xa-interop-host-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-ready-0-27",
+    "argv": [
+      "docker",
+      "logs",
+      "go-xa-interop-host-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-state-0-28",
+    "argv": [
+      "docker",
+      "inspect",
+      "go-xa-interop-host-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-ready-0-29",
+    "argv": [
+      "docker",
+      "logs",
+      "go-xa-interop-host-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "commit-prepared-snapshot",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "go-xa-interop-20261211-134913-a69744d2",
+      "mysql",
+      "-uroot",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ; START TRANSACTION WITH CONSISTENT SNAPSHOT; SELECT 'globals',g.transaction_id,g.status,r.revision,HEX(g.xid),HEX(payload),HEX(checksum) FROM tc_store.seata_rs_tc_global_v1 g JOIN tc_store.seata_rs_tc_revision_v1 r ON r.xid=g.xid ORDER BY g.transaction_id; SELECT 'branches',branch_id,HEX(xid),HEX(payload),HEX(checksum) FROM tc_store.seata_rs_tc_branch_v1 ORDER BY branch_id; SELECT 'locks',HEX(row_key),HEX(resource_id),HEX(table_name),HEX(primary_key),HEX(owner_xid) FROM tc_store.seata_rs_tc_row_lock_v1 ORDER BY row_key; SELECT 'claims',HEX(row_key),branch_id,HEX(owner_xid) FROM tc_store.seata_rs_tc_lock_claim_v1 ORDER BY row_key,branch_id; SELECT 'receipts',HEX(operation_id),HEX(xid),HEX(digest),revision FROM tc_store.seata_rs_tc_receipt_v1 ORDER BY operation_id; SELECT 'business',id,amount FROM business.orders ORDER BY id; SELECT 'business',branch_id,HEX(xid),HEX(context),HEX(rollback_info),log_status FROM business.undo_log ORDER BY branch_id; COMMIT"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "commit-xa-prepared",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "go-xa-interop-20261211-134913-a69744d2",
+      "mysql",
+      "-uroot",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "XA RECOVER CONVERT XID"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "commit-completed-snapshot",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "go-xa-interop-20261211-134913-a69744d2",
+      "mysql",
+      "-uroot",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ; START TRANSACTION WITH CONSISTENT SNAPSHOT; SELECT 'globals',g.transaction_id,g.status,r.revision,HEX(g.xid),HEX(payload),HEX(checksum) FROM tc_store.seata_rs_tc_global_v1 g JOIN tc_store.seata_rs_tc_revision_v1 r ON r.xid=g.xid ORDER BY g.transaction_id; SELECT 'branches',branch_id,HEX(xid),HEX(payload),HEX(checksum) FROM tc_store.seata_rs_tc_branch_v1 ORDER BY branch_id; SELECT 'locks',HEX(row_key),HEX(resource_id),HEX(table_name),HEX(primary_key),HEX(owner_xid) FROM tc_store.seata_rs_tc_row_lock_v1 ORDER BY row_key; SELECT 'claims',HEX(row_key),branch_id,HEX(owner_xid) FROM tc_store.seata_rs_tc_lock_claim_v1 ORDER BY row_key,branch_id; SELECT 'receipts',HEX(operation_id),HEX(xid),HEX(digest),revision FROM tc_store.seata_rs_tc_receipt_v1 ORDER BY operation_id; SELECT 'business',id,amount FROM business.orders ORDER BY id; SELECT 'business',branch_id,HEX(xid),HEX(context),HEX(rollback_info),log_status FROM business.undo_log ORDER BY branch_id; COMMIT"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "commit-xa-completed",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "go-xa-interop-20261211-134913-a69744d2",
+      "mysql",
+      "-uroot",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "XA RECOVER CONVERT XID"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "commit-final-snapshot",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "go-xa-interop-20261211-134913-a69744d2",
+      "mysql",
+      "-uroot",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ; START TRANSACTION WITH CONSISTENT SNAPSHOT; SELECT 'globals',g.transaction_id,g.status,r.revision,HEX(g.xid),HEX(payload),HEX(checksum) FROM tc_store.seata_rs_tc_global_v1 g JOIN tc_store.seata_rs_tc_revision_v1 r ON r.xid=g.xid ORDER BY g.transaction_id; SELECT 'branches',branch_id,HEX(xid),HEX(payload),HEX(checksum) FROM tc_store.seata_rs_tc_branch_v1 ORDER BY branch_id; SELECT 'locks',HEX(row_key),HEX(resource_id),HEX(table_name),HEX(primary_key),HEX(owner_xid) FROM tc_store.seata_rs_tc_row_lock_v1 ORDER BY row_key; SELECT 'claims',HEX(row_key),branch_id,HEX(owner_xid) FROM tc_store.seata_rs_tc_lock_claim_v1 ORDER BY row_key,branch_id; SELECT 'receipts',HEX(operation_id),HEX(xid),HEX(digest),revision FROM tc_store.seata_rs_tc_receipt_v1 ORDER BY operation_id; SELECT 'business',id,amount FROM business.orders ORDER BY id; SELECT 'business',branch_id,HEX(xid),HEX(context),HEX(rollback_info),log_status FROM business.undo_log ORDER BY branch_id; COMMIT"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "rollback-prepared-snapshot",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "go-xa-interop-20261211-134913-a69744d2",
+      "mysql",
+      "-uroot",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ; START TRANSACTION WITH CONSISTENT SNAPSHOT; SELECT 'globals',g.transaction_id,g.status,r.revision,HEX(g.xid),HEX(payload),HEX(checksum) FROM tc_store.seata_rs_tc_global_v1 g JOIN tc_store.seata_rs_tc_revision_v1 r ON r.xid=g.xid ORDER BY g.transaction_id; SELECT 'branches',branch_id,HEX(xid),HEX(payload),HEX(checksum) FROM tc_store.seata_rs_tc_branch_v1 ORDER BY branch_id; SELECT 'locks',HEX(row_key),HEX(resource_id),HEX(table_name),HEX(primary_key),HEX(owner_xid) FROM tc_store.seata_rs_tc_row_lock_v1 ORDER BY row_key; SELECT 'claims',HEX(row_key),branch_id,HEX(owner_xid) FROM tc_store.seata_rs_tc_lock_claim_v1 ORDER BY row_key,branch_id; SELECT 'receipts',HEX(operation_id),HEX(xid),HEX(digest),revision FROM tc_store.seata_rs_tc_receipt_v1 ORDER BY operation_id; SELECT 'business',id,amount FROM business.orders ORDER BY id; SELECT 'business',branch_id,HEX(xid),HEX(context),HEX(rollback_info),log_status FROM business.undo_log ORDER BY branch_id; COMMIT"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "rollback-xa-prepared",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "go-xa-interop-20261211-134913-a69744d2",
+      "mysql",
+      "-uroot",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "XA RECOVER CONVERT XID"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "rollback-completed-snapshot",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "go-xa-interop-20261211-134913-a69744d2",
+      "mysql",
+      "-uroot",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ; START TRANSACTION WITH CONSISTENT SNAPSHOT; SELECT 'globals',g.transaction_id,g.status,r.revision,HEX(g.xid),HEX(payload),HEX(checksum) FROM tc_store.seata_rs_tc_global_v1 g JOIN tc_store.seata_rs_tc_revision_v1 r ON r.xid=g.xid ORDER BY g.transaction_id; SELECT 'branches',branch_id,HEX(xid),HEX(payload),HEX(checksum) FROM tc_store.seata_rs_tc_branch_v1 ORDER BY branch_id; SELECT 'locks',HEX(row_key),HEX(resource_id),HEX(table_name),HEX(primary_key),HEX(owner_xid) FROM tc_store.seata_rs_tc_row_lock_v1 ORDER BY row_key; SELECT 'claims',HEX(row_key),branch_id,HEX(owner_xid) FROM tc_store.seata_rs_tc_lock_claim_v1 ORDER BY row_key,branch_id; SELECT 'receipts',HEX(operation_id),HEX(xid),HEX(digest),revision FROM tc_store.seata_rs_tc_receipt_v1 ORDER BY operation_id; SELECT 'business',id,amount FROM business.orders ORDER BY id; SELECT 'business',branch_id,HEX(xid),HEX(context),HEX(rollback_info),log_status FROM business.undo_log ORDER BY branch_id; COMMIT"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "rollback-xa-completed",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "go-xa-interop-20261211-134913-a69744d2",
+      "mysql",
+      "-uroot",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "XA RECOVER CONVERT XID"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "rollback-final-snapshot",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "go-xa-interop-20261211-134913-a69744d2",
+      "mysql",
+      "-uroot",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ; START TRANSACTION WITH CONSISTENT SNAPSHOT; SELECT 'globals',g.transaction_id,g.status,r.revision,HEX(g.xid),HEX(payload),HEX(checksum) FROM tc_store.seata_rs_tc_global_v1 g JOIN tc_store.seata_rs_tc_revision_v1 r ON r.xid=g.xid ORDER BY g.transaction_id; SELECT 'branches',branch_id,HEX(xid),HEX(payload),HEX(checksum) FROM tc_store.seata_rs_tc_branch_v1 ORDER BY branch_id; SELECT 'locks',HEX(row_key),HEX(resource_id),HEX(table_name),HEX(primary_key),HEX(owner_xid) FROM tc_store.seata_rs_tc_row_lock_v1 ORDER BY row_key; SELECT 'claims',HEX(row_key),branch_id,HEX(owner_xid) FROM tc_store.seata_rs_tc_lock_claim_v1 ORDER BY row_key,branch_id; SELECT 'receipts',HEX(operation_id),HEX(xid),HEX(digest),revision FROM tc_store.seata_rs_tc_receipt_v1 ORDER BY operation_id; SELECT 'business',id,amount FROM business.orders ORDER BY id; SELECT 'business',branch_id,HEX(xid),HEX(context),HEX(rollback_info),log_status FROM business.undo_log ORDER BY branch_id; COMMIT"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-query-audit",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "go-xa-interop-20261211-134913-a69744d2",
+      "mysql",
+      "-uroot",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "SELECT thread_id,command_type,HEX(argument) FROM mysql.general_log WHERE command_type IN ('Query','Prepare','Execute') ORDER BY event_time"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-disable-query-log",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "go-xa-interop-20261211-134913-a69744d2",
+      "mysql",
+      "-uroot",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "SET GLOBAL general_log=OFF"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-final-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "go-xa-interop-host-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-stop",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "8",
+      "go-xa-interop-host-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-final-state",
+    "argv": [
+      "docker",
+      "inspect",
+      "go-xa-interop-host-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-final-logs",
+    "argv": [
+      "docker",
+      "logs",
+      "go-xa-interop-host-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-remove-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "go-xa-interop-host-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-remove",
+    "argv": [
+      "docker",
+      "rm",
+      "go-xa-interop-host-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-absence",
+    "argv": [
+      "docker",
+      "inspect",
+      "go-xa-interop-host-20261211-134913-a69744d2"
+    ],
+    "exit_code": 1,
+    "environment": {}
+  },
+  {
+    "label": "mysql-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "go-xa-interop-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-stop",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "go-xa-interop-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-remove",
+    "argv": [
+      "docker",
+      "rm",
+      "go-xa-interop-20261211-134913-a69744d2"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-absence",
+    "argv": [
+      "docker",
+      "inspect",
+      "go-xa-interop-20261211-134913-a69744d2"
+    ],
+    "exit_code": 1,
+    "environment": {}
+  }
+]
