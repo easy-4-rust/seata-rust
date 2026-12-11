@@ -195,3 +195,103 @@ async fn java_merged_oneway_has_only_a_matching_merge_reply_capability() {
         .is_err());
     server.shutdown().await.unwrap();
 }
+
+#[tokio::test]
+async fn native_async_registration_can_only_reply_with_its_own_registration_family() {
+    use seata_protocol::protocol::{
+        RegisterRMRequest, RegisterRMResponse, RegisterTMRequest, RegisterTMResponse,
+    };
+    use seata_protocol::RequestType;
+    use tokio::net::TcpStream;
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let mut socket = TcpStream::connect(listener.local_addr().unwrap())
+        .await
+        .unwrap();
+    let mut server =
+        TcpConnection::accept(listener.accept().await.unwrap().0, peer::config(8)).unwrap();
+    let tm = Message::RegisterTMRequest(RegisterTMRequest {
+        version: "2.1.0".into(),
+        application_id: "native-go".into(),
+        transaction_service_group: "interop".into(),
+        extra_data: String::new(),
+    });
+    let rm = Message::RegisterRMRequest(RegisterRMRequest {
+        version: "2.1.0".into(),
+        application_id: Some("native-go".into()),
+        transaction_service_group: "interop".into(),
+        extra_data: None,
+        resource_ids: Some("mysql://orders".into()),
+    });
+    for (index, (request, response)) in [
+        (
+            tm.clone(),
+            Message::RegisterTMResponse(RegisterTMResponse {
+                identified: true,
+                wire_version: None,
+            }),
+        ),
+        (
+            tm.clone(),
+            Message::RegisterTMResponse(RegisterTMResponse {
+                identified: false,
+                wire_version: None,
+            }),
+        ),
+        (
+            rm.clone(),
+            Message::RegisterRMResponse(RegisterRMResponse {
+                identified: true,
+                wire_version: None,
+            }),
+        ),
+        (
+            rm.clone(),
+            Message::RegisterRMResponse(RegisterRMResponse {
+                identified: false,
+                wire_version: None,
+            }),
+        ),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let id = 81 + i32::try_from(index).unwrap();
+        let mut frame = peer::reply(id, request);
+        frame.message_type = RequestType::RequestOneway;
+        peer::write(&mut socket, frame).await;
+        server
+            .next_request()
+            .await
+            .unwrap()
+            .respond(response.clone(), Duration::from_secs(2))
+            .await
+            .unwrap();
+        let reply = peer::read(&mut socket).await;
+        assert_eq!(reply.id, id);
+        assert_eq!(reply.message_type, RequestType::Response);
+        assert_eq!(reply.body, Some(response));
+    }
+    for (id, request, response) in [
+        (
+            90,
+            tm,
+            Message::RegisterRMResponse(RegisterRMResponse {
+                identified: true,
+                wire_version: None,
+            }),
+        ),
+        (91, rm, peer::begin_result("wrong-family")),
+    ] {
+        let mut frame = peer::reply(id, request);
+        frame.message_type = RequestType::RequestOneway;
+        peer::write(&mut socket, frame).await;
+        assert!(server
+            .next_request()
+            .await
+            .unwrap()
+            .respond(response, Duration::from_secs(2))
+            .await
+            .is_err());
+    }
+    server.shutdown().await.unwrap();
+}

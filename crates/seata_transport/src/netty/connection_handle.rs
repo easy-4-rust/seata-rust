@@ -82,11 +82,25 @@ impl ConnectionHandle {
                 reason: "Tokio I/O and time runtime required",
             }));
         }
-        // 原 Java 合并器使用 oneway 父信封等待合并结果；该例外不授予普通 oneway 回复能力。
+        // Java 合并与 Go 登记等待对应结果；按消息对限定例外，不授予普通 oneway 回复能力。
         let java_merge = request.message_type == RequestType::RequestOneway
             && matches!(request.body, Some(Message::MergedWarpMessage(_)))
             && matches!(body, Message::MergeResultMessage(_));
-        if request.message_type != RequestType::RequestSync && !java_merge {
+        let asynchronous_registration = request.message_type == RequestType::RequestOneway
+            && matches!(
+                (request.body.as_ref(), &body),
+                (
+                    Some(Message::RegisterTMRequest(_)),
+                    Message::RegisterTMResponse(_)
+                ) | (
+                    Some(Message::RegisterRMRequest(_)),
+                    Message::RegisterRMResponse(_)
+                )
+            );
+        if request.message_type != RequestType::RequestSync
+            && !java_merge
+            && !asynchronous_registration
+        {
             return Err(local(TransportError::UnexpectedResponse {
                 reason: "only synchronous request envelopes can receive ordinary replies",
             }));

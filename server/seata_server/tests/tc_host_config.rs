@@ -13,6 +13,26 @@ fn host_never_accepts_a_missing_configuration() {
 #[path = "support/host_fixture.rs"]
 mod fixture;
 #[test]
+fn fixture_directories_remain_independent_with_identical_clock_samples() {
+    let barrier = std::sync::Arc::new(std::sync::Barrier::new(8));
+    let tasks: Vec<_> = (0..8)
+        .map(|_| {
+            let barrier = barrier.clone();
+            std::thread::spawn(move || {
+                barrier.wait();
+                fixture::Fixture::with_timestamp(3306, "127.0.0.1:8091".parse().unwrap(), 1)
+            })
+        })
+        .collect();
+    let fixtures: Vec<_> = tasks.into_iter().map(|task| task.join().unwrap()).collect();
+    let directories: std::collections::HashSet<_> = fixtures
+        .iter()
+        .map(|fixture| fixture.directory.clone())
+        .collect();
+    assert_eq!(directories.len(), 8);
+    assert!(directories.iter().all(|directory| directory.is_dir()));
+}
+#[test]
 fn host_configuration_is_strict_bounded_and_redacted() {
     let mut fixture = fixture::Fixture::new(3306, "127.0.0.1:8091".parse().unwrap());
     let original = fixture.value.clone();

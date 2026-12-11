@@ -1,5 +1,9 @@
 # Phase 5：独立 TC
 
+## 原 Go SDK 异步注册增量（2026-12-11）
+
+[契约](go-native-registration-contract.md)、[执行说明与范围](go-native-registration-guide.md)及[独立审计](evidence/gnu-tc-async-registration-20261211_101731_0d0318ab/audit.json)记录最终双版本结果。注册消息的 oneway 仅允许匹配的注册响应，既有授权、编号/预算及 Java 合并语义保持。原 Go TM 提交/回滚/查询通过；原 Java 两种合并配置与实际 MySQL RM 回归通过。Windows 26 / GNU 28 项真实 MySQL、四次 PID 1 信号、两次强杀恢复及八组 SDK 现场全部清理，共 82 容器；工作区默认各 970 passed / 292 ignored，TLS 各 979 passed / 295 ignored，GNU 默认各 17 passed / 14 ignored（另行实际执行数据库用例）。全计划及完整 Go RM/共享连接仍开放。
+
 正式范围延续[架构计划](../architecture/SEATA_RUST_ARCHITECTURE_PLAN.md)；本次实现依据[会话存储契约](transaction-store-contract.md)。
 
 ## 当前实现

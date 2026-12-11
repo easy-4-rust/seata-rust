@@ -3,8 +3,10 @@
 pub mod tls_peer;
 use std::{
     path::PathBuf,
+    sync::atomic::{AtomicU64, Ordering},
     time::{SystemTime, UNIX_EPOCH},
 };
+static NEXT_DIRECTORY: AtomicU64 = AtomicU64::new(0);
 /// 仅写入显式挂载的独占测试目录；Windows 默认 D 盘，不写仓库或用户配置。
 pub struct Fixture {
     root: PathBuf,
@@ -13,7 +15,19 @@ pub struct Fixture {
     pub value: serde_json::Value,
 }
 impl Fixture {
+    /// 参数为独占数据库端口及监听地址；返回只写自有挂载目录的测试夹具。
     pub fn new(port: u16, address: std::net::SocketAddr) -> Self {
+        Self::with_timestamp(
+            port,
+            address,
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos(),
+        )
+    }
+    /// 参数为端口、监听地址及显式时间样本；返回独占夹具，用于检验相同时间下的目录隔离。
+    pub fn with_timestamp(port: u16, address: std::net::SocketAddr, timestamp: u128) -> Self {
         let root = if let Some(root) = std::env::var_os("SEATA_TC_HOST_TEST_ROOT") {
             PathBuf::from(root)
         } else {
@@ -28,15 +42,21 @@ impl Fixture {
         }
         .canonicalize()
         .unwrap();
-        let directory = root.join(format!(
-            "seata-tc-host-{}-{}",
-            std::process::id(),
-            SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
-        std::fs::create_dir(&directory).unwrap();
+        // 系统时钟可重复；进程内序号隔离并行夹具，已存在目录始终属于其他创建者。
+        let directory = (0..128)
+            .find_map(|_| {
+                let sequence = NEXT_DIRECTORY.fetch_add(1, Ordering::Relaxed);
+                let candidate = root.join(format!(
+                    "seata-tc-host-{}-{timestamp}-{sequence}",
+                    std::process::id()
+                ));
+                match std::fs::create_dir(&candidate) {
+                    Ok(()) => Some(candidate),
+                    Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => None,
+                    Err(error) => panic!("cannot create owned fixture directory: {error}"),
+                }
+            })
+            .unwrap();
         let pki = tls_peer::Pki::new();
         for (name, bytes) in [
             ("ca.der", &pki.root[..]),

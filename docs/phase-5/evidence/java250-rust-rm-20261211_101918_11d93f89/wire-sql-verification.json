@@ -1,0 +1,264 @@
+{
+  "status": "JAVA250_RM_WIRE_SQL_VERIFIED",
+  "states": [
+    {
+      "direction": "commit",
+      "stage": "phase-one",
+      "global_revisions": {
+        "127.0.0.1:62265:3": 3
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "undo_records": 1,
+      "branch_records": 1
+    },
+    {
+      "direction": "commit",
+      "stage": "final",
+      "global_revisions": {
+        "127.0.0.1:62265:3": 7
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "undo_records": 0,
+      "branch_records": 0
+    },
+    {
+      "direction": "rollback",
+      "stage": "phase-one",
+      "global_revisions": {
+        "127.0.0.1:62265:3": 7,
+        "127.0.0.1:62265:5": 3
+      },
+      "business_values": {
+        "1": 93,
+        "2": 193
+      },
+      "undo_records": 1,
+      "branch_records": 1
+    },
+    {
+      "direction": "rollback",
+      "stage": "final",
+      "global_revisions": {
+        "127.0.0.1:62265:3": 7,
+        "127.0.0.1:62265:5": 7
+      },
+      "business_values": {
+        "1": 93,
+        "2": 200
+      },
+      "undo_records": 0,
+      "branch_records": 0
+    }
+  ],
+  "original_tm_rm_calls": 10,
+  "actual_callbacks": 2,
+  "merged_frames": 10,
+  "pairs": [
+    {
+      "origin": "client",
+      "connection": 1,
+      "parent": 3,
+      "request": {
+        "kind": 1,
+        "timeout": 60000,
+        "name": "java-at-commit"
+      },
+      "response": {
+        "kind": 2,
+        "xid": "127.0.0.1:62265:3",
+        "extra": ""
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 1,
+      "parent": 5,
+      "request": {
+        "kind": 7,
+        "xid": "127.0.0.1:62265:3",
+        "extra": ""
+      },
+      "response": {
+        "kind": 8,
+        "status": 9
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 1,
+      "parent": 7,
+      "request": {
+        "kind": 15,
+        "xid": "127.0.0.1:62265:3",
+        "extra": ""
+      },
+      "response": {
+        "kind": 16,
+        "status": 9
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 1,
+      "parent": 9,
+      "request": {
+        "kind": 1,
+        "timeout": 60000,
+        "name": "java-at-rollback"
+      },
+      "response": {
+        "kind": 2,
+        "xid": "127.0.0.1:62265:5",
+        "extra": ""
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 1,
+      "parent": 11,
+      "request": {
+        "kind": 9,
+        "xid": "127.0.0.1:62265:5",
+        "extra": ""
+      },
+      "response": {
+        "kind": 10,
+        "status": 11
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 1,
+      "parent": 13,
+      "request": {
+        "kind": 15,
+        "xid": "127.0.0.1:62265:5",
+        "extra": ""
+      },
+      "response": {
+        "kind": 16,
+        "status": 11
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 2,
+      "parent": 3,
+      "request": {
+        "kind": 11,
+        "xid": "127.0.0.1:62265:3",
+        "branch_type": 0,
+        "resource": "jdbc:mysql://127.0.0.1:62264/business",
+        "locks": "orders:1",
+        "application_data": "{\"autoCommit\":false}"
+      },
+      "response": {
+        "kind": 12,
+        "branch_id": 4
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 2,
+      "parent": 5,
+      "request": {
+        "kind": 13,
+        "xid": "127.0.0.1:62265:3",
+        "branch_id": 4,
+        "status": 2,
+        "resource": "",
+        "application_data": "",
+        "branch_type": 0
+      },
+      "response": {
+        "kind": 14
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 2,
+      "parent": 7,
+      "request": {
+        "kind": 11,
+        "xid": "127.0.0.1:62265:5",
+        "branch_type": 0,
+        "resource": "jdbc:mysql://127.0.0.1:62264/business",
+        "locks": "orders:2",
+        "application_data": "{\"autoCommit\":false}"
+      },
+      "response": {
+        "kind": 12,
+        "branch_id": 6
+      }
+    },
+    {
+      "origin": "client",
+      "connection": 2,
+      "parent": 9,
+      "request": {
+        "kind": 13,
+        "xid": "127.0.0.1:62265:5",
+        "branch_id": 6,
+        "status": 2,
+        "resource": "",
+        "application_data": "",
+        "branch_type": 0
+      },
+      "response": {
+        "kind": 14
+      }
+    },
+    {
+      "origin": "server",
+      "connection": 2,
+      "parent": 1,
+      "request": {
+        "id": 1,
+        "envelope": 0,
+        "kind": 3,
+        "xid": "127.0.0.1:62265:3",
+        "branch_id": 4,
+        "branch_type": 0,
+        "resource": "jdbc:mysql://127.0.0.1:62264/business",
+        "application_data": ""
+      },
+      "response": {
+        "id": 1,
+        "envelope": 1,
+        "kind": 4,
+        "xid": "127.0.0.1:62265:3",
+        "branch_id": 4,
+        "status": 5
+      }
+    },
+    {
+      "origin": "server",
+      "connection": 2,
+      "parent": 2,
+      "request": {
+        "id": 2,
+        "envelope": 0,
+        "kind": 5,
+        "xid": "127.0.0.1:62265:5",
+        "branch_id": 6,
+        "branch_type": 0,
+        "resource": "jdbc:mysql://127.0.0.1:62264/business",
+        "application_data": ""
+      },
+      "response": {
+        "id": 2,
+        "envelope": 1,
+        "kind": 6,
+        "xid": "127.0.0.1:62265:5",
+        "branch_id": 6,
+        "status": 8
+      }
+    }
+  ]
+}

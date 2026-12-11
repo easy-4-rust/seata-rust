@@ -1,0 +1,239 @@
+[
+  {
+    "label": "go-version",
+    "argv": [
+      "C:\\Program Files\\Go\\bin\\go.exe",
+      "version"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "go-build",
+    "argv": [
+      "C:\\Program Files\\Go\\bin\\go.exe",
+      "build",
+      "-o",
+      "D:\\codex-builds\\go-rust-tm-20261211_095938_59b92c3a\\actor.exe",
+      "./tools/rust-tc-tm-actor"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "go-build-info",
+    "argv": [
+      "C:\\Program Files\\Go\\bin\\go.exe",
+      "version",
+      "-m",
+      "D:\\codex-builds\\go-rust-tm-20261211_095938_59b92c3a\\actor.exe"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "javac",
+    "argv": [
+      "D:\\Java\\jdk-17.0.12\\bin\\javac.exe",
+      "-encoding",
+      "UTF-8",
+      "-d",
+      "D:\\codex-builds\\go-rust-tm-20261211_095938_59b92c3a\\classes",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\tools\\formal-source-junit\\JavaTcTlsBridge.java",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\tools\\formal-source-junit\\JavaTcTlsBridgeHost.java"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "pki",
+    "argv": [
+      "cargo",
+      "+stable",
+      "test",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\Cargo.toml",
+      "-p",
+      "seata-transport",
+      "--features",
+      "tls",
+      "--test",
+      "tls_transport",
+      "export_java_tls_material",
+      "--",
+      "--exact",
+      "--ignored"
+    ],
+    "exit_code": 0,
+    "environment": {
+      "SEATA_TRANSPORT_TLS_MATERIAL": "D:\\codex-builds\\go-rust-tm-20261211_095938_59b92c3a\\pki"
+    }
+  },
+  {
+    "label": "mysql-create",
+    "argv": [
+      "docker",
+      "create",
+      "--pull=never",
+      "--name",
+      "go-rust-tm-20261211-095938-59b92c3a",
+      "--label",
+      "seata.go-rust-tm=20261211_095938_59b92c3a",
+      "--mount",
+      "type=bind,source=D:\\codex-builds\\go-rust-tm-20261211_095938_59b92c3a\\data,target=/var/lib/mysql",
+      "-p",
+      "127.0.0.1:64569:3306",
+      "-e",
+      "MYSQL_ROOT_PASSWORD=tc-store-owned-fixture-only",
+      "-e",
+      "MYSQL_ROOT_HOST=%",
+      "-e",
+      "MYSQL_DATABASE=tc_store",
+      "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-start",
+    "argv": [
+      "docker",
+      "start",
+      "go-rust-tm-20261211-095938-59b92c3a"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-ready",
+    "argv": [
+      "docker",
+      "exec",
+      "go-rust-tm-20261211-095938-59b92c3a",
+      "mysqladmin",
+      "-h127.0.0.1",
+      "-uroot",
+      "-ptc-store-owned-fixture-only",
+      "--wait=60",
+      "ping"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-build",
+    "argv": [
+      "cargo",
+      "+stable",
+      "build",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation\\Cargo.toml",
+      "-p",
+      "seata-server",
+      "--features",
+      "tls",
+      "--bin",
+      "seata-server",
+      "--message-format=json"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "rustc",
+    "argv": [
+      "rustc",
+      "+stable",
+      "-Vv"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "git-head",
+    "argv": [
+      "git",
+      "-C",
+      "E:\\workspaces\\workspace-github-easy-4-rust\\seata-rust-phase09-validation",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "tc-migrate",
+    "argv": [
+      "D:\\codex-builds\\go-rust-tm-20261211_095938_59b92c3a\\seata-server.exe",
+      "migrate-fresh",
+      "D:\\codex-builds\\go-rust-tm-20261211_095938_59b92c3a\\config.json"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "physical",
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "MYSQL_PWD=tc-store-owned-fixture-only",
+      "go-rust-tm-20261211-095938-59b92c3a",
+      "mysql",
+      "-uroot",
+      "--batch",
+      "--raw",
+      "--skip-column-names",
+      "-e",
+      "SELECT g.transaction_id,g.status,r.revision,HEX(g.xid),HEX(payload),HEX(checksum) FROM tc_store.seata_rs_tc_global_v1 g JOIN tc_store.seata_rs_tc_revision_v1 r ON r.xid=g.xid ORDER BY g.transaction_id; SELECT HEX(operation_id),HEX(xid),HEX(digest),revision FROM tc_store.seata_rs_tc_receipt_v1 ORDER BY operation_id; SELECT COUNT(*) FROM tc_store.seata_rs_tc_branch_v1; SELECT COUNT(*) FROM tc_store.seata_rs_tc_row_lock_v1; SELECT COUNT(*) FROM tc_store.seata_rs_tc_lock_claim_v1"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-inspect",
+    "argv": [
+      "docker",
+      "inspect",
+      "go-rust-tm-20261211-095938-59b92c3a"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-stop",
+    "argv": [
+      "docker",
+      "stop",
+      "--time",
+      "5",
+      "go-rust-tm-20261211-095938-59b92c3a"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-remove",
+    "argv": [
+      "docker",
+      "rm",
+      "go-rust-tm-20261211-095938-59b92c3a"
+    ],
+    "exit_code": 0,
+    "environment": {}
+  },
+  {
+    "label": "mysql-absence",
+    "argv": [
+      "docker",
+      "inspect",
+      "go-rust-tm-20261211-095938-59b92c3a"
+    ],
+    "exit_code": 1,
+    "environment": {}
+  }
+]
