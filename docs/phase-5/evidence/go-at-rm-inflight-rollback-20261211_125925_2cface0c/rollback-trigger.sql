@@ -1,0 +1,1 @@
+CREATE TRIGGER business.seata_owned_reverse_wait BEFORE UPDATE ON business.orders FOR EACH ROW SET NEW.amount=IF(OLD.id=2 AND OLD.amount=193 AND NEW.amount=200,IF(GET_LOCK('seata-compensation-20261211_125925_2cface0c',60)=1,IF(RELEASE_LOCK('seata-compensation-20261211_125925_2cface0c')=1,NEW.amount,NULL),NULL),NEW.amount)

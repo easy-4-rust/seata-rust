@@ -1,0 +1,241 @@
+{
+  "status": "GO_AT_RM_INFLIGHT_ROLLBACK_AUDITED",
+  "results": [
+    {
+      "path": "docs/phase-5/evidence/go-at-rm-inflight-rollback-20261211_125925_2cface0c",
+      "rust_version": "1.99",
+      "sources": 339,
+      "original_files": 845,
+      "patched_original_files": 2,
+      "tc_sigkills": 0,
+      "sdk_processes": [
+        {
+          "label": "go-prepare-rollback",
+          "direction": "rollback",
+          "mode": "prepare",
+          "pid": 36188,
+          "executable_sha256": "acd27d1d12b34162023f5899f790595e702f0def3574b2466111a7f9752e8afd",
+          "runtime_directory": "actor/rollback-prepare"
+        },
+        {
+          "label": "go-recover-rollback",
+          "direction": "rollback",
+          "mode": "recover",
+          "pid": 28668,
+          "executable_sha256": "acd27d1d12b34162023f5899f790595e702f0def3574b2466111a7f9752e8afd",
+          "runtime_directory": "actor/rollback-recover"
+        }
+      ],
+      "bridge_connections": 2,
+      "states": [
+        {
+          "stage": "phase-one",
+          "status": 1,
+          "revision": 3,
+          "business_values": {
+            "1": 100,
+            "2": 193
+          },
+          "undo_records": 1
+        },
+        {
+          "stage": "waiting",
+          "status": 4,
+          "revision": 4,
+          "business_values": {
+            "1": 100,
+            "2": 193
+          },
+          "undo_records": 1
+        },
+        {
+          "stage": "crashed",
+          "status": 5,
+          "revision": 16,
+          "business_values": {
+            "1": 100,
+            "2": 193
+          },
+          "undo_records": 1
+        },
+        {
+          "stage": "recovered",
+          "status": 11,
+          "revision": 21,
+          "business_values": {
+            "1": 100,
+            "2": 200
+          },
+          "undo_records": 0
+        },
+        {
+          "stage": "final",
+          "status": 11,
+          "revision": 21,
+          "business_values": {
+            "1": 100,
+            "2": 200
+          },
+          "undo_records": 0
+        }
+      ],
+      "local_sql_transactions": {
+        "local_transaction": {
+          "thread_id": 16,
+          "begin_event": 178,
+          "update_event": 187,
+          "undo_event": 238,
+          "commit_event": 239
+        },
+        "abandoned_compensation": {
+          "thread_id": 17,
+          "begin_event": 384,
+          "undo_read_event": 386,
+          "update_attempt_event": 391,
+          "end_event": null,
+          "committed": false
+        },
+        "committed_compensation": {
+          "thread_id": 67,
+          "begin_event": 1145,
+          "undo_read_event": 1147,
+          "update_event": 1155,
+          "undo_delete_event": 1157,
+          "commit_event": 1158
+        },
+        "reverse_attempts": 2,
+        "committed_reverse_transactions": 1,
+        "global_finished_inserts": 0
+      }
+    },
+    {
+      "path": "docs/phase-5/evidence/go-at-rm-inflight-rollback-20261211_125925_45aba0c9",
+      "rust_version": "1.85",
+      "sources": 339,
+      "original_files": 845,
+      "patched_original_files": 2,
+      "tc_sigkills": 0,
+      "sdk_processes": [
+        {
+          "label": "go-prepare-rollback",
+          "direction": "rollback",
+          "mode": "prepare",
+          "pid": 60076,
+          "executable_sha256": "94f99651f82f092c1f0a2243f7e123b968ce605baaa756e421b42bb24ea40156",
+          "runtime_directory": "actor/rollback-prepare"
+        },
+        {
+          "label": "go-recover-rollback",
+          "direction": "rollback",
+          "mode": "recover",
+          "pid": 64732,
+          "executable_sha256": "94f99651f82f092c1f0a2243f7e123b968ce605baaa756e421b42bb24ea40156",
+          "runtime_directory": "actor/rollback-recover"
+        }
+      ],
+      "bridge_connections": 2,
+      "states": [
+        {
+          "stage": "phase-one",
+          "status": 1,
+          "revision": 3,
+          "business_values": {
+            "1": 100,
+            "2": 193
+          },
+          "undo_records": 1
+        },
+        {
+          "stage": "waiting",
+          "status": 4,
+          "revision": 4,
+          "business_values": {
+            "1": 100,
+            "2": 193
+          },
+          "undo_records": 1
+        },
+        {
+          "stage": "crashed",
+          "status": 5,
+          "revision": 16,
+          "business_values": {
+            "1": 100,
+            "2": 193
+          },
+          "undo_records": 1
+        },
+        {
+          "stage": "recovered",
+          "status": 11,
+          "revision": 21,
+          "business_values": {
+            "1": 100,
+            "2": 200
+          },
+          "undo_records": 0
+        },
+        {
+          "stage": "final",
+          "status": 11,
+          "revision": 21,
+          "business_values": {
+            "1": 100,
+            "2": 200
+          },
+          "undo_records": 0
+        }
+      ],
+      "local_sql_transactions": {
+        "local_transaction": {
+          "thread_id": 16,
+          "begin_event": 181,
+          "update_event": 190,
+          "undo_event": 245,
+          "commit_event": 246
+        },
+        "abandoned_compensation": {
+          "thread_id": 17,
+          "begin_event": 391,
+          "undo_read_event": 393,
+          "update_attempt_event": 399,
+          "end_event": null,
+          "committed": false
+        },
+        "committed_compensation": {
+          "thread_id": 66,
+          "begin_event": 1145,
+          "undo_read_event": 1147,
+          "update_event": 1155,
+          "undo_delete_event": 1157,
+          "commit_event": 1158
+        },
+        "reverse_attempts": 2,
+        "committed_reverse_transactions": 1,
+        "global_finished_inserts": 0
+      }
+    }
+  ],
+  "tdd": {
+    "status": "GO_EOF_RECONNECT_TDD_AUDITED",
+    "behavioral_red": true,
+    "candidate_green": true,
+    "required_regressions": 14,
+    "total_passing_tests": 25,
+    "original_files": 845,
+    "patched_original_files": 2,
+    "dependencies_unchanged": true,
+    "whole_plan_complete": false,
+    "auditor_sha256": "2d2244053e6f173c72ef67db4816bd29fbf9670c16b17eddbeda313389130f8d"
+  },
+  "rust_production_modified": false,
+  "original_go_unmodified": false,
+  "go_candidate_only": true,
+  "containers_removed": 6,
+  "actual_tc_sigkills": 0,
+  "actual_sdk_terminations": 2,
+  "offline_negative_controls_per_version": 16,
+  "wire_verifier_sha256": "50f7ad7b430a0c6ee727c9be0e42d7495a5fe19f83b5a8c7cead2611c3b76976",
+  "whole_plan_complete": false,
+  "auditor_sha256": "828b833737f826487807736ebfa6a49c4507da106b2b253bd492a81d34884f87"
+}

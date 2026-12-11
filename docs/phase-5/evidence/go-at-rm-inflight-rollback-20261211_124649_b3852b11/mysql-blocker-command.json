@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "docker",
+    "exec",
+    "-e",
+    "MYSQL_PWD=tc-store-owned-fixture-only",
+    "go-at-rm-inflight-rollback-20261211-124649-b3852b11",
+    "mysql",
+    "-uroot",
+    "--batch",
+    "--raw",
+    "--skip-column-names",
+    "--unbuffered",
+    "-e",
+    "START TRANSACTION; SELECT CONNECTION_ID(); SELECT amount FROM business.orders WHERE id=2 FOR UPDATE; SELECT 'LOCK_HELD'; SELECT /* seata-owned-20261211_124649_b3852b11 */ SLEEP(60); ROLLBACK"
+  ],
+  "cwd": "D:\\codex-builds\\go-at-rm-inflight-rollback-20261211_124649_b3852b11"
+}

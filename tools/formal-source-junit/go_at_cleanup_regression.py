@@ -19,7 +19,7 @@ def main():
     (work / 'go-source-before.json').write_bytes(b'[]')
     inputs = [Path(__file__)] + [ROOT / 'tools/formal-source-junit' / name for name in
         ['go_at_linux_tc_crash.py', 'go_at_linux_tc_response_loss.py', 'go_at_rm_process_restart.py',
-         'go_at_rm_pending_undo_restart.py']]
+         'go_at_rm_pending_undo_restart.py', 'go_at_rm_inflight_rollback.py']]
     rows = [dict(path=p.relative_to(ROOT).as_posix(), sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in inputs]
     (out / 'source-inputs.json').write_bytes((json.dumps(rows, indent=2) + '\n').encode())
     with zipfile.ZipFile(out / 'source-inputs.zip', 'w', zipfile.ZIP_DEFLATED) as snapshot:
@@ -39,6 +39,8 @@ def main():
         namespace = dict(out=work, work=work, actor=object(), actor_label='go-actor', bridge=object(), tc=None,
             actor_stdout=None, actor_stderr=None, bridge_stdout=None, bridge_stderr=None,
             tc_created=False, migration_created=False, created=False,
+            blocker=object() if path.name=='go_at_rm_inflight_rollback.py' else None, blocker_errors=[],
+            release_blocker=lambda *args: stopped.append('mysql-blocker'),
             cohort=cohort, save=lambda *args: None, sha=lambda p: 'unused-fixture-digest',
             stop=lambda name, *args: stopped.append(name))
         raised = None
@@ -46,8 +48,9 @@ def main():
             exec(compile(body, str(path), 'exec'), namespace)
         except RuntimeError as error:
             raised = str(error)
+        expected=['go-actor','mysql-blocker','bridge'] if path.name=='go_at_rm_inflight_rollback.py' else ['go-actor','bridge']
         results.append(dict(runner=path.name, source_error=raised, stopped=stopped,
-            passed=raised == 'owned source drift' and stopped == ['go-actor', 'bridge']))
+            passed=raised == 'owned source drift' and stopped == expected))
     report = dict(kind='isolated execution of actual finally AST; mocked process stop; no containers',
         results=results, all_passed=all(r['passed'] for r in results), whole_plan_complete=False)
     (out / 'result.json').write_bytes((json.dumps(report, indent=2) + '\n').encode())

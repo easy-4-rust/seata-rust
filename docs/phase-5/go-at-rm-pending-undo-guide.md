@@ -1,5 +1,7 @@
 # 新 Go RM 从未补偿的原 Undo 完成恢复
 
+2026-12-11 补充：[TC 保持运行、RM 在反向 UPDATE 执行中丢失](go-at-rm-inflight-rollback-guide.md)已有独立双版本证据；本页仍描述二阶段尚未执行时 TC/RM 同时丢失的恢复。
+
 对应 [契约](go-at-rm-pending-undo-contract.md)，基线 `2e52c669dcf335498910df449b279129d066560e`。本轮覆盖 TC 与共享 TM/RM 在二阶段执行前同时丢失，MySQL 持续运行；Rust TC、Cargo、协议/数据库格式、原 Go Undo 和既有 0007/0008 候选均未修改。
 
 ## 最终证据

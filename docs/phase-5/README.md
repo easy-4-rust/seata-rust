@@ -1,5 +1,9 @@
 # Phase 5：独立 TC
 
+## RM 补偿 UPDATE 执行中宕机（2026-12-11）
+
+[契约](go-at-rm-inflight-rollback-contract.md)及[最终证据与范围](go-at-rm-inflight-rollback-guide.md)覆盖 TC/MySQL 持续运行时，旧 RM 在原反向 UPDATE 内等待并被强退，新 RM 从原 Undo 接续。双 GNU Rust 1.99/1.85 核验两次 SQL 尝试、仅一次提交，最终 100/200、Undo/分支/锁清零；单事务 RR 快照、十六项离线反例及独立审查通过。两旧 SDK 强退、两新 SDK 正常退出、两 blocker 释放及六容器清理，无 TC 重启；首个错误 SELECT 等待及触发器创建失败现场保留。完整计划与其余 Phase 5–7 继续开放。
+
 ## 新 RM 从未补偿 Undo 恢复（2026-12-11）
 
 [契约](go-at-rm-pending-undo-contract.md)及[最终证据与范围](go-at-rm-pending-undo-guide.md)覆盖二阶段请求未送达时的 TC/共享 TM-RM 进程丢失。双 GNU Rust 1.99/1.85 中，新 RM 从原持久 Undo 锁定读取、一次补偿及同事务删除，最终总 Undo=0、TC 分支/锁清零；四进程/四连接/XID 绑定、十七项离线反例及独立审查通过。TC 先感知 SDK 退出后的可重试状态按真实时序核验，探针校验器假设失败保留。双版四次 TC 强杀、四旧 SDK 强退、四新 SDK 正常退出、六容器清理；完整计划和其余 Phase 5–7 继续开放。
