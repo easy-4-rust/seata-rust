@@ -1,5 +1,9 @@
 # Phase 5：独立 TC
 
+## 原 Java 2.5 XA 两阶段提交／回滚（2026-12-11）
+
+[契约](java250-xa-interop-contract.md)与[原JavaXA现场](java250-xa-interop-guide.md)补齐双GNU Rust1.99/1.85原DataSourceProxyXA/ResourceManagerXA互操作：独立gtrid/bqual/格式9752、PREPARE后外部不可见、原回调XA提交/回滚及最终93/200已核验。每版8个原合并请求/10对事务调用、324输入、217依赖/219原客户端源码/74模块来源和GNU602制品通过；38项离线反例、逐XID决议修正、独立审查、清理回归及六容器回收通过。原Java XA保持Registered/修订2→6，未套AT成功报告语义；生产/依赖版本不变，JavaTCC/XA恢复与完整Phase5–7继续开放。
+
 ## 原 Go TCC 上下文与 Fence 事务（2026-12-11）
 
 [契约](go-tcc-interop-contract.md)与[原TCC现场](go-tcc-interop-guide.md)完成双GNU Rust1.99/1.85正常Try/Confirm/Cancel。原延迟报告更新中文receipt，TC持久分支/原回调applicationData逐字节一致；每版四个本地事务核对原Fence、动作与业务SQL同事务，Fence1→2/3、业务93/200、终态9/11及零分支/锁/Undo。340执行输入、845原文件/仅两运输候选及GNU602来源核验，38项离线反例、清理回归、独立审查与最终六容器清理通过。诊断文字修正前现场保留；TCC/Fence生产源码及依赖未改，重复/空回滚/悬挂/宕机、Java模式与完整Phase5–7继续开放。

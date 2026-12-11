@@ -1,0 +1,267 @@
+{
+  "status": "JAVA250_XA_NATIVE_INTEROP_AUDITED",
+  "results": [
+    {
+      "path": "docs/phase-5/evidence/java250-xa-interop-20261211_141256_df5e44f9",
+      "rust_version": "1.99",
+      "source_inputs": 324,
+      "java_dependencies": 217,
+      "original_module_files": 74,
+      "pid": 53636,
+      "branches": {
+        "commit": 4,
+        "rollback": 6
+      },
+      "states": [
+        {
+          "stage": "commit-prepared",
+          "revisions": {
+            "172.17.0.2:8091:3": 2
+          },
+          "business_values": {
+            "1": 100,
+            "2": 200
+          },
+          "branches": 1,
+          "undo_records": 0
+        },
+        {
+          "stage": "commit-final",
+          "revisions": {
+            "172.17.0.2:8091:3": 6
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "branches": 0,
+          "undo_records": 0
+        },
+        {
+          "stage": "rollback-prepared",
+          "revisions": {
+            "172.17.0.2:8091:3": 6,
+            "172.17.0.2:8091:5": 2
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "branches": 1,
+          "undo_records": 0
+        },
+        {
+          "stage": "rollback-final",
+          "revisions": {
+            "172.17.0.2:8091:3": 6,
+            "172.17.0.2:8091:5": 6
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "branches": 0,
+          "undo_records": 0
+        }
+      ],
+      "sql": [
+        {
+          "direction": "commit",
+          "xa_id": "0x3137322e31372e302e323a383039313a33,0x2d34,0x2618",
+          "actions": [
+            [
+              256,
+              17,
+              "START"
+            ],
+            [
+              262,
+              17,
+              "END"
+            ],
+            [
+              263,
+              17,
+              "PREPARE"
+            ],
+            [
+              369,
+              25,
+              "COMMIT"
+            ]
+          ],
+          "update_event": 257
+        },
+        {
+          "direction": "rollback",
+          "xa_id": "0x3137322e31372e302e323a383039313a35,0x2d36,0x2618",
+          "actions": [
+            [
+              536,
+              31,
+              "START"
+            ],
+            [
+              540,
+              31,
+              "END"
+            ],
+            [
+              542,
+              31,
+              "PREPARE"
+            ],
+            [
+              640,
+              38,
+              "ROLLBACK"
+            ]
+          ],
+          "update_event": 537
+        }
+      ],
+      "merged_frames": 8,
+      "negative_controls": 19
+    },
+    {
+      "path": "docs/phase-5/evidence/java250-xa-interop-20261211_141336_3cfe98a2",
+      "rust_version": "1.85",
+      "source_inputs": 324,
+      "java_dependencies": 217,
+      "original_module_files": 74,
+      "pid": 68700,
+      "branches": {
+        "commit": 4,
+        "rollback": 6
+      },
+      "states": [
+        {
+          "stage": "commit-prepared",
+          "revisions": {
+            "172.17.0.2:8091:3": 2
+          },
+          "business_values": {
+            "1": 100,
+            "2": 200
+          },
+          "branches": 1,
+          "undo_records": 0
+        },
+        {
+          "stage": "commit-final",
+          "revisions": {
+            "172.17.0.2:8091:3": 6
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "branches": 0,
+          "undo_records": 0
+        },
+        {
+          "stage": "rollback-prepared",
+          "revisions": {
+            "172.17.0.2:8091:3": 6,
+            "172.17.0.2:8091:5": 2
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "branches": 1,
+          "undo_records": 0
+        },
+        {
+          "stage": "rollback-final",
+          "revisions": {
+            "172.17.0.2:8091:3": 6,
+            "172.17.0.2:8091:5": 6
+          },
+          "business_values": {
+            "1": 93,
+            "2": 200
+          },
+          "branches": 0,
+          "undo_records": 0
+        }
+      ],
+      "sql": [
+        {
+          "direction": "commit",
+          "xa_id": "0x3137322e31372e302e323a383039313a33,0x2d34,0x2618",
+          "actions": [
+            [
+              238,
+              16,
+              "START"
+            ],
+            [
+              241,
+              16,
+              "END"
+            ],
+            [
+              242,
+              16,
+              "PREPARE"
+            ],
+            [
+              348,
+              25,
+              "COMMIT"
+            ]
+          ],
+          "update_event": 239
+        },
+        {
+          "direction": "rollback",
+          "xa_id": "0x3137322e31372e302e323a383039313a35,0x2d36,0x2618",
+          "actions": [
+            [
+              518,
+              31,
+              "START"
+            ],
+            [
+              521,
+              31,
+              "END"
+            ],
+            [
+              522,
+              31,
+              "PREPARE"
+            ],
+            [
+              625,
+              39,
+              "ROLLBACK"
+            ]
+          ],
+          "update_event": 519
+        }
+      ],
+      "merged_frames": 8,
+      "negative_controls": 19
+    }
+  ],
+  "original_client_sources": 219,
+  "original_runtime_verification": {
+    "status": "ORIGINAL_TC_250_PREPARATION_VERIFIED",
+    "git_blobs": 3575,
+    "git_directories": 2121,
+    "server_jars": 212,
+    "staged_files": 223,
+    "runtime_transactions": 0,
+    "signature_verification_performed": false,
+    "full_matrix_complete": false,
+    "whole_plan_complete": false
+  },
+  "containers_removed": 6,
+  "rust_production_modified": false,
+  "java_sdk_sources_modified": false,
+  "whole_plan_complete": false,
+  "auditor_sha256": "cf20ddd436ec80aa34307555ffc1718f381bc67d1a54dc86ab857cc736d5f89c",
+  "wire_verifier_sha256": "7ac021fa183a5f34a311b492889c1762f7e90ff04d4f6400176c334609cbe3b9"
+}
