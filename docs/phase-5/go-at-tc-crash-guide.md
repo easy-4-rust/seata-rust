@@ -1,11 +1,13 @@
 # Go AT 的 TC 强杀恢复与 EOF 重连候选
 
+2026-12-11 补充：取证脚本的源码完整性异常会提前阻断 finally 清理，现已先保存异常、完成清理再传播；[实际 finally AST 回归](evidence/go-at-cleanup-regression-20261211_121638_08f56fb2/result.json)先红后绿，修复后双版本重新执行。顶部最终审计链接已更新；此前运行记录仍保留于对应提交和目录。[二阶段响应丢失](go-at-response-loss-guide.md)另有独立场景证据。
+
 本增量对应 [TC 强杀契约](go-at-tc-crash-contract.md)和 [EOF 重连契约](go-eof-reconnect-contract.md)。Rust TC 生产代码、Cargo 依赖、数据库格式及原 Java/Go Undo 格式均未修改；SDK 固定来源为 `82570d905919c1c66bb025a3a5979f25390de498`，运行组合显式应用 0007 和 0008，不代表未修改的上游 SDK 已通过。
 
 ## 最终验证
 
 - [TDD 与源码独立核验](evidence/go-eof-reconnect-20261211_120529_21f41367/audit.json)：0007 基线在真实回环 TCP EOF 后不能重建端点，0008 转绿；25 项目标回归通过，包括重复关闭、删除端点、旧 entry、活跃替代 session、重连间隔及原注册表/future 测试。未宣称完整 Go 测试集通过。
-- [双版本独立审计](evidence/go-at-linux-tc-crash-20261211_120605_73d55b3d/audit.json)：Rust 1.99、1.85 各持有同一 Go RM 进程和业务数据库，分别在提交/回滚决议已持久化、回调尚未送达时，对 Linux PID 1 执行 SIGKILL，观察退出 137 且非 OOM，再启动同一容器。
+- [双版本独立审计](evidence/go-at-linux-tc-crash-20261211_121638_a361e906/audit.json)：Rust 1.99、1.85 各持有同一 Go RM 进程和业务数据库，分别在提交/回滚决议已持久化、回调尚未送达时，对 Linux PID 1 执行 SIGKILL，观察退出 137 且非 OOM，再启动同一容器。
 - 每版两个原 XID 和分支继续完成；旧回调被丢弃，新连接自动发送原 TM/RM 登记并接收同一分支回调。每版实际三条完成登记的连接、五次桥接连接；没有手工重登记、重新 Begin 或把 EOF 改成 RST。
 - 每版提交金额 100→93→93，回滚 200→193→200。崩溃时版本为 4，Undo/分支/锁保留；恢复最终版本均至少为 7，随实际路由重试次数增长，状态 9、11，Undo/分支/锁清零。回执版本连续，持久 payload SHA-256 独立核对。
 - 原 SQL 日志证明业务 UPDATE 与 Undo INSERT 同一事务提交，两次业务事务实际复用同一物理连接；回滚只观察到一次反向 UPDATE。每版八项离线篡改证据被校验器拒绝，这些检查不是线上故障注入。

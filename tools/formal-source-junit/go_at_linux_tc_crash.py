@@ -353,8 +353,10 @@ def main():
             except BaseException: pass
         raise
     finally:
+        source_error = None
         if (out / 'go-source-before.json').exists():
-            save(out / 'go-source-after.json', cohort())
+            try: save(out / 'go-source-after.json', cohort())
+            except BaseException as error: source_error = error
         if actor is not None: stop('go-actor', actor, actor_stdout, actor_stderr)
         if bridge is not None: stop('bridge', bridge, bridge_stdout, bridge_stderr, True)
         if tc is not None: stop('tc', tc, tc_stdout, tc_stderr, True)
@@ -378,6 +380,7 @@ def main():
             missing = command('mysql-absence', ['docker', 'inspect', db], expected=None)
             save(out / 'cleanup.json', dict(owner=token, removed=missing.returncode != 0 and b'no such object' in missing.stderr.lower(), tc_removed=tc_created, migration_removed=migration_removed))
         save(out / 'catalog.json', [dict(path=path.relative_to(out).as_posix(), sha256=sha(path)) for path in sorted(out.rglob('*')) if path.is_file() and path.name != 'catalog.json'])
+        if source_error is not None: raise source_error
     print('GO_AT_LINUX_TC_CRASH_EXECUTED ' + str(out), flush=True)
 
 

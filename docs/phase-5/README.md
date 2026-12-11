@@ -1,5 +1,9 @@
 # Phase 5：独立 TC
 
+## Go AT 二阶段响应丢失（2026-12-11）
+
+[契约](go-at-response-loss-contract.md)及[最终证据与范围](go-at-response-loss-guide.md)记录原 RM 已完成操作/删除 Undo 后，成功响应丢失、TC SIGKILL/重启、同分支幂等重放。双 GNU Rust 1.99/1.85 通过，每版十一项离线反例拒绝；重复回滚保留原 Go GlobalFinished，实际补偿仅一次。新旧取证脚本的完整性异常清理缺陷先红后绿，修复后双场景×双版本重跑，八次强杀和十二容器清理独立核验。生产 Rust/依赖/SDK 候选不变，完整计划与其余 Phase 5–7 继续开放。
+
 ## Go AT 的 TC 强杀恢复与 EOF 重连（2026-12-11）
 
 [恢复契约](go-at-tc-crash-contract.md)、[EOF 候选契约](go-eof-reconnect-contract.md)及[最终证据与范围](go-at-tc-crash-guide.md)记录原 EOF 不重连的失败，以及 0007+修订 0008 的双 GNU Rust 1.99/1.85 恢复。每版两次真正 PID 1 SIGKILL、同一 Go RM 原分支恢复、最终零 Undo/分支/锁通过；25 项目标回归、每版八项离线反例、四次强杀及六容器清理独立核验。初版重连风暴及修订红灯保留，最终每版五次桥接连接。仅为独立 SDK 候选，Rust/Cargo/持久格式未改；原 SDK 错误、mTLS 桥接、未覆盖的故障/SQL/gRPC 和 Phase 5–7 继续按范围验收，全计划未完成。
