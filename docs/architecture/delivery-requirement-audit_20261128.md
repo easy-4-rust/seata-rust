@@ -1,5 +1,7 @@
 # 全计划当前状态核对（2026-11-28）
 
+2026-12-11 Phase 5 原 Go RM：[共享通道失败基线](../phase-5/go-rm-shared-channel-guide.md)已由双 Rust 1.99/1.85 实际复现：同通道 TM identified=true 后，原 seata-at-mysql 驱动登记 RM 收到 identified=false，原 sql.Open 仍返回 nil。两份现有合法证书凭据具有独立稳定实例，TC 按原不可换绑约束拒绝；原 RM 失败处理返回 nil 的上游行为已记录。每版四原帧、323 执行输入、845 原文件/714 Go 与模块文件、模块校验和及二进制核验通过；独立 SQL 零全局/分支/锁/回执，业务初值 100，原驱动 SELECT VERSION() 已观察。双版各四项离线证据反例拒绝，两个容器清理。生产/Cargo/持久格式未改，不重复声称工作区回归；这组 PASS 是拒绝复现成功，Go RM 业务 AT、共享身份授权、完整 SDK、Phase 5–7 和全计划继续开放。
+
 2026-12-11 Phase 5 原 Go TM：[原异步注册与 TM 联试](../phase-5/go-native-registration-guide.md)双 Rust 1.99/1.85 各完成原注册、两个 XID、六次 TM 调用与六条回执，原 Go 845 文件/714 Go 与模块文件保持原字节，兼容候选未应用。仅开放 TM/RM 注册消息对的 oneway 回复，普通事务 oneway、身份换绑及越权仍拒绝。双 Windows 26 / 双 GNU 28 项真实 MySQL、八组 Go/Java SDK、四次 PID 1 信号、两次 TC 强杀恢复及 82 容器清理已独立核验；600/362 个矩阵输入及各 SDK 输入与最终源码一致。默认工作区各 970 passed / 292 ignored，TLS 各 979 passed / 295 ignored，目标双配置 strict/fmt 通过；固定时间八线程测试复现并修复原夹具目录碰撞，失败现场保留。rbatis 业务适配保持，TC 仍用 SQLx，未进行全面选型比较。显式 TLS 桥接/注册完成屏障不是原 SDK 原生 TLS或所有默认时序验证；Go RM/共享通道、完整 SDK、历史升级及 Phase 6–7 继续开放，全计划未完成。
 
 2026-12-01 Phase 5 原 Java RM：[原 RM/AT/MySQL 实际闭环](../phase-5/java250-rm-interop-guide.md)双 Rust 1.99/1.85 中，原 RM/DataSource/Undo/handler 对真实数据库完成十次客户端调用和两个二阶段回调；业务提交 100→93→93，回滚 200→193→200；TC 版本 3→7，最终各十四回执和零 Undo/分支/锁。321 执行输入、74 原模块文件、219 原客户端来源及实际 217 JAR 独立核验，四项离线校验器错误反例拒绝，两个最终数据库容器清理。Rust 生产源/Cargo 依赖/持久格式未改。上轮 TM 的 JAR 计数已更正为 212（234 为多个服务去重名称总数）。该现场是 V5_HOST，不代表原 JUnit 全量迁移；现有 SQLParser 台账 14 IMPLEMENTED/5 PARTIAL/12 MISSING 保持。原 Java RM 实际崩溃恢复、多资源/端点、更多 SQL/模式、Go、完整协议与 Phase 6–7 继续开放，全计划未完成。
